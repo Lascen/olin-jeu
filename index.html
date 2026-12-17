@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="233194011">
+<meta name="olin-build" content="1604203742">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -862,6 +862,28 @@ canvas.px{display:block}
 #gmid{background:radial-gradient(ellipse 38% 9% at 50% 78%,rgba(255,43,214,.35),transparent 70%)}
 #gpanel{background:rgba(5,3,12,.55)!important;backdrop-filter:blur(2px)}
 #gpcard.pxp{--c:var(--ncy)}
+/* fenêtre « choisir une pièce » du Garage : grande, sur le côté droit, les pièces dans des cadres */
+#gpanel{position:fixed!important;inset:0!important;z-index:60;justify-content:flex-end!important;align-items:stretch!important}
+#gpcard{position:relative;width:min(600px,64vw)!important;max-height:none!important;margin:max(6px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) 0;padding:10px 12px!important;animation:gpIn .22s ease-out both}
+@keyframes gpIn{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+#gphead{font:900 12px var(--mono);text-transform:uppercase;letter-spacing:.04em;color:#dfe8ff}
+#gplist{flex:1;min-height:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(122px,1fr));gap:8px;align-content:start;padding:2px 2px 6px}
+.gcard{display:flex;flex-direction:column;align-items:center;gap:3px;padding:7px 7px 8px;clip-path:var(--ch);background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 20%,#130d24),#0b0818 75%);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--rc) 70%,transparent);text-align:center}
+.gcard.on{box-shadow:inset 0 0 0 2px var(--rc),inset 0 0 18px color-mix(in srgb,var(--rc) 35%,transparent)}
+.gcard .gc-top{display:flex;justify-content:space-between;align-items:center;width:100%}
+.gcard .gc-r{font:900 8.5px var(--mono);text-transform:uppercase;color:#0b0818;background:var(--rc);padding:1px 5px}
+.gcard .gc-p{font:900 10px var(--mono);color:#ffe14a}
+.gcard .sicon{width:54px!important;height:54px!important;filter:drop-shadow(0 0 5px color-mix(in srgb,var(--rc) 45%,transparent))}
+.gcard .gc-n{font:900 10px var(--mono);text-transform:uppercase;line-height:1.15}
+.gcard .gc-s{font:700 9.5px var(--mono);color:#b5c3e0;line-height:1.25}
+.gcard .gown{font:700 9px var(--mono);color:#ffb02e}
+.gcard .gc-b{margin-top:auto;width:100%;min-height:32px;font:900 11px var(--mono);text-transform:uppercase;color:#08071a;background:var(--ncy);border:0;clip-path:var(--ch)}
+.gcard .gc-b.off{background:#ff3b5c;color:#fff}
+.gempty{grid-column:1/-1;font:700 11px var(--mono);color:#8f9cc4;padding:6px 2px}
+.gtags{display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:center}
+.gtags i{font:900 8.5px var(--mono);font-style:normal;text-transform:uppercase;color:#fff;padding:1px 5px;text-shadow:1px 1px 0 rgba(0,0,0,.5)}
+.gtags i.cl{background:#2e3650;color:#cfd8ea}
+#bagInfo .gtags{margin-top:4px;justify-content:flex-start}
 /* écran « tourne ton téléphone » (portrait sur téléphone uniquement) */
 #rotate{display:none;position:fixed;inset:0;z-index:999;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 40%,#2a0f2e,#08071a 70%);font-family:var(--mono);color:#fff}
 @media (orientation:portrait) and (hover:none) and (pointer:coarse){#rotate{display:flex}}
@@ -1876,6 +1898,11 @@ function fixSave(s) {
     if (!r.gear || typeof r.gear !== 'object') r.gear = {};
   }
   if (!s.items || typeof s.items !== 'object') s.items = {};
+  for (const it of s.inv) { // anciennes pièces : un type, et la classe du robot qui les porte (sinon au hasard)
+    if (!it.type) it.type = GEAR_TYPES[it.id % 3];
+    if (!it.cls) { const k = Object.keys(s.robots).find(k => Object.values(s.robots[k].gear || {}).includes(it.id)); it.cls = k ? ((ROBOTS[k] && ROBOTS[k].role) || 'tireur') : GEAR_CLS[it.id % 4]; }
+  }
+  for (const k in s.robots) for (const sl in s.robots[k].gear) { const it = s.inv.find(i => i.id === s.robots[k].gear[sl]); if (it && it.cls && it.cls !== ((ROBOTS[k] && ROBOTS[k].role) || 'tireur')) delete s.robots[k].gear[sl]; }
   if (s.items.rev > 0) { s.acct.scopes += 80 * s.items.rev; delete s.items.rev; } // résurrection retirée : remboursée
   if (!s.gifts.shop1) { s.gifts.shop1 = 1; s.acct.scopes += 500; } // pour essayer la boutique
   if (!s.gifts.roles) { s.gifts.roles = 1; for (const k of ['pyrolame', 'recif', 'floreal']) s.robots[k].owned = true; } // pour essayer les autres rôles
@@ -1906,7 +1933,16 @@ const itemPower = it => Math.round((it.stats.hp || 0) / 5 + (it.stats.atk || 0) 
 const lvlCap = r => Math.min(50, r.stars * PROG.lvlPerStar);
 
 // Une pièce d'équipement au hasard : emplacement, rareté, puis ses statistiques
-function rollItem() {
+// Chaque pièce a un type (sa couleur, selon le boss ou les monstres qui l'ont donnée)
+// et une classe : seul un robot de cette classe peut la porter.
+const GEAR_TYPES = ['feu', 'eau', 'plante'];
+const GEAR_CLS = ['tireur', 'guerrier', 'tank', 'soigneur'];
+const CLS_LABEL = { tireur: 'Distance', guerrier: 'Corps à corps', tank: 'Tank', soigneur: 'Soigneur' };
+const roleOf = key => (ROBOTS[key] && ROBOTS[key].role) || 'tireur';
+const canWear = (it, key) => !it.cls || it.cls === roleOf(key);
+const pickOne = a => a[Math.floor(Math.random() * a.length)];
+const gearCol = it => tc(it.type || 'feu').c;
+function rollItem(o = {}) {
   let t = Math.random() * RARITY.reduce((a, r) => a + r.w, 0), ri = 0;
   for (; ri < RARITY.length - 1; ri++) { t -= RARITY[ri].w; if (t < 0) break; }
   const R = RARITY[ri], S = SLOTS[Math.floor(Math.random() * SLOTS.length)];
@@ -1914,13 +1950,16 @@ function rollItem() {
   const stats = { [S.main]: val(S.main, 1) };
   const alts = S.alt.slice().sort(() => Math.random() - .5);
   for (let i = 0; i < R.n - 1 && i < alts.length; i++) stats[alts[i]] = val(alts[i], 0.6);
-  return { id: save.nextId++, slot: S.key, rarity: ri, stats };
+  return { id: save.nextId++, slot: S.key, rarity: ri, stats, type: o.type || pickOne(GEAR_TYPES), cls: o.cls || pickOne(GEAR_CLS) };
 }
 // Icônes des pièces d'équipement en pixel art (32 × 32) : armure de métal sombre, joints et visière qui brillent
 // de la couleur de la rareté, contour noir épais. Dessins originaux.
 const GEAR_CACHE = {};
-function gearPixels(slot, col) {
-  const key = slot + col; if (GEAR_CACHE[key]) return GEAR_CACHE[key];
+// armes selon la classe : arme droite et arme gauche
+const GEAR_WEAPON = { armeD: { tireur: 'blaster', guerrier: 'sword', tank: 'hammer', soigneur: 'staff' }, armeG: { tireur: 'blasterL', guerrier: 'dagger', tank: 'shield', soigneur: 'orb' } };
+function gearPixels(slot, col, cls) {
+  const key = slot + col + (cls || ''); if (GEAR_CACHE[key]) return GEAR_CACHE[key];
+  const wp = GEAR_WEAPON[slot] ? (GEAR_WEAPON[slot][cls] || (slot === 'armeD' ? 'blaster' : 'shield')) : null;
   const S = 32, P = new Array(S * S).fill(null);
   const hx = c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
   const mix = (c, k) => { const v = hx(c).map(x => Math.round(k < 0 ? x * (1 + k) : x + (255 - x) * k)); return '#' + v.map(x => x.toString(16).padStart(2, '0')).join(''); };
@@ -1948,19 +1987,39 @@ function gearPixels(slot, col) {
       r(x, y, 8, 2, D); r(x, y + 2, 8, 1, A); r(x + 1, y, 2, 1, H);           // revers et liseré
       r(x, y + 17, 14, 1, AD); r(x + 10, y + 14, 4, 2, L); r(x + 2, y + 7, 1, 5, A); }
     boot(15, 3); r(3, 9, 10, 17, K); r(3, 22, 16, 7, K); r(11, 21, 5, 4, K); boot(4, 10); // la botte de devant, détachée par un trait noir
-  } else if (slot === 'armeD') { // pistolet à énergie
+  } else if (wp === 'blaster' || wp === 'blasterL') { // pistolet à énergie (à gauche : le même, retourné)
     r(4, 10, 22, 6, M); r(25, 11, 3, 4, L); r(27, 10, 2, 6, H);              // canon et bouche
     r(7, 9, 12, 9, M); shade(4, 28, 9, 17); r(7, 9, 12, 1, H);
     r(9, 17, 6, 3, M); r(10, 20, 6, 3, M); r(11, 23, 6, 4, M); r(11, 23, 1, 4, L); r(16, 20, 1, 7, D); // crosse
     r(15, 17, 4, 1, D); r(17, 18, 1, 2, D);                                  // pontet
     r(17, 12, 9, 2, K); r(18, 12, 7, 1, A); r(18, 13, 7, 1, AD); r(20, 12, 1, 1, AL); // cellule d'énergie
     r(8, 11, 4, 3, D); r(9, 12, 2, 1, A); r(12, 24, 3, 1, A);
-  } else if (slot === 'armeG') { // bouclier avec une fente qui brille
+  } else if (wp === 'shield') { // bouclier avec une fente qui brille
     row(3, [[11, 20], [8, 23], [6, 25], [5, 26]], M); r(5, 7, 22, 10, M);
     row(17, [[5, 26], [6, 25], [7, 24], [8, 23], [9, 22], [10, 21], [11, 20], [12, 19], [13, 18], [14, 17], [15, 16]], M);
     shade(4, 27, 3, 27); r(8, 5, 4, 1, H); r(6, 7, 2, 4, H);
     r(14, 6, 4, 18, K); r(15, 7, 2, 16, A); r(15, 9, 1, 10, AL);             // fente
     r(8, 12, 4, 2, D); r(20, 12, 4, 2, D); r(9, 12, 2, 1, A); r(21, 12, 2, 1, A); // rivets lumineux
+  } else if (wp === 'sword') { // épée : lame claire, cœur lumineux, garde
+    r(14, 3, 4, 18, H); r(15, 1, 2, 2, H); r(14, 3, 1, 18, '#c8d4ee'); r(17, 4, 1, 17, L); r(15, 5, 2, 15, A); r(15, 5, 1, 4, AL);
+    r(8, 21, 16, 3, M); r(8, 21, 16, 1, H); r(9, 22, 2, 1, A); r(21, 22, 2, 1, A);
+    r(14, 24, 4, 5, D); r(14, 25, 4, 1, L); r(14, 27, 4, 1, L); r(13, 29, 6, 2, M); r(15, 29, 2, 1, A);
+  } else if (wp === 'dagger') { // dague courte
+    r(14, 6, 4, 13, H); r(15, 4, 2, 2, H); r(14, 6, 1, 13, '#c8d4ee'); r(17, 7, 1, 12, L); r(15, 8, 2, 9, A);
+    r(10, 19, 12, 3, M); r(10, 19, 12, 1, H); r(15, 20, 2, 1, AL);
+    r(14, 22, 4, 6, D); r(14, 24, 4, 1, L); r(13, 28, 6, 2, M);
+  } else if (wp === 'hammer') { // marteau lourd
+    r(15, 11, 3, 18, D); r(15, 11, 1, 18, L); r(14, 28, 5, 2, M);
+    r(5, 3, 22, 10, M); shade(4, 27, 3, 12); r(5, 3, 22, 1, H); r(5, 6, 22, 3, AD); r(5, 7, 22, 1, A); r(14, 6, 5, 3, K); r(15, 7, 3, 1, AL);
+    r(3, 4, 2, 8, L); r(27, 4, 2, 8, D);
+  } else if (wp === 'staff') { // bâton de soin : anneau et cristal qui brille
+    r(15, 12, 2, 18, D); r(15, 12, 1, 18, L); r(14, 29, 4, 2, M); r(14, 18, 4, 2, M);
+    for (let a = 0; a < 6.3; a += 0.12) r(Math.round(16 + Math.cos(a) * 7 - 0.5), Math.round(8 + Math.sin(a) * 7 - 0.5), 2, 2, M);
+    r(13, 4, 6, 8, AD); r(14, 3, 4, 10, A); r(15, 4, 1, 4, AL); r(16, 2, 1, 1, AL);
+    r(7, 7, 2, 2, A); r(23, 7, 2, 2, A);
+  } else if (wp === 'orb') { // orbe de soin flottant
+    for (let j = 0; j < 32; j++) for (let i = 0; i < 32; i++) { const d = Math.hypot(i - 15.5, j - 15.5); if (d < 11) P[j * 32 + i] = d < 6.5 ? (d < 3 ? AL : A) : d < 8 ? K : (i + j < 30 ? L : i + j > 34 ? D : M); }
+    r(12, 11, 2, 2, '#ffffff'); r(14, 2, 4, 3, M); r(14, 27, 4, 3, M); r(2, 14, 3, 4, M); r(27, 14, 3, 4, M); r(15, 3, 2, 1, A); r(15, 28, 2, 1, A);
   } else { // cape : col montant, pans qui s'évasent, bordure qui brille
     r(10, 3, 12, 5, M); r(10, 3, 12, 1, H); r(13, 5, 6, 3, K);
     for (let y = 8; y < 28; y++) { const w = 7 + Math.floor((y - 8) * 0.45); r(16 - w, y, w * 2, 1, M); }
@@ -1969,26 +2028,37 @@ function gearPixels(slot, col) {
     for (let y = 8; y < 28; y++) { const w = 7 + Math.floor((y - 8) * 0.45); P[y * S + 16 - w] = A; P[y * S + 15 + w] = AD; }
     r(7, 27, 18, 1, A); r(14, 8, 4, 2, A); r(15, 8, 1, 1, AL);               // bordure, fermoir
   }
+  if (wp === 'blasterL') for (let j = 0; j < 32; j++) for (let i = 0; i < 16; i++) { const a = j * 32 + i, b = j * 32 + 31 - i, t = P[a]; P[a] = P[b]; P[b] = t; }
   // contour noir tout autour
   const out = [];
   for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) if (!P[j * S + i] && ((i > 0 && P[j * S + i - 1] && P[j * S + i - 1] !== K) || (i < S - 1 && P[j * S + i + 1] && P[j * S + i + 1] !== K) || (j > 0 && P[(j - 1) * S + i] && P[(j - 1) * S + i] !== K) || (j < S - 1 && P[(j + 1) * S + i] && P[(j + 1) * S + i] !== K))) out.push(j * S + i);
   for (const i of out) P[i] = K;
   return GEAR_CACHE[key] = P;
 }
-function drawGear(g, slot, col, ox = 0, oy = 0) {
-  const P = gearPixels(slot, col);
+function drawGear(g, slot, col, ox = 0, oy = 0, cls) {
+  const P = gearPixels(slot, col, cls);
   for (let i = 0; i < P.length; i++) if (P[i]) { g.fillStyle = P[i]; g.fillRect(ox + (i & 31), oy + (i >> 5), 1, 1); }
 }
-function slotIcon(slot, color, size) {
+// color : couleur du cadre (rareté) ; accent : couleur des joints (le type de la pièce) ; cls : la classe (forme des armes)
+function slotIcon(slot, color, size, accent, cls) {
   const s = document.createElement('span');
   s.className = 'sicon'; s.style.color = color;
   if (size) { s.style.width = s.style.height = size + 'px'; }
   const c = document.createElement('canvas'); c.width = c.height = 32;
   c.style.cssText = 'width:100%;height:100%;display:block;image-rendering:pixelated';
-  drawGear(c.getContext('2d'), slot, /^#[0-9a-f]{6}$/i.test(color) ? color : '#8f9cc4');
+  const ac = accent || color;
+  drawGear(c.getContext('2d'), slot, /^#[0-9a-f]{6}$/i.test(ac) ? ac : '#8f9cc4', 0, 0, cls);
   if (color === '#4a5878') c.style.opacity = '.4'; // emplacement vide
   s.appendChild(c);
   return s;
+}
+const gearIcon = (it, size) => slotIcon(it.slot, RARITY[it.rarity].c, size, gearCol(it), it.cls);
+// petites étiquettes : type (couleur du type) et classe
+function gearTags(it) {
+  const d = document.createElement('span'); d.className = 'gtags';
+  const t = document.createElement('i'); t.textContent = typeName(it.type || 'feu'); t.style.background = gearCol(it);
+  const c = document.createElement('i'); c.textContent = CLS_LABEL[it.cls] || 'Toutes'; c.className = 'cl';
+  d.append(t, c); return d;
 }
 const FEMININE = { armeD: true, armeG: true, cape: true };
 const itemName = it => {
@@ -2014,7 +2084,9 @@ function grantRewards(win, wavesDone, newStars = 0) {
   if (win) { const t = Math.random(); n = t < RW.loot2 ? 2 : t < RW.loot2 + RW.loot1 ? 1 : 0; }
   for (let i = 0; i < n; i++) {
     if (save.inv.length >= PROG.invMax) { out.full = true; break; }
-    const it = rollItem(); save.inv.push(it); out.items.push(it);
+    const types = LV.kind === 'boss' && BOSS ? BOSS.types : (levelFoes(LV).types.filter(t => GEAR_TYPES.includes(t)));
+    const it = rollItem({ type: pickOne(types.length ? types : GEAR_TYPES), cls: Math.random() < 0.5 ? roleOf(key) : pickOne(GEAR_CLS) });
+    save.inv.push(it); out.items.push(it);
   }
   // compte du joueur : même XP que le robot, Scopes et un peu d'énergie en cas de victoire
   const acc = addAcctXp(out.xp);
@@ -2535,8 +2607,8 @@ function endGame(win) {
   if (rw.energy) tile(pix('energy'), `+${rw.energy}`, 'Énergie', '#ffe14a');
   if (rw.acctTo > rw.acctFrom) tile(pix('xp'), `Niv. ${rw.acctTo}`, 'Compte', '#3dff8a', 'up');
   for (const it of rw.items) {
-    const R = RARITY[it.rarity], c = document.createElement('canvas'); c.width = c.height = 32; drawGear(c.getContext('2d'), it.slot, R.c);
-    tile(c, itemName(it), itemText(it), R.c, 'gear r' + it.rarity);
+    const R = RARITY[it.rarity], c = document.createElement('canvas'); c.width = c.height = 32; drawGear(c.getContext('2d'), it.slot, gearCol(it), 0, 0, it.cls);
+    tile(c, itemName(it), typeName(it.type) + " · " + CLS_LABEL[it.cls], R.c, "gear r" + it.rarity);
   }
   if (rw.full) line('Inventaire plein : plus de place pour l\'équipement', '', '#ff8a6a');
   if (!rw.items.length && !rw.full) line(win ? 'Pas d\'équipement cette fois…' : 'Pas d\'équipement en cas de défaite', '', '#93a4c7');
@@ -6516,7 +6588,7 @@ function renderGarage() {
   SLOTS.forEach((S, i) => {
     const it = itemById(r.gear[S.key]), b = el('button', 'gslot');
     b.type = 'button';
-    b.appendChild(slotIcon(S.key, it ? RARITY[it.rarity].c : '#4a5878'));
+    b.appendChild(it ? gearIcon(it) : slotIcon(S.key, '#4a5878', 0, '#4a5878', roleOf(gKey)));
     b.appendChild(el('b', '', S.short || S.name));
     if (it) {
       b.style.borderColor = RARITY[it.rarity].c;
@@ -6562,35 +6634,32 @@ function drawGaragePreview() {
 // liste des pièces pour un emplacement
 function openSlot(slotKey) {
   const R = ROBOTS[gKey], r = save.robots[gKey], S = SLOTS.find(s => s.key === slotKey);
-  $('gptitle').textContent = `${S.name} · ${R.name}`;
+  $('gptitle').textContent = `${S.name} · ${R.name} (${CLS_LABEL[roleOf(gKey)]})`;
   const list = $('gplist'); list.innerHTML = '';
   const cur = itemById(r.gear[slotKey]);
-  if (cur) {
-    const row = el('div', 'gitem'), info = el('div', 'gi');
-    const n = el('b', '', 'Équipé : ' + itemName(cur)); n.style.color = RARITY[cur.rarity].c;
-    info.append(n, el('small', '', itemText(cur)));
-    row.appendChild(slotIcon(cur.slot, RARITY[cur.rarity].c));
-    const btn = el('button', '', 'Retirer'); btn.type = 'button'; btn.style.background = '#6a2a2a';
-    onTap(btn, () => { delete r.gear[slotKey]; persist(); renderGarage(); $('gpanel').classList.add('off'); });
-    row.append(info, btn); list.appendChild(row);
-  }
-  const items = save.inv.filter(i => i.slot === slotKey && i.id !== r.gear[slotKey]).sort((a, b) => itemPower(b) - itemPower(a));
-  if (!items.length) list.appendChild(el('div', 'gitem', cur ? 'Aucune autre pièce pour cet emplacement.' : 'Aucune pièce pour cet emplacement. Gagne des parties pour en obtenir.'));
-  for (const it of items) {
-    const row = el('div', 'gitem'), info = el('div', 'gi');
-    const n = el('b', '', `${itemName(it)} · puissance ${itemPower(it)}`); n.style.color = RARITY[it.rarity].c;
-    info.append(n, el('small', '', itemText(it)));
-    row.appendChild(slotIcon(it.slot, RARITY[it.rarity].c));
+  // une pièce dans un cadre, comme les cartes des robots
+  const card = (it, label, onBtn, btnCls) => {
+    const R2 = RARITY[it.rarity], c = el('div', 'gcard' + (it === cur ? ' on' : '')); c.style.setProperty('--rc', R2.c);
+    const top = el('div', 'gc-top'); top.append(el('span', 'gc-r', R2.name), el('b', 'gc-p', '⚡ ' + itemPower(it)));
+    const nm = el('b', 'gc-n', itemName(it)); nm.style.color = R2.c;
+    c.append(top, gearIcon(it), nm, gearTags(it), el('small', 'gc-s', itemText(it)));
     const own = ownerOf(it.id);
-    if (own && own !== gKey) info.appendChild(el('div', 'gown', `Porté par ${ROBOTS[own].name} (il lui sera retiré)`));
-    const btn = el('button', '', 'Équiper'); btn.type = 'button';
-    btn.addEventListener('click', () => {
-      if (own && own !== gKey) for (const s in save.robots[own].gear) if (save.robots[own].gear[s] === it.id) delete save.robots[own].gear[s];
-      r.gear[slotKey] = it.id; persist(); sfx('wave-start');
-      renderGarage(); $('gpanel').classList.add('off');
-    });
-    row.append(info, btn); list.appendChild(row);
-  }
+    if (own && own !== gKey) c.appendChild(el('div', 'gown', `Porté par ${ROBOTS[own].name}`));
+    const btn = el('button', 'gc-b' + (btnCls ? ' ' + btnCls : ''), label); btn.type = 'button';
+    onTap(btn, () => onBtn(own)); c.appendChild(btn);
+    list.appendChild(c);
+  };
+  if (cur) card(cur, 'Retirer', () => { delete r.gear[slotKey]; persist(); renderGarage(); $('gpanel').classList.add('off'); }, 'off');
+  const all = save.inv.filter(i => i.slot === slotKey && i.id !== r.gear[slotKey]);
+  const items = all.filter(i => canWear(i, gKey)).sort((a, b) => itemPower(b) - itemPower(a));
+  const other = all.length - items.length;
+  for (const it of items) card(it, 'Équiper', own => {
+    if (own && own !== gKey) for (const s in save.robots[own].gear) if (save.robots[own].gear[s] === it.id) delete save.robots[own].gear[s];
+    r.gear[slotKey] = it.id; persist(); sfx('wave-start');
+    renderGarage(); $('gpanel').classList.add('off');
+  });
+  if (!items.length) list.appendChild(el('div', 'gempty', (cur ? 'Aucune autre pièce pour cet emplacement.' : 'Aucune pièce pour cet emplacement. Gagne des parties pour en obtenir.')));
+  if (other) list.appendChild(el('div', 'gempty', `${other} pièce${other > 1 ? 's' : ''} de cet emplacement pour une autre classe (pas pour ${R.name}).`));
   $('gpanel').classList.remove('off');
 }
 $('gopen').addEventListener('click', () => { unlockAudio(); openGarage(); });
@@ -6637,7 +6706,7 @@ function renderBag() {
   for (const it of list) {
     const c = RARITY[it.rarity].c, b = el('button', 'bitem' + (it.id === bagSel ? ' sel' : '')), inner = el('div');
     b.type = 'button'; b.style.setProperty('--rc', c);
-    inner.append(slotIcon(it.slot, c), el('b', '', itemPower(it)));
+    inner.append(gearIcon(it), el('b', '', itemPower(it)));
     b.appendChild(inner);
     const own = ownerOf(it.id);
     if (own) { const tag = el('i', '', ROBOTS[own].name.slice(0, 1)); tag.style.setProperty('--oc', tc(ROBOTS[own].type).c2); b.appendChild(tag); }
@@ -6654,18 +6723,20 @@ function renderBagInfo() {
   const head = el('div', 'bi-head'), txt = el('div');
   const r = el('span', 'bi-r', R.name); r.style.background = R.c;
   const h = el('h4', '', itemName(it)); h.style.color = R.c;
-  txt.append(h, r);
-  head.append(slotIcon(it.slot, R.c), txt);
+  txt.append(h, r, gearTags(it));
+  head.append(gearIcon(it), txt);
   box.appendChild(head);
   const st = el('div', 'bi-stats');
-  st.append(el('span', '', 'Emplacement'), el('span', '', S.name), el('span', '', 'Puissance'), el('span', '', itemPower(it)));
+  st.append(el('span', '', 'Emplacement'), el('span', '', S.name), el('span', '', 'Type'), el('span', '', typeName(it.type || 'feu')), el('span', '', 'Classe'), el('span', '', CLS_LABEL[it.cls] || 'Toutes'), el('span', '', 'Puissance'), el('span', '', itemPower(it)));
   for (const k in it.stats) st.append(el('span', '', STAT[k].name || k), el('span', '', STAT[k].sfmt ? STAT[k].sfmt(it.stats[k]) : it.stats[k]));
   box.appendChild(st);
   const own = ownerOf(it.id);
   box.appendChild(el('div', 'bi-own', own ? `Porté par ${ROBOTS[own].name}` : 'Pas équipée'));
   // équiper directement sur un robot
   const eq = el('div', 'bi-eq');
-  for (const k of ownedKeys()) {
+  const wear = ownedKeys().filter(k => canWear(it, k)); // seulement les robots de la classe de la pièce
+  if (!wear.length) eq.appendChild(el('div', 'bi-own', `Aucun de tes robots n'est de la classe ${CLS_LABEL[it.cls]}.`));
+  for (const k of wear) {
     const b = el('button', '', own === k ? `${ROBOTS[k].name} : équipée` : `Équiper sur ${ROBOTS[k].name}`); b.type = 'button';
     b.style.background = tc(ROBOTS[k].type).c2; b.disabled = own === k;
     onTap(b, () => {
