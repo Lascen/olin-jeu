@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="1823701476">
+<meta name="olin-build" content="3209653939">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -757,6 +757,7 @@ canvas.px{display:block}
 .gdcols button{width:30px;height:30px;border:0;clip-path:var(--ch);opacity:.55;cursor:pointer}
 .gdcols button.on{opacity:1;box-shadow:inset 0 0 0 3px #fff}
 .gdform .pxb{margin-top:6px}
+:is(.gdform,.gdcard,.rkrow) .pxb.busy{opacity:.6;pointer-events:none}
 :is(.gdform,.gdcard,.rkrow) .pxb{min-height:40px;padding:9px 20px;flex:none;box-sizing:border-box}
 .gdcard{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:420px;width:100%;margin:4px auto 0;padding:14px 16px;clip-path:var(--ch);background:linear-gradient(180deg,color-mix(in srgb,var(--kc) 22%,rgba(14,10,28,.85)),rgba(10,7,22,.92));box-shadow:inset 0 0 0 1px var(--kc),inset 0 -4px 0 var(--kc)}
 .gdcard small{font:800 9.5px var(--mono);color:#8f9cc4;text-transform:uppercase;letter-spacing:.08em}
@@ -2396,7 +2397,7 @@ function endGame(win) {
   if (win && (!best || stats.t < best.t)) { ls.t = stats.t; best = { t: stats.t }; record = true; }
   if (win && BOSS) save.cleared[CUR.key] = true;
   // record contre ce boss (pour le Classement) : le temps et le robot utilisé
-  if (win && BOSS) { const br = save.brec[BOSS.key]; if (!br || stats.t < br.t) save.brec[BOSS.key] = { t: stats.t, robot: pickedRobot }; }
+  if (win && BOSS) { const br = save.brec[BOSS.key]; if (!br || stats.t < br.t) { save.brec[BOSS.key] = { t: stats.t, robot: pickedRobot }; setTimeout(() => lbSync(true), 500); } }
   // récompenses (XP, fragments, équipement) — la sauvegarde se fait dedans
   const wavesDone = LV.survive ? (win ? 3 : Math.floor(3 * (1 - Math.max(0, game.survT) / LV.survive.t)))
     : win || boss ? WAVES.length : Math.max(0, game.wave);
@@ -2783,6 +2784,7 @@ function showTitle() {
   $('hrostn').textContent = `Collection · ${ownedKeys().length} / ${Object.keys(ROBOTS).length}`;
   renderHome(); menuBg.classList.remove('on');
   renderTopbar(); hubOn();
+  setTimeout(() => lbSync(), 0); // envoie la puissance et les records au classement en ligne (au plus toutes les 20 s)
   if (!ownedKeys().length && capTotal()) toast('Bienvenue ! Va à la machine CAPSULE ouvrir ton premier cristal', 4000);
 }
 // « En cours : Acte 1 · Chapitre 2 » = le premier chapitre ouvert qui a encore un niveau à gagner
@@ -8576,7 +8578,7 @@ onTap($('shopBack'), showTitle);
 // Quand le jeu aura une base en ligne, il suffira de remplacer LB par une version qui lit et écrit
 // dans cette base (mêmes fonctions, mêmes réponses) : les menus n'auront pas à changer.
 const GUILD_COLORS = ['#29e7ff', '#ff2bd6', '#3dff8a', '#ffe14a', '#ff8a2a', '#9b5cff'];
-const LB = {
+const LB_LOCAL = { // la version sur l'appareil (sans réseau)
   online: false,
   async players() { return [{ name: save.acct.name, power: acctPower(), guild: save.guild ? save.guild.name : '', me: true }]; },
   async bossTimes(key) { const r = save.brec[key]; return r ? [{ name: save.acct.name, robot: r.robot, t: r.t, me: true }] : []; },
@@ -8585,7 +8587,114 @@ const LB = {
   async joinGuild(G) { save.guild = { id: G.id, name: G.name, c: G.c, chief: false, since: Date.now() }; persist(); return save.guild; },
   async leaveGuild() { save.guild = null; persist(); },
 };
-const LB_SOON = 'Classement en ligne bientôt : pour l\'instant, tu n\'y vois que toi.';
+// ---------- En ligne : Firebase (projet « olin-jeu ») ----------
+// Chaque appareil reçoit un joueur anonyme (aucun compte à créer). La base garde :
+//   players/{joueur}            nom, puissance, guilde
+//   bosses/{boss}/runs/{joueur} meilleur temps contre ce boss et robot utilisé
+//   guilds/{id}                 nom, couleur, chef, membres { joueur: { name, power } }
+// Les règles de sécurité (firebase-regles.txt) n'autorisent chacun qu'à écrire ses propres lignes.
+// Sans réseau, ou si Firebase ne répond pas, le jeu retombe sur LB_LOCAL (sur l'appareil).
+// Cette clé n'est pas un secret : elle est faite pour être dans le jeu, ce sont les règles qui protègent les données.
+const FB_CONFIG = {
+  apiKey: 'AIzaSyCVZB-SFeMW2lq12swgrlSN7ej3iFn5aSE',
+  authDomain: 'olin-jeu.firebaseapp.com',
+  projectId: 'olin-jeu',
+  storageBucket: 'olin-jeu.firebasestorage.app',
+  messagingSenderId: '458960516607',
+  appId: '1:458960516607:web:95736e70bdd8c5a4d2e3ca',
+};
+const FB_URL = 'https://www.gstatic.com/firebasejs/10.12.2/';
+const FB = { p: null, db: null, uid: null, f: null, failT: 0, sent: {}, syncT: 0, syncP: null };
+const fbTimeout = (p, ms) => Promise.race([p, new Promise((_, rej) => setTimeout(() => rej(new Error('délai dépassé')), ms))]);
+function fbOk() {
+  if (FB.uid) return Promise.resolve(true);
+  if (!FB.p) {
+    if (performance.now() - FB.failT < 30000 && FB.failT) return Promise.resolve(false); // échec récent : on réessaie dans 30 s
+    FB.p = fbTimeout((async () => {
+      const [A, U, F] = await Promise.all(['app', 'auth', 'firestore'].map(n => import(FB_URL + 'firebase-' + n + '.js')));
+      const app = A.initializeApp(FB_CONFIG), auth = U.getAuth(app);
+      const user = await new Promise(res => { const off = U.onAuthStateChanged(auth, u => { off(); res(u); }); }); // joueur déjà connu sur cet appareil ?
+      FB.uid = (user || (await U.signInAnonymously(auth)).user).uid;
+      FB.db = F.getFirestore(app); FB.f = F;
+      return true;
+    })(), 12000).catch(e => { console.warn('Olin en ligne :', e && e.message); FB.failT = performance.now(); FB.p = null; return false; });
+  }
+  return FB.p;
+}
+const fbDoc = (...path) => FB.f.doc(FB.db, ...path);
+const guildId = name => name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'guilde';
+// envoie ce que le joueur a de nouveau : puissance, records contre les boss, sa ligne dans sa guilde
+function lbSync(force) {
+  if (!force && performance.now() - FB.syncT < 20000) return FB.syncP; // envoi récent (ou en cours) : on attend qu'il finisse
+  FB.syncT = performance.now();
+  return (FB.syncP = lbSyncNow());
+}
+async function lbSyncNow() {
+  if (!await fbOk()) { FB.syncT = 0; return; }
+  const F = FB.f, name = save.acct.name.slice(0, 16) || 'Pilote', power = Math.round(acctPower()), G = save.guild;
+  const jobs = [];
+  const me = JSON.stringify([name, power, G && G.id]);
+  if (FB.sent.me !== me) jobs.push(F.setDoc(fbDoc('players', FB.uid), { name, power, guild: G ? G.id : null, gname: G ? G.name : '', t: F.serverTimestamp() }).then(() => { FB.sent.me = me; }));
+  for (const k in save.brec) {
+    const r = save.brec[k], s = name + r.t;
+    if (FB.sent['b' + k] !== s) jobs.push(F.setDoc(fbDoc('bosses', k, 'runs', FB.uid), { name, robot: r.robot, t: Math.round(r.t * 10) / 10 }).then(() => { FB.sent['b' + k] = s; }));
+  }
+  if (G && FB.sent.g !== me) jobs.push(F.updateDoc(fbDoc('guilds', G.id), { ['members.' + FB.uid]: { name, power } }).then(() => { FB.sent.g = me; })
+    .catch(e => { if (e && e.code === 'not-found') { save.guild = null; persist(); } })); // guilde disparue
+  await Promise.allSettled(jobs);
+}
+const LB = {
+  get online() { return !!FB.uid; },
+  async players() {
+    if (!await fbOk()) return LB_LOCAL.players();
+    await lbSync();
+    const F = FB.f, s = await fbTimeout(F.getDocs(F.query(F.collection(FB.db, 'players'), F.orderBy('power', 'desc'), F.limit(100))), 10000);
+    return s.docs.map(d => { const v = d.data(); return { name: v.name, power: v.power || 0, guild: v.gname || '', me: d.id === FB.uid }; });
+  },
+  async bossTimes(key) {
+    if (!await fbOk()) return LB_LOCAL.bossTimes(key);
+    await lbSync();
+    const F = FB.f, s = await fbTimeout(F.getDocs(F.query(F.collection(FB.db, 'bosses', key, 'runs'), F.orderBy('t'), F.limit(50))), 10000);
+    return s.docs.map(d => { const v = d.data(); return { name: v.name, robot: v.robot, t: v.t, me: d.id === FB.uid }; });
+  },
+  async guilds() {
+    if (!await fbOk()) return LB_LOCAL.guilds();
+    await lbSync();
+    const F = FB.f, s = await fbTimeout(F.getDocs(F.query(F.collection(FB.db, 'guilds'), F.limit(300))), 10000);
+    return s.docs.map(d => {
+      const v = d.data(), m = Object.values(v.members || {});
+      return { id: d.id, name: v.name, c: v.c, power: m.reduce((a, x) => a + (x.power || 0), 0), members: m.length, mine: !!(save.guild && save.guild.id === d.id), chief: v.chief === FB.uid };
+    }).filter(g => g.members > 0);
+  },
+  async createGuild(name, c) {
+    if (!await fbOk()) throw new Error('hors ligne');
+    const F = FB.f, id = guildId(name), ref = fbDoc('guilds', id);
+    if ((await F.getDoc(ref)).exists()) throw new Error('pris');
+    await F.setDoc(ref, { name, c, chief: FB.uid, members: { [FB.uid]: { name: save.acct.name.slice(0, 16), power: Math.round(acctPower()) } }, created: F.serverTimestamp() });
+    save.guild = { id, name, c, chief: true, since: Date.now() }; persist(); FB.sent.g = null; lbSync(true);
+    return save.guild;
+  },
+  async joinGuild(G) {
+    if (!await fbOk()) throw new Error('hors ligne');
+    if (G.members >= GUILD_MAX) throw new Error('pleine');
+    await FB.f.updateDoc(fbDoc('guilds', G.id), { ['members.' + FB.uid]: { name: save.acct.name.slice(0, 16), power: Math.round(acctPower()) } });
+    save.guild = { id: G.id, name: G.name, c: G.c, chief: false, since: Date.now() }; persist(); FB.sent.g = null; lbSync(true);
+    return save.guild;
+  },
+  async leaveGuild() {
+    const G = save.guild;
+    if (G && await fbOk()) {
+      const F = FB.f, ref = fbDoc('guilds', G.id), snap = await F.getDoc(ref);
+      if (snap.exists()) {
+        const others = Object.keys(snap.data().members || {}).filter(u => u !== FB.uid);
+        if (others.length) await F.updateDoc(ref, { ['members.' + FB.uid]: F.deleteField() }); else await F.deleteDoc(ref); // dernier membre : la guilde disparaît
+      }
+    }
+    save.guild = null; persist(); FB.sent.me = null; lbSync(true);
+  },
+};
+const GUILD_MAX = 30;
+const LB_SOON = 'Pas de connexion : tu ne vois que tes propres scores pour l\'instant.';
 // les boss du mode histoire, dans l'ordre des chapitres (sans doublon)
 function rankBosses() {
   const out = [], seen = {};
@@ -8606,24 +8715,30 @@ function rankRow(pos, main, sub, val, me, col) {
 }
 
 // ---------- Écran Classement : Puissance, Record, Guilde ----------
-var rankTab = 'power', rankOpen = null, rankTapT = 0;
+var rankTab = 'power', rankOpen = null, rankTapT = 0, rankSeq = 0;
 function showRank() {
   toMenu(); hideScreens(); $('title').classList.add('off'); $('rank').classList.remove('off');
   menuBgOn(true); fillPx($('rank')); renderRank();
 }
+// attend une réponse de la base ; en cas d'échec : la version sur l'appareil, et un petit message
+async function lbGet(fn, local) {
+  try { return { list: await fn(), err: false }; } catch (e) { console.warn('Olin en ligne :', e && (e.code || e.message)); return { list: await local(), err: true }; }
+}
+const lbWait = box => { const w = el('div', 'rksoon', 'Chargement…'); box.appendChild(w); return w; };
 async function renderRank() {
   const tabs = $('rankTabs'); tabs.innerHTML = '';
   for (const [k, n] of [['power', 'Puissance'], ['record', 'Record'], ['guild', 'Guilde']]) {
     const b = el('button', k === rankTab ? 'on' : '', n); b.type = 'button';
     onTap(b, () => { if (rankTab !== k) { rankTab = k; sfx('auto'); renderRank(); } }); tabs.appendChild(b);
   }
-  const L = $('rankList'); L.innerHTML = ''; L.scrollTop = 0;
-  const tab = rankTab;
+  const L = $('rankList'), y0 = L.scrollTop; L.innerHTML = '';
+  const tab = rankTab, my = ++rankSeq; // un affichage plus récent a commencé : celui-ci s'arrête
+  let err = false;
   if (tab === 'power') {
-    const list = (await LB.players()).sort((a, b) => b.power - a.power);
-    if (rankTab !== tab) return;
     L.appendChild(el('div', 'rkhead', 'Puissance totale des pilotes (tous leurs robots)'));
-    list.forEach((p, i) => L.appendChild(rankRow(i + 1, p.name + (p.me ? ' (toi)' : ''), p.guild ? 'Guilde ' + p.guild : '', '⚡ ' + fmtNum(p.power), p.me)));
+    const w = lbWait(L), r = await lbGet(() => LB.players(), () => LB_LOCAL.players());
+    if (my !== rankSeq) return; w.remove(); err = r.err;
+    r.list.sort((a, b) => b.power - a.power).forEach((p, i) => L.appendChild(rankRow(i + 1, p.name + (p.me ? ' (toi)' : ''), p.guild ? 'Guilde ' + p.guild : '', '⚡ ' + fmtNum(p.power), p.me)));
   } else if (tab === 'record') {
     L.appendChild(el('div', 'rkhead', 'Meilleurs temps pour vaincre chaque boss : touche un boss pour voir son classement'));
     for (const { B, ch } of rankBosses()) {
@@ -8634,33 +8749,44 @@ async function renderRank() {
       hd.append(el('b', '', B.name), el('small', '', `Chapitre ${ch.n} · ${ch.name}`), ty, el('span', 'rkme', mine ? 'Ton record ' + fmtTime(mine.t) : ''), el('i', 'rkchev', '›'));
       // la liste est redessinée tout de suite : on ignore le 2e « clic » du même toucher, qui la refermerait
       onTap(hd, () => { const now = performance.now(); if (now - rankTapT < 450) return; rankTapT = now; rankOpen = rankOpen === B.key ? null : B.key; sfx('auto'); renderRank(); });
-      box.appendChild(hd);
+      box.appendChild(hd); L.appendChild(box);
       if (rankOpen === B.key) {
-        const dd = el('div', 'rkdrop');
-        const list = (await LB.bossTimes(B.key)).sort((a, b) => a.t - b.t);
-        if (rankTab !== tab) return;
-        if (!list.length) dd.appendChild(el('div', 'rkempty', 'Aucun record pour l\'instant : bats ce boss pour inscrire ton temps.'));
-        list.forEach((p, i) => { const R = ROBOTS[p.robot]; dd.appendChild(rankRow(i + 1, p.name + (p.me ? ' (toi)' : ''), R ? R.name : '', fmtTime(p.t), p.me, null)); });
-        box.appendChild(dd);
+        const dd = el('div', 'rkdrop'); box.appendChild(dd);
+        const w = lbWait(dd); L.scrollTop = y0;
+        const r = await lbGet(() => LB.bossTimes(B.key), () => LB_LOCAL.bossTimes(B.key));
+        if (my !== rankSeq) return; w.remove(); err = r.err;
+        if (!r.list.length) dd.appendChild(el('div', 'rkempty', 'Aucun record pour l\'instant : bats ce boss pour inscrire ton temps.'));
+        r.list.sort((a, b) => a.t - b.t).forEach((p, i) => { const R = ROBOTS[p.robot]; dd.appendChild(rankRow(i + 1, p.name + (p.me ? ' (toi)' : ''), R ? R.name : '', fmtTime(p.t), p.me, null)); });
       }
-      L.appendChild(box);
     }
+    L.scrollTop = y0;
   } else {
-    const list = (await LB.guilds()).sort((a, b) => b.power - a.power);
-    if (rankTab !== tab) return;
     L.appendChild(el('div', 'rkhead', 'Puissance totale des guildes (tous leurs membres)'));
-    if (!list.length) L.appendChild(el('div', 'rkempty', 'Aucune guilde pour l\'instant. Crée la tienne au poste GUILDE du vaisseau.'));
-    list.forEach((G, i) => L.appendChild(rankRow(i + 1, G.name, `${G.members} membre${G.members > 1 ? 's' : ''}`, '⚡ ' + fmtNum(G.power), G.mine, G.c)));
+    const w = lbWait(L), r = await lbGet(() => LB.guilds(), () => LB_LOCAL.guilds());
+    if (my !== rankSeq) return; w.remove(); err = r.err;
+    if (!r.list.length) L.appendChild(el('div', 'rkempty', 'Aucune guilde pour l\'instant. Crée la tienne au poste GUILDE du vaisseau.'));
+    r.list.sort((a, b) => b.power - a.power).forEach((G, i) => L.appendChild(rankRow(i + 1, G.name, `${G.members} membre${G.members > 1 ? 's' : ''}`, '⚡ ' + fmtNum(G.power), G.mine, G.c)));
   }
-  if (!LB.online) L.appendChild(el('div', 'rksoon', LB_SOON));
+  if (err || !LB.online) L.appendChild(el('div', 'rksoon', LB_SOON));
 }
 onTap($('rankBack'), showTitle);
 
 // ---------- Écran Guilde : Créer, Rejoindre ----------
-var guildTab = 'create', guildColor = GUILD_COLORS[0];
+var guildTab = 'create', guildColor = GUILD_COLORS[0], guildSeq = 0, guildBusy = false;
 function showGuild() {
   toMenu(); hideScreens(); $('title').classList.add('off'); $('guild').classList.remove('off');
   menuBgOn(true); fillPx($('guild')); renderGuild();
+}
+// une action en ligne (créer, rejoindre, quitter) : un seul à la fois, et un message clair si ça échoue
+async function guildDo(btn, fn) {
+  if (guildBusy) return; guildBusy = true; btn.classList.add('busy'); const txt = btn.textContent; btn.textContent = '…';
+  try { await fn(); }
+  catch (e) {
+    const m = e && e.message;
+    sfx('deny'); toast(m === 'pris' ? 'Ce nom de guilde est déjà pris' : m === 'pleine' ? `Cette guilde est pleine (${GUILD_MAX} membres)` : m === 'hors ligne' ? 'Pas de connexion : réessaie dans un moment' : 'Impossible pour l\'instant, réessaie', 2600);
+    btn.textContent = txt;
+  }
+  finally { guildBusy = false; btn.classList.remove('busy'); }
 }
 async function renderGuild() {
   const tabs = $('guildTabs'); tabs.innerHTML = '';
@@ -8669,17 +8795,23 @@ async function renderGuild() {
     onTap(b, () => { if (guildTab !== k) { guildTab = k; sfx('auto'); renderGuild(); } }); tabs.appendChild(b);
   }
   const B = $('guildBody'); B.innerHTML = '';
-  const G = save.guild;
+  const G = save.guild, my = ++guildSeq;
   if (G) { // déjà dans une guilde : sa carte, et le bouton pour la quitter
     const card = el('div', 'gdcard'); card.style.setProperty('--kc', G.c);
-    card.append(el('small', '', 'Ta guilde'), el('b', '', G.name), el('span', '', `${G.chief ? 'Chef' : 'Membre'} · 1 membre · ⚡ ${fmtNum(acctPower())}`));
+    const info = el('span', '', `${G.chief ? 'Chef' : 'Membre'} · ⚡ ${fmtNum(acctPower())}`);
+    card.append(el('small', '', 'Ta guilde'), el('b', '', G.name), info);
     const q = el('button', 'pxb vi', 'Quitter la guilde'); q.type = 'button';
-    onTap(q, async () => {
+    onTap(q, () => {
       if (q.dataset.sure !== '1') { q.dataset.sure = '1'; q.textContent = 'Sûr ? Touche encore'; sfx('deny'); return; }
-      await LB.leaveGuild(); sfx('auto'); toast(`Tu as quitté ${G.name}`); renderGuild();
+      guildDo(q, async () => { await LB.leaveGuild(); sfx('auto'); toast(`Tu as quitté ${G.name}`); renderGuild(); });
     });
     card.appendChild(q); B.appendChild(card);
     B.appendChild(el('div', 'gdnote', guildTab === 'create' ? 'Pour créer une autre guilde, quitte d\'abord la tienne.' : 'Pour rejoindre une autre guilde, quitte d\'abord la tienne.'));
+    // les vrais chiffres de la guilde (tous ses membres)
+    const r = await lbGet(() => LB.guilds(), () => LB_LOCAL.guilds());
+    if (my !== guildSeq) return;
+    const g = r.list.find(x => x.id === G.id);
+    if (g) info.textContent = `${G.chief ? 'Chef' : 'Membre'} · ${g.members} membre${g.members > 1 ? 's' : ''} · ⚡ ${fmtNum(g.power)}`;
     return;
   }
   if (guildTab === 'create') {
@@ -8696,22 +8828,25 @@ async function renderGuild() {
     }
     f.appendChild(sw);
     const ok = el('button', 'pxb gr', 'Créer la guilde'); ok.type = 'button';
-    onTap(ok, async () => {
-      const v = inp.value.replace(/\s+/g, ' ').trim();
+    onTap(ok, () => {
+      const v = inp.value.replace(/\s+/g, ' ').trim().slice(0, 16);
       if (v.length < 3) { sfx('deny'); toast('Le nom doit faire au moins 3 caractères'); return; }
-      inp.blur(); await LB.createGuild(v.slice(0, 16), guildColor); sfx('win'); toast(`Guilde ${v} créée !`); renderGuild();
+      inp.blur();
+      guildDo(ok, async () => { await LB.createGuild(v, guildColor); sfx('win'); toast(`Guilde ${v} créée !`); renderGuild(); });
     });
     f.appendChild(ok);
     B.appendChild(f);
   } else {
-    const list = (await LB.guilds()).filter(g => !g.mine);
-    if (guildTab !== 'join' || save.guild) return;
-    if (!list.length) B.appendChild(el('div', 'rkempty', 'Aucune guilde à rejoindre pour l\'instant. Les guildes des autres joueurs apparaîtront ici quand le jeu sera en ligne.'));
+    const w = lbWait(B), r = await lbGet(() => LB.guilds(), () => LB_LOCAL.guilds());
+    if (my !== guildSeq) return; w.remove();
+    const list = r.list.filter(g => !g.mine).sort((a, b) => b.power - a.power);
+    if (!list.length) B.appendChild(el('div', 'rkempty', r.err || !LB.online ? 'Pas de connexion : les guildes des autres joueurs ne peuvent pas s\'afficher pour l\'instant.' : 'Aucune guilde à rejoindre pour l\'instant. Crée la première dans l\'onglet Créer !'));
     for (const g of list) {
-      const r = rankRow(0, g.name, `${g.members} membre${g.members > 1 ? 's' : ''} · ⚡ ${fmtNum(g.power)}`, '', false, g.c);
-      const j = el('button', 'pxb gr', 'Rejoindre'); j.type = 'button';
-      onTap(j, async () => { await LB.joinGuild(g); sfx('win'); toast(`Bienvenue dans ${g.name} !`); renderGuild(); });
-      r.querySelector('.rkval').replaceWith(j); r.querySelector('.rkpos').remove(); B.appendChild(r);
+      const full = g.members >= GUILD_MAX;
+      const row = rankRow(0, g.name, `${g.members} / ${GUILD_MAX} membres · ⚡ ${fmtNum(g.power)}`, '', false, g.c);
+      const j = el('button', 'pxb ' + (full ? 'gy' : 'gr'), full ? 'Pleine' : 'Rejoindre'); j.type = 'button';
+      onTap(j, () => { if (full) { sfx('deny'); return; } guildDo(j, async () => { await LB.joinGuild(g); sfx('win'); toast(`Bienvenue dans ${g.name} !`); renderGuild(); }); });
+      row.querySelector('.rkval').replaceWith(j); row.querySelector('.rkpos').remove(); B.appendChild(row);
     }
   }
 }
