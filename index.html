@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="3202977002">
+<meta name="olin-build" content="323946948">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -190,7 +190,7 @@ body{font:600 15px/1.3 system-ui,-apple-system,sans-serif;color:#e9f1ff}
 }
 canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 /* fond animé (ville pixel) derrière l'accueil et la liste des actes */
-#menuBg{position:fixed;inset:0;width:100%;height:100%;z-index:3;image-rendering:pixelated;display:none;pointer-events:none}
+#menuBg{position:fixed;inset:0;width:100%;height:100%;z-index:3;display:none;pointer-events:none}
 #menuBg.on{display:block}
 #title,#actList{background:transparent!important;z-index:4}
 #title::after,#actList::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 3px)}
@@ -463,7 +463,7 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 .planet{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:0;color:#fff;cursor:pointer;min-width:0}
 .pl-wrap{position:relative;display:flex;justify-content:center}
 .pl-q{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;filter:drop-shadow(0 0 6px #9b5cff)}
-.planet canvas.pl-cv{display:block;image-rendering:pixelated;transition:transform .15s}
+.planet canvas.pl-cv{display:block;transition:transform .15s}
 .planet:hover canvas.pl-cv{transform:scale(1.04)}
 .planet:active canvas.pl-cv{transform:scale(.97)}
 .pl-flag{position:absolute;top:2px;left:50%;transform:translateX(-50%);z-index:2;font:900 9.5px var(--mono);color:#16121e;background:var(--nye);padding:3px 7px;white-space:nowrap;letter-spacing:.05em;clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 50%,calc(100% - 4px) 100%,4px 100%,0 50%);animation:flagb 1.2s steps(2) infinite}
@@ -496,7 +496,7 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 #actMap::-webkit-scrollbar{display:none}
 #actMap.drag{cursor:grabbing}
 #mapIn{position:relative;height:100%}
-#islandPx{position:absolute;left:0;top:0;height:100%;image-rendering:pixelated}
+#islandPx{position:absolute;left:0;top:0;height:100%}
 #actNodes{position:absolute;inset:0}
 /* niveau (mission) : losange de couleur, numéro, étoiles */
 .mnode{position:absolute;transform:translate(-50%,-50%) scale(var(--s,1));display:flex;flex-direction:column;align-items:center;background:none;border:0;padding:0;color:#fff;cursor:pointer;filter:drop-shadow(0 0 5px rgba(41,231,255,.55))}
@@ -516,7 +516,7 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 /* boss : bouclier avec son portrait, posé sur un socle */
 .mn-shield{position:relative;width:58px;height:68px;clip-path:polygon(0 0,100% 0,100% 72%,50% 100%,0 72%);background:var(--c,#ff3b5c)}
 .mn-shield::before{content:'';position:absolute;inset:3px;clip-path:polygon(0 0,100% 0,100% 72%,50% 100%,0 72%);background:var(--bg,#1a0c20)}
-.mn-shield canvas{position:absolute;left:50%;top:5px;transform:translateX(-50%);width:52px;height:50px;image-rendering:pixelated}
+.mn-shield canvas{position:absolute;left:50%;top:5px;transform:translateX(-50%);width:52px;height:50px;}
 .mnode.boss{filter:drop-shadow(0 0 7px rgba(255,59,92,.75))}
 .mnode.boss .mn-st{margin-top:1px}
 .mn-tag{font:900 8.5px var(--mono);color:#fff;background:var(--nrd);padding:1px 5px;letter-spacing:.06em;white-space:nowrap;margin-top:2px}
@@ -551,7 +551,7 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 /* cartes des monstres */
 #lvFoes{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:5px}
 .foe{position:relative;display:flex;flex-direction:column;align-items:center;padding:4px 4px 5px;background:rgba(255,255,255,.04);clip-path:var(--ch);box-shadow:inset 0 -3px 0 var(--tc,#29e7ff)}
-.foe canvas{width:72px;height:72px;image-rendering:pixelated;display:block}
+.foe canvas{width:72px;height:72px;display:block}
 .foe .f-n{font:900 9px var(--mono);color:#fff;text-transform:uppercase;text-align:center;line-height:1.15}
 .foe .f-t{font:900 8px var(--mono);color:#08071a;background:var(--tc);padding:1px 5px;margin-top:2px;text-transform:uppercase}
 .foe .f-x{position:absolute;top:3px;right:5px;font:900 12px var(--mono);color:var(--nye);text-shadow:1px 1px 0 #05030a}
@@ -809,7 +809,7 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 <!-- Carte de l'acte : îles flottantes reliées par un chemin qui passe par tous les niveaux -->
 <div id="acts" class="scr off">
   <div class="stop"><button id="actsBack" class="pxb vi" type="button">‹ Galaxie</button><div class="stitle"><span id="actName"></span><small id="actSub"></small></div><div id="actStars" class="sright"></div><button id="chapGarage" class="pxb vi" type="button">Garage</button></div>
-  <div id="actMap"><div id="mapIn"><canvas id="islandPx" class="px"></canvas><div id="actNodes"></div></div></div>
+  <div id="actMap"><div id="mapIn"><canvas id="islandPx"></canvas><div id="actNodes"></div></div></div>
   <button id="mapPrev" class="mapArrow pxb vi" type="button" aria-label="Île précédente">‹</button><button id="mapNext" class="mapArrow pxb vi" type="button" aria-label="Île suivante">›</button>
   <div id="actGoals"></div>
   <!-- fenêtre d'un niveau : monstres présents, récompenses, étoiles, combattre -->
@@ -1831,8 +1831,8 @@ const keys = {};
 let hintShown = true;
 
 // ---------- Rendu pixel art ----------
-// Le combat est dessiné dans de petites images (1 pixel du jeu = PXS pixels de l'écran),
-// puis agrandi sans lissage : on obtient de vrais gros pixels nets.
+// Le combat est dessiné dans des images à la taille de l'écran (PXS = 1 / DPR),
+// puis assemblé : le sol, les robots et monstres avec leur contour, puis les sorts.
 const wcv = document.createElement('canvas'), wctx = wcv.getContext('2d');                         // monde
 const ecv = document.createElement('canvas'), ectx = ecv.getContext('2d', { willReadFrequently: true }); // robots, monstres, piliers
 const scv = document.createElement('canvas'), sctx = scv.getContext('2d');                         // silhouette (contour noir)
@@ -1841,7 +1841,7 @@ const bcv = document.createElement('canvas'), bctx = bcv.getContext('2d', { will
 const bscv = document.createElement('canvas'), bsctx = bscv.getContext('2d');                      // contour du boss
 let PXS = 3, BPX = 3;
 function pxResize() {
-  PXS = Math.max(2, Math.round(Math.min(W, H) / 190)); // 2 sur iPhone
+  PXS = 1 / DPR; // le monde est dessiné à la finesse de l'écran (plus de gros pixels)
   const w = Math.ceil(W / PXS), h = Math.ceil(H / PXS);
   for (const c of [wcv, fcv]) { c.width = w; c.height = h; }
   BPX = PXS + 1; // boss : pixels un peu plus gros, bien visibles
@@ -2232,7 +2232,7 @@ function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 10139
 // ---- Fond des menus : le pont du vaisseau ----
 const menuBg = document.getElementById('menuBg'), mbg = menuBg.getContext('2d');
 const BG_PX = 3; // 1 pixel du décor = 3 pixels écran
-let bgW = 0, bgH = 0;
+let bgW = 0, bgH = 0, BGQ = 1; // BGQ : finesse (pixels de l'écran par pixel du décor)
 // pont du vaisseau : mur à panneaux, plafond à chevrons lumineux, grande baie sur l'espace,
 // plateforme holographique au sol et console en arc au premier plan (les menus flottent devant, comme des hologrammes)
 let bgDeck = null, bgDust = [], bgLast = 0, bgGlitch = 0;
@@ -2244,9 +2244,11 @@ function menuAccent() {
 }
 function buildDeck() {
   bgW = Math.ceil(innerWidth / BG_PX); bgH = Math.ceil(innerHeight / BG_PX);
-  menuBg.width = bgW; menuBg.height = bgH;
-  const W = bgW, H = bgH, R = rng(11), c = document.createElement('canvas'); c.width = W; c.height = H;
+  BGQ = Math.min(4, Math.round(BG_PX * Math.min(devicePixelRatio || 1, 2) * 2) / 2);
+  menuBg.width = Math.ceil(bgW * BGQ); menuBg.height = Math.ceil(bgH * BGQ);
+  const W = bgW, H = bgH, R = rng(11), c = document.createElement('canvas'); c.width = menuBg.width; c.height = menuBg.height;
   const g = c.getContext('2d'), r = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
+  g.setTransform(BGQ, 0, 0, BGQ, 0, 0);
   const hz = Math.round(H * 0.64), cx = Math.round(W / 2);
   // mur du fond en bandes sombres
   const wall = ['#0a0818', '#0d0a1e', '#100c24', '#130e2a', '#16102e'];
@@ -2310,7 +2312,7 @@ function drawMenuBg(t) {
   const dt = Math.min(0.05, t - bgLast || 0); bgLast = t;
   const { c, hz, cx, bx, by, bw } = bgDeck, g = mbg, W = bgW, H = bgH, A = menuAccent();
   const r = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
-  g.drawImage(c, 0, 0);
+  g.setTransform(BGQ, 0, 0, BGQ, 0, 0); g.drawImage(c, 0, 0, W, H);
   // néons de la couleur du menu : liseré sous le plafond, colonnes de chaque côté de la baie
   const pulse = 0.55 + 0.45 * Math.sin(t * 2);
   g.globalAlpha = pulse; r(0, Math.round(hz * 0.12) + 2, W, 1, A); g.globalAlpha = 1;
@@ -2333,7 +2335,7 @@ function drawMenuBg(t) {
   if (bgGlitch < -4 - Math.random() * 5) bgGlitch = 0.1;
   if (bgGlitch > 0) {
     const y = Math.floor(Math.random() * H), h = 2 + Math.floor(Math.random() * 4);
-    g.drawImage(menuBg, 0, y, W, h, (Math.random() < 0.5 ? -2 : 2), y, W, h);
+    g.drawImage(menuBg, 0, y * BGQ, W * BGQ, h * BGQ, (Math.random() < 0.5 ? -2 : 2), y, W, h);
   }
 }
 let bgLoop = 0;
@@ -2406,7 +2408,7 @@ const ACT_PLANETS = [
   { soon: true, n: 'Acte 2', sub: 'Bientôt', types: ['vol', 'electrique', 'roche'], size: 0.84, seed: 4.1, ring: true },
   { soon: true, mystery: true, n: 'Acte 3', sub: '? ? ?', types: [], size: 0.7, seed: 7.7 },
 ];
-const STORY_PX = 3; // 1 pixel des dessins = 3 pixels écran
+const STORY_PX = 1.5; // 1 pixel des dessins = 1,5 pixel écran (dessins fins)
 const hexRgb = h => { const n = parseInt(h.slice(1), 16); return [n >> 16, (n >> 8) & 255, n & 255]; };
 const mixRgb = (a, b, k) => [0, 1, 2].map(i => Math.round(a[i] + (b[i] - a[i]) * k));
 const rgbCss = c => `rgb(${c[0]},${c[1]},${c[2]})`;
@@ -2499,6 +2501,7 @@ function drawSpace(g, W, H, seed, cols) {
 
 // ---- Portraits animés des monstres et des boss (mêmes dessins qu'en combat) ----
 const portraitCtx = document.createElement('canvas').getContext('2d'); // on dessine là, jamais sur l'arène
+portraitCtx.setTransform(2, 0, 0, 2, 0, 0); // les portraits sont dessinés en finesse
 function withPortrait(t, f) {
   const c0 = ctx, t0 = time, b0 = BOSS, n = fx.length;
   ctx = portraitCtx; time = t;
@@ -2507,12 +2510,14 @@ function withPortrait(t, f) {
 function monPortrait(cv, kind, elite, t) {
   withPortrait(t, () => drawMonster34({ kind, elite, angle: 0.25, state: 'walk', step: t * 7, x: kind.length * 37, y: 0, r: 20 }, false));
   const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height);
-  g.drawImage(mon34cv, 10, 6, 60, 60, 0, 0, cv.width, cv.height);
+  const q = mon34cv.width / 80; g.imageSmoothingEnabled = true;
+  g.drawImage(mon34cv, 10 * q, 6 * q, 60 * q, 60 * q, 0, 0, cv.width, cv.height);
 }
 function bossPortrait(cv, boss, t, typeIdx = 0) {
   withPortrait(t, () => { BOSS = boss; drawBoss34({ type: boss.types[typeIdx], angle: 0.25, state: 'idle', stage: 1, phase: 1, r: boss.r, x: 0, y: 0, t: 0, flash: 0, trans: 0 }); });
   const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height);
-  g.drawImage(boss34cv, 10, 4, 108, 118, 0, 0, cv.width, cv.height);
+  const q = boss34cv.width / 128; g.imageSmoothingEnabled = true;
+  g.drawImage(boss34cv, 10 * q, 4 * q, 108 * q, 118 * q, 0, 0, cv.width, cv.height);
 }
 
 // ---- Boucle d'animation des menus Histoire (planètes qui tournent, monstres de la fenêtre) ----
@@ -2784,7 +2789,7 @@ function renderActMap() {
       b.style.left = x + 'px'; b.style.top = (boss ? y - 22 * G.k : y) + 'px';
       if (boss) {
         const sh = mk('div', 'mn-shield'), pc2 = mk('canvas');
-        pc2.width = 54; pc2.height = 59; bossPortrait(pc2, A.boss, 0.4);
+        pc2.width = 162; pc2.height = 177; bossPortrait(pc2, A.boss, 0.4);
         sh.style.setProperty('--c', `linear-gradient(90deg, ${tc(A.boss.types[0]).c} 50%, ${tc(A.boss.types[1]).c} 50%)`);
         sh.style.setProperty('--bg', `linear-gradient(180deg, rgba(${tc(A.boss.types[0]).rgb},.35), #0a0614 70%)`);
         sh.append(pc2); b.append(sh, mk('span', 'mn-tag', lo ? 'Boss' : '🔒 Boss'));
@@ -2878,7 +2883,7 @@ function renderLevelWin() {
   // monstres présents : portraits animés
   const F = $('lvFoes'); F.innerHTML = ''; foeCvs = [];
   if (boss) {
-    const card = mk('div', 'foe boss'), cv = mk('canvas'); cv.width = 108; cv.height = 118;
+    const card = mk('div', 'foe boss'), cv = mk('canvas'); cv.width = 324; cv.height = 354;
     const info = mk('div', 'f-b'), ph = mk('div', 'f-ph');
     boss.types.forEach((t, i) => { const s = mk('span', 'f-t', typeName(t)); s.style.setProperty('--tc', tc(t).c); if (i) ph.append('›'); ph.append(s); });
     info.append(mk('div', 'f-n', boss.name), ph, mk('div', 'f-tip', 'Change de type en cours de combat'));
@@ -2889,7 +2894,7 @@ function renderLevelWin() {
     foeCvs.push({ cv, boss }); bossPortrait(cv, boss, 0);
   }
   for (const f of list) {
-    const M = MONSTERS[f.kind], card = mk('div', 'foe'), cv = mk('canvas'); cv.width = 60; cv.height = 60;
+    const M = MONSTERS[f.kind], card = mk('div', 'foe'), cv = mk('canvas'); cv.width = 180; cv.height = 180;
     card.style.setProperty('--tc', tc(M.type).c);
     const ty = mk('span', 'f-t', typeName(M.type)); ty.style.setProperty('--tc', tc(M.type).c);
     card.append(cv, mk('div', 'f-n', M.name), ty, mk('div', 'f-tip', MON_TIP[f.kind] || ''), mk('span', 'f-x', f.n === '∞' ? '∞' : '×' + f.n));
@@ -4301,58 +4306,76 @@ function update(dt) {
 
 // ---------- Dessin ----------
 // Sol de l'arène, dessiné une seule fois : dalles abîmées, fissures, brûlures, trous, gravats
+// ---------- Sprites fins : dessinés à la finesse de l'écran ----------
+// q = pixels de l'écran par pixel du dessin (selon le zoom actuel de ctx et la taille S du sprite)
+function hiQ(g, S) { const T = g.getTransform(); return Math.min(4, Math.max(1, Math.round(Math.hypot(T.a, T.b) * S * 2) / 2)); }
+// prépare la toile du sprite à cette finesse ; on y dessine ensuite avec les mêmes coordonnées qu'avant
+function hiCv(cv, w, h, q) {
+  const cw = Math.ceil(w * q), ch = Math.ceil(h * q);
+  if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+  const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cw, ch); g.setTransform(q, 0, 0, q, 0, 0);
+  return g;
+}
 const FLOOR_U = 4; // 1 pixel de l'image du sol = 4 unités de l'arène
 const floorCache = {};
 function floorImage() {
   const key = arenaIdx;
   if (floorCache[key]) return floorCache[key];
   const F = CUR.floor, Wd = Math.ceil(ARENA.w / FLOOR_U), Hd = Math.ceil(ARENA.h / FLOOR_U);
-  const c = document.createElement('canvas'); c.width = Wd; c.height = Hd;
+  // dessiné 3 fois plus fin que la grille du sol, pour des fissures et des brûlures douces
+  const FQ = 3, c = document.createElement('canvas'); c.width = Wd * FQ; c.height = Hd * FQ;
   const g = c.getContext('2d'), R = rng(77 + key * 13), T = 25; // dalle = 100 unités = 25 pixels
+  g.setTransform(FQ, 0, 0, FQ, 0, 0);
   g.fillStyle = '#05030a'; g.fillRect(0, 0, Wd, Hd);
   for (let x = 0; x < Wd; x += T) for (let y = 0; y < Hd; y += T) {
-    g.fillStyle = (((x + y) / T) & 1) ? F[1] : F[2];
-    g.fillRect(x + 1, y + 1, T - 1, T - 1);
-    g.fillStyle = 'rgba(255,255,255,.035)'; g.fillRect(x + 1, y + 1, T - 1, 1); // petit reflet en haut de la dalle
-    if (R() < 0.22) { g.fillStyle = 'rgba(0,0,0,.25)'; g.fillRect(x + 1 + Math.floor(R() * 12), y + 1 + Math.floor(R() * 12), 6 + Math.floor(R() * 8), 4 + Math.floor(R() * 6)); }
+    const base = (((x + y) / T) & 1) ? F[1] : F[2];
+    g.fillStyle = base; g.fillRect(x + 0.6, y + 0.6, T - 1.2, T - 1.2);
+    const gr = g.createLinearGradient(x, y, x + T, y + T); // léger volume sur chaque dalle
+    gr.addColorStop(0, 'rgba(255,255,255,.05)'); gr.addColorStop(0.5, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,0,.16)');
+    g.fillStyle = gr; g.fillRect(x + 0.6, y + 0.6, T - 1.2, T - 1.2);
+    g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(x + 0.6, y + 0.6, T - 1.2, 0.4); // reflet fin en haut de la dalle
+    if (R() < 0.22) { g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.roundRect(x + 1 + R() * 12, y + 1 + R() * 12, 6 + R() * 8, 4 + R() * 6, 1.5); g.fill(); }
   }
-  // traces de brûlure
+  // traces de brûlure : taches sombres aux bords doux
   for (let k = 0; k < 16; k++) {
     const cx = R() * Wd, cy = R() * Hd, r = 8 + R() * 20;
-    for (let y = -r; y < r; y++) for (let x = -r; x < r; x++) {
-      const d = Math.hypot(x, y * 1.3) / r + (R() - .5) * .35;
-      if (d < 1) { g.fillStyle = d < .45 ? 'rgba(0,0,0,.55)' : 'rgba(0,0,0,.28)'; g.fillRect(Math.round(cx + x), Math.round(cy + y), 1, 1); }
-    }
+    g.save(); g.translate(cx, cy); g.scale(1, 1 / 1.3);
+    const gr = g.createRadialGradient(0, 0, 0, 0, 0, r);
+    gr.addColorStop(0, 'rgba(0,0,0,.6)'); gr.addColorStop(0.45, 'rgba(0,0,0,.4)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill(); g.restore();
   }
-  // fissures
-  for (let k = 0; k < 34; k++) {
-    let x = R() * Wd, y = R() * Hd, a = R() * Math.PI * 2;
-    const len = 12 + R() * 50;
+  // fissures : traits fins qui serpentent, avec un petit reflet
+  g.lineCap = 'round'; g.lineJoin = 'round';
+  const crack = (x, y, a, len, w) => {
+    const pts = [[x, y]];
     for (let i = 0; i < len; i++) {
-      g.fillStyle = '#020105'; g.fillRect(Math.round(x), Math.round(y), 1, 1);
-      if (i % 9 === 4) { g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(Math.round(x) + 1, Math.round(y), 1, 1); }
-      a += (R() - .5) * 0.9; x += Math.cos(a); y += Math.sin(a);
-      if (R() < 0.04) { let bx = x, by = y, ba = a + (R() < .5 ? 1 : -1); for (let j = 0; j < 8; j++) { g.fillStyle = '#020105'; g.fillRect(Math.round(bx), Math.round(by), 1, 1); bx += Math.cos(ba); by += Math.sin(ba); } }
+      a += (R() - .5) * 0.9; x += Math.cos(a); y += Math.sin(a); pts.push([x, y]);
+      if (R() < 0.04 && w > 0.5) crack(x, y, a + (R() < .5 ? 1 : -1), 8, w * 0.6);
     }
-  }
+    g.strokeStyle = '#020105'; g.lineWidth = w; g.beginPath(); pts.forEach(([X, Y], i) => i ? g.lineTo(X, Y) : g.moveTo(X, Y)); g.stroke();
+    g.strokeStyle = 'rgba(255,255,255,.05)'; g.lineWidth = w * 0.5; g.beginPath(); pts.forEach(([X, Y], i) => i ? g.lineTo(X + 0.7, Y + 0.5) : g.moveTo(X + 0.7, Y + 0.5)); g.stroke();
+  };
+  for (let k = 0; k < 34; k++) crack(R() * Wd, R() * Hd, R() * Math.PI * 2, 12 + R() * 50, 0.7 + R() * 0.5);
   // trous dans le sol avec une lueur rouge au fond
   for (let k = 0; k < 7; k++) {
-    const cx = Math.round(R() * Wd), cy = Math.round(R() * Hd), r = 4 + Math.floor(R() * 5);
+    const cx = R() * Wd, cy = R() * Hd, r = 4 + R() * 5;
     if (Math.hypot(cx - Wd / 2, cy - Hd / 2) < 70) continue; // le centre reste propre pour le boss
-    for (let y = -r; y <= r; y++) for (let x = -r - 2; x <= r + 2; x++) {
-      const d = Math.hypot(x / 1.3, y) / r + (R() - .5) * .3;
-      if (d < 1) { g.fillStyle = d < .4 ? '#3a0a10' : d < .7 ? '#12040a' : '#030106'; g.fillRect(cx + x, cy + y, 1, 1); }
-    }
-    g.fillStyle = '#ff3b1d'; g.fillRect(cx, cy, 1, 1);
+    g.save(); g.translate(cx, cy); g.scale(1.3, 1);
+    const gr = g.createRadialGradient(0, 0, 0, 0, 0, r);
+    gr.addColorStop(0, '#ff3b1d'); gr.addColorStop(0.15, '#3a0a10'); gr.addColorStop(0.55, '#12040a'); gr.addColorStop(0.85, '#030106'); gr.addColorStop(1, 'rgba(3,1,6,0)');
+    g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill(); g.restore();
   }
-  // gravats le long des murs et en petits tas
-  const rubble = (x, y, n) => { for (let i = 0; i < n; i++) { const s = 1 + Math.floor(R() * 3); g.fillStyle = ['#2a2238', '#3a3048', '#1a1426', '#4a3e58'][Math.floor(R() * 4)]; g.fillRect(Math.round(x + (R() - .5) * 14), Math.round(y + (R() - .5) * 8), s, s); } };
+  // gravats le long des murs et en petits tas : petits cailloux arrondis
+  const rubble = (x, y, n) => { for (let i = 0; i < n; i++) { const s = 0.8 + R() * 2.2; g.fillStyle = ['#2a2238', '#3a3048', '#1a1426', '#4a3e58'][Math.floor(R() * 4)]; g.beginPath(); g.ellipse(x + (R() - .5) * 8, y + (R() - .5) * 6, s, s * 0.75, R() * 3, 0, Math.PI * 2); g.fill(); } };
   for (let x = 4; x < Wd; x += 6 + R() * 10) { if (R() < .6) rubble(x, 4 + R() * 4, 5); if (R() < .6) rubble(x, Hd - 5 - R() * 4, 5); }
   for (let y = 4; y < Hd; y += 6 + R() * 10) { if (R() < .6) rubble(4 + R() * 4, y, 5); if (R() < .6) rubble(Wd - 5 - R() * 4, y, 5); }
   for (let k = 0; k < 14; k++) rubble(R() * Wd, R() * Hd, 10 + R() * 10);
-  // bande de danger jaune et noire le long du bord
-  for (let x = 0; x < Wd; x++) for (const y of [1, 2, Hd - 3, Hd - 2]) if (((x + y) >> 2) % 2 && R() > 0.12) { g.fillStyle = 'rgba(255,225,74,.35)'; g.fillRect(x, y, 1, 1); }
-  for (let y = 0; y < Hd; y++) for (const x of [1, 2, Wd - 3, Wd - 2]) if (((x + y) >> 2) % 2 && R() > 0.12) { g.fillStyle = 'rgba(255,225,74,.35)'; g.fillRect(x, y, 1, 1); }
+  // bande de danger jaune et noire le long du bord : rayures en biais
+  g.save(); g.beginPath(); g.rect(0.5, 0.5, Wd - 1, Hd - 1); g.rect(3, 3, Wd - 6, Hd - 6); g.clip('evenodd');
+  g.fillStyle = 'rgba(255,225,74,.32)';
+  for (let s = -Hd; s < Wd + Hd; s += 8) { g.beginPath(); g.moveTo(s, 0); g.lineTo(s + 4, 0); g.lineTo(s + 4 - Hd, Hd); g.lineTo(s - Hd, Hd); g.fill(); }
+  g.restore();
+  g.setTransform(1, 0, 0, 1, 0, 0);
   // foyers d'incendie (animés pendant le combat)
   const fires = [];
   for (let k = 0; k < 16; k++) { const fx = (R() - .5) * ARENA.w * 0.9, fy = (R() - .5) * ARENA.h * 0.9; if (Math.hypot(fx, fy) > 340 && !CUR.pillars.some(p => Math.hypot(p.x - fx, p.y - fy) < p.r + 60)) fires.push({ x: fx, y: fy }); }
@@ -4383,8 +4406,8 @@ function drawArenaSmoke(t) {
 function drawArena(t) {
   const hw = ARENA.w / 2, hh = ARENA.h / 2;
   const FI = floorImage();
-  const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(FI.c, -hw, -hh, FI.c.width * FLOOR_U, FI.c.height * FLOOR_U);
+  const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = true;
+  ctx.drawImage(FI.c, -hw, -hh, Math.ceil(ARENA.w / FLOOR_U) * FLOOR_U, Math.ceil(ARENA.h / FLOOR_U) * FLOOR_U);
   ctx.imageSmoothingEnabled = sm;
   if (CUR.pillarStyle === 'rock') {
     // flaques d'eau qui scintillent
@@ -4810,7 +4833,7 @@ function drawBrasier(e) {
 const boss34cv = document.createElement('canvas'); boss34cv.width = 128; boss34cv.height = 124;
 const BOSS34_TOP = { titan: 92, hydre: 84, colosse: 100, leviathan: 104, spore: 92, brasier: 112 }; // hauteur en pixels
 function drawBoss34(e) {
-  const g = boss34cv.getContext('2d'); g.clearRect(0, 0, 128, 124);
+  const g = hiCv(boss34cv, 128, 124, hiQ(ctx, e.r / 38));
   const X = 64, Y = 118, t = time, key = BOSS.key;
   const col = tc(e.type).c, col2 = tc(e.type).c2, fade = bossFade(e), white = bossWhite(e), casting = e.state === 'cast';
   const C = c => white ? '#ffffff' : c, d = Math.cos(e.angle) < 0 ? -1 : 1;
@@ -4922,7 +4945,7 @@ function drawBoss34(e) {
   ctx.globalAlpha = 0.5 * fade; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(e.x, fy, e.r * 1.25, e.r * 0.45, 0, 0, Math.PI * 2); ctx.fill();
   drawRoots(e);
   ctx.globalAlpha = fade;
-  const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
+  const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = true;
   ctx.drawImage(boss34cv, e.x - X * S, fy - Y * S, 128 * S, 124 * S);
   ctx.imageSmoothingEnabled = sm; ctx.globalAlpha = 1;
   typeBadge(e.type, e.x, fy - (BOSS34_TOP[key] || 92) * S - 16, 11);
@@ -5002,7 +5025,7 @@ const MON34 = { S: 2, drone: { h: 38 }, liane: { h: 42 }, blinde: { h: 46 } };
 const mon34cv = document.createElement('canvas'); mon34cv.width = 80; mon34cv.height = 68;
 // Dessinés tournés vers la droite, puis retournés s'ils regardent à gauche
 function drawMonster34(e, white) {
-  const g = mon34cv.getContext('2d'); g.clearRect(0, 0, 80, 68);
+  const g = hiCv(mon34cv, 80, 68, hiQ(ctx, MON34.S));
   const C = c => white ? '#ffffff' : c, X = 40, Y = 62; // pieds en (40, 62)
   const r = (x, y, w, h, c) => { g.fillStyle = C(c); g.fillRect(X + x, Y + y, w, h); };
   const wind = e.state === 'wind', d = Math.cos(e.angle) < 0 ? -1 : 1, back = Math.sin(e.angle) < -0.5, el = !!e.elite;
@@ -5079,7 +5102,7 @@ function drawMonster34(e, white) {
     r(17, -34 + up, 7, 10, F); r(16, -25 + up, 10, 9, AD); r(16, -25 + up, 10, 2, A); r(26, -23 + up, 4, 5, K); r(27, -22 + up, 2, 3, wind ? '#ffffff' : '#8fd0ff'); // canon à eau
     r(9, -46, 1, 6, '#8fd0ff'); r(8, -47, 3, 1, blink ? '#ffffff' : '#2f6fd0');                // antenne
   }
-  const S = MON34.S, sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
+  const S = MON34.S, sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = true;
   ctx.save(); ctx.translate(e.x, e.y + e.r * 0.4); ctx.scale(d, 1);
   ctx.drawImage(mon34cv, -X * S, -Y * S, 80 * S, 68 * S);
   ctx.restore(); ctx.imageSmoothingEnabled = sm;
@@ -6602,6 +6625,7 @@ function drawRobotBody(g, R, x, y, o = {}) {
 const hubCv = $('hub'), hubG = hubCv.getContext('2d');
 const hbuf = document.createElement('canvas'), hb = hbuf.getContext('2d');
 const HUB = { w: 560, d: 200, wall: 80, K: 0.58, OY: 92 }; // largeur, profondeur, hauteur du mur, écrasement du sol
+let HBW = 0, HBH = 0, HQ = 1; // taille du vaisseau en « pixels du décor », et finesse (pixels de l'écran par pixel du décor)
 let HPX = 2, hubLoopId = 0, hubLast = 0, hubT = 0, hubCamX = 0, hubCamY = 0, hubNear = null;
 const hubP = { x: 196, y: 170, back: false, lean: 0, step: 0, moving: false, target: null };
 const hubPtr = { id: null, sx: 0, sy: 0, x: 0, y: 0, drag: false, dx: 0, dy: 0 };
@@ -6655,7 +6679,7 @@ const HUB_PLANETS = [ // position en part de l'écran (fx, fy) pour rester dans 
 ];
 const hubFx = { shoot: [], ships: [], last: 0, nShoot: 1, nShip: 0.5 };
 function hubSpace(t) {
-  const g = hb, vw = hbuf.width, vh = hbuf.height;
+  const g = hb, vw = HBW, vh = HBH;
   const dt = Math.min(0.1, Math.max(0, t - (hubFx.last || t))); hubFx.last = t;
   const par = z => [-hubCamX * (0.15 + z * 0.5), -hubCamY * (0.15 + z * 0.5)];
   g.fillStyle = '#04020a'; g.fillRect(0, 0, vw, vh);
@@ -6719,7 +6743,7 @@ function hubSpace(t) {
   }
   hubFx.ships = hubFx.ships.filter(S => S.x > -100 && S.x < vw + 100);
   // copie de l'espace, pour la vue à travers la fenêtre
-  if (hubSpaceCv.width !== vw || hubSpaceCv.height !== vh) { hubSpaceCv.width = vw; hubSpaceCv.height = vh; }
+  if (hubSpaceCv.width !== hbuf.width || hubSpaceCv.height !== hbuf.height) { hubSpaceCv.width = hbuf.width; hubSpaceCv.height = hbuf.height; }
   hubSpaceCv.getContext('2d').drawImage(hbuf, 0, 0);
 }
 const hubSpaceCv = document.createElement('canvas');
@@ -6778,7 +6802,7 @@ function hubHull(t) {
   hubRect(ax, ay - 16, 1, 16, '#3a3058'); hubRect(ax - 1, ay - 18, 3, 2, Math.sin(t * 4) > 0 ? '#ff3b5c' : '#3a1a2a');
 }
 function hubRoom(t) {
-  const g = hb, vw = hbuf.width, vh = hbuf.height;
+  const g = hb, vw = HBW, vh = HBH;
   hubSpace(t);
   hubHull(t);
   const [lx, ty] = hp(0, 0, HUB.wall), [rx] = hp(HUB.w, 0, HUB.wall);
@@ -6793,7 +6817,7 @@ function hubRoom(t) {
   const [wx0, wy0] = hp(206, 0, 72), [wx1, wy1] = hp(354, 0, 30);
   hubRect(wx0 - 3, wy0 - 3, wx1 - wx0 + 6, wy1 - wy0 + 6, '#2a2240');
   // à travers la vitre : le même espace que tout autour (copie de ce qui est derrière le vaisseau)
-  g.drawImage(hubSpaceCv, wx0, wy0, wx1 - wx0, wy1 - wy0, wx0, wy0, wx1 - wx0, wy1 - wy0);
+  g.drawImage(hubSpaceCv, wx0 * HQ, wy0 * HQ, (wx1 - wx0) * HQ, (wy1 - wy0) * HQ, wx0, wy0, wx1 - wx0, wy1 - wy0);
   g.fillStyle = 'rgba(41,231,255,.07)'; g.fillRect(wx0, wy0, wx1 - wx0, wy1 - wy0); // teinte de la vitre
   for (let k = 0; k < 3; k++) for (let i = 0; i < 14; i++) hubRect(wx0 + 12 + k * 46 + i, wy0 + 2 + i, 1, 1, 'rgba(255,255,255,.10)'); // reflets
   for (let x = wx0 + 37; x < wx1; x += 37) hubRect(x, wy0, 2, wy1 - wy0, '#2a2240'); // montants de la baie
@@ -7094,7 +7118,9 @@ function hubResize() {
   // environ 320 lignes visibles (entre le zoom serré et la vue large) ; sur iPhone les pixels restent nets à l'œil
   const dpr = Math.min(window.devicePixelRatio || 1, 3), dev = Math.max(1, innerHeight * dpr / 320);
   HPX = dev / dpr;
-  hbuf.width = Math.ceil(innerWidth / HPX); hbuf.height = Math.ceil(innerHeight / HPX);
+  HBW = Math.ceil(innerWidth / HPX); HBH = Math.ceil(innerHeight / HPX);
+  HQ = Math.min(4, Math.max(1, Math.round(HPX * dpr * 2) / 2)); // dessiné à la finesse de l'écran
+  hbuf.width = Math.ceil(HBW * HQ); hbuf.height = Math.ceil(HBH * HQ);
   hubCv.width = Math.round(innerWidth * dpr); hubCv.height = Math.round(innerHeight * dpr);
 }
 addEventListener('resize', () => { if (!$('title').classList.contains('off')) hubResize(); });
@@ -7179,19 +7205,20 @@ function hubOpen(S) {
 let hubHiG = null, hubHiW = 0, hubHiH = 0, hubHiK = 1;
 function hubFlush() {
   const g = hubHiG; if (!g) return;
-  g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.globalAlpha = 1;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = true; g.globalAlpha = 1;
   g.drawImage(hbuf, 0, 0, hubHiW, hubHiH);
   hb.save(); hb.setTransform(1, 0, 0, 1, 0, 0); hb.clearRect(0, 0, hbuf.width, hbuf.height); hb.restore();
 }
 function hubRobot(R, x, y, o, alpha = 1) {
   if (!hubHiG) { hb.globalAlpha = alpha; drawRobot34(hb, R, x, y, o); hb.globalAlpha = 1; return; }
   hubFlush();
-  const g = hubHiG; g.setTransform(hubHiW / hbuf.width, 0, 0, hubHiH / hbuf.height, 0, 0); g.globalAlpha = alpha;
+  const g = hubHiG; g.setTransform(hubHiW / HBW, 0, 0, hubHiH / HBH, 0, 0); g.globalAlpha = alpha;
   drawRobot34(g, R, x, y, o);
   g.globalAlpha = 1; g.setTransform(1, 0, 0, 1, 0, 0);
 }
 function hubRender(t) {
-  const vw = hbuf.width, vh = hbuf.height;
+  const vw = HBW, vh = HBH;
+  hb.setTransform(HQ, 0, 0, HQ, 0, 0); hb.imageSmoothingEnabled = false;
   // caméra : suit le robot, sans sortir de la salle
   const [px, py] = (() => { const s = hubS(hubP.y); return [HUB.w / 2 + (hubP.x - HUB.w / 2) * s, HUB.OY + hubP.y * HUB.K]; })();
   // la barre du haut cache le haut de l'écran : la scène commence juste en dessous
