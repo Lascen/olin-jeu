@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="70676784">
+<meta name="olin-build" content="3054616463">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -5115,13 +5115,13 @@ function drawEnemy(e) {
 }
 
 // le robot en 3/4 : dessiné en petits pixels sur une image à part, puis agrandi sans flou
-const spr34 = document.createElement('canvas'); spr34.width = 120; spr34.height = 100; // assez grand pour les armes
+const spr34 = document.createElement('canvas'); spr34.width = 180; spr34.height = 140; // assez grand pour les armes, les ailes et les pattes
 const SPR34 = 1.7; // taille d'un pixel du robot, en unités de l'arène
 function blitRobot34(x, y, R, o, alpha = 1, S = SPR34) {
-  const g = spr34.getContext('2d'); g.clearRect(0, 0, 120, 100);
-  drawRobot34(g, R, 60, 92, { ...o, noShadow: true });
+  const g = spr34.getContext('2d'); g.clearRect(0, 0, 180, 140);
+  drawRobot34(g, R, 90, 126, { ...o, noShadow: true });
   const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; ctx.globalAlpha = alpha;
-  ctx.drawImage(spr34, x - 60 * S, y - 92 * S, 120 * S, 100 * S);
+  ctx.drawImage(spr34, x - 90 * S, y - 126 * S, 180 * S, 140 * S);
   ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = sm;
 }
 // sens du regard : de dos quand il vise vers le fond, penché à gauche ou à droite
@@ -5964,7 +5964,7 @@ function drawRobotCard(c, key) {
   g.strokeStyle = `rgba(${T.rgb},.8)`; g.lineWidth = 3;
   g.beginPath(); g.ellipse(90, 122, 52, 15, 0, 0, Math.PI * 2); g.stroke();
   ctx = g; robot = ROBOTS[key];
-  try { blitRobot34(90, 128, robot, { t: time }, 1, 1.75); } // robot en 3/4, comme dans le jeu
+  try { blitRobot34(90, 130, robot, { t: time }, 1, 1.5); } // robot en 3/4, comme dans le jeu
   finally { ctx = old; robot = oldR; }
 }
 function showRoster() {
@@ -6147,7 +6147,76 @@ const LOOK = {
 };
 for (const k in LOOK) if (ROBOTS[k]) Object.assign(ROBOTS[k], LOOK[k]);
 
+// ---------- Châssis : chaque robot a sa propre silhouette ----------
+// legs : biped (jambes), heavy (massives), digi (pattes d'oiseau), spider (4 pattes d'araignée), quad (centaure),
+//        tread (chenilles), hover (flotte sur un réacteur), wheel (roue)
+// torso : slim, block (carré), barrel (tonneau), hunch (voûté), core (cœur lumineux)
+// head : visor, mono (cyclope), crest (crête), dome (bulle de verre), knight (heaume), beak (bec), skull (crâne), antenna, sensor (pas de tête)
+// back : wings, cape, tanks (réservoirs), fins (ailerons), halo, ring (anneau), exhaust (pots d'échappement), tail (queue), none
+// sh (épaules) : std, big (énormes), spikes (pointes), cannon (canon d'épaule), vents (tuyaux), none
+// paint = 2e couleur du robot, metal = couleur des articulations
+const METAL = { steel: ['#2a2f3d', '#161922', '#46506a'], white: ['#b8bccb', '#6a6f88', '#e8ebf4'], gold: ['#8a6a2a', '#4a3410', '#d8b060'],
+  black: ['#1c1824', '#0a080e', '#3a3248'], bronze: ['#6a4a2e', '#3a2414', '#9a7048'], blue: ['#22324e', '#101828', '#3a5478'] };
+const CH = {
+  feu:       { legs: 'biped',  torso: 'slim',   head: 'visor',   back: 'exhaust', sh: 'std',    paint: '#ffd34d', metal: 'steel' },
+  plante:    { legs: 'digi',   torso: 'slim',   head: 'crest',   back: 'fins',    sh: 'none',   paint: '#8a5a2a', metal: 'bronze' },
+  eau:       { legs: 'hover',  torso: 'core',   head: 'dome',    back: 'none',    sh: 'std',    paint: '#e6f4ff', metal: 'white' },
+  brutus:    { legs: 'heavy',  torso: 'barrel', head: 'mono',    back: 'tanks',   sh: 'big',    paint: '#3a3a48', metal: 'black' },
+  kata:      { legs: 'digi',   torso: 'slim',   head: 'visor',   back: 'cape',    sh: 'none',   paint: '#2a2436', metal: 'black' },
+  bastion:   { legs: 'tread',  torso: 'block',  head: 'sensor',  back: 'none',    sh: 'cannon', paint: '#5a4a30', metal: 'bronze' },
+  rafale:    { legs: 'hover',  torso: 'slim',   head: 'beak',    back: 'wings',   sh: 'none',   paint: '#ffffff', metal: 'white' },
+  mira:      { legs: 'spider', torso: 'core',   head: 'dome',    back: 'halo',    sh: 'none',   paint: '#b23cff', metal: 'white' },
+  nox:       { legs: 'digi',   torso: 'hunch',  head: 'skull',   back: 'tail',    sh: 'spikes', paint: '#3a2458', metal: 'black' },
+  volta:     { legs: 'wheel',  torso: 'slim',   head: 'antenna', back: 'tanks',   sh: 'vents',  paint: '#2a6aff', metal: 'blue' },
+  pyrolame:  { legs: 'digi',   torso: 'block',  head: 'knight',  back: 'wings',   sh: 'spikes', paint: '#ffb02e', metal: 'black' },
+  trident:   { legs: 'quad',   torso: 'slim',   head: 'crest',   back: 'fins',    sh: 'std',    paint: '#e8d080', metal: 'gold' },
+  faucheuse: { legs: 'spider', torso: 'hunch',  head: 'skull',   back: 'fins',    sh: 'spikes', paint: '#5a3a1a', metal: 'bronze' },
+  ronin:     { legs: 'biped',  torso: 'slim',   head: 'crest',   back: 'cape',    sh: 'big',    paint: '#9a1a1a', metal: 'black' },
+  marteau:   { legs: 'heavy',  torso: 'barrel', head: 'visor',   back: 'exhaust', sh: 'big',    paint: '#3a3a3a', metal: 'steel' },
+  zephyr:    { legs: 'digi',   torso: 'slim',   head: 'beak',    back: 'wings',   sh: 'none',   paint: '#1a4a6a', metal: 'white' },
+  psylame:   { legs: 'hover',  torso: 'slim',   head: 'mono',    back: 'halo',    sh: 'spikes', paint: '#ffffff', metal: 'white' },
+  faucheur:  { legs: 'hover',  torso: 'hunch',  head: 'skull',   back: 'cape',    sh: 'spikes', paint: '#2a1440', metal: 'black' },
+  ampere:    { legs: 'biped',  torso: 'barrel', head: 'antenna', back: 'tanks',   sh: 'vents',  paint: '#1a1a2e', metal: 'blue' },
+  fournaise: { legs: 'heavy',  torso: 'block',  head: 'mono',    back: 'exhaust', sh: 'big',    paint: '#3a2a2a', metal: 'black' },
+  recif:     { legs: 'quad',   torso: 'block',  head: 'crest',   back: 'fins',    sh: 'std',    paint: '#ff8a6a', metal: 'white' },
+  chene:     { legs: 'tread',  torso: 'barrel', head: 'crest',   back: 'fins',    sh: 'big',    paint: '#5a3a1a', metal: 'bronze' },
+  rempart:   { legs: 'biped',  torso: 'block',  head: 'knight',  back: 'tanks',   sh: 'big',    paint: '#c8c8d0', metal: 'steel' },
+  monolithe: { legs: 'heavy',  torso: 'block',  head: 'sensor',  back: 'fins',    sh: 'spikes', paint: '#8a8a96', metal: 'steel' },
+  egide:     { legs: 'hover',  torso: 'block',  head: 'beak',    back: 'wings',   sh: 'big',    paint: '#ffffff', metal: 'white' },
+  prisme:    { legs: 'spider', torso: 'block',  head: 'dome',    back: 'ring',    sh: 'std',    paint: '#ffe6f4', metal: 'white' },
+  abysse:    { legs: 'quad',   torso: 'hunch',  head: 'skull',   back: 'tail',    sh: 'spikes', paint: '#0a1a2a', metal: 'black' },
+  dynamo:    { legs: 'wheel',  torso: 'barrel', head: 'mono',    back: 'tanks',   sh: 'vents',  paint: '#ff8a00', metal: 'steel' },
+  phenix:    { legs: 'hover',  torso: 'slim',   head: 'beak',    back: 'wings',   sh: 'none',   paint: '#ffd34d', metal: 'gold' },
+  source:    { legs: 'biped',  torso: 'slim',   head: 'dome',    back: 'cape',    sh: 'none',   paint: '#ffffff', metal: 'white' },
+  floreal:   { legs: 'digi',   torso: 'slim',   head: 'crest',   back: 'fins',    sh: 'none',   paint: '#ff9ad8', metal: 'white' },
+  moine:     { legs: 'biped',  torso: 'barrel', head: 'mono',    back: 'cape',    sh: 'none',   paint: '#ffb02e', metal: 'bronze' },
+  geode:     { legs: 'spider', torso: 'core',   head: 'sensor',  back: 'fins',    sh: 'spikes', paint: '#b8f0ff', metal: 'steel' },
+  brise:     { legs: 'hover',  torso: 'slim',   head: 'antenna', back: 'wings',   sh: 'none',   paint: '#e0fff8', metal: 'white' },
+  aura:      { legs: 'wheel',  torso: 'core',   head: 'mono',    back: 'halo',    sh: 'none',   paint: '#ffd6f0', metal: 'white' },
+  lune:      { legs: 'biped',  torso: 'slim',   head: 'crest',   back: 'cape',    sh: 'none',   paint: '#c8d0ff', metal: 'black' },
+  recharge:  { legs: 'tread',  torso: 'core',   head: 'visor',   back: 'ring',    sh: 'none',   paint: '#ffffff', metal: 'blue' },
+};
+for (const k in CH) if (ROBOTS[k]) ROBOTS[k].ch = CH[k];
+const CH_DEF = CH.feu;
+// Le robot est dessiné sur une image à part, puis entouré d'un contour sombre (comme une vraie illustration pixel)
+const RB_W = 180, RB_H = 140, RB_X = 90, RB_Y = 126;
+const rbA = document.createElement('canvas'), rbB = document.createElement('canvas');
+rbA.width = rbB.width = RB_W; rbA.height = rbB.height = RB_H;
+const rbAg = rbA.getContext('2d'), rbBg = rbB.getContext('2d');
 function drawRobot34(g, R, x, y, o = {}) {
+  x = Math.round(x); y = Math.round(y);
+  if (!o.noShadow) { g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(x, y, 15, 4, 0, 0, Math.PI * 2); g.fill(); }
+  rbAg.clearRect(0, 0, RB_W, RB_H);
+  drawRobotBody(rbAg, R, RB_X, RB_Y, { ...o, noShadow: true });
+  rbBg.clearRect(0, 0, RB_W, RB_H);
+  for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) rbBg.drawImage(rbA, dx, dy);
+  rbBg.globalCompositeOperation = 'source-in'; rbBg.fillStyle = o.white ? '#ffffff' : '#0b0812'; rbBg.fillRect(0, 0, RB_W, RB_H);
+  rbBg.globalCompositeOperation = 'source-over';
+  const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false;
+  g.drawImage(rbB, x - RB_X, y - RB_Y); g.drawImage(rbA, x - RB_X, y - RB_Y);
+  g.imageSmoothingEnabled = sm;
+}
+function drawRobotBody(g, R, x, y, o = {}) {
   const t = o.t || 0, back = !!o.back, side = (o.lean || 0) < -0.15 ? -1 : 1, sw = o.swing || 0;
   const C = c => o.white ? '#ffffff' : c;
   const st = o.step || 0, bob = o.moving ? Math.round(Math.abs(Math.sin(st))) : 0;
@@ -6161,12 +6230,19 @@ function drawRobot34(g, R, x, y, o = {}) {
     for (let i = 0; i <= n; i++) { const u = i / n; g.fillRect(Math.round(x0 + (x1 - x0) * u - w / 2), Math.round(y0 + (y1 - y0) * u - w / 2), w, w); }
   };
   const poly = (pts, c) => { g.fillStyle = C(c); g.beginPath(); pts.forEach(([X, Y], i) => i ? g.lineTo(X, Y) : g.moveTo(X, Y)); g.closePath(); g.fill(); };
-  const role = R.role || 'tireur', B = -bob;
+  const role = R.role || 'tireur';
   const tank = role === 'tank', heal = role === 'soigneur', war = role === 'guerrier';
-  const A = R.body, AL = sh(A, 0.38), AD = sh(A, -0.42), E = R.edge, G = R.core, S2 = R.shoulder;
-  const F = '#2a2f3d', FD = '#161922', FL = '#46506a';
+  const K = R.ch || CH_DEF, MT = METAL[K.metal] || METAL.steel;
+  const A = R.body, AL = sh(A, 0.38), AD = sh(A, -0.42), ADD = sh(A, -0.65), E = R.edge, G = R.core, S2 = R.shoulder;
+  const P = K.paint, PL = sh(P, 0.3), PD = sh(P, -0.4);
+  const F = MT[0], FD = MT[1], FL = MT[2];
   const blink = Math.sin(t * 6) > 0;
-  const cw = tank ? 12 : heal ? 9 : 10, shX = cw + 3, shY = B - 37;
+  // gabarit du châssis : hauteur des jambes, taille du torse
+  const LEG_H = { biped: 22, heavy: 16, digi: 24, spider: 21, quad: 19, tread: 12, hover: 17, wheel: 15 }[K.legs] || 22;
+  const [tw, th] = { slim: [7, 14], block: [11, 14], barrel: [12, 16], hunch: [10, 13], core: [9, 15] }[K.torso] || [9, 14];
+  const hov = K.legs === 'hover' ? Math.round(Math.sin(t * 3) * 2) - 2 : 0;
+  const hipY = -LEG_H - bob + hov, yb = hipY - 4, ty = yb - th, lean = K.torso === 'hunch' ? 3 : 0;
+  const cw = tw, shX = tw + (K.sh === 'big' ? 5 : 3), shY = ty + 3, B = shY + 37; // B : repère des armes (mêmes positions qu'avant, par rapport à l'épaule)
 
   // ---- ce qu'il tient et comment ----
   const gun = R.gun, W = tank ? R.tw : heal ? 'staff' : R.weapon;
@@ -6293,11 +6369,13 @@ function drawRobot34(g, R, x, y, o = {}) {
     }
   };
   const pad = s => {
-    const px = s * shX;
-    if (tank) { r(px - 6, shY - 4, 12, 10, S2); r(px - 6, shY - 4, 12, 3, A); r(px - 6, shY - 4, 6, 1, AL); r(px - 6, shY + 5, 12, 1, AD); r(px - 1, shY + 1, 2, 2, E); }
-    else if (war) { r(px - 5, shY - 3, 10, 8, A); r(px - 5, shY - 3, 10, 2, AL); r(px - 5, shY + 4, 10, 1, AD); poly([[px - 2, shY - 3], [px + 2, shY - 3], [px + s * 4, shY - 8]], E); }
-    else if (heal) { r(px - 4, shY - 2, 8, 7, A); r(px - 3, shY - 3, 6, 1, A); r(px - 4, shY - 2, 4, 1, AL); r(px - 4, shY + 4, 8, 1, E); }
-    else { r(px - 4, shY - 2, 8, 6, A); r(px - 4, shY - 2, 8, 1, AL); r(px - 4, shY + 3, 8, 1, AD); r(px - 1, shY, 2, 2, E); }
+    const px = s * shX, kind = K.sh;
+    if (kind === 'none') { r(px - 2, shY - 1, 5, 5, F); r(px - 2, shY - 1, 5, 1, FL); return; }
+    if (kind === 'big') { r(px - 7, shY - 5, 14, 11, P); r(px - 7, shY - 5, 14, 3, PL); r(px - 7, shY + 5, 14, 1, PD); r(px - 7, shY - 1, 14, 1, A); r(px + s * 4 - 1, shY + 1, 2, 2, E); r(px - s * 4 - 1, shY + 2, 2, 2, E); return; }
+    r(px - 4, shY - 2, 9, 7, A); r(px - 4, shY - 2, 9, 2, AL); r(px - 4, shY + 4, 9, 1, AD); r(px - 4, shY + 1, 9, 1, P);
+    if (kind === 'spikes') { poly([[px - 3, shY - 2], [px, shY - 2], [px - 2, shY - 9]], E); poly([[px + 1, shY - 2], [px + 4, shY - 2], [px + 3 + s * 2, shY - 8]], E); }
+    if (kind === 'vents') for (const d of [-2, 2]) { r(px + d - 1, shY - 9, 2, 7, FL); r(px + d - 1, shY - 10, 2, 1, Math.sin(t * 8 + d) > 0 ? G : FD); }
+    if (kind === 'cannon' && s < 0) { r(px - 4, shY - 9, 9, 6, F); r(px - 4, shY - 9, 9, 1, FL); r(px + 4, shY - 8, 15, 3, FD); r(px + 4, shY - 8, 15, 1, FL); r(px + 18, shY - 9, 3, 5, P); r(px + 19, shY - 8, 2, 3, blink ? '#ffffff' : G); }
     if (R.deco === 'rock') { r(px - 4, shY - 6, 5, 3, '#7a6236'); r(px, shY - 5, 3, 2, '#5a4626'); }
   };
   const weaponSide = () => { // bras droit et son arme
@@ -6313,57 +6391,187 @@ function drawRobot34(g, R, x, y, o = {}) {
     else if (tank) offItem('shield', oh[0], oh[1]);
     else if (heal) offItem(R.off, oh[0], oh[1]);
   };
-  const body = () => {
-    // jambes
-    const lw = tank ? 7 : 6;
+  // ---- jambes (ou ce qui en tient lieu) ----
+  const legs = () => {
+    const L = K.legs;
+    if (L === 'hover') { // réacteur sous le corps, flamme qui vacille
+      poly([[-tw + 3, yb + 4], [tw - 3, yb + 4], [4, yb + 11], [-4, yb + 11]], F); r(-tw + 3, yb + 4, (tw - 3) * 2, 1, FL);
+      r(-3, yb + 11, 6, 2, FD);
+      const fl = 3 + Math.round(Math.abs(Math.sin(t * 17)) * 3);
+      r(-2, yb + 13, 4, fl, G); r(-1, yb + 13, 2, fl + 2, '#ffffff');
+      for (const s of [-1, 1]) { r(s * (tw - 1) - 1, yb + 2, 3, 6, P); r(s * (tw - 1) - 1, yb + 7, 3, 1, E); }
+      return;
+    }
+    if (L === 'tread') { // chenilles
+      const tx = 14, top = -11, off = Math.floor(st * 2) % 4;
+      r(-tx, top, tx * 2, 11, FD); r(-tx + 1, top, tx * 2 - 2, 1, FL); r(-tx - 1, top + 2, 1, 7, FD); r(tx, top + 2, 1, 7, FD);
+      for (let i = -tx + off; i < tx; i += 4) r(i, -2, 2, 2, F);
+      for (let i = -tx + 3; i < tx - 2; i += 7) { r(i, top + 3, 5, 5, F); r(i + 1, top + 4, 3, 3, FL); r(i + 2, top + 5, 1, 1, FD); }
+      r(-tx + 1, top - 2, tx * 2 - 2, 3, P); r(-tx + 1, top - 2, tx * 2 - 2, 1, PL);
+      return;
+    }
+    if (L === 'wheel') { // une grosse roue
+      const cy = -7, rr = 7, sp = st * 2;
+      for (const s of [-1, 1]) { seg(s * (tw - 3), yb + 4, s * 8, cy, 3, FL); r(s * 8 - 1, cy - 1, 3, 3, FD); }
+      for (let i = -rr; i <= rr; i++) { const w = Math.round(Math.sqrt(rr * rr - i * i)); r(-w, cy + i, w * 2, 1, Math.abs(i) > rr - 2 ? FD : F); }
+      r(-rr + 1, cy - 1, rr * 2 - 2, 2, P); r(Math.round(Math.cos(sp) * 4) - 1, cy + Math.round(Math.sin(sp) * 4) - 1, 2, 2, G);
+      return;
+    }
+    if (L === 'spider') { // quatre pattes fines, genoux hauts
+      for (const f of [1, 0]) for (const s of [-1, 1]) {
+        const ph = o.moving ? Math.sin(st + f * Math.PI + (s > 0 ? 0 : Math.PI / 2)) * 3 : 0;
+        const hx = s * 4, hy = yb + 3, kx = s * (13 + f * 5), ky = hipY - 7 + f * 3 - Math.round(Math.max(0, ph)), fx = s * (17 + f * 7) + Math.round(ph);
+        const c = f ? FD : F;
+        seg(hx, hy, kx, ky, 3, c); seg(kx, ky, fx, -1, 2, c); r(kx - 2, ky - 2, 4, 4, f ? PD : P); r(fx - 1, -2, 3, 2, f ? FD : FL);
+      }
+      return;
+    }
+    if (L === 'quad') { // centaure : arrière-train à quatre pattes
+      const bx0 = -22, bx1 = 3, by0 = hipY - 3, by1 = hipY + 6;
+      [-19, -13, -3, 2].forEach((lx, i) => {
+        const ph = o.moving ? Math.round(Math.sin(st + i * 1.6) * 2) : 0;
+        seg(lx, by1, lx - 1 + ph, -8, 3, i % 2 ? FD : F); seg(lx - 1 + ph, -8, lx + ph, -2, 3, i % 2 ? AD : A); r(lx - 2 + ph, -2, 5, 2, FD);
+      });
+      r(bx0, by0, bx1 - bx0, by1 - by0, A); r(bx0, by0, bx1 - bx0, 2, AL); r(bx0, by1 - 1, bx1 - bx0, 1, ADD);
+      r(bx0 + 3, by0 + 3, bx1 - bx0 - 8, 2, P); r(bx0 - 2, by0 + 1, 3, 5, AD); r(bx0 + 6, by0 + 5, 2, 2, G);
+      return;
+    }
     for (const s of [-1, 1]) {
-      const lift = Math.max(0, s < 0 ? stepA : -stepA), lx = s * (tank ? 6 : 5);
-      r(lx - 2, B - 22 - lift, 5, 8, F);
-      r(lx - lw / 2, B - 15 - lift, lw, 3, tank ? S2 : AD);
-      r(lx - lw / 2, B - 12 - lift, lw, 8, A); r(lx - lw / 2, B - 12 - lift, 2, 8, AL); r(lx + lw / 2 - 1, B - 12 - lift, 1, 8, AD);
-      r(lx - 4, -4 - lift, 8, 4, FD); r(lx - 4, -4 - lift, 8, 1, FL);
+      const lift = Math.max(0, s < 0 ? stepA : -stepA);
+      if (L === 'heavy') { // gros piliers, pieds larges
+        const lx = s * 7, kneeY = hipY + 6;
+        r(lx - 3, hipY - lift, 7, 7, F);
+        r(lx - 5, kneeY - lift, 11, -kneeY - 4, A); r(lx - 5, kneeY - lift, 3, -kneeY - 4, AL); r(lx + 4, kneeY - lift, 2, -kneeY - 4, AD);
+        r(lx - 4, kneeY - 2 - lift, 9, 3, P); r(lx - 1, kneeY - 1 - lift, 2, 1, E);
+        r(lx - 6, -4 - lift, 13, 4, FD); r(lx - 6, -4 - lift, 13, 1, FL);
+      } else if (L === 'digi') { // pattes d'oiseau : genou vers l'arrière, griffes
+        const lx = s * 5, kx = lx - 5, ky = hipY + 9;
+        seg(lx, hipY + 1 - lift, kx, ky - lift, 5, A); seg(lx - 1, hipY + 1 - lift, kx - 1, ky - lift, 1, AL);
+        r(kx - 2, ky - 2 - lift, 4, 4, P);
+        seg(kx, ky - lift, lx + 1, -3 - lift, 3, F);
+        r(lx - 2, -3 - lift, 7, 3, FD); r(lx + 4, -2 - lift, 2, 2, FL); r(lx - 3, -2 - lift, 2, 2, FL);
+      } else { // jambes classiques blindées
+        const lx = s * 5, kneeY = hipY + 10;
+        r(lx - 2, hipY - lift, 5, 10, F); r(lx - 3, kneeY - 2 - lift, 7, 3, P);
+        r(lx - 3, kneeY + 1 - lift, 7, -kneeY - 5, A); r(lx - 3, kneeY + 1 - lift, 2, -kneeY - 5, AL); r(lx + 3, kneeY + 1 - lift, 1, -kneeY - 5, AD);
+        r(lx - 4, -4 - lift, 9, 4, FD); r(lx - 4, -4 - lift, 9, 1, FL);
+      }
     }
-    // bassin, ceinture, tabard du soigneur
-    r(-cw + 2, B - 25, (cw - 2) * 2, 5, S2); r(-cw + 2, B - 23, (cw - 2) * 2, 1, E);
-    if (heal && !back) { r(-4, B - 22, 8, 12, E); r(-4, B - 11, 8, 1, sh(E, -0.35)); r(-1, B - 19, 2, 5, G); r(-2, B - 18, 4, 2, G); }
-    if (war && !back) { r(-cw + 3, B - 21, 4, 7, AD); r(cw - 7, B - 21, 4, 7, AD); } // jupe de plaques
-    // ventre
-    r(-5, B - 29, 10, 4, F); r(-4, B - 28, 8, 1, FL);
-    // torse
-    poly([[-cw, B - 41], [cw, B - 41], [cw - 1, B - 33], [cw - 4, B - 29], [-cw + 4, B - 29], [-cw + 1, B - 33]], A);
-    r(-cw + 1, B - 40, cw, 2, AL); r(cw - 4, B - 36, 3, 4, AD); r(-cw + 4, B - 30, (cw - 4) * 2, 1, AD);
-    if (back) { r(-cw + 3, B - 39, (cw - 3) * 2, 9, AD); r(-4, B - 37, 8, 1, FD); r(-4, B - 34, 8, 1, FD); r(-2, B - 32, 4, 2, G); }
-    else {
-      if (heal) { const gl = blink ? '#ffffff' : '#8fffc0'; r(-1, B - 39, 3, 9, gl); r(-4, B - 36, 9, 3, gl); }
-      else { r(-3, B - 38, 6, 6, FD); r(-2, B - 37, 4, 4, G); r(-1, B - 37, 1, 1, '#ffffff'); }
-      r(-cw + 2, B - 34, 3, 1, AD); r(-cw + 2, B - 32, 3, 1, AD);
-      if (tank) { r(cw - 5, B - 39, 2, 2, E); r(-cw + 3, B - 39, 2, 2, E); }
-    }
-    // cou et tête
-    const hw = tank ? 7 : 6, hx = Math.abs(o.lean || 0) > 0.5 ? 1 : 0, hy = B - 52;
-    r(-2 + hx, B - 43, 4, 2, FD);
-    if (R.deco === 'horns') for (const s of [-1, 1]) poly([[hx + s * 4, hy + 2], [hx + s * 9, hy - 5], [hx + s * 7, hy + 3]], E);
-    r(-hw + hx, hy, hw * 2, 9, F); r(-hw + hx, hy, hw * 2, 3, A); r(-hw + hx, hy, hw, 1, AL); r(-hw + 1 + hx, hy + 8, hw * 2 - 2, 1, FD);
-    if (!back) {
-      if (tank) r(-hw + 1 + hx, hy + 5, hw * 2 - 2, 1, G);
-      else if (war) { r(-hw + 1 + hx, hy + 4, hw * 2 - 2, 2, G); r(-1 + hx, hy + 4, 2, 4, G); }
-      else if (heal) { r(-3 + hx, hy + 4, 2, 2, G); r(1 + hx, hy + 4, 2, 2, G); }
-      else { r(-hw + 1 + hx, hy + 4, hw * 2 - 2, 2, G); r(hw - 2 + hx, hy + 4, 1, 2, '#ffffff'); }
-    } else r(-hw + 2 + hx, hy + 4, hw * 2 - 4, 1, FD);
-    if (war) poly([[hx - 2, hy], [hx + 2, hy], [hx, hy - 5], [hx - 4, hy - 4]], E);
-    else if (tank) r(-hw - 1 + hx, hy - 1, hw * 2 + 2, 2, S2);
-    else if (heal) { r(-4 + hx, hy - 4, 1, 4, E); r(3 + hx, hy - 4, 1, 4, E); r(-5 + hx, hy - 5, 2, 2, '#8fffc0'); r(3 + hx, hy - 5, 2, 2, '#8fffc0'); }
-    else { r(-hw - 1 + hx, hy + 1, 1, 6, FL); r(-hw - 1 + hx, hy - 2, 1, 3, FL); r(-hw - 1 + hx, hy - 3, 1, 1, G); }
-    if (R.deco === 'band') { r(-hw + hx, hy + 2, hw * 2, 2, '#ff3b5c'); poly([[-hw + hx, hy + 2], [-hw - 5 + hx + Math.round(Math.sin(t * 9)), hy + 7], [-hw - 2 + hx, hy + 8]], '#ff3b5c'); }
-    if (R.deco === 'volt') for (const s of [-1, 1]) { r(s * 3 + hx, hy - 6, 1, 6, FL); r(s * 3 - 1 + hx, hy - 8, 3, 2, Math.sin(t * 14 + s) > 0 ? '#ffffff' : A); }
-    if (R.deco === 'halo') { g.strokeStyle = C(E); g.lineWidth = 1; g.globalAlpha *= 0.7 + 0.3 * Math.sin(t * 4); g.beginPath(); g.ellipse(hx, hy - 4, 8, 2.5, 0, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1; }
   };
+  // ---- bassin et torse ----
+  const torso = () => {
+    const T = K.torso, x0 = lean;
+    r(-tw + 3, yb, (tw - 3) * 2, 5, F); r(-tw + 3, yb + 1, (tw - 3) * 2, 1, P); r(-1, yb + 2, 2, 2, E);
+    if (heal && !back && K.legs !== 'hover') { r(-4, yb + 4, 8, 9, P); r(-4, yb + 12, 8, 1, PD); r(-1, yb + 6, 2, 4, G); } // tabard du soigneur
+    if (war && !back && K.legs !== 'quad') { r(-tw + 3, yb + 4, 4, 6, AD); r(tw - 7, yb + 4, 4, 6, AD); } // jupe de plaques
+    if (T === 'barrel') {
+      for (let i = 0; i < th; i++) {
+        const w = Math.round(tw * (0.72 + 0.28 * Math.sin(Math.PI * (i + 0.5) / th))), band = i >= Math.floor(th * 0.42) && i < Math.floor(th * 0.42) + 3;
+        r(-w + x0, ty + i, w * 2, 1, i < 2 ? AL : i > th - 3 ? AD : band ? P : A); r(w - 2 + x0, ty + i, 2, 1, band ? PD : AD);
+      }
+    } else if (T === 'block') {
+      r(-tw + 1, ty, tw * 2 - 2, th, A); r(-tw, ty + 1, tw * 2, th - 2, A); r(-tw + 1, ty, tw * 2 - 2, 2, AL); r(-tw, ty + th - 2, tw * 2, 1, AD); r(tw - 3, ty + 2, 3, th - 4, AD);
+      if (!back) { r(-tw + 2, ty + 3, tw - 2, th - 6, P); r(-tw + 2, ty + 3, tw - 2, 1, PL); r(tw - 5, ty + 4, 1, 1, E); r(tw - 5, ty + th - 5, 1, 1, E); }
+    } else if (T === 'hunch') {
+      poly([[-tw - 2, ty + 3], [tw + x0, ty], [tw + x0 - 1, ty + th * 0.6], [tw - 4, yb], [-tw + 4, yb], [-tw - 1, ty + th * 0.5]], A);
+      r(-tw + x0, ty + 1, tw, 2, AL); r(tw + x0 - 3, ty + 3, 2, th - 6, AD);
+      r(-tw - 2, ty + 4, 4, th - 6, P); r(-tw - 2, ty + 4, 1, th - 6, PL); // plaques du dos qui dépassent
+    } else { // slim et core
+      poly([[-tw, ty], [tw, ty], [tw - 1, ty + th * 0.55], [tw - 4, yb], [-tw + 4, yb], [-tw + 1, ty + th * 0.55]], A);
+      r(-tw + 1, ty + 1, tw, 2, AL); r(tw - 3, ty + 3, 2, th - 6, AD); r(-tw + 4, yb - 1, (tw - 4) * 2, 1, AD);
+      if (!back && T === 'slim') poly([[-tw + 2, ty + 3], [-tw + 5, ty + 3], [2, yb - 1], [-1, yb - 1]], P);
+    }
+    if (back) { r(-tw + 3 + x0, ty + 3, (tw - 3) * 2, th - 6, AD); for (let k = 0; k < 3; k++) r(-4 + x0, ty + 5 + k * 3, 8, 1, FD); r(-2 + x0, yb - 3, 4, 2, G); return; }
+    if (T === 'core') { // gros cœur lumineux dans un anneau
+      const cx = x0, cy = ty + Math.round(th * 0.45), pu = Math.sin(t * 5) > 0 ? 1 : 0;
+      for (let i = -5; i <= 5; i++) { const w = Math.round(Math.sqrt(30 - i * i)); r(cx - w, cy + i, w * 2, 1, i < -3 ? PL : P); }
+      for (let i = -3; i <= 3; i++) { const w = Math.round(Math.sqrt(12 - i * i)); r(cx - w, cy + i, w * 2, 1, G); }
+      r(cx - 1, cy - 2, 2 + pu, 2, '#ffffff');
+    } else if (heal) { const gl = blink ? '#ffffff' : G; r(-1 + x0, ty + 3, 3, 8, gl); r(-4 + x0, ty + 5, 9, 3, gl); }
+    else { r(-2 + x0, ty + 4, 5, 5, FD); r(-1 + x0, ty + 5, 3, 3, G); r(-1 + x0, ty + 5, 1, 1, '#ffffff'); }
+  };
+  // ---- tête ----
+  const head = () => {
+    const hx = (Math.abs(o.lean || 0) > 0.5 ? 1 : 0) + lean, hb = ty - 1 + (lean ? 2 : 0), H = K.head, face = !back;
+    if (H !== 'sensor') r(-2 + hx, hb - 1, 4, 2, FD); // cou
+    if (H === 'sensor') { // pas de tête : une fente de capteur qui balaie
+      r(hx - 5, ty - 4, 10, 4, F); r(hx - 5, ty - 4, 10, 1, FL); r(hx - 4, ty - 3, 8, 2, FD);
+      if (face) r(hx - 4 + (Math.floor(t * 6) % 7), ty - 3, 2, 2, G);
+    } else if (H === 'mono') { // tête ronde, un seul gros œil
+      for (let i = 0; i < 10; i++) { const w = Math.round(5.5 * Math.sqrt(Math.max(0, 1 - ((i - 4.5) / 5.2) ** 2))); r(hx - w, hb - 10 + i, w * 2, 1, i < 2 ? AL : i > 7 ? AD : A); }
+      if (face) { r(hx - 2, hb - 8, 7, 6, P); r(hx - 1, hb - 7, 5, 4, FD); if (Math.sin(t * 1.3) > -0.95) { r(hx + 1, hb - 6, 2, 2, G); r(hx + 1, hb - 6, 1, 1, '#ffffff'); } }
+    } else if (H === 'dome') { // bulle de verre avec un cœur qui brille dedans
+      r(hx - 6, hb - 3, 12, 3, F); r(hx - 6, hb - 3, 12, 1, FL);
+      const ga = g.globalAlpha; g.globalAlpha = ga * 0.55;
+      for (let i = 0; i < 8; i++) { const w = Math.round(5 * Math.sqrt(Math.max(0, 1 - ((i - 7) / 8) ** 2))); r(hx - w, hb - 11 + i, w * 2, 1, E); }
+      g.globalAlpha = ga; r(hx - 2, hb - 8, 5, 4, blink ? '#ffffff' : G); r(hx - 1, hb - 7, 3, 2, G); r(hx - 3, hb - 10, 2, 2, '#ffffff');
+    } else if (H === 'knight') { // heaume à fente, plumet
+      poly([[hx - 2, hb - 10], [hx + 2, hb - 10], [hx - 7, hb - 15 + Math.round(Math.sin(t * 6))], [hx - 12, hb - 8]], P);
+      r(hx - 6, hb - 10, 12, 10, A); r(hx - 6, hb - 10, 12, 2, AL); r(hx - 6, hb - 1, 12, 1, AD); r(hx + 4, hb - 8, 2, 7, AD);
+      if (face) { r(hx - 4, hb - 6, 10, 1, FD); r(hx + 1, hb - 6, 1, 5, FD); r(hx + 2, hb - 6, 3, 1, G); }
+    } else if (H === 'beak') { // tête d'oiseau : bec pointu, plumes en arrière
+      poly([[hx - 4, hb - 7], [hx - 11, hb - 12], [hx - 9, hb - 6], [hx - 4, hb - 4]], E);
+      r(hx - 5, hb - 8, 10, 8, A); r(hx - 5, hb - 8, 10, 2, AL); r(hx - 5, hb - 1, 10, 1, AD);
+      if (face) { poly([[hx + 4, hb - 6], [hx + 12, hb - 3], [hx + 4, hb - 1]], P); r(hx + 4, hb - 6, 6, 1, PL); r(hx + 1, hb - 6, 2, 2, G); }
+    } else if (H === 'skull') { // crâne : orbites lumineuses, mâchoire
+      r(hx - 5, hb - 10, 10, 7, PL); r(hx - 5, hb - 10, 10, 1, sh(PL, 0.4)); r(hx - 4, hb - 3, 8, 3, P); r(hx + 3, hb - 9, 2, 6, PD);
+      if (face) { r(hx - 3, hb - 7, 3, 3, FD); r(hx + 1, hb - 7, 3, 3, FD); r(hx - 2, hb - 6, 1, 1, G); r(hx + 2, hb - 6, 1, 1, G); for (let k = 0; k < 4; k++) r(hx - 3 + k * 2, hb - 2, 1, 2, FD); }
+    } else if (H === 'antenna') { // petite tête carrée, deux longues antennes
+      seg(hx - 3, hb - 7, hx - 7, hb - 16, 1, FL); seg(hx + 3, hb - 7, hx + 6, hb - 15, 1, FL);
+      r(hx - 8, hb - 18, 3, 3, blink ? '#ffffff' : G); r(hx + 5, hb - 17, 3, 3, blink ? G : '#ffffff');
+      r(hx - 4, hb - 7, 9, 7, A); r(hx - 4, hb - 7, 9, 2, AL); r(hx - 4, hb - 1, 9, 1, AD);
+      if (face) { r(hx - 2, hb - 4, 2, 2, G); r(hx + 2, hb - 4, 2, 2, G); }
+    } else if (H === 'crest') { // casque à crête
+      poly([[hx - 5, hb - 9], [hx + 2, hb - 9], [hx - 2, hb - 18], [hx - 8, hb - 15]], P); poly([[hx + 2, hb - 9], [hx - 2, hb - 18], [hx - 1, hb - 18], [hx + 3, hb - 9]], E);
+      r(hx - 6, hb - 9, 12, 9, A); r(hx - 6, hb - 9, 12, 2, AL); r(hx - 6, hb - 1, 12, 1, AD); r(hx + 4, hb - 7, 2, 6, AD);
+      if (face) { r(hx - 3, hb - 5, 9, 1, G); r(hx + 4, hb - 5, 1, 1, '#ffffff'); }
+    } else { // casque à visière
+      const hw = tank ? 7 : 6;
+      r(hx - hw, hb - 9, hw * 2, 9, F); r(hx - hw, hb - 9, hw * 2, 3, A); r(hx - hw, hb - 9, hw, 1, AL); r(hx - hw + 1, hb - 1, hw * 2 - 2, 1, FD); r(hx - hw - 1, hb - 7, 1, 5, P);
+      if (face) { r(hx - hw + 1, hb - 5, hw * 2 - 2, 2, G); r(hx + hw - 2, hb - 5, 1, 2, '#ffffff'); } else r(hx - hw + 2, hb - 5, hw * 2 - 4, 1, FD);
+    }
+    if (R.deco === 'horns' && H !== 'sensor') for (const s of [-1, 1]) poly([[hx + s * 4, hb - 8], [hx + s * 9, hb - 15], [hx + s * 7, hb - 7]], E);
+    if (R.deco === 'band' && H !== 'sensor') { r(hx - 6, hb - 7, 12, 2, '#ff3b5c'); poly([[hx - 6, hb - 7], [hx - 11 + Math.round(Math.sin(t * 9)), hb - 2], [hx - 8, hb - 1]], '#ff3b5c'); }
+  };
+  // ---- ce qu'il porte dans le dos ----
+  const backItem = () => {
+    const Bk = K.back, cy = ty + 4;
+    if (Bk === 'wings') for (const s of [-1, 1]) {
+      const fl = Math.round(Math.sin(t * 9) * 2);
+      poly([[s * 4, cy], [s * 26, cy - 14 + fl], [s * 24, cy + 2], [s * 7, cy + 7]], PD);
+      poly([[s * 4, cy], [s * 26, cy - 14 + fl], [s * 21, cy - 6 + fl], [s * 6, cy + 3]], P);
+      poly([[s * 22, cy - 11 + fl], [s * 26, cy - 14 + fl], [s * 25, cy - 4]], E);
+    } else if (Bk === 'cape') {
+      const wv = Math.round(Math.sin(t * 4) * 2);
+      r(-tw + 1, ty + 1, (tw - 1) * 2, 4, PD); poly([[-tw + 1, ty + 4], [tw - 1, ty + 4], [tw + 2 + wv, yb + 12], [-tw - 2 - wv, yb + 13]], P); r(-tw - 2 - wv, yb + 12, tw * 2 + 4, 1, E);
+    } else if (Bk === 'tanks') for (const s of [-1, 1]) { r(s * 5 - 3, ty - 4, 6, th + 2, F); r(s * 5 - 3, ty - 4, 2, th + 2, FL); r(s * 5 - 3, ty, 6, 2, P); r(s * 5 - 2, ty - 6, 4, 2, blink ? G : FD); }
+    else if (Bk === 'fins') for (let k = 0; k < 3; k++) { const fx = -6 + k * 6, fh = 9 + (k === 1 ? 5 : 0); poly([[fx - 3, ty + 4], [fx + 3, ty + 4], [fx - 1, ty - fh]], k === 1 ? P : PD); r(fx - 1, ty - fh, 1, 2, E); }
+    else if (Bk === 'exhaust') for (const s of [-1, 1]) {
+      r(s * 6 - 2, ty - 10, 4, 14, FL); r(s * 6 - 2, ty - 10, 4, 2, FD);
+      const pf = (t * 1.5 + (s > 0 ? 0.5 : 0)) % 1, ga = g.globalAlpha;
+      g.globalAlpha = ga * (1 - pf) * 0.7; r(s * 6 - 2 - pf * 2, ty - 13 - pf * 12, 4 + pf * 4, 4 + pf * 4, '#6a6f88'); g.globalAlpha = ga;
+    } else if (Bk === 'ring') {
+      const cx = lean, cyy = ty + th / 2, rot = t * 1.5;
+      g.strokeStyle = C(P); g.lineWidth = 2; g.beginPath(); g.arc(cx, cyy, 17, 0, Math.PI * 2); g.stroke();
+      for (let k = 0; k < 4; k++) { const a = rot + k * Math.PI / 2; r(Math.round(cx + Math.cos(a) * 17) - 2, Math.round(cyy + Math.sin(a) * 17) - 2, 4, 4, G); }
+    } else if (Bk === 'tail') {
+      let px = -tw + 2, py = yb + 2;
+      for (let k = 0; k < 7; k++) { const nx = px - 4, ny = py - 2 + Math.round(Math.sin(t * 3 + k * 0.7) * 1.5) - (k > 3 ? 2 : 0); seg(px, py, nx, ny, 4 - (k >> 1), k % 2 ? P : A); px = nx; py = ny; }
+      r(px - 2, py - 2, 4, 4, G);
+    }
+  };
+  const haloItem = () => {
+    if (K.back !== 'halo') return;
+    const hy = ty - 15, ga = g.globalAlpha;
+    g.strokeStyle = C(E); g.lineWidth = 1; g.globalAlpha = ga * (0.7 + 0.3 * Math.sin(t * 4)); g.beginPath(); g.ellipse(lean, hy, 9, 3, 0, 0, Math.PI * 2); g.stroke(); g.globalAlpha = ga;
+    r(lean - 1, hy - 5 + Math.round(Math.sin(t * 3)), 2, 2, G);
+  };
+  const body = () => { legs(); torso(); head(); haloItem(); };
 
   // ---- ordre de dessin ----
-  if (R.deco === 'wings') for (const s of [-1, 1]) poly([[s * 5, B - 36], [s * 24, B - 48 + Math.round(Math.sin(t * 10) * 2)], [s * 22, B - 31], [s * 8, B - 27]], E);
-  if (R.deco === 'horns' || heal) { r(-cw + 1, B - 39, (cw - 1) * 2, 4, S2); poly([[-cw + 1, B - 36], [cw - 1, B - 36], [cw + 1, B - 12], [-cw - 1, B - 12]], sh(S2, -0.1)); } // cape
-  if (back) { weaponSide(); offSide(); body(); pad(-1); pad(1); }
+  if (back) { weaponSide(); offSide(); body(); backItem(); pad(-1); pad(1); }
   else {
+    backItem();
     if (!offFront) offSide();
     body();
     if (offFront) offSide();
