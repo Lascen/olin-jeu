@@ -616,6 +616,15 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 #hubAct.on{display:flex}
 #hubAct b{font:900 17px var(--mono);letter-spacing:.1em}
 #hubAct small{font:700 10px var(--mono);color:#b9f6ff;margin-top:2px;letter-spacing:.05em}
+/* bouton Ouvrir : panneau en verre de la couleur du poste, bande de danger sur la gauche, flèche qui avance */
+#hubAct{--in:linear-gradient(180deg,color-mix(in srgb,var(--c) 26%,#0a0818),#08071a 85%);flex-direction:row!important;gap:12px;padding:8px 16px 8px 26px;min-width:170px;filter:drop-shadow(0 0 8px var(--g))}
+#hubAct::after{background:repeating-linear-gradient(0deg,color-mix(in srgb,var(--c) 10%,transparent) 0 1px,transparent 1px 3px),var(--in)!important}
+#hubAct .hzs{position:absolute;left:6px;top:6px;bottom:6px;width:10px;background:repeating-linear-gradient(-45deg,#ffe14a 0 4px,#16121e 4px 8px);box-shadow:0 0 0 1px #16121e}
+#hubAct .ha-txt{display:flex;flex-direction:column;align-items:flex-start;font-style:normal}
+#hubAct b{color:#fff;text-shadow:0 0 6px var(--c)}
+#hubAct small{color:var(--c)!important;margin:2px 0 0!important;min-height:0!important}
+#hubAct .ha-go{font:900 26px var(--mono);font-style:normal;color:var(--c);margin-left:auto;animation:hago 1s steps(2) infinite}
+@keyframes hago{50%{transform:translateX(3px)}}
 /* listes qui défilent au doigt sur iPhone */
 #rosCards{touch-action:pan-x;-webkit-overflow-scrolling:touch}
 #bagGrid,#bagInfo,#gplist,#capPool,#lvInfo,#shopGrid{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -635,7 +644,7 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
   repeating-linear-gradient(90deg,color-mix(in srgb,var(--hc) 55%,transparent) 0 1px,transparent 1px 9px) bottom/100% 3px no-repeat}
 :is(#bag,#shop,#caps,#roster) .stop::before{position:absolute;right:2px;top:50%;transform:translateY(-60%);font:700 9px var(--mono);letter-spacing:.14em;color:color-mix(in srgb,var(--hc) 70%,#fff);opacity:.75;pointer-events:none;
   padding:3px 8px;border:1px solid color-mix(in srgb,var(--hc) 45%,transparent);background:color-mix(in srgb,var(--hc) 8%,rgba(6,4,16,.6));clip-path:polygon(6px 0,100% 0,100% 100%,0 100%,0 6px)}
-#bag .stop::before{content:'OLIN-OS // INVENTAIRE'} #shop .stop::before{content:'OLIN-OS // MARCHAND'} #caps .stop::before{content:'OLIN-OS // INCUBATEUR'} #roster .stop::before{content:'OLIN-OS // ESCOUADE'}
+#bag .stop::before{content:'OLIN-OS // INVENTAIRE'} #shop .stop::before{content:'OLIN-OS // MARCHAND'} #caps .stop::before{content:'OLIN-OS // INCUBATEUR'} #roster .stop::before{content:'OLIN-OS // ARCHIVES'}
 @media (max-width:760px){:is(#bag,#shop,#caps,#roster) .stop::before{display:none}}
 /* panneaux : verre teinté, lignes de balayage, équerres lumineuses dans les coins */
 :is(#bag,#shop,#caps,#roster,#garage) .pxp{--c:var(--hc);--in:linear-gradient(180deg,color-mix(in srgb,var(--c) 16%,rgba(8,6,20,.7)),rgba(8,6,20,.86) 45%,rgba(8,6,20,.92));filter:drop-shadow(0 0 7px color-mix(in srgb,var(--c) 40%,transparent))}
@@ -712,7 +721,7 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
   <div id="gpanel" class="off"><div id="gpcard" class="pxp cy"><div id="gphead"><span id="gptitle"></span><button id="gpclose" class="btn2 pxb vi" type="button">Fermer</button></div><div id="gplist"></div></div></div>
 </div>
 <canvas id="menuBg"></canvas>
-<div id="title"><canvas id="hub"></canvas><button id="hubAct" class="pxb hzd" type="button"><b id="hubActT">Ouvrir</b><small id="hubActS"></small></button><div id="tbox">
+<div id="title"><canvas id="hub"></canvas><button id="hubAct" class="pxb" type="button"><i class="hzs"></i><span class="ha-txt"><b id="hubActT">Ouvrir</b><small id="hubActS"></small></span><em class="ha-go">›</em></button><div id="tbox">
   <div id="logo"></div>
   <div id="sub"></div>
   <div id="homeBtns">
@@ -722,7 +731,7 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
   <div id="homeBtns2">
     <button id="gopen" type="button" class="pxb mg dmg"><span class="pxl" data-t="GARAGE"></span><small>Équiper ses robots</small></button>
     <button id="hbag" type="button" class="pxb ye dmg"><span class="pxl" data-t="SAC"></span><small id="hbagn"></small></button>
-    <button id="hroster" type="button" class="pxb gr dmg"><span class="pxl" data-t="ROBOTS"></span><small id="hrostn"></small></button>
+    <button id="hroster" type="button" class="pxb gr dmg"><span class="pxl" data-t="CODEX"></span><small id="hrostn"></small></button>
   </div>
   <button id="snd" class="pxb vi" type="button">Son : oui</button>
 </div>
@@ -776,7 +785,7 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 </div>
 <!-- Robots : tous les robots du jeu -->
 <div id="roster" class="scr off">
-  <div class="stop"><button id="rosBack" class="pxb" type="button">‹ Accueil</button><div class="stitle"><span class="pxl glx" data-t="ROBOTS" data-s="3" data-c="cy"></span><small id="rosCount"></small></div></div>
+  <div class="stop"><button id="rosBack" class="pxb" type="button">‹ Accueil</button><div class="stitle"><span class="pxl glx" data-t="CODEX" data-s="3" data-c="cy"></span><small id="rosCount"></small></div></div>
   <div id="rosCards"></div>
 </div>
 <!-- Galaxie : chaque acte est une planète aux couleurs de ses types -->
@@ -5700,11 +5709,12 @@ document.addEventListener('click', e => { if (performance.now() < ghostUntil) { 
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 // Garage : s'ouvre sur la liste des robots ; un robot précis (ex. depuis l'écran Robots) ouvre directement sa fiche
 let gView = 'list';
+let garageFrom = null; // d'où on a ouvert le Garage (le Codex, ou le vaisseau)
 function openGarage(key) {
   gKey = pickedRobot; $('gpanel').classList.add('off'); $('garage').classList.remove('off'); fillPx($('garage')); menuBgOn(true);
   if (typeof key === 'string' && owns(key)) { gKey = key; showGarageDetail(); } else showGarageList();
 }
-function closeGarage() { $('garage').classList.add('off'); $('gpanel').classList.add('off'); menuBgOn(game.state === 'title' && $('title').classList.contains('off') && $('acts').classList.contains('off') && $('actList').classList.contains('off')); pickRobot(gKey); }
+function closeGarage() { garageFrom = null; $('garage').classList.add('off'); $('gpanel').classList.add('off'); menuBgOn(game.state === 'title' && $('title').classList.contains('off') && $('acts').classList.contains('off') && $('actList').classList.contains('off')); pickRobot(gKey); }
 function showGarageList() {
   gView = 'list'; $('garage').classList.add('list'); $('gpanel').classList.add('off');
   $('gback').textContent = '‹ Retour';
@@ -5712,7 +5722,7 @@ function showGarageList() {
 }
 function showGarageDetail() {
   gView = 'detail'; $('garage').classList.remove('list');
-  $('gback').textContent = '‹ Robots';
+  $('gback').textContent = garageFrom === 'codex' ? '‹ Codex' : '‹ Robots';
   renderGarage();
 }
 function renderGarageList() {
@@ -5836,7 +5846,8 @@ function openSlot(slotKey) {
 }
 $('gopen').addEventListener('click', () => { unlockAudio(); openGarage(); });
 $('ogarage').addEventListener('click', () => openGarage());
-onTap($('gback'), () => { if (gView === 'detail') showGarageList(); else closeGarage(); });
+// venu du Codex : « Retour » ramène directement au Codex
+onTap($('gback'), () => { if (garageFrom === 'codex') { closeGarage(); showRoster(); } else if (gView === 'detail') showGarageList(); else closeGarage(); });
 onTap($('gpclose'), () => $('gpanel').classList.add('off'));
 $('gpanel').addEventListener('click', e => { if (e.target === $('gpanel')) $('gpanel').classList.add('off'); });
 const robotKeys = Object.keys(ROBOTS);
@@ -5948,7 +5959,7 @@ function showRoster() {
   toMenu(); hideScreens(); $('title').classList.add('off'); $('roster').classList.remove('off');
   menuBgOn(true); fillPx($('roster'));
   const keys = Object.keys(ROBOTS);
-  $('rosCount').textContent = `${ownedKeys().length} / ${keys.length} obtenus`;
+  $('rosCount').textContent = `Robots : ${ownedKeys().length} / ${keys.length} obtenus`;
   const box = $('rosCards'); box.innerHTML = '';
   for (const k of keys) {
     const R = ROBOTS[k], r = save.robots[k], T = tc(R.type), card = el('div', 'rcard pxp' + (owns(k) ? '' : ' lock'));
@@ -5961,7 +5972,7 @@ function showRoster() {
     stl.append(stars, el('span', '', `Niv. ${r.lvl} · ${powerOf(robotStats(k))}`));
     const sp = el('div', 'rc-sp'); sp.innerHTML = ['s1', 's2', 's3'].map((s, i) => `${i + 1}. ${R.spells[s].name}`).join('<br>');
     const go = el('button', 'rc-go', owns(k) ? 'Voir au garage' : 'À obtenir en capsule'); go.type = 'button';
-    if (owns(k)) onTap(go, () => { pickRobot(k); openGarage(k); }); else go.disabled = true;
+    if (owns(k)) onTap(go, () => { pickRobot(k); $('roster').classList.add('off'); garageFrom = 'codex'; openGarage(k); }); else go.disabled = true; // le Codex laisse la place au Garage
     card.append(top, el('div', 'rc-role', ROBOT_ROLE[k] || ''), cv, stl, sp, go);
     box.appendChild(card);
   }
@@ -6369,7 +6380,7 @@ function hp(x, y, h = 0) { const s = hubS(y); return [Math.round(HUB.w / 2 + (x 
 // foot = emprise au sol, lab = où poser le nom (x, y, hauteur), hgt = hauteur du meuble, face = sens du robot devant un mur (-1 gauche, 1 droite)
 const HUB_SPOTS = [
   { key: 'story',  name: 'HISTOIRE', c: '#29e7ff', ix: 280, iy: 124, foot: [214, 70, 346, 100], lab: [280, 85, 80], hgt: 78, open: () => showActList() },
-  { key: 'robots', name: 'ROBOTS',   c: '#3dff8a', ix: 432, iy: 60,  foot: [368, 2, 496, 34],  lab: [432, 18, 74], hgt: 76, open: () => showRoster() },
+  { key: 'robots', name: 'CODEX',    c: '#3dff8a', ix: 432, iy: 60,  foot: [368, 2, 496, 34],  lab: [432, 18, 74], hgt: 76, open: () => showRoster() },
   { key: 'garage', name: 'GARAGE',   c: '#ff2bd6', ix: 528, iy: 100, foot: [530, 50, 560, 150], lab: [560, 100, 74], labDx: -24, hgt: 76, face: 1, open: () => openGarage(), wallDoor: true },
   { key: 'caps',   name: 'CAPSULE',  c: '#ff3b5c', ix: 456, iy: 167, foot: [470, 150, 524, 184], lab: [497, 167, 74], hgt: 70, face: 1, open: () => showCapsules() },
   { key: 'bag',    name: 'SAC',      c: '#ffe14a', ix: 127, iy: 58,  foot: [92, 2, 162, 30],   lab: [127, 16, 78], hgt: 78, open: () => showBag() },
@@ -6813,27 +6824,26 @@ function hubDrawSpot(S, t) {
     hubRect(f.x + f.w - 18, f.y - 10, 14, 8, '#ffe14a'); for (let i = 0; i < 4; i++) hubRect(f.x + f.w - 17 + i * 4, f.y - 9, 2, 6, '#16121e');
   }
 }
-// noms au-dessus des postes, et le petit repère du poste le plus proche
-function hubDrawLabel(S, t) {
+// noms au-dessus des postes : dessinés après l'agrandissement, en petits pixels nets (ils ne cachent plus le décor)
+// le poste tout proche grossit à peine et montre son info (capsules à ouvrir, « bientôt »)
+function hubDrawLabel(S, t, g, k) {
   let [x, y] = hp(S.lab[0], S.lab[1], S.lab[2]);
   x += S.labDx || 0;
-  // vue large : seul le poste tout proche a un grand nom (et ses infos), les autres restent discrets
-  const near = hubNear === S, sc = HPX < 1.5 && near ? 2 : 1, info = sc === 2 || HPX >= 1.5;
-  const L = hubLabel(S.name, S.soon ? '#6a6f88' : near ? '#ffffff' : S.c, sc);
+  const near = hubNear === S, base = Math.max(1, Math.round(HPX * k * 0.8)), fp = near && base >= 3 ? base + 1 : base, u = HPX * k; // fp : taille d'un pixel de lettre (pixels de l'écran)
+  const L = hubLabel(S.name, S.soon ? '#6a6f88' : near ? '#ffffff' : S.c);
   let sub = null;
-  if (info) {
-    if (S.soon) sub = hubLabel('BIENTÔT', '#6a6f88', sc);
-    else if (S.key === 'story') { const c = currentText(); if (c) sub = hubLabel(c.replace('En cours : ', '').toUpperCase(), '#7fd8ff', sc); }
-    else if (S.key === 'caps' && capTotal()) sub = hubLabel(`${capTotal()} À OUVRIR`, '#ffe14a', sc);
-  }
-  const lift = sc === 2 ? L.height + (sub ? sub.height + 2 : 0) - 6 : 0;
-  const lx = Math.round(x - L.width / 2), ly = y - lift - (near ? Math.round(2 + Math.sin(t * 6) * 1.5) : 0);
-  S._lab = [lx - 6 + hubCamX, ly - 10 + hubCamY, lx + L.width + 6 + hubCamX, ly + L.height + 14 + hubCamY];
-  hubRect(lx - 3, ly - 2, L.width + 5, L.height + 3, 'rgba(8,7,26,.85)');
-  hubRect(lx - 3, ly + L.height + 1, L.width + 5, 1, S.soon ? '#3a3058' : S.c);
-  hb.drawImage(L, lx, ly);
-  if (sub) { const sx = Math.round(x - sub.width / 2); hubRect(sx - 2, ly + L.height + 3, sub.width + 3, sub.height + 1, 'rgba(8,7,26,.85)'); hb.drawImage(sub, sx, ly + L.height + 3); }
-  if (near && !S.soon) { const ay = ly - 7 + Math.round(Math.sin(t * 6) * 2); hubRect(x - 2, ay, 5, 1, S.c); hubRect(x - 1, ay + 1, 3, 1, S.c); hubRect(x, ay + 2, 1, 1, S.c); }
+  if (near && S.soon) sub = hubLabel('BIENTÔT', '#6a6f88');
+  else if (S.key === 'caps' && capTotal()) sub = hubLabel(`${capTotal()} À OUVRIR`, '#ffe14a');
+  const sx = Math.round(x * u), sy = Math.round(y * u) - (near ? Math.round((2 + Math.sin(t * 6) * 1.5) * u) : 0);
+  const w = L.width * fp, h = L.height * fp, lx = sx - Math.round(w / 2), ly = sy - h;
+  g.fillStyle = 'rgba(8,7,26,.85)'; g.fillRect(lx - 2 * fp, ly - fp, w + 3 * fp, h + 2 * fp);
+  g.fillStyle = S.soon ? '#3a3058' : S.c; g.fillRect(lx - 2 * fp, ly + h + fp, w + 3 * fp, fp);
+  g.drawImage(L, lx, ly, w, h);
+  let bot = ly + h + 2 * fp;
+  if (sub) { const sw = sub.width * base, sh = sub.height * base, ssx = sx - Math.round(sw / 2); g.fillStyle = 'rgba(8,7,26,.85)'; g.fillRect(ssx - base, bot + base, sw + 2 * base, sh + base); g.drawImage(sub, ssx, bot + base, sw, sh); bot += sh + 2 * base; }
+  if (near && !S.soon) { const ay = ly - 5 * fp + Math.round(Math.sin(t * 6) * 2 * fp); g.fillStyle = S.c; g.fillRect(sx - 2 * fp, ay, 5 * fp, fp); g.fillRect(sx - fp, ay + fp, 3 * fp, fp); g.fillRect(sx, ay + 2 * fp, fp, fp); }
+  // zone tactile du nom (en pixels du décor, comme le reste du vaisseau)
+  S._lab = [(lx - 8 * base) / u + hubCamX, (ly - 8 * base) / u + hubCamY, (lx + w + 8 * base) / u + hubCamX, bot / u + 4 + hubCamY];
 }
 
 function hubFrame(now) {
@@ -6948,12 +6958,12 @@ function hubRender(t) {
   items.push({ y: hubP.y, d: () => { const [x, y] = hp(hubP.x, hubP.y); drawRobot34(hb, ROBOTS[pickedRobot], x, y, { t, back: hubP.back, lean: hubP.lean, moving: hubP.moving, step: hubP.step }); } });
   items.sort((a, b) => a.y - b.y).forEach(i => i.d());
   hubFrontShips(t); // vaisseaux qui passent tout près, devant la coque
-  for (const S of HUB_SPOTS) if (S !== hubNear) hubDrawLabel(S, t);
-  if (hubNear) hubDrawLabel(hubNear, t); // le poste proche par-dessus les autres
   // assemblage en gros pixels, puis le joystick en pleine résolution
   const g = hubG, k = hubCv.width / innerWidth;
   g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
   g.drawImage(hbuf, 0, 0, Math.round(vw * HPX * k), Math.round(vh * HPX * k));
+  for (const S of HUB_SPOTS) if (S !== hubNear) hubDrawLabel(S, t, g, k);
+  if (hubNear) hubDrawLabel(hubNear, t, g, k); // le poste proche par-dessus les autres
   if (hubPtr.drag) {
     g.setTransform(k, 0, 0, k, 0, 0);
     g.strokeStyle = 'rgba(41,231,255,.7)'; g.lineWidth = 3; octPath2(g, hubPtr.sx, hubPtr.sy, 46); g.stroke();
