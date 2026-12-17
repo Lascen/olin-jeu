@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2873662516">
+<meta name="olin-build" content="135131249">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1834,16 +1834,16 @@ let hintShown = true;
 // Le combat est dessiné dans des images à la taille de l'écran (PXS = 1 / DPR),
 // puis assemblé : le sol, les robots et monstres avec leur contour, puis les sorts.
 const wcv = document.createElement('canvas'), wctx = wcv.getContext('2d');                         // monde
-const ecv = document.createElement('canvas'), ectx = ecv.getContext('2d', { willReadFrequently: true }); // robots, monstres, piliers
+const ecv = document.createElement('canvas'), ectx = ecv.getContext('2d'); // robots, monstres, piliers
 const scv = document.createElement('canvas'), sctx = scv.getContext('2d');                         // silhouette (contour noir)
 const fcv = document.createElement('canvas'), fctx = fcv.getContext('2d');                         // sorts et explosions
-const bcv = document.createElement('canvas'), bctx = bcv.getContext('2d', { willReadFrequently: true }); // boss (en pixel art)
+const bcv = document.createElement('canvas'), bctx = bcv.getContext('2d'); // boss (en pixel art)
 const bscv = document.createElement('canvas'), bsctx = bscv.getContext('2d');                      // contour du boss
 let PXS = 3, BPX = 3;
 function pxResize() {
   PXS = 1 / DPR; // le monde est dessiné à la finesse de l'écran (plus de gros pixels)
   const w = Math.ceil(W / PXS), h = Math.ceil(H / PXS);
-  for (const c of [wcv, fcv]) { c.width = w; c.height = h; }
+  for (const c of [wcv, fcv]) { c.width = 1; c.height = 1; } // plus utilisés : le sol et les sorts sont dessinés directement sur l'écran
   BPX = PXS + 1; // boss : pixels un peu plus gros, bien visibles
   for (const c of [bcv, bscv]) { c.width = Math.ceil(W / BPX); c.height = Math.ceil(H / BPX); }
   // robots et monstres : dessinés à la taille de l'écran, pour rester nets
@@ -2357,7 +2357,7 @@ function menuAccent() {
 }
 function buildDeck() {
   bgW = Math.ceil(innerWidth / BG_PX); bgH = Math.ceil(innerHeight / BG_PX);
-  BGQ = Math.min(4, Math.round(BG_PX * Math.min(devicePixelRatio || 1, 2) * 2) / 2);
+  BGQ = 2; // finesse du fond des menus : assez lisse, et léger à dessiner
   menuBg.width = Math.ceil(bgW * BGQ); menuBg.height = Math.ceil(bgH * BGQ);
   const W = bgW, H = bgH, R = rng(11), c = document.createElement('canvas'); c.width = menuBg.width; c.height = menuBg.height;
   const g = c.getContext('2d'), r = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h)); };
@@ -2624,13 +2624,13 @@ function withPortrait(t, f) {
 function monPortrait(cv, kind, elite, t) {
   withPortrait(t, () => drawMonster34({ kind, elite, angle: 0.25, state: 'walk', step: t * 7, x: kind.length * 37, y: 0, r: 20 }, false));
   const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height);
-  const q = mon34cv.width / 80; g.imageSmoothingEnabled = true;
+  const q = mon34cv._q; g.imageSmoothingEnabled = true;
   g.drawImage(mon34cv, 10 * q, 6 * q, 60 * q, 60 * q, 0, 0, cv.width, cv.height);
 }
 function bossPortrait(cv, boss, t, typeIdx = 0) {
   withPortrait(t, () => { BOSS = boss; drawBoss34({ type: boss.types[typeIdx], angle: 0.25, state: 'idle', stage: 1, phase: 1, r: boss.r, x: 0, y: 0, t: 0, flash: 0, trans: 0 }); });
   const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height);
-  const q = boss34cv.width / 128; g.imageSmoothingEnabled = true;
+  const q = boss34cv._q; g.imageSmoothingEnabled = true;
   g.drawImage(boss34cv, 10 * q, 4 * q, 108 * q, 118 * q, 0, 0, cv.width, cv.height);
 }
 
@@ -4423,11 +4423,13 @@ function update(dt) {
 // ---------- Sprites fins : dessinés à la finesse de l'écran ----------
 // q = pixels de l'écran par pixel du dessin (selon le zoom actuel de ctx et la taille S du sprite)
 function hiQ(g, S) { const T = g.getTransform(); return Math.min(4, Math.max(1, Math.round(Math.hypot(T.a, T.b) * S * 2) / 2)); }
-// prépare la toile du sprite à cette finesse ; on y dessine ensuite avec les mêmes coordonnées qu'avant
+// prépare la toile du sprite à cette finesse ; on y dessine ensuite avec les mêmes coordonnées qu'avant.
+// La toile ne fait que grandir (la recréer à chaque dessin ferait ramer) : on lit ensuite seulement la zone utile (cv._q).
 function hiCv(cv, w, h, q) {
   const cw = Math.ceil(w * q), ch = Math.ceil(h * q);
-  if (cv.width !== cw || cv.height !== ch) { cv.width = cw; cv.height = ch; }
+  if (cv.width < cw || cv.height < ch) { cv.width = Math.max(cv.width, cw); cv.height = Math.max(cv.height, ch); }
   const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cw, ch); g.setTransform(q, 0, 0, q, 0, 0);
+  cv._q = q;
   return g;
 }
 const FLOOR_U = 4; // 1 pixel de l'image du sol = 4 unités de l'arène
@@ -5060,7 +5062,7 @@ function drawBoss34(e) {
   drawRoots(e);
   ctx.globalAlpha = fade;
   const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = true;
-  ctx.drawImage(boss34cv, e.x - X * S, fy - Y * S, 128 * S, 124 * S);
+  const bq = boss34cv._q; ctx.drawImage(boss34cv, 0, 0, 128 * bq, 124 * bq, e.x - X * S, fy - Y * S, 128 * S, 124 * S);
   ctx.imageSmoothingEnabled = sm; ctx.globalAlpha = 1;
   typeBadge(e.type, e.x, fy - (BOSS34_TOP[key] || 92) * S - 16, 11);
   drawStatus(e, fy - (BOSS34_TOP[key] || 92) * S - 36);
@@ -5218,7 +5220,7 @@ function drawMonster34(e, white) {
   }
   const S = MON34.S, sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = true;
   ctx.save(); ctx.translate(e.x, e.y + e.r * 0.4); ctx.scale(d, 1);
-  ctx.drawImage(mon34cv, -X * S, -Y * S, 80 * S, 68 * S);
+  const mq = mon34cv._q; ctx.drawImage(mon34cv, 0, 0, 80 * mq, 68 * mq, -X * S, -Y * S, 80 * S, 68 * S);
   ctx.restore(); ctx.imageSmoothingEnabled = sm;
 }
 function drawEnemy(e) {
@@ -5255,13 +5257,14 @@ function drawEnemy(e) {
 const SPR34 = 1.7; // taille d'un pixel du robot, en unités de l'arène
 function blitRobot34(x, y, R, o, alpha = 1, S = SPR34) {
   ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, y); ctx.scale(S, S);
-  drawRobot34(ctx, R, 0, 0, { ...o, noShadow: true });
+  if (o.cacheKey) drawRobot34Cached(o.cacheKey, 10, ctx, R, 0, 0, { ...o, noShadow: true }); // traînées : image réutilisée
+  else drawRobot34(ctx, R, 0, 0, { ...o, noShadow: true });
   ctx.restore();
 }
 // sens du regard : de dos quand il vise vers le fond, penché à gauche ou à droite
 function facing34(a) { return { back: Math.sin(a) < -0.35, lean: Math.cos(a) }; }
 function drawGhost34(g) {
-  at34(g.y, () => { const f = facing34(g.a); blitRobot34(g.x, g.y + 8, robot, { t: time, back: f.back, lean: f.lean }, 0.35 * (1 - g.t / 0.22)); });
+  at34(g.y, () => { const f = facing34(g.a); blitRobot34(g.x, g.y + 8, robot, { t: time, back: f.back, lean: f.lean, cacheKey: 'ghost' + f.back + (f.lean < -0.15) }, 0.35 * (1 - g.t / 0.22)); });
 }
 function drawPlayer() {
   const p = player, moving = Math.hypot(p.vx, p.vy) > 20;
@@ -5709,12 +5712,12 @@ function crispLayer(c, w, h) {
   c.putImageData(im, 0, 0);
 }
 function render(t) {
-  const main = ctx, w = wcv.width, h = wcv.height;
+  const main = ctx;
   const sx = (Math.random() - .5) * shake, sy = (Math.random() - .5) * shake;
   // sol (écrasé en 3/4) ; les sorts flottent un peu au-dessus du sol
   const toWorld = (c, lift = 0) => { c.setTransform(1 / PXS, 0, 0, 1 / PXS, 0, 0); c.translate(W / 2 + sx, H / 2 + sy - lift * zoom); c.scale(zoom, zoom * K34); c.translate(-cam.x, -cam.y); };
-  // 1. sol, zones rouges, visée
-  ctx = wctx; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = '#05030a'; ctx.fillRect(0, 0, w, h);
+  // 1. sol, zones rouges, visée : directement sur l'écran (pas de calque en plus)
+  ctx = main; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.fillStyle = '#05030a'; ctx.fillRect(0, 0, main.canvas.width, main.canvas.height);
   toWorld(ctx);
   drawArena(t);
   drawBackWall(t);
@@ -5738,19 +5741,17 @@ function render(t) {
   sctx.globalCompositeOperation = 'source-over'; sctx.clearRect(0, 0, ew, eh); sctx.drawImage(ecv, 0, 0);
   sctx.globalCompositeOperation = 'source-in'; sctx.fillStyle = '#05030a'; sctx.fillRect(0, 0, ew, eh);
   sctx.globalCompositeOperation = 'source-over';
-  // 3. sorts, tirs, explosions (en pixels, sur leur propre calque)
-  ctx = fctx; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, w, h);
-  toWorld(ctx, FX_LIFT);
-  drawEffects();
-  // 4. assemblage : sol en gros pixels, robots nets avec contour, puis les sorts
+  // 3. assemblage : robots nets avec contour, par-dessus le sol
   ctx = main;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(wcv, 0, 0, w * PXS, h * PXS);
   for (const [ox, oy] of [[2, 0], [-2, 0], [0, 2], [0, -2], [1.5, 1.5], [-1.5, 1.5], [1.5, -1.5], [-1.5, -1.5]]) ctx.drawImage(scv, ox, oy, W, H);
   ctx.drawImage(ecv, 0, 0, W, H);
-  ctx.imageSmoothingEnabled = false;
-  ctx.drawImage(fcv, 0, 0, w * PXS, h * PXS);
+  ctx.imageSmoothingEnabled = true;
+  // 4. sorts, tirs, explosions : directement sur l'écran, par-dessus
+  toWorld(ctx, FX_LIFT);
+  drawEffects();
+  ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   // 5. chiffres de dégâts en pleine résolution, pour rester lisibles
   ctx.save();
   ctx.translate(W / 2 + sx, H / 2 + sy); ctx.scale(zoom, zoom); ctx.translate(-cam.x, -cam.y * K34);
@@ -6336,14 +6337,14 @@ const CH_DEF = CH.feu;
 const RB_W = 180, RB_H = 140, RB_X = 90, RB_Y = 126;
 const rbA = document.createElement('canvas'), rbB = document.createElement('canvas');
 const rbAg = rbA.getContext('2d'), rbBg = rbB.getContext('2d');
-let rbRes = 0;
 function drawRobot34(g, R, x, y, o = {}) {
   if (!o.noShadow) { g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(x, y, 15, 4, 0, 0, Math.PI * 2); g.fill(); }
   // finesse : combien de pixels de l'écran pour un pixel du robot (plafonnée pour rester fluide)
   const T = g.getTransform(), sc = Math.hypot(T.a, T.b);
-  const res = sc < 1.5 ? 1 : Math.min(4, Math.round(sc * 2) / 2);
-  if (res !== rbRes) { rbRes = res; rbA.width = rbB.width = Math.ceil(RB_W * res); rbA.height = rbB.height = Math.ceil(RB_H * res); }
-  const w = rbA.width, h = rbA.height;
+  const res = sc < 1.5 ? 1 : Math.min(3, Math.round(sc * 2) / 2);
+  // les toiles ne font que grandir : les recréer à chaque changement de finesse faisait ramer
+  const w = Math.ceil(RB_W * res), h = Math.ceil(RB_H * res);
+  if (rbA.width < w || rbA.height < h) { rbA.width = rbB.width = Math.max(rbA.width, w); rbA.height = rbB.height = Math.max(rbA.height, h); }
   rbAg.setTransform(1, 0, 0, 1, 0, 0); rbAg.clearRect(0, 0, w, h);
   drawRobotBody(rbAg, R, RB_X * res, RB_Y * res, { ...o, noShadow: true, res });
   if (res > 1 && !o.white) { // ombrage doux : lumière en haut, ombre vers les pieds
@@ -6356,12 +6357,31 @@ function drawRobot34(g, R, x, y, o = {}) {
   rbBg.clearRect(0, 0, w, h);
   const ow = Math.max(1, Math.round(res * 0.55));
   const dirs = res > 1 ? [[-1, 0], [1, 0], [0, -1], [0, 1], [-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.7, 0.7]] : [[-1, 0], [1, 0], [0, -1], [0, 1]];
-  for (const [dx, dy] of dirs) rbBg.drawImage(rbA, Math.round(dx * ow), Math.round(dy * ow));
+  for (const [dx, dy] of dirs) rbBg.drawImage(rbA, 0, 0, w, h, Math.round(dx * ow), Math.round(dy * ow), w, h);
   rbBg.globalCompositeOperation = 'source-in'; rbBg.fillStyle = o.white ? '#ffffff' : '#0b0812'; rbBg.fillRect(0, 0, w, h);
   rbBg.globalCompositeOperation = 'source-over';
   const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = res > 1;
-  if (res > 1) { g.drawImage(rbB, x - RB_X, y - RB_Y, RB_W, RB_H); g.drawImage(rbA, x - RB_X, y - RB_Y, RB_W, RB_H); }
-  else { x = Math.round(x); y = Math.round(y); g.drawImage(rbB, x - RB_X, y - RB_Y); g.drawImage(rbA, x - RB_X, y - RB_Y); }
+  if (res > 1) { g.drawImage(rbB, 0, 0, w, h, x - RB_X, y - RB_Y, RB_W, RB_H); g.drawImage(rbA, 0, 0, w, h, x - RB_X, y - RB_Y, RB_W, RB_H); }
+  else { x = Math.round(x); y = Math.round(y); g.drawImage(rbB, 0, 0, w, h, x - RB_X, y - RB_Y, w, h); g.drawImage(rbA, 0, 0, w, h, x - RB_X, y - RB_Y, w, h); }
+  g.imageSmoothingEnabled = sm;
+}
+// Robots décoratifs (capsules du Codex, traînées du dash) : redessinés quelques fois par seconde seulement, puis réutilisés.
+// Un robot complet coûte cher à dessiner ; inutile de le refaire 60 fois par seconde quand il bouge à peine.
+const robotCache = {};
+function drawRobot34Cached(key, fps, g, R, x, y, o = {}) {
+  const T = g.getTransform(), sc = Math.hypot(T.a, T.b), now = performance.now() / 1000;
+  let C = robotCache[key];
+  if (!C || C.R !== R || C.sc !== sc || now - C.at > 1 / fps) {
+    if (!C) C = robotCache[key] = { cv: document.createElement('canvas') };
+    const q = Math.max(1, sc), cw = Math.ceil(RB_W * q), ch = Math.ceil(RB_H * q);
+    if (C.cv.width !== cw || C.cv.height !== ch) { C.cv.width = cw; C.cv.height = ch; }
+    const cg = C.cv.getContext('2d'); cg.setTransform(1, 0, 0, 1, 0, 0); cg.clearRect(0, 0, cw, ch); cg.setTransform(q, 0, 0, q, 0, 0);
+    drawRobot34(cg, R, RB_X, RB_Y, { ...o, noShadow: true });
+    Object.assign(C, { R, sc, at: now });
+  }
+  if (!o.noShadow) { g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(x, y, 15, 4, 0, 0, Math.PI * 2); g.fill(); }
+  const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = sc >= 1.5;
+  g.drawImage(C.cv, x - RB_X, y - RB_Y, RB_W, RB_H);
   g.imageSmoothingEnabled = sm;
 }
 function drawRobotBody(g, R, x, y, o = {}) {
@@ -6991,7 +7011,9 @@ function hubRoom(t) {
   const F = [hp(0, 0), hp(HUB.w, 0), hp(HUB.w, HUB.d), hp(0, HUB.d)];
   g.fillStyle = '#100c1e'; g.beginPath(); F.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill();
   for (let y = 0; y <= HUB.d; y += 23) { const [a, yy] = hp(0, y), [b] = hp(HUB.w, y); hubRect(a, yy, b - a, 1, '#1d1634'); }
-  for (let x = 0; x <= HUB.w; x += 40) { const [ax, ay] = hp(x, 0), [bx, byy] = hp(x, HUB.d); for (let y = ay; y < byy; y++) hubRect(ax + (bx - ax) * (y - ay) / (byy - ay), y, 1, 1, '#1d1634'); }
+  g.strokeStyle = '#1d1634'; g.lineWidth = 1; g.beginPath(); // lignes qui fuient vers le fond : un trait chacune (avant : pixel par pixel, très lent)
+  for (let x = 0; x <= HUB.w; x += 40) { const [ax, ay] = hp(x, 0), [bx, byy] = hp(x, HUB.d); g.moveTo(ax + 0.5, ay); g.lineTo(bx + 0.5, byy); }
+  g.stroke();
   // allée centrale lumineuse vers le tableau de bord
   for (let y = 150; y < HUB.d; y += 12) { const [a, yy] = hp(270, y), [b] = hp(290, y); hubRect(a, yy, b - a, 1, Math.sin(t * 4 - y * 0.08) > 0.4 ? '#29e7ff' : '#0f3a4a'); }
   hubFloorLogo(t);
@@ -7107,7 +7129,7 @@ function hubDrawSpot(S, t) {
       const [rx, ry] = hp(x0 + 18, 18, 10), pu = (t * 0.9 + i * 0.33) % 1;
       g.strokeStyle = `rgba(61,255,138,${k ? 0.7 * (1 - pu) : 0.15})`; g.lineWidth = 1; g.beginPath(); g.ellipse(rx, ry, 9 + pu * 5, 3 + pu * 1.5, 0, 0, 7); g.stroke();
       const [px, py] = hp(x0 + 18, 30, 10);
-      if (k) hubRobot(ROBOTS[k], px, py, { t, noShadow: true }, 0.9);
+      if (k) { hb.globalAlpha = 0.9; drawRobot34Cached('pod' + i, 12, hb, ROBOTS[k], px, py, { t, noShadow: true }); hb.globalAlpha = 1; }
       // vitre, reflets, bulles d'énergie qui montent
       const [gx, gy] = hp(x0 + 2, 32, 58), [gx2, gy2] = hp(x0 + 34, 32, 10);
       g.fillStyle = k ? 'rgba(61,255,138,.08)' : 'rgba(41,231,255,.10)'; g.fillRect(gx, gy, gx2 - gx, gy2 - gy);
@@ -7234,7 +7256,7 @@ function hubResize() {
   const dpr = Math.min(window.devicePixelRatio || 1, 3), dev = Math.max(1, innerHeight * dpr / 320);
   HPX = dev / dpr;
   HBW = Math.ceil(innerWidth / HPX); HBH = Math.ceil(innerHeight / HPX);
-  HQ = Math.min(4, Math.max(1, Math.round(HPX * dpr * 2) / 2)); // dessiné à la finesse de l'écran
+  HQ = Math.min(2, Math.max(1, Math.round(HPX * dpr * 2) / 2)); // finesse plafonnée à 2 : au-delà, le vaisseau devient lourd à dessiner (lag sur iPhone)
   hbuf.width = Math.ceil(HBW * HQ); hbuf.height = Math.ceil(HBH * HQ);
   hubCv.width = Math.round(innerWidth * dpr); hubCv.height = Math.round(innerHeight * dpr);
 }
@@ -7315,8 +7337,8 @@ function hubOpen(S) {
   unlockAudio(); hubPtr.id = null; hubPtr.drag = false;
   S.open();
 }
-// Les robots du vaisseau sont peints en pleine finesse : on pose sur l'écran ce qui est déjà dessiné en gros pixels,
-// on peint le robot par-dessus, puis la suite du décor continue sur un calque vide (ce qui passe devant reste devant)
+// Le vaisseau est dessiné en finesse dans hbuf, puis posé une seule fois sur l'écran (hubFlush, en fin d'image).
+// Les robots sont dessinés directement dedans, triés avec le décor (ce qui passe devant reste devant).
 let hubHiG = null, hubHiW = 0, hubHiH = 0, hubHiK = 1;
 function hubFlush() {
   const g = hubHiG; if (!g) return;
@@ -7325,11 +7347,7 @@ function hubFlush() {
   hb.save(); hb.setTransform(1, 0, 0, 1, 0, 0); hb.clearRect(0, 0, hbuf.width, hbuf.height); hb.restore();
 }
 function hubRobot(R, x, y, o, alpha = 1) {
-  if (!hubHiG) { hb.globalAlpha = alpha; drawRobot34(hb, R, x, y, o); hb.globalAlpha = 1; return; }
-  hubFlush();
-  const g = hubHiG; g.setTransform(hubHiW / HBW, 0, 0, hubHiH / HBH, 0, 0); g.globalAlpha = alpha;
-  drawRobot34(g, R, x, y, o);
-  g.globalAlpha = 1; g.setTransform(1, 0, 0, 1, 0, 0);
+  hb.globalAlpha = alpha; drawRobot34(hb, R, x, y, o); hb.globalAlpha = 1; // le vaisseau est déjà dessiné en finesse : le robot va directement dedans
 }
 function hubRender(t) {
   const vw = HBW, vh = HBH;
