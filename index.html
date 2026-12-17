@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2935389464">
+<meta name="olin-build" content="981351609">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -2948,7 +2948,10 @@ function monPortrait(cv, kind, elite, t) {
 function bossPortrait(cv, boss, t, typeIdx = 0) {
   withPortrait(t, () => { BOSS = boss; drawBoss34({ type: boss.types[typeIdx], angle: 0.25, state: 'idle', stage: 1, phase: 1, r: boss.r, x: 0, y: 0, t: 0, flash: 0, trans: 0 }); });
   const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height);
-  g.drawImage(BP.cv, 10, 4, 108, 118, 0, 0, cv.width, cv.height);
+  // chaque portrait a sa propre copie du dessin : sur iPhone, l'image partagée par tous les boss pouvait s'afficher à la place du bon
+  const src = cv._src || (cv._src = Object.assign(document.createElement('canvas'), { width: BP.W, height: BP.H }));
+  src.getContext('2d').putImageData(BP.img, 0, 0);
+  g.drawImage(src, 10, 4, 108, 118, 0, 0, cv.width, cv.height);
 }
 
 // ---- Boucle d'animation des menus Histoire (planètes qui tournent, monstres de la fenêtre) ----
@@ -8481,11 +8484,8 @@ function introFrame(now) {
   const lw = parseFloat(L.style.width) * lk * (1 - up * 0.45), lh = parseFloat(L.style.height) * lk * (1 - up * 0.45);
   const ly = H * (0.42 - up * 0.25);
   g.globalAlpha = la; g.drawImage(L, W / 2 - lw / 2, ly - lh / 2, lw, lh); g.globalAlpha = 1;
-  // sous-titre et barre de chargement
+  // barre de chargement
   if (!I.wait) {
-    const a = Math.min(1, Math.max(0, (t - 0.9) / 0.4));
-    g.globalAlpha = a; g.fillStyle = '#a9b4da'; g.font = `700 ${Math.round(11 * Math.max(1, U))}px ${UI_FONT}`; g.textAlign = 'center';
-    g.fillText('ROBOTS  ·  TYPES  ·  ARÈNES', W / 2, ly + lh / 2 + 18 * Math.max(1, U));
     const bw = Math.min(220, W * 0.3), by = H - 26, k = ease(t / INTRO_LEN);
     g.globalAlpha = Math.min(1, t / 0.3); g.fillStyle = '#1a1430'; g.fillRect(W / 2 - bw / 2, by, bw, 3);
     const bg = g.createLinearGradient(W / 2 - bw / 2, 0, W / 2 + bw / 2, 0); bg.addColorStop(0, '#29e7ff'); bg.addColorStop(1, '#ff2bd6');
