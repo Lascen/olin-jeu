@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2674720932">
+<meta name="olin-build" content="1643005210">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -44,6 +44,7 @@ body{font:600 15px/1.3 system-ui,-apple-system,sans-serif;color:#e9f1ff}
 #pauseBtn i{display:block;width:5px;height:16px;border-radius:2px;background:#dfe7f5}
 #pause{position:fixed;inset:0;z-index:6;display:none;align-items:center;justify-content:center;background:rgba(5,7,12,.78);pointer-events:auto}
 #pause.on{display:flex}
+#psettings{display:block;margin:8px auto 10px}
 .pcard{text-align:center;padding:18px 26px;background:#0f1422;border:1px solid #2b3a5c;border-radius:14px;max-width:90vw}
 .pcard h1{font:900 30px system-ui,sans-serif;font-style:italic;text-transform:uppercase;margin-bottom:4px}
 .pcard p{color:#b5c3e0;font-size:14px;margin-bottom:12px}
@@ -789,6 +790,7 @@ canvas.px{display:block}
 <div id="pause"><div class="pcard pxp cy dmg"><div class="hz"></div>
   <h1><span class="pxl glx" data-t="PAUSE" data-s="4" data-c="cy"></span></h1><p id="ptext"></p>
   <button id="presume" class="pxb" type="button">Reprendre</button>
+  <button id="psettings" class="btn2 pxb vi" type="button">⚙ Paramètres</button>
   <div class="prow"><button id="prestart" class="btn2 pxb vi" type="button">Recommencer le niveau</button><button id="pquit" class="btn2 pxb vi" type="button">Quitter le niveau</button></div>
   <small>Quitter ou recommencer : aucune récompense pour cette partie.</small>
 </div></div>
@@ -1907,7 +1909,7 @@ function refreshProgressUI() {
 
 // ---------- Sons (fabriqués par le navigateur, aucun fichier) ----------
 // ---------- Réglages du joueur (enregistrés sur cet appareil) ----------
-const SET_DEF = { sfx: 80, music: 45, zoom: 100, shake: 100, eco: false, scan: true, dmg: true, joy: 100, btn: 100, fps: false };
+const SET_DEF = { sfx: 80, music: 45, zoom: 100, hzoom: 100, shake: 100, eco: false, scan: true, dmg: true, joy: 100, btn: 100, fps: false };
 const SET = Object.assign({}, SET_DEF);
 try { Object.assign(SET, JSON.parse(localStorage.getItem('olin-settings') || '{}')); if (localStorage.getItem('olin-sound') === 'off' && !localStorage.getItem('olin-settings')) SET.sfx = SET.music = 0; } catch (_) {}
 const devDpr = cap => Math.min(window.devicePixelRatio || 1, SET.eco ? 1.25 : cap);
@@ -6052,11 +6054,12 @@ function pauseGame() {
 function closePause() { game.paused = false; $('pause').classList.remove('on'); }
 onTap(pauseBtn, () => { unlockAudio(); pauseGame(); });
 onTap($('presume'), closePause);
+onTap($('psettings'), () => openSettings());
 onTap($('prestart'), () => { if (spendEnergy(LV)) { closePause(); startLevel(LV); } });
 onTap($('pquit'), () => { closePause(); showChapter(LV.ci, LV.li); });
 // le jeu se met aussi en pause tout seul quand on quitte l'appli (notification, autre appli)
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
-addEventListener('keydown', e => { if (e.key === 'Escape') { if (game.paused) closePause(); else pauseGame(); } });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !$('setDlg').classList.contains('on')) { if (game.paused) closePause(); else pauseGame(); } });
 
 // Appui fiable sur iPhone : le « click » est annulé si le doigt bouge un tout petit peu pendant l'appui
 // (le jeu bloque le défilement). On réagit donc dès que le doigt se lève sur le bouton.
@@ -7626,7 +7629,7 @@ function hubOn() {
 }
 function hubResize() {
   // environ 320 lignes visibles (entre le zoom serré et la vue large) ; sur iPhone les pixels restent nets à l'œil
-  const dpr = devDpr(3), dev = Math.max(1, innerHeight * dpr / 320);
+  const dpr = devDpr(3), dev = Math.max(1, innerHeight * dpr / 320 * (SET.hzoom || 100) / 100); // réglable : « Zoom caméra en menu »
   HPX = dev / dpr;
   HBW = Math.ceil(innerWidth / HPX); HBH = Math.ceil(innerHeight / HPX);
   HQ = Math.min(2, Math.max(1, Math.round(HPX * dpr * 2) / 2)); // finesse plafonnée à 2 : au-delà, le vaisseau devient lourd à dessiner (lag sur iPhone)
@@ -8266,6 +8269,7 @@ const SET_ROWS = [
   { sec: 'Caméra et écran' },
   { k: 'zoom', l: 'Zoom caméra', d: 'en combat', min: 70, max: 140, step: 5, apply: () => resize() },
   { k: 'shake', l: "Tremblement", d: "de l'écran", min: 0, max: 100, step: 10 },
+  { k: 'hzoom', l: 'Zoom caméra', d: 'en menu (vaisseau)', min: 70, max: 140, step: 5, apply: () => hubResize() },
   { k: 'eco', l: 'Graphismes', d: 'Économie : moins de batterie', opts: [[false, 'Haute qualité'], [true, 'Économie']], apply: () => { resize(); hubResize(); } },
   { k: 'scan', l: 'Lignes rétro', d: "effet d'écran ancien", opts: [[true, 'Oui'], [false, 'Non']], apply: () => document.body.classList.toggle('noscan', !SET.scan) },
   { sec: 'Combat' },
