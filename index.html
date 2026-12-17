@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
+<meta name="olin-build" content="70676784">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -675,6 +676,15 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
 #gmid{background:radial-gradient(ellipse 38% 9% at 50% 78%,rgba(255,43,214,.35),transparent 70%)}
 #gpanel{background:rgba(5,3,12,.55)!important;backdrop-filter:blur(2px)}
 #gpcard.pxp{--c:var(--ncy)}
+/* écran « tourne ton téléphone » (portrait sur téléphone uniquement) */
+#rotate{display:none;position:fixed;inset:0;z-index:999;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:24px;text-align:center;background:radial-gradient(ellipse at 50% 40%,#2a0f2e,#08071a 70%);font-family:var(--mono);color:#fff}
+@media (orientation:portrait) and (hover:none) and (pointer:coarse){#rotate{display:flex}}
+#rotate b{font:900 18px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ncy);text-shadow:2px 0 0 rgba(255,59,92,.7),-2px 0 0 rgba(41,231,255,.5)}
+#rotate small{font:700 11px/1.6 var(--mono);color:#a9b4da;max-width:260px}
+.rot-ph{width:46px;height:78px;border:4px solid var(--nmg);box-shadow:0 0 0 2px #08071a,0 0 14px rgba(255,43,214,.6);position:relative;animation:rotph 2.4s steps(1) infinite}
+.rot-ph::before{content:"";position:absolute;left:50%;bottom:4px;width:8px;height:4px;margin-left:-4px;background:var(--nmg)}
+.rot-ph i{position:absolute;inset:6px 5px 12px;background:repeating-linear-gradient(0deg,rgba(41,231,255,.35) 0 2px,transparent 2px 4px)}
+@keyframes rotph{0%,40%{transform:rotate(0)}45%{transform:rotate(-30deg)}50%{transform:rotate(-60deg)}55%,95%{transform:rotate(-90deg)}}
 </style>
 </head>
 <body>
@@ -755,6 +765,8 @@ canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
   <div class="prow"><button id="nameNo" class="btn2 pxb vi" type="button">Annuler</button><button id="nameOk" class="btn2 pxb" type="button">Valider</button></div>
 </div></div>
 <div id="toast"></div>
+<!-- en portrait sur téléphone : le jeu se joue en paysage -->
+<div id="rotate"><div class="rot-ph"><i></i></div><b>Tourne ton téléphone</b><small>Olin se joue en paysage.<br>Rien ne tourne ? Désactive le verrouillage de l’orientation dans le centre de contrôle.</small></div>
 <!-- Liste des actes -->
 <!-- Capsules : ouvrir une capsule pour obtenir un robot -->
 <div id="caps" class="scr off">
@@ -7027,6 +7039,42 @@ function hubFree() {
   return ['actList', 'acts', 'bag', 'roster', 'caps'].every(id => $(id).classList.contains('off'));
 }
 addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 'e' || e.key === 'E') && hubFree()) hubOpen(hubNear); });
+
+// ---------- Appli : mise à jour automatique et paysage ----------
+// La version en ligne (GitHub Pages) porte un numéro (balise olin-build, posée par publier-jeu.sh) ; version.txt donne le dernier.
+// Au lancement, quand on revient dans l'appli et toutes les 5 min, on compare : si le jeu a changé, on recharge
+// (jamais en plein combat ; la sauvegarde est sur le téléphone, rien n'est perdu).
+(() => {
+  const mine = (document.querySelector('meta[name="olin-build"]') || {}).content || 'dev';
+  if (mine === 'dev' || !/^https?:$/.test(location.protocol)) return; // copie locale ou lien claude.ai : rien à faire
+  let busy = false;
+  async function check() {
+    if (busy || PLAYING[game.state]) return;
+    busy = true;
+    try {
+      const v = (await (await fetch('version.txt?t=' + Date.now(), { cache: 'no-store' })).text()).trim();
+      if (/^\d+$/.test(v) && v !== mine && sessionStorage.getItem('olin-upd') !== v) {
+        sessionStorage.setItem('olin-upd', v); // une seule tentative par version (pas de boucle si le serveur traîne)
+        toast('Nouvelle version du jeu…');
+        setTimeout(() => location.replace(location.pathname + '?b=' + v), 500);
+        return;
+      }
+    } catch (_) {}
+    busy = false;
+  }
+  check();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+  setInterval(check, 5 * 60 * 1000);
+})();
+// Paysage : on demande au téléphone de bloquer l'écran en paysage quand il le permet (Android) ;
+// sur iPhone ce n'est pas autorisé, alors en portrait un écran « tourne ton téléphone » cache le jeu et met le combat en pause.
+(() => {
+  const lock = () => { try { screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => {}); } catch (_) {} };
+  addEventListener('pointerdown', lock, { once: true });
+  const mq = matchMedia('(orientation: portrait) and (hover: none) and (pointer: coarse)');
+  const onTurn = () => { if (mq.matches) { resetInputs(); pauseGame(); } };
+  mq.addEventListener ? mq.addEventListener('change', onTurn) : mq.addListener(onTurn);
+})();
 
 // ---------- Barre du haut (accueil) ----------
 // petites icônes en pixels : Scope (pièce ronde dorée, P à reflet violet), Tavuk (pièce carrée argentée, T bleu), énergie (éclair)
