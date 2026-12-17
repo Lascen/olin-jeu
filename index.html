@@ -6347,22 +6347,24 @@ const hubCv = $('hub'), hubG = hubCv.getContext('2d');
 const hbuf = document.createElement('canvas'), hb = hbuf.getContext('2d');
 const HUB = { w: 560, d: 200, wall: 80, K: 0.58, OY: 92 }; // largeur, profondeur, hauteur du mur, écrasement du sol
 let HPX = 2, hubLoopId = 0, hubLast = 0, hubT = 0, hubCamX = 0, hubCamY = 0, hubNear = null;
-const hubP = { x: 280, y: 150, back: false, lean: 0, step: 0, moving: false, target: null };
+const hubP = { x: 196, y: 170, back: false, lean: 0, step: 0, moving: false, target: null };
 const hubPtr = { id: null, sx: 0, sy: 0, x: 0, y: 0, drag: false, dx: 0, dy: 0 };
 // perspective : le fond est un peu plus petit que le devant
 const hubS = y => 0.8 + 0.2 * Math.max(0, Math.min(1, y / HUB.d));
 function hp(x, y, h = 0) { const s = hubS(y); return [Math.round(HUB.w / 2 + (x - HUB.w / 2) * s - hubCamX), Math.round(HUB.OY + y * HUB.K - h * s - hubCamY)]; }
 // les postes du vaisseau : chacun ouvre un menu (ix, iy = où se place le robot pour l'ouvrir)
+// À droite, le coin des robots (caissons, porte du Garage, machine à capsules) ; à gauche, les objets (Sac, Boutique, Forge).
+// foot = emprise au sol, lab = où poser le nom (x, y, hauteur), hgt = hauteur du meuble, face = sens du robot devant un mur (-1 gauche, 1 droite)
 const HUB_SPOTS = [
-  { key: 'story',  name: 'HISTOIRE', c: '#29e7ff', ix: 280, iy: 124, foot: [214, 70, 346, 100], open: () => showActList() },
-  { key: 'robots', name: 'ROBOTS',   c: '#3dff8a', ix: 128, iy: 60,  foot: [64, 2, 192, 34],   open: () => showRoster() },
-  { key: 'bag',    name: 'SAC',      c: '#ffe14a', ix: 432, iy: 58,  foot: [398, 2, 468, 30],  open: () => showBag() },
-  { key: 'caps',   name: 'CAPSULE',  c: '#ff3b5c', ix: 466, iy: 134, foot: [482, 86, 536, 120], open: () => showCapsules() },
-  { key: 'garage', name: 'GARAGE',   c: '#ff2bd6', ix: 34,  iy: 100, foot: [0, 50, 10, 150],   open: () => openGarage(), wallDoor: true },
-  { key: 'shop',   name: 'BOUTIQUE', c: '#9b5cff', ix: 494, iy: 164, foot: [440, 176, 548, 198], open: () => showShop() },
-  { key: 'forge',  name: 'FORGE',    c: '#ff8a2a', ix: 71,  iy: 164, foot: [24, 176, 118, 198], soon: true },
+  { key: 'story',  name: 'HISTOIRE', c: '#29e7ff', ix: 280, iy: 124, foot: [214, 70, 346, 100], lab: [280, 85, 80], hgt: 78, open: () => showActList() },
+  { key: 'robots', name: 'ROBOTS',   c: '#3dff8a', ix: 432, iy: 60,  foot: [368, 2, 496, 34],  lab: [432, 18, 74], hgt: 76, open: () => showRoster() },
+  { key: 'garage', name: 'GARAGE',   c: '#ff2bd6', ix: 528, iy: 100, foot: [530, 50, 560, 150], lab: [560, 100, 74], labDx: -24, hgt: 76, face: 1, open: () => openGarage(), wallDoor: true },
+  { key: 'caps',   name: 'CAPSULE',  c: '#ff3b5c', ix: 456, iy: 167, foot: [470, 150, 524, 184], lab: [497, 167, 74], hgt: 70, face: 1, open: () => showCapsules() },
+  { key: 'bag',    name: 'SAC',      c: '#ffe14a', ix: 127, iy: 58,  foot: [92, 2, 162, 30],   lab: [127, 16, 78], hgt: 78, open: () => showBag() },
+  { key: 'shop',   name: 'BOUTIQUE', c: '#9b5cff', ix: 70,  iy: 110, foot: [8, 70, 48, 150],   lab: [24, 110, 76], hgt: 64, face: -1, open: () => showShop() },
+  { key: 'forge',  name: 'FORGE',    c: '#ff8a2a', ix: 71,  iy: 164, foot: [24, 176, 118, 198], lab: [71, 187, 32], hgt: 32, soon: true },
 ];
-const HUB_BLOCK = [[8, 6, 44, 34], [520, 30, 552, 74]]; // caisses (décor)
+const HUB_BLOCK = [[8, 6, 44, 34], [506, 4, 552, 30]]; // caisses (décor)
 const hubLabelCache = {};
 function hubLabel(txt, c, s = 1) { const k = txt + c + s; return hubLabelCache[k] || (hubLabelCache[k] = hubScaleCv(pxText(txt, 1, c), s)); }
 function hubScaleCv(cv, s) { if (s === 1) return cv; const o = document.createElement('canvas'); o.width = cv.width * s; o.height = cv.height * s; const g = o.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(cv, 0, 0, o.width, o.height); return o; } // noms 2× plus gros quand on voit tout le vaisseau
@@ -6540,8 +6542,28 @@ function hubRoom(t) {
   for (let k = 0; k < 3; k++) for (let i = 0; i < 14; i++) hubRect(wx0 + 12 + k * 46 + i, wy0 + 2 + i, 1, 1, 'rgba(255,255,255,.10)'); // reflets
   for (let x = wx0 + 37; x < wx1; x += 37) hubRect(x, wy0, 2, wy1 - wy0, '#2a2240'); // montants de la baie
   hubRect(wx0 - 3, wy1 + 3, wx1 - wx0 + 6, 2, '#0c0918');
-  // logo OLIN au-dessus de la baie
-  const lg = hubLabel('OLIN', '#ff2bd6', HPX < 1.5 ? 2 : 1); hb.drawImage(lg, Math.round((wx0 + wx1) / 2 - lg.width / 2), wy0 - 4 - lg.height);
+  // bandeau de voyants au-dessus de la baie (le nom OLIN est maintenant peint au sol)
+  { const sx = Math.round((wx0 + wx1) / 2), sy = wy0 - 12; hubRect(sx - 36, sy, 72, 8, '#0c0918'); hubRect(sx - 36, sy + 8, 72, 1, '#2a2240'); hubRect(sx - 36, sy - 1, 72, 1, '#2a2240');
+    for (let i = 0; i < 17; i++) hubRect(sx - 33 + i * 4, sy + 3, 2, 3, i === Math.floor(t * 6) % 17 ? '#ffffff' : (i % 4 ? '#1f6f8a' : '#ff2bd6')); }
+  // écrans muraux de chaque côté de la baie : radar et courbes
+  for (const [cx0, kind] of [[166, 0], [508, 1]]) {
+    const [ax, ay] = hp(cx0, 0, 60), [bx, by2] = hp(cx0 + 34, 0, 34);
+    hubRect(ax - 2, ay - 2, bx - ax + 4, by2 - ay + 4, '#2a2240'); hubRect(ax, ay, bx - ax, by2 - ay, '#06121c');
+    const w = bx - ax, h = by2 - ay;
+    if (!kind) { // radar qui balaie
+      const rx = ax + w / 2, ry = ay + h / 2, r = Math.min(w, h) / 2 - 2;
+      hb.strokeStyle = '#0f5a6a'; hb.lineWidth = 1; hb.beginPath(); hb.arc(rx, ry, r, 0, 7); hb.stroke(); hb.beginPath(); hb.arc(rx, ry, r / 2, 0, 7); hb.stroke();
+      const a = t * 2; hb.strokeStyle = '#29e7ff'; hb.beginPath(); hb.moveTo(rx, ry); hb.lineTo(rx + Math.cos(a) * r, ry + Math.sin(a) * r); hb.stroke();
+      for (let i = 0; i < 4; i++) { const b = i * 1.9 + 0.4, d = r * (0.35 + (i % 3) * 0.2), on = ((a - b) % 6.283 + 6.283) % 6.283 < 1.6; hubRect(rx + Math.cos(b) * d, ry + Math.sin(b) * d, 2, 2, on ? '#ff3b5c' : '#3a1020'); }
+    } else { // courbes et barres
+      for (let i = 0; i < w - 4; i++) hubRect(ax + 2 + i, ay + h * 0.4 + Math.sin(t * 3 + i * 0.4) * h * 0.18, 1, 1, '#3dff8a');
+      for (let i = 0; i < 6; i++) { const bh = Math.round(3 + (Math.sin(t * 2.4 + i * 1.3) + 1) * (h * 0.18)); hubRect(ax + 3 + i * Math.floor((w - 6) / 6), ay + h - 2 - bh, 3, bh, i % 2 ? '#ffe14a' : '#ff8a2a'); }
+    }
+    hubRect(ax, ay, w, 1, 'rgba(255,255,255,.12)');
+  }
+  // tuyaux le long du plafond
+  for (const [h, c] of [[74, '#2a2240'], [70, '#1e1838']]) { const a = hp(0, 0, h), b = hp(HUB.w, 0, h); hubRect(a[0], a[1], b[0] - a[0], 2, c); }
+  for (let i = 0; i < 9; i++) { const [x, y] = hp(30 + i * 62, 0, 72); hubRect(x, y - 1, 3, 6, '#3a3058'); }
   // lampes et voyants du mur
   for (let i = 0; i < 8; i++) { const [x, y] = hp(20 + i * 70, 0, 62); hubRect(x, y, 6, 2, '#29e7ff'); hubRect(x - 2, y + 2, 10, 1, 'rgba(41,231,255,.25)'); }
   for (let i = 0; i < 14; i++) { const [x, y] = hp(30 + i * 37, 0, 16); hubRect(x, y, 1, 1, Math.sin(t * 3 + i * 1.7) > 0.3 ? '#3dff8a' : '#0f3a24'); }
@@ -6553,94 +6575,203 @@ function hubRoom(t) {
     for (let k = 0; k < 2; k++) { const y0 = hp(X, 0, 50 - k * 34), y1 = hp(X, HUB.d, 50 - k * 34); hb.strokeStyle = k ? '#ff2bd6' : '#29e7ff'; hb.lineWidth = 1; hb.beginPath(); hb.moveTo(y0[0], y0[1] + .5); hb.lineTo(y1[0], y1[1] + .5); hb.stroke(); }
   };
   side(0, 1); side(HUB.w, -1);
-  // porte du Garage sur le mur de gauche : rideau métallique avec bandes de danger
-  const D = [hp(0, 50, 0), hp(0, 50, 62), hp(0, 150, 62), hp(0, 150, 0)];
-  g.fillStyle = '#2a2240'; g.beginPath(); D.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill();
-  for (let h = 4; h < 60; h += 5) { const a = hp(0, 54, h), b = hp(0, 146, h); hb.strokeStyle = h % 10 < 5 ? '#4a3e68' : '#3a3058'; hb.beginPath(); hb.moveTo(a[0], a[1] + .5); hb.lineTo(b[0], b[1] + .5); hb.stroke(); }
-  for (const yy of [50, 150]) { const a = hp(0, yy, 0), b = hp(0, yy, 62); for (let y = b[1]; y < a[1]; y++) hubRect(a[0] - 1, y, 3, 1, ((y >> 2) & 1) ? '#ffe14a' : '#16121e'); }
-  { const a = hp(0, 50, 64), b = hp(0, 150, 64); hb.strokeStyle = '#ff2bd6'; hb.lineWidth = 2; hb.beginPath(); hb.moveTo(a[0], a[1]); hb.lineTo(b[0], b[1]); hb.stroke(); }
+  // porte du Garage sur le mur de droite (à côté des caissons et de la machine à capsules) : rideau métallique, bandes de danger
+  const GX = HUB.w, line = (a, b, c, w = 1) => { hb.strokeStyle = c; hb.lineWidth = w; hb.beginPath(); hb.moveTo(a[0], a[1] + .5); hb.lineTo(b[0], b[1] + .5); hb.stroke(); };
+  const wallQuad = (X, y0, y1, h0, h1, c) => { const D = [hp(X, y0, h0), hp(X, y0, h1), hp(X, y1, h1), hp(X, y1, h0)]; g.fillStyle = c; g.beginPath(); D.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill(); };
+  wallQuad(GX, 46, 154, 0, 68, '#1c1630'); // encadrement
+  wallQuad(GX, 50, 150, 0, 62, '#2a2240');
+  const open = 0.5 + 0.5 * Math.sin(t * 0.7), lift = hubNear && hubNear.key === 'garage' ? 10 : 0; // le rideau se lève un peu quand on s'approche
+  if (lift) wallQuad(GX, 52, 148, 0, lift, '#0a0716');
+  for (let h = 4 + lift; h < 60; h += 5) line(hp(GX, 54, h), hp(GX, 146, h), h % 10 < 5 ? '#4a3e68' : '#3a3058');
+  for (const yy of [50, 150]) { const a = hp(GX, yy, 0), b = hp(GX, yy, 62); for (let y = b[1]; y < a[1]; y++) hubRect(a[0] - 1, y, 3, 1, ((y >> 2) & 1) ? '#ffe14a' : '#16121e'); }
+  line(hp(GX, 50, 64), hp(GX, 150, 64), '#ff2bd6', 2);
+  { const [lx2, ly2] = hp(GX, 100, 66); hubRect(lx2 - 2, ly2 - 3, 4, 3, open > 0.5 ? '#3dff8a' : '#0f3a24'); } // voyant au-dessus de la porte
+  { const [kx, ky] = hp(GX, 164, 40); hubRect(kx - 4, ky, 4, 9, '#3a3058'); hubRect(kx - 3, ky + 2, 2, 2, '#ff2bd6'); hubRect(kx - 3, ky + 5, 2, 2, Math.sin(t * 5) > 0 ? '#3dff8a' : '#0f3a24'); } // boîtier de commande
+  // étagères de la Boutique sur le mur de gauche, derrière le comptoir
+  wallQuad(0, 64, 156, 26, 70, '#1a1230');
+  for (const h of [38, 52, 66]) line(hp(0, 66, h), hp(0, 154, h), '#3a2a58');
+  const goods = ['#ff3b5c', '#29e7ff', '#3dff8a', '#ffe14a', '#b23cff', '#ff8a2a'];
+  for (let r = 0; r < 3; r++) for (let i = 0; i < 6; i++) { const [x, y] = hp(0, 74 + i * 13 + (r % 2) * 5, 39 + r * 14); hubRect(x - 1, y, 3, 4, goods[(i + r * 2) % 6]); hubRect(x - 1, y, 3, 1, 'rgba(255,255,255,.35)'); }
+  { const a = hp(0, 64, 72), b = hp(0, 156, 72); line(a, b, Math.sin(t * 4) > -0.6 ? '#9b5cff' : '#3a2058', 2); } // néon de l'enseigne
   // sol : plaques métalliques, lignes qui fuient vers le fond, chemin lumineux
   const F = [hp(0, 0), hp(HUB.w, 0), hp(HUB.w, HUB.d), hp(0, HUB.d)];
   g.fillStyle = '#100c1e'; g.beginPath(); F.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill();
   for (let y = 0; y <= HUB.d; y += 23) { const [a, yy] = hp(0, y), [b] = hp(HUB.w, y); hubRect(a, yy, b - a, 1, '#1d1634'); }
   for (let x = 0; x <= HUB.w; x += 40) { const [ax, ay] = hp(x, 0), [bx, byy] = hp(x, HUB.d); for (let y = ay; y < byy; y++) hubRect(ax + (bx - ax) * (y - ay) / (byy - ay), y, 1, 1, '#1d1634'); }
   // allée centrale lumineuse vers le tableau de bord
-  for (let y = 104; y < HUB.d; y += 12) { const [a, yy] = hp(270, y), [b] = hp(290, y); hubRect(a, yy, b - a, 1, Math.sin(t * 4 - y * 0.08) > 0.4 ? '#29e7ff' : '#0f3a4a'); }
-  // bandes de danger devant le garage
-  for (let y = 52; y < 150; y += 2) { const [a, yy] = hp(0, y), [b] = hp(16, y); for (let x = a; x < b; x++) if (((x + yy) >> 2) & 1) hubRect(x, yy, 1, 2, 'rgba(255,225,74,.45)'); }
+  for (let y = 150; y < HUB.d; y += 12) { const [a, yy] = hp(270, y), [b] = hp(290, y); hubRect(a, yy, b - a, 1, Math.sin(t * 4 - y * 0.08) > 0.4 ? '#29e7ff' : '#0f3a4a'); }
+  hubFloorLogo(t);
+  // bandes de danger devant le garage (mur de droite)
+  for (let y = 52; y < 150; y += 2) { const [a, yy] = hp(HUB.w - 16, y), [b] = hp(HUB.w, y); for (let x = a; x < b; x++) if (((x + yy) >> 2) & 1) hubRect(x, yy, 1, 2, 'rgba(255,225,74,.45)'); }
+  // tapis antidérapant devant le comptoir de la Boutique et sous la machine à capsules
+  for (const [x0, y0, x1, y1, c] of [[50, 76, 66, 146, '#1a1430'], [462, 146, 532, 190, '#24101e']]) {
+    const q = [hp(x0, y0), hp(x1, y0), hp(x1, y1), hp(x0, y1)]; g.fillStyle = c; g.beginPath(); q.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill();
+  }
+  // trappes et grilles d'aération au sol
+  for (const [x, y] of [[190, 160], [372, 118], [140, 120]]) { for (let k = 0; k < 4; k++) { const [a, yy] = hp(x, y + k * 3), [b] = hp(x + 18, y + k * 3); hubRect(a, yy, b - a, 1, '#241c3e'); } }
+}
+// le nom OLIN peint en grand sur le sol, juste devant la console (chaque pixel de la police devient une dalle en perspective)
+function hubFloorLogo(t) {
+  const word = 'OLIN', cols = word.length * 6 - 1, cs = 5.6, cd = 6.2, X0 = 280 - cols * cs / 2, Y0 = 106;
+  const cells = [];
+  [...word].forEach((ch, i) => PXFONT[ch].forEach((bits, r) => { for (let x = 0; x < 5; x++) if (bits & (16 >> x)) cells.push([i * 6 + x, r]); }));
+  const quad = (x, y, w, d, c) => { const q = [hp(x, y), hp(x + w, y), hp(x + w, y + d), hp(x, y + d)]; hb.fillStyle = c; hb.beginPath(); q.forEach((p, k) => k ? hb.lineTo(p[0], p[1]) : hb.moveTo(p[0], p[1])); hb.closePath(); hb.fill(); };
+  // plaque sombre avec un liseré néon
+  quad(X0 - 10, Y0 - 6, cols * cs + 20, 7 * cd + 12, '#0b0818');
+  quad(X0 - 10, Y0 - 6, cols * cs + 20, 1.2, '#ff2bd6'); quad(X0 - 10, Y0 + 7 * cd + 4.8, cols * cs + 20, 1.2, '#29e7ff');
+  // ombre, puis lettres en dégradé rose → cyan qui scintillent doucement
+  for (const [x, r] of cells) quad(X0 + x * cs + 1.2, Y0 + r * cd + 1.4, cs, cd, '#3a0a4a');
+  const grad = ['#ffffff', '#ffb8f1', '#ff2bd6', '#ff2bd6', '#c44cff', '#29e7ff', '#29e7ff'];
+  for (const [x, r] of cells) {
+    const wave = Math.sin(t * 3 - x * 0.35) > 0.85;
+    quad(X0 + x * cs, Y0 + r * cd, cs - 0.4, cd - 0.4, wave ? '#ffffff' : grad[r]);
+  }
 }
 
 // les meubles et postes (dessinés du fond vers le devant)
 function hubDrawSpot(S, t) {
-  const g = hb, near = hubNear === S;
+  const g = hb, near = hubNear === S, blink = (sp, ph = 0) => Math.sin(t * sp + ph) > 0;
+  const poly = (pts, c) => { g.fillStyle = c; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill(); };
   if (S.key === 'story') {
-    // grand tableau de bord : pupitre, écrans, hologramme de l'acte au-dessus
-    const f = hubBox(214, 70, 346, 100, 20, '#1c2a44', '#121a2e', '#0c1220');
+    // console de pilotage : rangée d'écrans au fond, pupitre devant, hologramme de l'acte au-dessus
+    const bk = hubBox(222, 70, 338, 76, 48, '#2a2240', '#1a1530', '#120d22');
+    const sw = Math.floor((bk.w - 16) / 3);
+    for (let i = 0; i < 3; i++) {
+      const sx = bk.x + 4 + i * (sw + 4), sy = bk.y + 4, sh = Math.max(6, bk.h - 16);
+      hubRect(sx, sy, sw, sh, '#06121c'); hubRect(sx, sy, sw, 1, '#1f6f8a');
+      if (i === 0) for (let k = 0; k < 4; k++) hubRect(sx + 2, sy + 3 + k * 3, Math.round((sw - 4) * (0.4 + 0.6 * ((Math.sin(t * 1.3 + k * 2) + 1) / 2))), 1, '#29e7ff'); // lignes de texte
+      if (i === 1) { for (let k = 0; k < sw - 4; k++) hubRect(sx + 2 + k, sy + sh / 2 + Math.round(Math.sin(t * 4 + k * 0.6) * (sh / 3)), 1, 1, '#3dff8a'); } // signal
+      if (i === 2) for (let k = 0; k < 3; k++) hubRect(sx + 3 + k * Math.floor((sw - 6) / 3), sy + 3, 3, 3, [FIRE, WATER, PLANT][k]); // les 3 types de l'acte
+      if (i === 2) hubRect(sx + 2, sy + sh - 4, Math.round((sw - 4) * ((t * 0.2) % 1)), 2, '#ffe14a'); // chargement
+    }
+    hubRect(bk.x, bk.y + bk.h - 4, bk.w, 1, '#29e7ff');
+    const f = hubBox(214, 76, 346, 100, 20, '#1c2a44', '#121a2e', '#0c1220');
+    // dessus du pupitre : clavier lumineux et manettes
+    for (let r = 0; r < 2; r++) for (let i = 0; i < 12; i++) { const [x, y] = hp(234 + i * 8, 84 + r * 6, 20); hubRect(x, y, 5, 2, (i + r * 3 + Math.floor(t * 4)) % 9 === 0 ? '#ffffff' : '#1f6f8a'); }
+    for (const sx of [222, 330]) { const [x, y] = hp(sx, 90, 20); hubRect(x, y - 6, 2, 6, '#8a8fa8'); hubRect(x - 1, y - 8, 4, 3, '#ff3b5c'); } // manettes
     for (let i = 0; i < 9; i++) hubRect(f.x + 6 + i * 14, f.y + 4, 9, 5, Math.sin(t * 2 + i) > 0 ? '#29e7ff' : '#1f6f8a');
     for (let i = 0; i < 22; i++) hubRect(f.x + 4 + i * 6, f.y + f.h - 6, 2, 2, ['#ff3b5c', '#ffe14a', '#3dff8a'][(i + Math.floor(t * 3)) % 3]);
+    hubRect(f.x, f.y, f.w, 1, '#29e7ff');
     const [cx, cy] = hp(280, 85, 20);
-    // rayon lumineux et île holographique qui tourne
+    // rayon lumineux et îles holographiques qui tournent
     g.fillStyle = 'rgba(41,231,255,.12)'; g.beginPath(); g.moveTo(cx - 10, cy); g.lineTo(cx + 10, cy); g.lineTo(cx + 26, cy - 46); g.lineTo(cx - 26, cy - 46); g.closePath(); g.fill();
     const hy = cy - 52 + Math.round(Math.sin(t * 2) * 2), sp = t * 0.8;
     g.strokeStyle = 'rgba(41,231,255,.7)'; g.lineWidth = 1; g.beginPath(); g.ellipse(cx, hy + 10, 24, 6, 0, 0, Math.PI * 2); g.stroke();
+    g.strokeStyle = 'rgba(41,231,255,.3)'; g.beginPath(); g.ellipse(cx, hy + 10, 16, 4, 0, 0, Math.PI * 2); g.stroke();
     for (let k = 0; k < 3; k++) {
       const a = sp + k * Math.PI * 2 / 3, px = cx + Math.cos(a) * 14, pz = Math.sin(a);
       const col = [FIRE, WATER, PLANT][k];
       g.globalAlpha = 0.55 + 0.35 * (pz + 1) / 2;
-      hubRect(px - 3, hy + 2 + pz * 3, 7, 5, col); hubRect(px - 1, hy - 3 + pz * 3, 3, 5, col);
+      hubRect(px - 3, hy + 2 + pz * 3, 7, 5, col); hubRect(px - 1, hy - 3 + pz * 3, 3, 5, col); hubRect(px - 2, hy + 7 + pz * 3, 5, 2, 'rgba(0,0,0,.4)');
       g.globalAlpha = 1;
     }
+    hubRect(cx - 1, hy - 8 + Math.round(Math.sin(t * 3) * 1), 3, 3, '#ffe14a'); // l'étoile du boss au centre
     if (Math.random() < 0.04) hubRect(cx - 24, hy - 6 + Math.random() * 20, 48, 1, 'rgba(41,231,255,.5)'); // petit bug d'hologramme
   } else if (S.key === 'robots') {
-    // trois caissons de stockage vitrés, avec des robots dedans
+    // trois caissons de recharge vitrés, avec des robots dedans
     const keys = ownedKeys().filter(k => k !== pickedRobot);
+    // câbles qui sortent au sol
+    for (let i = 0; i < 3; i++) { const [a, ay] = hp(388 + i * 42, 34), [b, by] = hp(380 + i * 46, 42); hubRect(Math.min(a, b), ay, Math.abs(b - a) + 1, 1, '#2a2240'); hubRect(b, ay, 1, by - ay, '#2a2240'); }
     for (let i = 0; i < 3; i++) {
-      const x0 = 66 + i * 42;
-      hubBox(x0, 4, x0 + 36, 32, 10, '#2a2240', '#1c1630', '#120d22');
-      const k = keys[(i + Math.floor(t / 4)) % Math.max(1, keys.length)];
+      const x0 = 370 + i * 42, k = keys[(i + Math.floor(t / 4)) % Math.max(1, keys.length)];
+      const base = hubBox(x0, 4, x0 + 36, 32, 10, '#2a2240', '#1c1630', '#120d22');
+      hubRect(base.x + 3, base.y + 3, base.w - 6, 2, '#0c0918'); for (let v = 0; v < 4; v++) hubRect(base.x + 5 + v * 7, base.y + 6, 4, 1, '#3a3058'); // grille
+      // anneau de recharge qui pulse sous le robot
+      const [rx, ry] = hp(x0 + 18, 18, 10), pu = (t * 0.9 + i * 0.33) % 1;
+      g.strokeStyle = `rgba(61,255,138,${k ? 0.7 * (1 - pu) : 0.15})`; g.lineWidth = 1; g.beginPath(); g.ellipse(rx, ry, 9 + pu * 5, 3 + pu * 1.5, 0, 0, 7); g.stroke();
       const [px, py] = hp(x0 + 18, 30, 10);
       if (k) { g.globalAlpha = 0.9; drawRobot34(g, ROBOTS[k], px, py, { t, noShadow: true }); g.globalAlpha = 1; }
+      // vitre, reflets, bulles d'énergie qui montent
       const [gx, gy] = hp(x0 + 2, 32, 58), [gx2, gy2] = hp(x0 + 34, 32, 10);
-      g.fillStyle = 'rgba(41,231,255,.13)'; g.fillRect(gx, gy, gx2 - gx, gy2 - gy);
+      g.fillStyle = k ? 'rgba(61,255,138,.08)' : 'rgba(41,231,255,.10)'; g.fillRect(gx, gy, gx2 - gx, gy2 - gy);
+      if (k) for (let b = 0; b < 3; b++) { const by = gy2 - 4 - ((t * 14 + b * 13 + i * 7) % (gy2 - gy - 8)); hubRect(gx + 5 + ((b * 9 + i * 5) % (gx2 - gx - 10)), by, 1, 1, 'rgba(185,255,210,.6)'); }
       hubRect(gx, gy, 1, gy2 - gy, 'rgba(185,246,255,.5)'); hubRect(gx2 - 1, gy, 1, gy2 - gy, 'rgba(185,246,255,.3)');
-      hubRect(gx + 4, gy + 4, 1, gy2 - gy - 10, 'rgba(255,255,255,.35)');
+      hubRect(gx + 4, gy + 4, 1, gy2 - gy - 10, 'rgba(255,255,255,.35)'); hubRect(gx + 6, gy + 4, 1, 6, 'rgba(255,255,255,.2)');
       const cap = hubBox(x0, 4, x0 + 36, 32, 64, '#3a3058', '#2a2240', '#1c1630', 58); // couvercle
       hubRect(cap.x + 4, cap.y + 3, cap.w - 8, 2, k ? '#3dff8a' : '#3a3058');
+      // petite plaque avec le numéro du caisson et un voyant
+      hubRect(base.x + base.w - 8, base.y + base.h - 5, 5, 3, k ? (blink(3, i) ? '#3dff8a' : '#1a6a3a') : '#ff3b5c');
+      hubRect(base.x + 3, base.y + base.h - 5, 3 + i * 2, 1, '#8a8fa8');
     }
   } else if (S.key === 'bag') {
-    // casiers de rangement : deux portes, voyants aux couleurs des raretés
-    const f = hubBox(398, 2, 468, 30, 66, '#3a3058', '#241c3a', '#17122a');
-    hubRect(f.x + f.w / 2, f.y + 2, 1, f.h - 2, '#120d22');
-    for (const dx of [6, f.w / 2 + 6]) { for (let k = 0; k < 4; k++) hubRect(f.x + dx, f.y + 8 + k * 3, f.w / 2 - 14, 1, '#120d22'); hubRect(f.x + dx + f.w / 2 - 18, f.y + f.h / 2, 3, 8, '#8a8fa8'); }
-    RARITY.forEach((R, i) => hubRect(f.x + 8 + i * 6, f.y + f.h - 10, 3, 3, Math.sin(t * 2 + i) > -0.2 ? R.c : '#1a1426'));
+    // casiers de rangement : trois portes à aérations, poignées, voyants des raretés, petit écran d'inventaire
+    const f = hubBox(92, 2, 162, 30, 66, '#3a3058', '#241c3a', '#17122a');
+    const dw = f.w / 3;
+    for (let d = 0; d < 3; d++) {
+      const dx = f.x + d * dw;
+      hubRect(dx, f.y + 1, 1, f.h - 6, '#120d22');
+      for (let k = 0; k < 4; k++) hubRect(dx + 4, f.y + 6 + k * 3, dw - 8, 1, '#120d22'); // aérations
+      hubRect(dx + dw - 6, f.y + f.h / 2 - 2, 2, 7, '#8a8fa8'); hubRect(dx + dw - 6, f.y + f.h / 2 - 2, 2, 1, '#d8dcef'); // poignée
+      hubRect(dx + 4, f.y + f.h / 2 + 8, dw - 10, 4, '#120d22'); hubRect(dx + 5, f.y + f.h / 2 + 9, Math.max(2, dw - 16), 2, ['#a9b1bd', '#1e90ff', '#b23cff'][d]); // étiquette
+    }
+    RARITY.forEach((R, i) => hubRect(f.x + 6 + i * 6, f.y + f.h - 10, 3, 3, Math.sin(t * 2 + i) > -0.2 ? R.c : '#1a1426'));
     hubRect(f.x, f.y + f.h - 4, f.w, 2, '#ffe14a');
+    // sacoches posées dessus
+    const [tx, ty] = hp(110, 14, 66); hubRect(tx, ty - 6, 12, 6, '#6a4a2a'); hubRect(tx, ty - 6, 12, 1, '#8a6a3a'); hubRect(tx + 5, ty - 4, 2, 2, '#ffe14a');
+    const [ux, uy] = hp(140, 12, 66); hubRect(ux, uy - 4, 9, 4, '#2a4a6a'); hubRect(ux, uy - 4, 9, 1, '#3a6a8a');
   } else if (S.key === 'caps') {
-    // machine à capsules : socle, dôme vitré plein de capsules, manivelle
-    const f = hubBox(482, 86, 536, 120, 24, '#5a1030', '#3a0a1e', '#26061a');
-    hubRect(f.x + f.w / 2 - 6, f.y + 6, 12, 8, '#12060c'); hubRect(f.x + f.w / 2 - 4, f.y + 8, 8, 1, '#ff3b5c');
+    // machine à capsules : socle à guirlande lumineuse, dôme vitré plein de capsules, gyrophare, manivelle et trappe de sortie
+    const f = hubBox(470, 150, 524, 184, 26, '#5a1030', '#3a0a1e', '#26061a');
+    for (let i = 0; i < 9; i++) hubRect(f.x + 3 + i * Math.floor((f.w - 6) / 9), f.y + 2, 2, 2, (i + Math.floor(t * 5)) % 3 ? '#ffe14a' : '#5a3010'); // guirlande
+    // trappe de sortie avec une capsule qui attend
+    hubRect(f.x + f.w / 2 - 7, f.y + 8, 14, 10, '#12060c'); hubRect(f.x + f.w / 2 - 7, f.y + 8, 14, 1, '#ff3b5c');
+    if (capTotal()) { hubRect(f.x + f.w / 2 - 3, f.y + 12, 6, 5, '#ffe14a'); hubRect(f.x + f.w / 2 - 3, f.y + 12, 6, 2, '#ffffff'); }
+    hubRect(f.x + 5, f.y + 9, 6, 2, '#12060c'); hubRect(f.x + 6, f.y + 9, 4, 1, '#ffe14a'); // fente à pièces
     hubRect(f.x + 4, f.y + f.h - 4, f.w - 8, 2, '#ff3b5c');
-    const [cx, cy] = hp(509, 103, 24), r = 17;
+    const [cx, cy] = hp(497, 167, 26), r = 19;
+    hubRect(cx - r - 2, cy - 2, r * 2 + 4, 4, '#3a0a1e');
     g.fillStyle = 'rgba(255,200,220,.12)'; g.beginPath(); g.arc(cx, cy - r + 2, r, Math.PI, 0); g.lineTo(cx + r, cy); g.lineTo(cx - r, cy); g.closePath(); g.fill();
     const caps = ['#a9b1bd', '#1e90ff', '#b23cff', '#ffd400', '#ff3b5c', '#3dff8a'];
-    for (let i = 0; i < 11; i++) { const a = i * 2.39 + Math.sin(t + i) * 0.05, d = (i % 4) * 4; hubRect(cx + Math.cos(a) * d * 1.3 - 2, cy - 5 - (i % 3) * 5 - Math.abs(Math.sin(a)) * d, 5, 4, caps[i % caps.length]); }
+    const spin = near ? t * 3 : t * 0.3; // les capsules tourbillonnent quand on s'approche
+    for (let i = 0; i < 14; i++) { const a = i * 2.39 + spin * (i % 2 ? 1 : -0.7), d = (i % 4) * 4; const x = cx + Math.cos(a) * d * 1.3 - 2, y = cy - 5 - (i % 3) * 5 - Math.abs(Math.sin(a)) * d; hubRect(x, y, 5, 4, caps[i % caps.length]); hubRect(x, y + 2, 5, 1, 'rgba(255,255,255,.55)'); }
     g.strokeStyle = 'rgba(255,220,235,.55)'; g.lineWidth = 1; g.beginPath(); g.arc(cx, cy - r + 2, r, Math.PI, 0); g.stroke();
+    hubRect(cx - 10, cy - r - 2, 3, 6, 'rgba(255,255,255,.35)'); // reflet
     hubRect(cx - r - 1, cy - 1, r * 2 + 2, 3, '#ff3b5c');
-    hubRect(f.x + f.w - 2, f.y + 4, 6, 2, '#8a8fa8'); hubRect(f.x + f.w + 3, f.y + 4 + Math.round(Math.sin(t * 2) * 2), 2, 6, '#ffe14a');
+    // gyrophare au sommet
+    const top = cy - r * 2 + 2, rot = Math.sin(t * 7);
+    hubRect(cx - 3, top - 1, 6, 4, '#5a1030'); hubRect(cx - 2, top - 4, 4, 3, rot > 0 ? '#ff3b5c' : '#8a1030');
+    if (capTotal()) { g.fillStyle = `rgba(255,59,92,${0.15 + 0.15 * Math.abs(rot)})`; g.beginPath(); g.moveTo(cx, top - 3); g.lineTo(cx + rot * 22 - 6, top - 12); g.lineTo(cx + rot * 22 + 6, top - 12); g.closePath(); g.fill(); }
+    // manivelle sur le côté
+    const [mx, my] = hp(470, 160, 16), ang = near ? t * 6 : 0;
+    hubRect(mx - 4, my - 1, 4, 3, '#8a8fa8'); hubRect(mx - 5 + Math.round(Math.cos(ang) * 3), my - 1 + Math.round(Math.sin(ang) * 3), 3, 3, '#ffe14a');
   } else if (S.key === 'shop') {
-    const f = hubBox(440, 176, 548, 198, 22, '#241c3a', '#17122a', '#100c1e');
-    g.globalAlpha = 0.5; for (let i = 0; i < 5; i++) hubRect(f.x + 8 + i * 20, f.y + 6, 12, 8, '#2a2240'); g.globalAlpha = 1;
+    // comptoir de la Boutique contre le mur de gauche : vitrine lumineuse, caisse, articles exposés
+    const f = hubBox(8, 70, 48, 150, 28, '#3a2a58', '#241a3a', '#1a1230');
+    // vitrine sur le côté visible (vers le centre de la salle)
+    for (let i = 0; i < 4; i++) {
+      const y0 = 78 + i * 18, a = hp(48, y0, 22), b = hp(48, y0 + 14, 8);
+      hubRect(a[0], a[1], 1, b[1] - a[1], '#9b5cff');
+      const [ix, iy] = hp(48, y0 + 7, 12); hubRect(ix - 1, iy - 3, 3, 4, ['#ff3b5c', '#29e7ff', '#3dff8a', '#ffe14a'][i]); hubRect(ix - 1, iy - 3, 3, 1, '#ffffff');
+    }
+    { const a = hp(48, 70, 27), b = hp(48, 150, 27); g.strokeStyle = '#9b5cff'; g.lineWidth = 1; g.beginPath(); g.moveTo(a[0], a[1] + .5); g.lineTo(b[0], b[1] + .5); g.stroke(); }
     hubRect(f.x, f.y, f.w, 2, '#9b5cff');
+    // caisse enregistreuse avec écran, et un coffre ouvert plein de Scopes
+    const [kx, ky] = hp(28, 92, 28); hubRect(kx - 6, ky - 9, 12, 9, '#1a1230'); hubRect(kx - 5, ky - 8, 10, 4, '#06121c'); hubRect(kx - 4, ky - 7, 8, 2, blink(2) ? '#3dff8a' : '#1a6a3a');
+    const [cx, cy] = hp(28, 130, 28); hubRect(cx - 7, cy - 6, 14, 6, '#6a4a2a'); hubRect(cx - 7, cy - 9, 14, 3, '#8a6a3a');
+    for (let i = 0; i < 5; i++) hubRect(cx - 6 + i * 3, cy - 8 - (i % 2), 2, 2, (i + Math.floor(t * 4)) % 5 ? '#ffd400' : '#ffffff');
+    // panneau holographique « % » qui flotte au-dessus
+    const hy = Math.round(Math.sin(t * 2) * 2), [px2, py2] = hp(28, 110, 52);
+    g.globalAlpha = 0.75; hubRect(px2 - 6, py2 - 6 + hy, 12, 9, 'rgba(155,92,255,.35)'); hubRect(px2 - 6, py2 - 6 + hy, 12, 1, '#c9a8ff');
+    hubRect(px2 - 3, py2 - 4 + hy, 2, 2, '#ffffff'); hubRect(px2 + 1, py2 - 1 + hy, 2, 2, '#ffffff'); hubRect(px2 - 2, py2 - 1 + hy, 1, 1, '#ffffff'); hubRect(px2 - 1, py2 - 2 + hy, 1, 1, '#ffffff'); hubRect(px2, py2 - 3 + hy, 1, 1, '#ffffff'); hubRect(px2 + 1, py2 - 4 + hy, 1, 1, '#ffffff');
+    g.globalAlpha = 1;
   } else if (S.key === 'forge') {
+    // forge (bientôt) : établi, enclume, foyer qui rougeoie et quelques étincelles
     const f = hubBox(24, 176, 118, 198, 18, '#2a1d1a', '#1a1210', '#120c0a');
     hubRect(f.x + 10, f.y + 5, 24, 8, '#3a2a20'); hubRect(f.x + 40, f.y + 4, 30, 10, '#1a1210');
-    hubRect(f.x + 42, f.y + 6, 26, 6, `rgba(255,138,42,${0.15 + 0.1 * Math.sin(t * 3)})`);
+    const glow = 0.15 + 0.1 * Math.sin(t * 3);
+    hubRect(f.x + 42, f.y + 6, 26, 6, `rgba(255,138,42,${glow})`);
+    for (let i = 0; i < 6; i++) hubRect(f.x + 76 + i * 3, f.y + 6, 2, 6, '#2a1d1a'); // grille du foyer
+    const [ax, ay] = hp(52, 187, 18); hubRect(ax - 7, ay - 5, 14, 3, '#5a5f78'); hubRect(ax - 4, ay - 2, 8, 2, '#3a3f58'); hubRect(ax - 9, ay - 5, 3, 2, '#5a5f78'); // enclume
+    const [hx, hy] = hp(92, 186, 18); hubRect(hx - 6, hy - 3, 12, 3, `rgba(255,90,20,${0.5 + glow})`); hubRect(hx - 4, hy - 2, 8, 1, '#ffe14a');
+    for (let i = 0; i < 3; i++) { const p = (t * 0.8 + i * 0.37) % 1; hubRect(hx - 3 + i * 3 + Math.sin(p * 9 + i) * 2, hy - 4 - p * 16, 1, 1, p < 0.6 ? '#ffb347' : '#6a3a1a'); }
+    // panneau « en travaux »
+    hubRect(f.x + f.w - 18, f.y - 10, 14, 8, '#ffe14a'); for (let i = 0; i < 4; i++) hubRect(f.x + f.w - 17 + i * 4, f.y - 9, 2, 6, '#16121e');
   }
 }
 // noms au-dessus des postes, et le petit repère du poste le plus proche
 function hubDrawLabel(S, t) {
-  const top = { story: [280, 85, 78], robots: [128, 18, 74], bag: [433, 16, 76], caps: [509, 103, 58], garage: [0, 100, 74], shop: [494, 187, 34], forge: [71, 187, 30] }[S.key];
-  let [x, y] = hp(top[0], top[1], top[2]);
-  if (S.key === 'garage') x += 22;
+  let [x, y] = hp(S.lab[0], S.lab[1], S.lab[2]);
+  x += S.labDx || 0;
   // vue large : seul le poste tout proche a un grand nom (et ses infos), les autres restent discrets
   const near = hubNear === S, sc = HPX < 1.5 && near ? 2 : 1, info = sc === 2 || HPX >= 1.5;
   const L = hubLabel(S.name, S.soon ? '#6a6f88' : near ? '#ffffff' : S.c, sc);
@@ -6705,7 +6836,7 @@ function hubGo(x, y) {
 }
 function hubBlocks() { return HUB_SPOTS.filter(s => !s.wallDoor).map(s => s.foot).concat(HUB_BLOCK); }
 function hubUpdate(dt) {
-  const p = hubP, SPD = 95;
+  const p = hubP, SPD = 175; // vitesse dans le vaisseau (rapide : on traverse la salle en 3 s environ)
   let mv = hubInput();
   if (mv) { p.target = null; p.goTo = null; p.path = null; }
   else if (p.target) {
@@ -6713,7 +6844,7 @@ function hubUpdate(dt) {
     if (d < 3 && p.path && p.path.length) p.target = p.path.shift();
     else if (d < 3) { // arrivé : il se tourne vers le poste
       p.target = null;
-      if (p.goTo) { if (p.goTo.key === 'garage') { p.back = false; p.lean = -1; } else p.back = p.goTo.foot[1] < p.y; p.goTo = null; }
+      if (p.goTo) { if (p.goTo.face) { p.back = false; p.lean = p.goTo.face; } else p.back = p.goTo.foot[1] < p.y; p.goTo = null; }
     }
     else mv = { x: dx / d, y: dy / d };
   }
@@ -6721,7 +6852,7 @@ function hubUpdate(dt) {
   if (mv) {
     const ox = p.x, oy = p.y;
     p.x += mv.x * SPD * dt; p.y += mv.y * SPD * dt / 0.85;
-    p.step += dt * 11;
+    p.step += dt * 16;
     if (Math.abs(mv.y) > 0.3) p.back = mv.y < 0;
     p.lean = mv.x;
     // murs et meubles
@@ -6768,7 +6899,7 @@ function hubRender(t) {
   hubRoom(t);
   const items = HUB_SPOTS.filter(s => !s.wallDoor).map(S => ({ y: S.foot[3], d: () => hubDrawSpot(S, t) }));
   items.push({ y: 34, d: () => hubBox(8, 6, 44, 34, 24, '#3a3058', '#2a2240', '#1c1630') });
-  items.push({ y: 74, d: () => { hubBox(520, 30, 552, 74, 20, '#3a3058', '#2a2240', '#1c1630'); hubBox(524, 40, 548, 66, 38, '#4a3e68', '#3a3058', '#2a2240'); } });
+  items.push({ y: 30, d: () => { hubBox(506, 4, 552, 30, 20, '#3a3058', '#2a2240', '#1c1630'); hubBox(512, 8, 540, 26, 34, '#4a3e68', '#3a3058', '#2a2240'); const [x, y] = hp(526, 26, 34); hubRect(x - 4, y - 2, 8, 2, '#ffe14a'); } });
   items.push({ y: hubP.y, d: () => { const [x, y] = hp(hubP.x, hubP.y); drawRobot34(hb, ROBOTS[pickedRobot], x, y, { t, back: hubP.back, lean: hubP.lean, moving: hubP.moving, step: hubP.step }); } });
   items.sort((a, b) => a.y - b.y).forEach(i => i.d());
   hubFrontShips(t); // vaisseaux qui passent tout près, devant la coque
@@ -6796,11 +6927,11 @@ function hubSpotAt(cx, cy) {
   const X = cx / HPX + hubCamX, Y = cy / HPX + hubCamY;
   for (const S of HUB_SPOTS) if (S._lab && X >= S._lab[0] && X <= S._lab[2] && Y >= S._lab[1] && Y <= S._lab[3]) return S;
   for (const S of HUB_SPOTS) {
-    const [x0, y0, x1, y1] = S.foot, hgt = { story: 78, robots: 76, bag: 76, caps: 62, garage: 76, shop: 36, forge: 32 }[S.key];
-    const a = S.wallDoor ? [0, 50, 0] : [x0, y1, 0], b = S.wallDoor ? [30, 150, hgt] : [x1, y1, hgt];
-    const pa = hp(a[0], a[1], 0), pb = hp(b[0], S.wallDoor ? 50 : y0, hgt), pc = hp(b[0], b[1], 0);
-    const minX = Math.min(pa[0], pb[0], pc[0]) + hubCamX - 4, maxX = Math.max(pa[0], pb[0], pc[0]) + hubCamX + 4;
-    const minY = Math.min(pa[1], pb[1], pc[1]) + hubCamY - 10, maxY = Math.max(pa[1], pb[1], pc[1]) + hubCamY + 4;
+    const [x0, y0, x1, y1] = S.foot, hgt = S.hgt;
+    const pts = [hp(x0, y0, 0), hp(x1, y0, 0), hp(x0, y1, 0), hp(x1, y1, 0), hp(x0, y0, hgt), hp(x1, y0, hgt), hp(x0, y1, hgt), hp(x1, y1, hgt)];
+    const xs = pts.map(p => p[0]), ys = pts.map(p => p[1]);
+    const minX = Math.min(...xs) + hubCamX - 4, maxX = Math.max(...xs) + hubCamX + 4;
+    const minY = Math.min(...ys) + hubCamY - 10, maxY = Math.max(...ys) + hubCamY + 4;
     if (X >= minX && X <= maxX && Y >= minY && Y <= maxY) return S;
   }
   return null;
