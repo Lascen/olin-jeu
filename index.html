@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="867556633">
+<meta name="olin-build" content="2269193197">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1498,6 +1498,13 @@ const MONSTERS = {
   blinde: { name: 'Blindé hydro', type: 'eau', r: 34, hp: 260, speed: 95, reach: 115, wind: 0.75, zone: 88, zoneOff: 58, dmg: 45, rest: 1.0 },
   // Rôdeur liane (Plante) : moyen, fouette en ligne droite devant lui (bande rouge au sol avant le coup)
   liane:  { name: 'Rôdeur liane', type: 'plante', r: 24, hp: 130, speed: 145, reach: 190, wind: 0.6, len: 210, w: 40, dmg: 35, rest: 0.9 },
+  // acte 2 : mêmes façons d'attaquer (beh), nouveaux types
+  // Faucon rafale (Vol) : très rapide, pique sur toi comme le drone
+  rafale: { name: 'Faucon rafale', type: 'vol', beh: 'drone', r: 18, hp: 75, speed: 230, reach: 185, wind: 0.42, lunge: 700, lungeT: 0.3, dmg: 28, rest: 0.7 },
+  // Golem roc (Roche) : énorme et lent, écrase le sol devant lui comme le blindé
+  roc:    { name: 'Golem roc', type: 'roche', beh: 'blinde', r: 36, hp: 320, speed: 85, reach: 120, wind: 0.8, zone: 96, zoneOff: 60, dmg: 50, rest: 1.0 },
+  // Bobine arc (Électrique) : lance un arc électrique en ligne droite comme la liane
+  arc:    { name: 'Bobine arc', type: 'electrique', beh: 'liane', r: 24, hp: 145, speed: 150, reach: 210, wind: 0.6, len: 235, w: 38, dmg: 37, rest: 0.85 },
 };
 // =====================================================================
 // ---------- Les arènes : terrain, vagues et boss (faciles à changer) ----------
@@ -1729,6 +1736,163 @@ const ARENAS = [
       summon: { n: 3, kind: 'liane', wind: 0.8 },
     },
   },
+  // =============== Acte 2 · La Tempête : Roche, Vol, Électrique ===============
+  {
+    key: 'a7', name: 'Arène 7 · Canyon', short: 'Canyon', w: 2600, h: 1700,
+    floor: ['#17130f', '#1e1914', '#14110d'], wall: '#3a3026', edge: 'rgba(200,160,110,.6)', rings: [], pillarStyle: 'rock',
+    pillars: [
+      { x: -640, y: -330, r: 74 }, { x: 640, y: 330, r: 74 }, { x: -640, y: 360, r: 56 }, { x: 640, y: -360, r: 56 },
+      { x: 0, y: -600, r: 60 }, { x: 0, y: 600, r: 60 }, { x: -1060, y: 0, r: 52 }, { x: 1060, y: 0, r: 52 },
+    ],
+    waves: [{ roc: 2, rafale: 4 }, { arc: 3, roc: 2 }, { rafale: 5, roc: 3, arc: 3 }],
+    hpMult: 1.9, dmgMult: 1.55, xpWin: 230, fragWin: 32,
+    boss: {
+      key: 'golem', name: 'Golem Faille', le: 'le ', Le: 'Le ', r: 80, hp: 11500, speed: 60, keep: 240,
+      types: ['roche', 'vol'], pause: [1.6, 1.2],
+      stages: [
+        { above: 75, attacks: ['quake'] },
+        { above: 50, attacks: ['quake', 'rockfall'] },
+        { above: 0,  attacks: ['rockfall', 'gust', 'quake', 'summon'] },
+      ],
+      rageBelow: 25, rageSpeed: 1.5, windMult: [1, 0.85],
+      // failles : fissures en zigzag qui partent du golem vers le joueur (5 en phase 2)
+      quake:    { segs: 6, seg: 150, w: 68, wind: 0.95, step: 0.1, dmg: 70 },
+      // éboulement : un rocher sur le joueur, puis un cercle de rochers autour avec un seul trou pour sortir
+      rockfall: { n: 8, r: 82, ring: 200, wind: 1.1, step: 0.05, dmg: 70 },
+      // bourrasque : grande bande de vent qui pousse loin
+      gust:     { len: 1200, w: 250, wind: 0.95, push: 380, dmg: 45 },
+      summon:   { n: 2, kind: 'roc', wind: 0.8 },
+    },
+  },
+  {
+    key: 'a8', name: 'Arène 8 · Pics', short: 'Pics', w: 2600, h: 1750,
+    floor: ['#141619', '#1a1d21', '#121417'], wall: '#323844', edge: 'rgba(180,220,255,.6)', rings: [], pillarStyle: 'rock',
+    pillars: [
+      { x: -560, y: -380, r: 66 }, { x: 560, y: -380, r: 66 }, { x: -560, y: 380, r: 66 }, { x: 560, y: 380, r: 66 },
+      { x: -1040, y: -200, r: 50 }, { x: 1040, y: 200, r: 50 },
+    ],
+    waves: [{ rafale: 5, arc: 2 }, { rafale: 4, roc: 2, arc: 2 }, { rafale: 6, arc: 3, roc: 3 }],
+    hpMult: 2.05, dmgMult: 1.62, xpWin: 260, fragWin: 35,
+    boss: {
+      key: 'harpie', name: 'Harpie Orage', le: "l'", Le: "L'", r: 74, hp: 12500, speed: 90, keep: 260,
+      types: ['vol', 'electrique'], pause: [1.5, 1.15],
+      stages: [
+        { above: 75, attacks: ['gust'] },
+        { above: 50, attacks: ['gust', 'chain'] },
+        { above: 0,  attacks: ['cyclone', 'chain', 'gust', 'summon'] },
+      ],
+      rageBelow: 25, rageSpeed: 1.5, windMult: [1, 0.85],
+      gust:    { len: 1200, w: 240, wind: 0.9, push: 400, dmg: 50 },
+      // chaîne d'éclairs : la foudre rebondit de point en point, à partir du joueur
+      chain:   { n: 4, w: 46, hop: 260, wind: 0.85, step: 0.22, dmg: 65 },
+      // tornades : elles te suivent quelques secondes
+      cyclone: { n: 2, r: 72, life: 5, speed: 125, tick: 0.5, dmg: 30 },
+      summon:  { n: 3, kind: 'rafale', wind: 0.8 },
+    },
+  },
+  {
+    key: 'a9', name: 'Arène 9 · Centrale', short: 'Centrale', w: 2600, h: 1700,
+    floor: ['#121418', '#171a20', '#101216'], wall: '#2c3240', edge: 'rgba(255,225,74,.6)', rings: [], pillarStyle: 'tank',
+    pillars: [
+      { x: -620, y: -320, r: 64 }, { x: 620, y: -320, r: 64 }, { x: -620, y: 320, r: 64 }, { x: 620, y: 320, r: 64 },
+      { x: 0, y: -580, r: 54 }, { x: 0, y: 580, r: 54 },
+    ],
+    waves: [{ arc: 4, rafale: 2 }, { roc: 3, arc: 2 }, { arc: 5, roc: 3, rafale: 3 }],
+    hpMult: 2.2, dmgMult: 1.7, xpWin: 290, fragWin: 38,
+    boss: {
+      key: 'bobine', name: 'Colosse Bobine', le: 'le ', Le: 'Le ', r: 78, hp: 13500, speed: 55, keep: 250,
+      types: ['electrique', 'roche'], pause: [1.55, 1.2],
+      stages: [
+        { above: 75, attacks: ['storm'] },
+        { above: 50, attacks: ['storm', 'orbit'] },
+        { above: 0,  attacks: ['orbit', 'quake', 'storm', 'summon'] },
+      ],
+      rageBelow: 25, rageSpeed: 1.5, windMult: [1, 0.85],
+      // orage : la foudre tombe un peu partout autour du joueur, puis sur lui
+      storm:  { n: 10, r: 70, spread: 420, wind: 1.0, step: 0.12, dmg: 60 },
+      // croix tournante : 4 rayons qui tournent autour du colosse (6 quand il s'emballe)
+      orbit:  { n: 4, len: 950, w: 56, turns: 7, turn: 0.2, wind: 0.85, step: 0.11, dmg: 65 },
+      quake:  { segs: 6, seg: 150, w: 66, wind: 0.95, step: 0.1, dmg: 70 },
+      summon: { n: 2, kind: 'arc', wind: 0.8 },
+    },
+  },
+  {
+    key: 'a10', name: 'Arène 10 · Cratère', short: 'Cratère', w: 2700, h: 1800,
+    floor: ['#1a1310', '#211813', '#17110e'], wall: '#43302a', edge: 'rgba(255,154,61,.6)', rings: [], pillarStyle: 'rock',
+    pillars: [
+      { x: -700, y: -300, r: 70 }, { x: 700, y: 300, r: 70 }, { x: -700, y: 360, r: 54 }, { x: 700, y: -360, r: 54 },
+      { x: 0, y: -620, r: 60 }, { x: 0, y: 620, r: 60 }, { x: -1100, y: 0, r: 50 }, { x: 1100, y: 0, r: 50 },
+    ],
+    waves: [{ roc: 3, arc: 2 }, { rafale: 5, roc: 2 }, { roc: 4, arc: 4, rafale: 3 }],
+    hpMult: 2.35, dmgMult: 1.78, xpWin: 320, fragWin: 40,
+    boss: {
+      key: 'wyverne', name: 'Wyverne Quartz', le: 'la ', Le: 'La ', r: 80, hp: 14500, speed: 80, keep: 260,
+      types: ['roche', 'electrique'], pause: [1.5, 1.15],
+      stages: [
+        { above: 75, attacks: ['rockfall'] },
+        { above: 50, attacks: ['rockfall', 'chain'] },
+        { above: 0,  attacks: ['quake', 'storm', 'rockfall', 'summon'] },
+      ],
+      rageBelow: 25, rageSpeed: 1.5, windMult: [1, 0.85],
+      rockfall: { n: 8, r: 84, ring: 210, wind: 1.05, step: 0.05, dmg: 75 },
+      chain:    { n: 4, w: 48, hop: 270, wind: 0.85, step: 0.2, dmg: 70 },
+      quake:    { segs: 7, seg: 150, w: 70, wind: 0.95, step: 0.1, dmg: 75 },
+      storm:    { n: 11, r: 72, spread: 430, wind: 1.0, step: 0.11, dmg: 65 },
+      summon:   { n: 3, kind: 'rafale', wind: 0.8 },
+    },
+  },
+  {
+    key: 'a11', name: 'Arène 11 · Orage', short: 'Orage', w: 2700, h: 1800,
+    floor: ['#101318', '#151a21', '#0e1116'], wall: '#262e3c', edge: 'rgba(200,180,255,.6)', rings: [], pillarStyle: 'rock',
+    pillars: [
+      { x: -600, y: -320, r: 62 }, { x: 600, y: -320, r: 62 }, { x: -600, y: 320, r: 62 }, { x: 600, y: 320, r: 62 },
+      { x: -1060, y: -420, r: 52 }, { x: 1060, y: 420, r: 52 }, { x: -1060, y: 420, r: 52 }, { x: 1060, y: -420, r: 52 },
+    ],
+    waves: [{ arc: 4, rafale: 3 }, { rafale: 6, arc: 2 }, { arc: 5, rafale: 5, roc: 2 }],
+    hpMult: 2.5, dmgMult: 1.85, xpWin: 350, fragWin: 42,
+    boss: {
+      key: 'meduse', name: 'Méduse Ion', le: 'la ', Le: 'La ', r: 76, hp: 15500, speed: 70, keep: 270,
+      types: ['electrique', 'vol'], pause: [1.45, 1.1],
+      stages: [
+        { above: 75, attacks: ['chain'] },
+        { above: 50, attacks: ['chain', 'cyclone'] },
+        { above: 0,  attacks: ['orbit', 'storm', 'cyclone', 'summon'] },
+      ],
+      rageBelow: 25, rageSpeed: 1.5, windMult: [1, 0.85],
+      chain:   { n: 5, w: 48, hop: 260, wind: 0.8, step: 0.2, dmg: 70 },
+      cyclone: { n: 2, r: 74, life: 5.5, speed: 135, tick: 0.5, dmg: 32 },
+      orbit:   { n: 4, len: 980, w: 56, turns: 8, turn: 0.2, wind: 0.8, step: 0.1, dmg: 70 },
+      storm:   { n: 12, r: 72, spread: 440, wind: 0.95, step: 0.1, dmg: 65 },
+      summon:  { n: 3, kind: 'arc', wind: 0.8 },
+    },
+  },
+  {
+    key: 'a12', name: 'Arène 12 · Sommet', short: 'Sommet', w: 2800, h: 1850,
+    floor: ['#15151a', '#1b1b22', '#121217'], wall: '#33334a', edge: 'rgba(255,255,255,.5)', rings: [], pillarStyle: 'rock',
+    pillars: [
+      { x: -640, y: -340, r: 70 }, { x: 640, y: -340, r: 70 }, { x: -640, y: 340, r: 70 }, { x: 640, y: 340, r: 70 },
+      { x: 0, y: -640, r: 58 }, { x: 0, y: 640, r: 58 }, { x: -1120, y: 0, r: 54 }, { x: 1120, y: 0, r: 54 },
+    ],
+    waves: [{ rafale: 6, roc: 2 }, { arc: 4, roc: 3 }, { rafale: 6, roc: 4, arc: 4 }],
+    hpMult: 2.7, dmgMult: 1.95, xpWin: 400, fragWin: 50,
+    boss: {
+      key: 'roitempete', name: 'Roi Tempête', le: 'le ', Le: 'Le ', r: 84, hp: 17000, speed: 75, keep: 260,
+      types: ['vol', 'roche'], pause: [1.45, 1.1],
+      stages: [
+        { above: 75, attacks: ['cyclone'] },
+        { above: 50, attacks: ['cyclone', 'quake'] },
+        { above: 0,  attacks: ['orbit', 'rockfall', 'gust', 'chain', 'summon'] },
+      ],
+      rageBelow: 25, rageSpeed: 1.5, windMult: [1, 0.85],
+      cyclone:  { n: 3, r: 72, life: 5, speed: 130, tick: 0.5, dmg: 34 },
+      quake:    { segs: 7, seg: 150, w: 70, wind: 0.9, step: 0.1, dmg: 80 },
+      orbit:    { n: 4, len: 1000, w: 58, turns: 8, turn: 0.2, wind: 0.8, step: 0.1, dmg: 75 },
+      rockfall: { n: 9, r: 84, ring: 210, wind: 1.0, step: 0.05, dmg: 80 },
+      gust:     { len: 1250, w: 260, wind: 0.9, push: 420, dmg: 55 },
+      chain:    { n: 5, w: 48, hop: 270, wind: 0.8, step: 0.2, dmg: 75 },
+      summon:   { n: 2, kind: 'roc', wind: 0.8 },
+    },
+  },
 ];// =====================================================================
 // ---------- Mode histoire : actes, chapitres, niveaux (faciles à changer) ----------
 // =====================================================================
@@ -1780,11 +1944,61 @@ const ACTS = [{
       { id: '6-3', kind: 'boss', name: 'Brasier Sylvestre', power: 680, par: 300 },
     ] },
   ],
+}, {
+  key: 'acte2', name: 'Acte 2', sub: 'La Tempête', types: ['roche', 'vol', 'electrique'],
+  chapters: [
+    { n: 7, name: 'Le Canyon', arena: 6, levels: [
+      { id: '7-1', kind: 'mission', name: 'Vol de faucons', twist: 'mono', desc: 'Que des faucons rafale, de plus en plus nombreux.',
+        waves: [{ rafale: 5 }, { rafale: 7 }, { rafale: 9 }], power: 720, par: 80 },
+      { id: '7-2', kind: 'mission', name: 'Le golem d\'élite', twist: 'elite', elite: 'roc', desc: 'Un golem roc d\'élite arrive à la dernière vague.',
+        waves: [{ rafale: 3, arc: 2 }, { roc: 2, arc: 2 }, { rafale: 3, arc: 1 }], power: 740, par: 110 },
+      { id: '7-3', kind: 'boss', name: 'Golem Faille', power: 770, par: 270 },
+    ] },
+    { n: 8, name: 'Les Pics', arena: 7, levels: [
+      { id: '8-1', kind: 'mission', name: 'Vent de face', twist: 'survive', desc: 'Tiens 70 secondes dans les rafales.',
+        survive: { t: 70, every: 1.7, max: 9, pool: ['rafale', 'rafale', 'arc', 'arc', 'roc'] }, power: 790 },
+      { id: '8-2', kind: 'mission', name: 'Haute tension', twist: 'mono', desc: 'Que des bobines arc.',
+        waves: [{ arc: 4 }, { arc: 6 }, { arc: 8 }], power: 810, par: 110 },
+      { id: '8-3', kind: 'boss', name: 'Harpie Orage', power: 850, par: 280 },
+    ] },
+    { n: 9, name: 'La Centrale', arena: 8, levels: [
+      { id: '9-1', kind: 'mission', name: 'Gardien de la centrale', twist: 'elite', elite: 'arc', desc: 'Une bobine arc d\'élite garde la centrale.',
+        waves: [{ rafale: 4, arc: 2 }, { roc: 2, rafale: 3 }, { rafale: 3, roc: 1 }], power: 870, par: 115 },
+      { id: '9-2', kind: 'mission', name: 'Court-circuit', twist: 'survive', desc: 'Tiens 75 secondes pendant que la centrale grésille.',
+        survive: { t: 75, every: 1.6, max: 10, pool: ['arc', 'arc', 'rafale', 'roc', 'roc'] }, power: 890 },
+      { id: '9-3', kind: 'boss', name: 'Colosse Bobine', power: 930, par: 290 },
+    ] },
+    { n: 10, name: 'Le Cratère', arena: 9, levels: [
+      { id: '10-1', kind: 'mission', name: 'Mur de golems', twist: 'mono', desc: 'Que des golems roc : lents, mais ils écrasent tout.',
+        waves: [{ roc: 3 }, { roc: 4 }, { roc: 6 }], power: 950, par: 125 },
+      { id: '10-2', kind: 'mission', name: 'Éboulis', twist: 'survive', desc: 'Tiens 80 secondes au fond du cratère.',
+        survive: { t: 80, every: 1.5, max: 10, pool: ['roc', 'roc', 'rafale', 'arc', 'arc'] }, power: 970 },
+      { id: '10-3', kind: 'boss', name: 'Wyverne Quartz', power: 1010, par: 300 },
+    ] },
+    { n: 11, name: 'L\'Orage', arena: 10, levels: [
+      { id: '11-1', kind: 'mission', name: 'Le faucon d\'élite', twist: 'elite', elite: 'rafale', desc: 'Un faucon rafale d\'élite, très rapide, arrive à la dernière vague.',
+        waves: [{ arc: 3, roc: 2 }, { rafale: 4, arc: 2 }, { arc: 3, roc: 1 }], power: 1030, par: 115 },
+      { id: '11-2', kind: 'mission', name: 'Œil du cyclone', twist: 'survive', desc: 'Tiens 85 secondes au milieu de l\'orage.',
+        survive: { t: 85, every: 1.45, max: 11, pool: ['rafale', 'rafale', 'arc', 'arc', 'roc'] }, power: 1050 },
+      { id: '11-3', kind: 'boss', name: 'Méduse Ion', power: 1090, par: 310 },
+    ] },
+    { n: 12, name: 'Le Sommet', arena: 11, levels: [
+      { id: '12-1', kind: 'mission', name: 'Le colosse de pierre', twist: 'elite', elite: 'roc', desc: 'Un golem roc d\'élite garde le sommet.',
+        waves: [{ rafale: 5, arc: 2 }, { roc: 2, rafale: 4 }, { rafale: 4, arc: 2 }], power: 1110, par: 125 },
+      { id: '12-2', kind: 'mission', name: 'Tempête finale', twist: 'survive', desc: 'Tiens 90 secondes : la tempête ne s\'arrête jamais.',
+        survive: { t: 90, every: 1.4, max: 12, pool: ['rafale', 'rafale', 'roc', 'arc', 'arc'] }, power: 1130 },
+      { id: '12-3', kind: 'boss', name: 'Roi Tempête', power: 1180, par: 320 },
+    ] },
+  ],
 }];
 const MISSION_REWARD = { xpWin: 15, fragWin: 0, loot1: 0.25, loot2: 0, killMult: 0.5 };
 const TWIST_LABEL = { mono: 'Un seul type', elite: 'Monstre d\'élite', survive: 'Survie' };
-const ACT = ACTS[0];
-const allLevels = ACT.chapters.flatMap((c, ci) => c.levels.map((l, li) => Object.assign(l, { ci, li })));
+// chaque niveau sait de quel acte (ai), de quel chapitre (ci) il vient ; ACT = l'acte affiché, allLevels = ses niveaux
+ACTS.forEach((A, ai) => { A.ai = ai; A.levels = A.chapters.flatMap((c, ci) => c.levels.map((l, li) => Object.assign(l, { ai, ci, li }))); });
+const ALL_LEVELS = ACTS.flatMap(A => A.levels);
+let ACT = ACTS[0], allLevels = ACT.levels;
+function setAct(ai) { ACT = ACTS[ai] || ACTS[0]; allLevels = ACT.levels; }
+const chapOf = l => ACTS[l.ai].chapters[l.ci];
 let LV = allLevels[0]; // niveau en cours
 
 let arenaIdx = 0, CUR = ARENAS[0], WAVES = CUR.waves, BOSS = CUR.boss;
@@ -1803,6 +2017,7 @@ const AIM_DEAD = 16; // pixels : en dessous, c'est un simple appui (visée auto)
 let enemies = [], spawns = [], boss = null;
 const hazards = []; // zones rouges au sol des attaques du boss
 const burns = [];   // sol en feu (Colosse Écorce en phase Feu)
+const twisters = []; // tornades qui suivent le joueur (boss de l'acte 2)
 const bullets = [], fx = [], texts = [], queue = [], ghosts = [];
 const zones = [];   // zones au sol des sorts du robot (feu, ralenti, faille…)
 const turrets = []; // tourelles posées par le robot
@@ -1908,7 +2123,8 @@ function addAcctXp(xp) {
 const lvSave = id => save.levels[id] || { stars: 0 };
 const lvWon = l => lvSave(l.id).stars > 0;
 // un niveau est ouvert si c'est le tout premier, ou si le niveau d'avant est gagné
-const lvOpen = l => { const i = allLevels.indexOf(l); return i === 0 || lvWon(allLevels[i - 1]); };
+const lvOpen = l => { const L = ACTS[l.ai].levels, i = L.indexOf(l); return i > 0 ? lvWon(L[i - 1]) : l.ai === 0 || ACTS[l.ai - 1].levels.every(lvWon); };
+const actOpen = A => lvOpen(A.levels[0]);
 const chapOpen = ci => !ACT.chapters[ci].soon && lvOpen(ACT.chapters[ci].levels[0]);
 const chapStars = ci => ACT.chapters[ci].levels.reduce((a, l) => a + lvSave(l.id).stars, 0);
 const actStars = () => allLevels.reduce((a, l) => a + lvSave(l.id).stars, 0);
@@ -2565,8 +2781,8 @@ function starConds(l) {
 }
 // Lancer un niveau du mode histoire
 function startLevel(l) {
-  LV = l;
-  const ch = ACT.chapters[l.ci];
+  LV = l; setAct(l.ai);
+  const ch = chapOf(l);
   selectArena(ch.arena);
   WAVES = l.kind === 'boss' ? CUR.waves : (l.waves || [{}]);
   BOSS = l.kind === 'boss' ? CUR.boss : null;
@@ -2597,7 +2813,7 @@ function addEnemy(kind, pos, elite) {
   }
   const hp = Math.round(M.hp * CUR.hpMult * (elite ? ELITE.hp : 1));
   if (elite) { $('bnm').textContent = M.name; $('boss').style.display = 'block'; }
-  enemies.push({ kind, M, elite: !!elite, type: M.type, x: p.x, y: p.y, vx: 0, vy: 0, r: M.r, hp, max: hp, state: 'spawn', t: 0.7, angle: 0, flash: 0, hitDone: false, dir: 0, step: Math.random() * 6 });
+  enemies.push({ kind, beh: M.beh || kind, M, elite: !!elite, type: M.type, x: p.x, y: p.y, vx: 0, vy: 0, r: M.r, hp, max: hp, state: 'spawn', t: 0.7, angle: 0, flash: 0, hitDone: false, dir: 0, step: Math.random() * 6 });
 }
 
 function spawnBoss() {
@@ -3038,18 +3254,17 @@ function showTitle() {
 }
 // « En cours : Acte 1 · Chapitre 2 » = le premier chapitre ouvert qui a encore un niveau à gagner
 function currentText() {
-  const ci = ACT.chapters.findIndex((c, i) => chapOpen(i) && c.levels.some(l => !lvWon(l)));
-  if (ci < 0) return '';
-  const c = ACT.chapters[ci];
-  return `En cours : ${ACT.name} · Chapitre ${c.n}`;
+  const l = ALL_LEVELS.find(x => lvOpen(x) && !lvWon(x));
+  if (!l) return '';
+  return `En cours : ${ACTS[l.ai].name} · Chapitre ${chapOf(l).n}`;
 }
 // =====================================================================
 // ---------- Histoire : galaxie (un acte = une planète) → carte de l'acte (îles flottantes) ----------
 // =====================================================================
 // Les actes : l'acte 1 est jouable, les suivants arrivent plus tard (leurs types sont déjà prévus)
 const ACT_PLANETS = [
-  { act: ACT, n: 'Acte 1', sub: 'Le Triangle', types: ['feu', 'eau', 'plante'], size: 1, seed: 1.3 },
-  { soon: true, n: 'Acte 2', sub: 'Bientôt', types: ['vol', 'electrique', 'roche'], size: 0.84, seed: 4.1, ring: true },
+  { act: ACTS[0], n: 'Acte 1', sub: 'Le Triangle', types: ['feu', 'eau', 'plante'], size: 1, seed: 1.3 },
+  { act: ACTS[1], n: 'Acte 2', sub: 'La Tempête', types: ['roche', 'vol', 'electrique'], size: 0.84, seed: 4.1, ring: true },
   { soon: true, mystery: true, n: 'Acte 3', sub: '? ? ?', types: [], size: 0.7, seed: 7.7 },
 ];
 const STORY_PX = 1.5; // 1 pixel des dessins = 1,5 pixel écran (dessins fins)
@@ -3216,31 +3431,36 @@ function renderGalaxy() {
   const box = $('galPlanets'); box.innerHTML = ''; galPl = [];
   const PX = STORY_PX, n = ACT_PLANETS.length;
   const R0 = Math.max(12, Math.floor(Math.min((box.clientHeight - 86) / PX / 2.5, (innerWidth / n - 16) / PX / 3)));
-  const curCh = ACT.chapters.findIndex((c, i) => chapOpen(i) && c.levels.some(l => !lvWon(l)));
   ACT_PLANETS.forEach((A, i) => {
-    const b = mk('button', 'planet' + (A.soon ? ' lock' : '')); b.type = 'button';
+    const AC = A.act, locked = A.soon || !actOpen(AC);
+    const cur = AC && AC.levels.find(l => lvOpen(l) && !lvWon(l));
+    const b = mk('button', 'planet' + (locked ? ' lock' : '')); b.type = 'button';
     const P = planetSpec(A, Math.round(R0 * A.size)), cv = mk('canvas', 'pl-cv');
     drawPlanet(cv, P, 0); cv.style.width = cv.width * PX + 'px'; cv.style.height = cv.height * PX + 'px';
     galPl.push({ cv, P });
     const wrap = mk('div', 'pl-wrap'); wrap.append(cv);
     if (A.mystery) { const q = mk('span', 'pl-q'); q.append(pxText('?', Math.max(4, Math.round(R0 * A.size / 5)), '#9b5cff')); wrap.append(q); }
-    if (!A.soon) wrap.append(mk('span', 'pl-flag', curCh < 0 ? 'Terminé ★' : `En cours · Ch. ${ACT.chapters[curCh].n}`));
+    if (!locked) wrap.append(mk('span', 'pl-flag', !cur ? 'Terminé ★' : `En cours · Ch. ${chapOf(cur).n}`));
     b.append(wrap);
-    const plate = mk('div', 'pl-plate pxp' + (A.soon ? '' : ' cy'));
-    plate.append(pxText(A.n, 3, A.soon ? '#9aa0b8' : '#ffffff'), pxText(A.sub, 2, A.soon ? '#6a6f88' : NEON.ye));
+    const plate = mk('div', 'pl-plate pxp' + (locked ? '' : ' cy'));
+    plate.append(pxText(A.n, 3, locked ? '#9aa0b8' : '#ffffff'), pxText(A.sub, 2, locked ? '#6a6f88' : NEON.ye));
     const ty = mk('div', 'ptypes');
     if (!A.types.length) ty.append(Object.assign(mk('span', '', '? ? ?'), { style: 'background:#4a4f68' }));
     for (const t of A.types) { const s = mk('span', '', typeName(t)); s.style.background = tc(t).c; ty.append(s); }
     plate.append(ty);
-    if (!A.soon) {
-      const got = actStars(), tot = allLevels.length * 3, done = ACT.chapters.filter(c => c.levels.every(lvWon)).length;
-      plate.append(mk('div', 'pprog', `★ ${got} / ${tot} · ${done} / ${ACT.chapters.length} chapitres`));
+    if (!locked) {
+      const got = AC.levels.reduce((a, l) => a + lvSave(l.id).stars, 0), tot = AC.levels.length * 3, done = AC.chapters.filter(c => c.levels.every(lvWon)).length;
+      plate.append(mk('div', 'pprog', `★ ${got} / ${tot} · ${done} / ${AC.chapters.length} chapitres`));
       const bar = mk('div', 'segbar');
       for (let k = 0; k < 12; k++) bar.append(mk('i', k < Math.round(12 * got / tot) ? 'on' : ''));
       plate.append(bar);
-    } else plate.append(mk('div', 'pprog', A.mystery ? '🔒 Planète inconnue' : '🔒 Nouveaux types · bientôt'));
+    } else plate.append(mk('div', 'pprog', A.mystery ? '🔒 Planète inconnue' : A.soon ? '🔒 Nouveaux types · bientôt' : '🔒 Termine l\'acte précédent'));
     b.append(plate);
-    b.addEventListener('click', () => { if (A.soon) { sfx('deny'); toast(`${A.n} arrive bientôt`); return; } unlockAudio(); showActs(); });
+    b.addEventListener('click', () => {
+      if (A.soon) { sfx('deny'); toast(`${A.n} arrive bientôt`); return; }
+      if (locked) { sfx('deny'); toast(`Gagne tous les niveaux de l'acte précédent pour ouvrir l'${A.n.toLowerCase()}`); return; }
+      unlockAudio(); setAct(AC.ai); showActs();
+    });
     box.append(b);
   });
   // fond : ciel étoilé + routes pointillées entre les planètes
@@ -3437,7 +3657,7 @@ function renderActMap() {
   const g = cv.getContext('2d');
   drawSpace(g, W, H, 9, ACT.types.map(t => tc(t).c));
   const pc = document.createElement('canvas');
-  drawPlanet(pc, planetSpec(ACT_PLANETS[0], Math.round(H * 0.42)), 0.8);
+  drawPlanet(pc, planetSpec(ACT_PLANETS.find(P => P.act === ACT) || ACT_PLANETS[0], Math.round(H * 0.42)), 0.8);
   g.globalAlpha = 0.22; g.drawImage(pc, Math.round(W * 0.55 - pc.width / 2), Math.round(H * 0.1 - pc.height * 0.3)); g.globalAlpha = 1;
   ACT.chapters.forEach((c, i) => drawIsland(g, G.isl[i], c, i, chapOpen(i), G.lv[i]));
   drawMapPath(g, G.lv.flat().map(([x, y]) => [x / PX, y / PX]));
@@ -3487,7 +3707,7 @@ function renderActMap() {
     dots.append(d);
   });
   const tg = mk('div', ''); tg.id = 'tierGoals';
-  gl.append(dots, tg, mk('span', 'goal act' + (got >= total ? ' ok' : ''), `Acte ${total} ★ · ${save.gifts.act1 ? 'Capsule ✓' : 'Capsule épique'}`));
+  gl.append(dots, tg, mk('span', 'goal act' + (got >= total ? ' ok' : ''), `Acte ${total} ★ · ${save.gifts['act' + (ACT.ai + 1)] ? 'Capsule ✓' : 'Capsule épique'}`));
   tierCi = -1;
   if (!$('lvWin').classList.contains('off')) markSel();
   updateIsleNav();
@@ -3530,9 +3750,9 @@ function closeLevelWin(quiet) {
   if (!quiet && LV) goIsle(LV.ci, true); // revient bien centré sur l'île
 }
 // monstres d'un niveau, avec leur nombre (survie : ils arrivent sans arrêt)
-const MON_TIP = { drone: 'Rapide, fonce sur toi', blinde: 'Lent, frappe le sol devant lui', liane: 'Fouette en ligne droite' };
+const MON_TIP = { rafale: 'Très rapide, pique sur toi', roc: 'Énorme, écrase le sol devant lui', arc: 'Lance un arc électrique en ligne', drone: 'Rapide, fonce sur toi', blinde: 'Lent, frappe le sol devant lui', liane: 'Fouette en ligne droite' };
 function levelRoster(l) {
-  const A = ARENAS[ACT.chapters[l.ci].arena], isBoss = l.kind === 'boss', cnt = {};
+  const A = ARENAS[chapOf(l).arena], isBoss = l.kind === 'boss', cnt = {};
   if (l.survive) l.survive.pool.forEach(k => { cnt[k] = '∞'; });
   else (isBoss ? A.waves : l.waves || []).forEach(w => { for (const k in w) cnt[k] = (cnt[k] || 0) + w[k]; });
   const list = Object.keys(cnt).map(kind => ({ kind, n: cnt[kind] }));
@@ -3541,7 +3761,7 @@ function levelRoster(l) {
 }
 const strongVs = t => Object.keys(TYPE_INFO).filter(a => typeMult(a, t) > 1);
 function renderLevelWin() {
-  const l = LV, ch = ACT.chapters[l.ci], isBoss = l.kind === 'boss', { list, boss, A } = levelRoster(l);
+  const l = LV, ch = chapOf(l), isBoss = l.kind === 'boss', { list, boss, A } = levelRoster(l);
   $('lvWin').classList.toggle('boss', isBoss);
   $('lvChap').textContent = `Chapitre ${ch.n} · ${ch.name}`;
   $('lvId').textContent = l.id;
@@ -3684,7 +3904,7 @@ function restart() {
   pillars = pillars.filter(p => !p.temp);
   zones.length = 0; turrets.length = 0;
   for (const k in cds) cds[k] = 0;
-  enemies = []; spawns = []; boss = null; hazards.length = 0; burns.length = 0;
+  enemies = []; spawns = []; boss = null; hazards.length = 0; burns.length = 0; twisters.length = 0; weatherReset();
   $('boss').style.display = 'none'; $('wave').style.display = '';
   bullets.length = fx.length = texts.length = queue.length = ghosts.length = 0;
   cam.x = 0; cam.y = 0;
@@ -3803,7 +4023,7 @@ function cast(id, manual) {
       const dx = e.x - player.x, dy = e.y - player.y, dist = Math.hypot(dx, dy);
       if (dist < S.radius + e.r) {
         if (S.dmg + bonus) hit(e, S.dmg + bonus, S.type, bonus > 0);
-        let pw = S.push * (e.kind === 'boss' ? 0 : e.kind === 'blinde' ? 0.5 : 1);
+        let pw = S.push * (e.kind === 'boss' ? 0 : e.beh === 'blinde' ? 0.5 : 1);
         if (pw < 0) pw = Math.max(pw, -(dist - e.r - player.r - 10)); // valeur négative : attire vers le robot
         const k = pw / (dist || 1);
         e.x += dx * k; e.y += dy * k;
@@ -4001,8 +4221,8 @@ function hit(e, base, atkType, big, dotCol) { // dotCol : dégâts sur la durée
   if (e.hp <= 0) {
     e.dead = true;
     const big2 = e.kind === 'boss';
-    burst(e.x, e.y, big2 ? 70 : e.kind === 'blinde' ? 26 : e.kind === 'liane' ? 18 : 14, tc(e.type).c2, big2 ? 420 : 220, big2 ? 9 : 6);
-    shake = Math.max(shake, big2 ? 18 : e.kind === 'blinde' ? 7 : 3);
+    burst(e.x, e.y, big2 ? 70 : e.beh === 'blinde' ? 26 : e.beh === 'liane' ? 18 : 14, tc(e.type).c2, big2 ? 420 : 220, big2 ? 9 : 6);
+    shake = Math.max(shake, big2 ? 18 : e.beh === 'blinde' ? 7 : 3);
     stats.kills++;
     // missions sans boss : les monstres rapportent moitié moins d'XP (l'élite compte pour 5)
     stats.xp += Math.round((PROG.xpKill[e.kind] || 5) * (LV.kind === 'boss' ? 1 : MISSION_REWARD.killMult) * (e.elite ? ELITE.hp : 1));
@@ -4689,6 +4909,68 @@ function updateBoss(e, dt) {
         const S = BOSS.sweep, w = S.wind * wm, dir = e.cycle % 2 ? 1 : -1, n = rage ? S.n + 2 : S.n;
         for (let i = 0; i < n; i++) addHazard({ shape: 'line', x: e.x, y: e.y, a: toP - dir * S.arc / 2 + dir * i * S.arc / (n - 1), len: S.len, w: S.w, life: w + i * S.step, dmg: S.dmg });
         e.t = w + n * S.step;
+      } else if (atk === 'quake') {
+        // failles : fissures en zigzag qui partent du boss vers le joueur, segment par segment (5 en phase 2)
+        const S = BOSS.quake, w = S.wind * wm, k = e.phase === 2 ? 5 : 3;
+        for (let c = 0; c < k; c++) {
+          let x = e.x, y = e.y; const base = toP + (c - (k - 1) / 2) * 0.45;
+          for (let j = 0; j < S.segs; j++) {
+            const a = base + (Math.random() - 0.5) * 0.7;
+            addHazard({ shape: 'line', x, y, a, len: S.seg, w: S.w, life: w + j * S.step, dmg: S.dmg });
+            x += Math.cos(a) * S.seg; y += Math.sin(a) * S.seg;
+          }
+        }
+        e.t = w + S.segs * S.step; e.angle = toP;
+      } else if (atk === 'rockfall') {
+        // éboulement : un rocher sur le joueur, puis un cercle de rochers autour avec un trou pour sortir (2 cercles en phase 2)
+        const S = BOSS.rockfall, w = S.wind * wm, gap = Math.floor(Math.random() * S.n);
+        addHazard({ shape: 'circle', x: player.x, y: player.y, r: S.r, life: w, dmg: S.dmg });
+        const rings = e.phase === 2 ? [S.ring, S.ring + 170] : [S.ring];
+        rings.forEach((R, ri) => { for (let i = 0; i < S.n + ri * 3; i++) {
+          if (i === gap || i === gap + ri * 2) continue;
+          const a = i / (S.n + ri * 3) * Math.PI * 2;
+          addHazard({ shape: 'circle', x: player.x + Math.cos(a) * R, y: player.y + Math.sin(a) * R, r: S.r, life: w + 0.25 + ri * 0.3 + i * S.step, dmg: S.dmg });
+        } });
+        e.t = w + 0.6;
+      } else if (atk === 'gust') {
+        // bourrasque : une grande bande de vent qui pousse loin (2 en éventail en phase 2)
+        const S = BOSS.gust, w = S.wind * wm, dirs = e.phase === 2 ? [toP - 0.35, toP + 0.35] : [toP];
+        for (const a of dirs) addHazard({ shape: 'line', x: e.x, y: e.y, a, len: S.len, w: S.w, life: w, dmg: S.dmg, push: S.push, wind: true });
+        e.t = w + 0.2; e.angle = toP;
+      } else if (atk === 'cyclone') {
+        // tornades : elles naissent autour du boss et te suivent quelques secondes
+        const S = BOSS.cyclone, k = S.n + (rage ? 1 : 0);
+        for (let i = 0; i < k; i++) {
+          const a = toP + (i - (k - 1) / 2) * 1.1, p = { x: e.x + Math.cos(a) * (e.r + 90), y: e.y + Math.sin(a) * (e.r + 90), r: S.r };
+          keepOut(p); twisters.push({ x: p.x, y: p.y, r: S.r, t: -0.6, life: S.life, speed: S.speed * (1 + i * 0.12), tick: 0, S });
+          fx.push({ kind: 'ring', x: p.x, y: p.y, r: S.r * 1.4, t: 0, life: 0.6, c: '#e0f4ff' });
+        }
+        e.t = 0.8; sfx('warn');
+      } else if (atk === 'storm') {
+        // orage : la foudre tombe autour du joueur, l'une après l'autre, la dernière sur lui
+        const S = BOSS.storm, w = S.wind * wm, k = S.n + (rage ? 4 : 0);
+        for (let i = 0; i < k - 1; i++) {
+          const a = Math.random() * Math.PI * 2, d = 90 + Math.random() * S.spread;
+          addHazard({ shape: 'circle', x: player.x + Math.cos(a) * d, y: player.y + Math.sin(a) * d, r: S.r, life: w + i * S.step, dmg: S.dmg, bolt: true });
+        }
+        addHazard({ shape: 'circle', x: player.x, y: player.y, r: S.r, life: w + k * S.step, dmg: S.dmg, bolt: true });
+        e.t = w + k * S.step;
+      } else if (atk === 'chain') {
+        // chaîne d'éclairs : du boss jusqu'au joueur, puis elle rebondit de point en point
+        const S = BOSS.chain, w = S.wind * wm, k = S.n + (e.phase === 2 ? 1 : 0);
+        let x = e.x, y = e.y, tx = player.x, ty = player.y;
+        for (let i = 0; i < k; i++) {
+          const a = Math.atan2(ty - y, tx - x), len = Math.hypot(tx - x, ty - y) + 40;
+          addHazard({ shape: 'line', x, y, a, len, w: S.w, life: w + i * S.step, dmg: S.dmg });
+          x = tx; y = ty; const b = Math.random() * Math.PI * 2; tx = x + Math.cos(b) * S.hop; ty = y + Math.sin(b) * S.hop;
+        }
+        e.t = w + k * S.step; e.angle = toP;
+      } else if (atk === 'orbit') {
+        // croix tournante : des rayons qui tournent autour du boss, un cran à la fois (6 rayons quand il s'emballe)
+        const S = BOSS.orbit, w = S.wind * wm, n = rage ? 6 : S.n, dir = e.cycle % 2 ? 1 : -1, a0 = toP + Math.PI / n;
+        for (let s = 0; s < S.turns; s++) for (let i = 0; i < n; i++)
+          addHazard({ shape: 'line', x: e.x, y: e.y, a: a0 + dir * s * S.turn + i * Math.PI * 2 / n, len: S.len, w: S.w, life: w + s * S.step, dmg: S.dmg });
+        e.t = w + S.turns * S.step;
       } else if (atk === 'slam') {
         const S = BOSS.slam, w = S.wind * wm;
         e.t = w;
@@ -4759,6 +5041,21 @@ function updateHazards(dt) {
       shake = Math.max(shake, 10);
     }
     if (touched) hurt(h.dmg, type);
+    if (touched && h.push && player.dashT <= 0) { // bourrasque : le vent emporte le robot
+      player.x += Math.cos(h.a) * h.push; player.y += Math.sin(h.a) * h.push; keepOut(player);
+      for (let j = 0; j < 8; j++) fx.push({ kind: 'spark', x: player.x - Math.cos(h.a) * j * 30, y: player.y - Math.sin(h.a) * j * 30, vx: Math.cos(h.a) * 300, vy: Math.sin(h.a) * 300, t: 0, life: 0.35, c: '#e0f4ff', s: 5 });
+    }
+    if (h.bolt) fx.push({ kind: 'bolt', x: h.x, y: h.y, t: 0, life: 0.3, seed: h.x * 0.01 });
+  }
+  // tornades : elles suivent le joueur et blessent à chaque demi-seconde passée dedans
+  for (let i = twisters.length - 1; i >= 0; i--) {
+    const w = twisters[i]; w.t += dt;
+    if (w.t >= w.life || !boss) { twisters.splice(i, 1); continue; }
+    if (w.t < 0) continue;
+    const dx = player.x - w.x, dy = player.y - w.y, d = Math.hypot(dx, dy) || 1;
+    w.x += dx / d * w.speed * dt; w.y += dy / d * w.speed * dt; keepOut(w);
+    w.tick -= dt;
+    if (d < w.r + player.r * 0.4 && w.tick <= 0 && player.dashT <= 0) { w.tick = w.S.tick; hurt(w.S.dmg, 'vol'); }
   }
   // sol en feu : brûle tant qu'on reste dedans (le dash protège)
   for (let i = burns.length - 1; i >= 0; i--) {
@@ -4806,10 +5103,10 @@ function updateEnemy(e, dt) {
     if (!over && !hid && !(e.st && e.st.blind > 0) && dist < M.reach + player.r) { e.state = 'wind'; e.t = M.wind; e.dir = toPlayer; }
   } else if (e.state === 'wind') {
     // préparation de l'attaque : le drone vise, le blindé montre sa zone au sol
-    if (e.kind === 'drone') { e.dir = toPlayer; e.angle = toPlayer; }
+    if (e.beh === 'drone') { e.dir = toPlayer; e.angle = toPlayer; }
     if (e.t <= 0) {
-      if (e.kind === 'drone') { e.state = 'lunge'; e.t = M.lungeT; e.hitDone = false; }
-      else if (e.kind === 'liane') {
+      if (e.beh === 'drone') { e.state = 'lunge'; e.t = M.lungeT; e.hitDone = false; }
+      else if (e.beh === 'liane') {
         // coup de fouet en ligne droite
         const ex = e.x + Math.cos(e.dir) * M.len, ey = e.y + Math.sin(e.dir) * M.len;
         fx.push({ kind: 'beam', x: e.x, y: e.y, ex, ey, w: M.w * 0.6, t: 0, life: 0.3, c: 'plante' });
@@ -4905,6 +5202,7 @@ function update(dt) {
   else if (player.autoT2 > 0 && game.state !== 'lose') player.angle = player.autoA; // entre deux tirs de base, il reste tourné vers sa cible
   player.autoT2 = Math.max(0, (player.autoT2 || 0) - dt);
   if (!dead) groundEffects(dt);
+  updateWeather(dt);
   const slow = player.wet ? GROUND_FX.waterSlow : 1; // dans l'eau : il avance moins vite
   player.x += player.vx * dt * slow; player.y += player.vy * dt * slow;
   keepOut(player);
@@ -5013,6 +5311,25 @@ const ARENA_DECO = {
   a6: { ground: ['#171416', '#221e20', '#302a2a', '#423938'], grass: ['#2a2412', '#423a18', '#625624', '#8e7e34'], cliff: ['#100c0c', '#1e1818', '#2e2424', '#463434'],
     lava: { rivers: 2, w: 8, pools: 3 }, water: { rivers: 0, pools: 0 }, grassAmt: 0.06, slabs: 6, fires: 13, glow: '#ff6a1d',
     obst: ['ruin', 'ruin', 'ruin', 'ruin', 'burnt', 'burnt', 'boulder', 'boulder'] },
+  // acte 2 : roche nue, pics, cristaux électriques ; wind = rafales de vent, storm = éclairs qui tombent au hasard
+  a7: { ground: ['#1c1510', '#2a2018', '#3c2e22', '#54412f'], grass: ['#2a2416', '#3e3520', '#58492c', '#7a6640'], cliff: ['#140f0b', '#241b14', '#36291e', '#4e3b2a'], rock: ['#2a2018', '#54412f', '#7e6448', '#a88a66'],
+    water: { rivers: 0, pools: 1 }, lava: { rivers: 0, pools: 0 }, grassAmt: 0.05, slabs: 3, fires: 0, glow: '#ffb02e', wind: true,
+    obst: ['spire', 'boulder', 'spire', 'boulder', 'ruin', 'spire', 'boulder', 'spire'] },
+  a8: { ground: ['#15171b', '#1f2228', '#2c3038', '#3e434d'], grass: ['#1e2628', '#2a3638', '#3a4c4e', '#55706e'], cliff: ['#0e1014', '#1a1d22', '#282c34', '#3c414c'], rock: ['#1f2228', '#3e434d', '#626a78', '#909aaa'],
+    water: { rivers: 0, pools: 2 }, lava: { rivers: 0, pools: 0 }, grassAmt: 0.08, slabs: 2, fires: 0, glow: '#ffe14a', wind: true, storm: true,
+    obst: ['spire', 'spire', 'crystal', 'spire', 'boulder', 'crystal'] },
+  a9: { ground: ['#131519', '#1c1f25', '#282c34', '#383d47'], grass: ['#1e2420', '#2a332c', '#3a463c', '#56665a'], cliff: ['#0d0f12', '#181b20', '#252930', '#363c46'], rock: ['#1c1f25', '#383d47', '#5a6070', '#8a92a4'],
+    water: { rivers: 0, pools: 2 }, lava: { rivers: 0, pools: 0 }, grassAmt: 0.04, slabs: 9, fires: 2, glow: '#ffe14a', storm: true,
+    obst: ['pylon', 'pylon', 'crystal', 'pylon', 'wreck', 'crystal'] },
+  a10: { ground: ['#1d1310', '#2b1c16', '#3e281e', '#57392a'], grass: ['#2a2014', '#3e301c', '#584428', '#7a5e38'], cliff: ['#150d0a', '#251712', '#38231a', '#503226'], rock: ['#2b1c16', '#57392a', '#7e5640', '#a8785a'],
+    water: { rivers: 0, pools: 0 }, lava: { rivers: 0, pools: 2 }, grassAmt: 0.03, slabs: 3, fires: 4, glow: '#ff9a3d', storm: true,
+    obst: ['crystal', 'spire', 'boulder', 'crystal', 'spire', 'boulder', 'crystal', 'spire'] },
+  a11: { ground: ['#121419', '#1a1d25', '#252a35', '#343b4a'], grass: ['#1a2228', '#243038', '#34444e', '#4e6470'], cliff: ['#0c0e12', '#161a22', '#222834', '#323a4a'], rock: ['#1a1d25', '#343b4a', '#525c72', '#7e8aa4'],
+    water: { rivers: 1, w: 6, pools: 4 }, lava: { rivers: 0, pools: 0 }, grassAmt: 0.12, slabs: 3, fires: 0, glow: '#c8b4ff', wind: true, storm: true,
+    obst: ['crystal', 'crystal', 'spire', 'pylon', 'crystal', 'boulder', 'spire', 'crystal'] },
+  a12: { ground: ['#17171c', '#212128', '#2f2f38', '#43434f'], grass: ['#22262a', '#30363a', '#444c52', '#626c72'], cliff: ['#0f0f13', '#1b1b21', '#292930', '#3d3d48'], rock: ['#212128', '#43434f', '#686878', '#9a9aac'],
+    water: { rivers: 0, pools: 1 }, lava: { rivers: 0, pools: 0 }, grassAmt: 0.05, slabs: 7, fires: 0, glow: '#e0f4ff', wind: true, storm: true,
+    obst: ['spire', 'ruin', 'spire', 'ruin', 'crystal', 'crystal', 'spire', 'spire'] },
 };
 const deco = () => ARENA_DECO[CUR.key] || ARENA_DECO.a1;
 // bruit doux (valeurs au hasard sur une grille, lissées) pour des sols naturels
@@ -5126,6 +5443,73 @@ function groundAt(x, y) {
 }
 // effets du sol sur le robot : l'eau ralentit, la lave brûle (un robot Feu résiste, un robot Plante souffre plus)
 const GROUND_FX = { waterSlow: 0.6, lavaEvery: 0.5, lavaDmg: 0.035 };
+// ---------- Météo des arènes de l'acte 2 : éclairs qui frappent le sol, rafales de vent ----------
+// éclair : un cercle jaune prévient, puis la foudre tombe (6 % des PV). Rafale : des flèches préviennent, puis le vent pousse le robot 3 s.
+const WEATHER = { boltEvery: [1.8, 3.2], boltWarn: 1.1, boltR: 78, boltDmg: 0.06, gustEvery: [6, 9], gustWarn: 1.3, gustLife: 3, gustPush: 165 };
+const strikes = [];
+const weather = { boltT: 2.5, gustT: 5, gust: null };
+const rnd = ([a, b]) => a + Math.random() * (b - a);
+function weatherReset() { strikes.length = 0; weather.boltT = 2.5; weather.gustT = rnd(WEATHER.gustEvery) * 0.6; weather.gust = null; }
+function updateWeather(dt) {
+  const D = deco(), on = ['wave', 'between', 'boss'].includes(game.state);
+  if (D.storm && on) {
+    weather.boltT -= dt;
+    if (weather.boltT <= 0) {
+      weather.boltT = rnd(WEATHER.boltEvery) * (game.state === 'boss' ? 1.35 : 1);
+      const a = Math.random() * Math.PI * 2, d = Math.random() < 0.35 ? 0 : 60 + Math.random() * 300;
+      const p = { x: player.x + Math.cos(a) * d, y: player.y + Math.sin(a) * d, r: WEATHER.boltR };
+      keepOut(p); strikes.push({ x: p.x, y: p.y, t: 0, seed: Math.random() * 99 });
+    }
+  }
+  for (let i = strikes.length - 1; i >= 0; i--) {
+    const s = strikes[i]; s.t += dt;
+    if (s.t < WEATHER.boltWarn) continue;
+    strikes.splice(i, 1);
+    fx.push({ kind: 'bolt', x: s.x, y: s.y, t: 0, life: 0.35, seed: s.seed });
+    burst(s.x, s.y, 14, '#fff27a', 260, 6); shake = Math.max(shake, 7); sfx('zap');
+    if (game.state !== 'win' && player.dashT <= 0 && !player.leap && Math.hypot(player.x - s.x, player.y - s.y) < WEATHER.boltR + player.r * 0.4) hurt(curStats.hp * WEATHER.boltDmg / CUR.dmgMult, 'electrique');
+  }
+  if (!D.wind) return;
+  const G = weather.gust;
+  if (!G) {
+    if (on) { weather.gustT -= dt; if (weather.gustT <= 0) { weather.gust = { a: Math.random() * Math.PI * 2, t: -WEATHER.gustWarn }; sfx('warn'); } }
+    return;
+  }
+  G.t += dt;
+  if (G.t > WEATHER.gustLife || !on) { weather.gust = null; weather.gustT = rnd(WEATHER.gustEvery); return; }
+  if (G.t > 0) {
+    const k = Math.min(1, G.t * 3, (WEATHER.gustLife - G.t) * 2), px = Math.cos(G.a) * WEATHER.gustPush * k * dt, py = Math.sin(G.a) * WEATHER.gustPush * k * dt;
+    if (player.dashT <= 0 && !player.leap) { player.x += px; player.y += py; keepOut(player); }
+    for (const e of enemies) if (e.kind !== 'boss') { e.x += px * 0.5; e.y += py * 0.5; keepOut(e); }
+  }
+}
+// au sol : cercles des éclairs qui vont tomber, traînées de vent
+function drawWeather() {
+  for (const s of strikes) {
+    const k = s.t / WEATHER.boltWarn, R = WEATHER.boltR;
+    ctx.fillStyle = `rgba(255,236,90,${0.12 + k * 0.18})`; ctx.beginPath(); ctx.arc(s.x, s.y, R, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = 'rgba(255,250,200,.35)'; ctx.beginPath(); ctx.arc(s.x, s.y, R * k, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = Math.sin(time * 30) > 0 ? '#fff27a' : '#ffb02e'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(s.x, s.y, R, 0, Math.PI * 2); ctx.stroke();
+  }
+  const G = weather.gust; if (!G) return;
+  const ca = Math.cos(G.a), sa = Math.sin(G.a), warn = G.t < 0;
+  ctx.lineCap = 'round';
+  if (warn) { // flèches autour du robot : le vent arrive de ce côté
+    ctx.strokeStyle = `rgba(200,235,255,${0.5 + Math.sin(time * 14) * 0.3})`; ctx.lineWidth = 8;
+    for (const o of [-90, 0, 90]) {
+      const bx = player.x - sa * o + ca * 150, by = player.y + ca * o + sa * 150;
+      ctx.beginPath(); ctx.moveTo(bx - ca * 30 - sa * 22, by - sa * 30 + ca * 22); ctx.lineTo(bx, by); ctx.lineTo(bx - ca * 30 + sa * 22, by - sa * 30 - ca * 22); ctx.stroke();
+    }
+  }
+  const n = warn ? 14 : 46, span = 1400;
+  ctx.strokeStyle = warn ? 'rgba(210,240,255,.18)' : 'rgba(225,245,255,.42)'; ctx.lineWidth = warn ? 3 : 4;
+  for (let i = 0; i < n; i++) {
+    const h1 = (i * 0.618) % 1, h2 = (i * 0.377 + 0.13) % 1, along = ((h1 * span + time * (warn ? 260 : 900)) % span) - span / 2, side = (h2 - 0.5) * span;
+    const x = cam.x + ca * along - sa * side, y = cam.y + sa * along + ca * side, L = 60 + h2 * 110;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + ca * L, y + sa * L); ctx.stroke();
+  }
+  ctx.lineCap = 'butt';
+}
 function groundEffects(dt) {
   const air = player.dashT > 0 || player.leap, g = air ? null : groundAt(player.x, player.y);
   player.wet = g === 'water';
@@ -5262,11 +5646,30 @@ function obstacleSprite(p) {
     bpLimb(Rr * 0.6, -Rr * 1.3, Rr * 0.6, -Rr * 2.1, Rr * 0.2, Rr * 0.2, IRON); bpLimb(Rr * 0.6, -Rr * 2.1, Rr * 0.1, -Rr * 2.3, Rr * 0.18, Rr * 0.18, IRON);
     for (const [x, y] of [[-0.8, -1], [0.8, -1], [-0.8, -0.25], [0.8, -0.25]]) bpPx(x * Rr, y * Rr, 2, 2, BONE[2]);
     bpBox(-Rr * 0.3, -Rr * 0.8, Rr * 0.6, Rr * 0.3, 1, A, false);
+  } else if (st === 'spire') { // pic de roche en couches, très haut, cassé en haut
+    const S2 = D.rock || ROCK;
+    bpBlob(0, -Rr * 0.15, Rr * 1.05, Rr * 0.45, S2);
+    bpSpike(-Rr * 0.2, -Rr * 0.2, -Rr * 0.05, -Rr * (2.6 + R() * 0.6), Rr * 0.62, S2); bpSpike(Rr * 0.45, -Rr * 0.2, Rr * 0.55, -Rr * 1.5, Rr * 0.38, S2);
+    for (let y = -Rr * 2.2; y < -Rr * 0.3; y += Rr * 0.35) bpPx(-Rr * 0.5, y, Rr * 0.8, 1, S2[0]);   // couches de la roche
+    bpSpike(-Rr * 0.7, -Rr * 0.2, -Rr * 0.9, -Rr * 0.9, Rr * 0.25, S2);
+  } else if (st === 'crystal') { // amas de cristaux électriques qui brillent
+    bpBlob(0, -Rr * 0.2, Rr * 1.0, Rr * 0.42, D.rock || ROCK);
+    for (const [x, h, w] of [[-0.45, 1.3, 0.28], [0.05, 2.1, 0.36], [0.5, 1.5, 0.3], [-0.15, 1.0, 0.22]]) bpSpike(x * Rr, -Rr * 0.3, x * Rr + (R() - 0.5) * 4, -Rr * (0.3 + h), Rr * w, A);
+    for (let k = 0; k < 5; k++) bpPx((R() - 0.5) * Rr * 1.2, -Rr * (0.6 + R() * 1.4), 1, 1, '#ffffff');
+  } else if (st === 'pylon') { // pylône électrique tombé : poutres de métal, câbles, étincelle
+    bpBlob(0, -Rr * 0.1, Rr * 1.1, Rr * 0.4, ['#0c0a0a', '#16120e', '#1e1812', '#241e16'], false);
+    bpLimb(-Rr * 0.7, -Rr * 0.2, -Rr * 0.15, -Rr * 2.3, Rr * 0.14, Rr * 0.1, IRON); bpLimb(Rr * 0.7, -Rr * 0.2, Rr * 0.15, -Rr * 2.3, Rr * 0.14, Rr * 0.1, IRON);
+    for (const k of [0.6, 1.1, 1.6]) bpPx(-Rr * (0.75 - k * 0.25), -Rr * k, Rr * (1.5 - k * 0.5), 2, IRON[1]);
+    bpPx(-Rr * 0.9, -Rr * 2.1, Rr * 1.8, 3, IRON[2]); bpPx(-Rr * 0.9, -Rr * 2.1, 2, 4, A[2]); bpPx(Rr * 0.9 - 2, -Rr * 2.1, 2, 4, A[2]);
+    bpPx(-Rr * 0.1, -Rr * 2.45, 3, 3, A[3]);
   } else { // rocher, avec de la mousse ou des cristaux
-    bpBlob(Rr * 0.45, -Rr * 0.35, Rr * 0.6, Rr * 0.5, ROCK); bpBlob(-Rr * 0.15, -Rr * 0.65, Rr * 0.95, Rr * 0.75, ROCK);
-    for (let k = 0; k < 5; k++) bpPx(-Rr * 0.6 + k * Rr * 0.3, -Rr * (0.5 + R() * 0.5), 2, 1, ROCK[0]);
-    if (D.glow === '#ff6a1d') for (const [x, a] of [[-0.5, -0.5], [-0.1, 0], [0.3, 0.4]]) bpSpike(x * Rr, -Rr * 1.1, x * Rr + a * 6, -Rr * 1.1 - Rr * 0.6, Rr * 0.16, A);
-    else bpBlob(-Rr * 0.3, -Rr * 1.2, Rr * 0.6, Rr * 0.25, MOSS);
+    if (D.rock) { bpBlob(Rr * 0.45, -Rr * 0.35, Rr * 0.6, Rr * 0.5, D.rock); bpBlob(-Rr * 0.15, -Rr * 0.65, Rr * 0.95, Rr * 0.75, D.rock); bpSpike(-Rr * 0.3, -Rr * 1.1, -Rr * 0.2, -Rr * 1.6, Rr * 0.15, A); }
+    else {
+      bpBlob(Rr * 0.45, -Rr * 0.35, Rr * 0.6, Rr * 0.5, ROCK); bpBlob(-Rr * 0.15, -Rr * 0.65, Rr * 0.95, Rr * 0.75, ROCK);
+      for (let k = 0; k < 5; k++) bpPx(-Rr * 0.6 + k * Rr * 0.3, -Rr * (0.5 + R() * 0.5), 2, 1, ROCK[0]);
+      if (D.glow === '#ff6a1d') for (const [x, a] of [[-0.5, -0.5], [-0.1, 0], [0.3, 0.4]]) bpSpike(x * Rr, -Rr * 1.1, x * Rr + a * 6, -Rr * 1.1 - Rr * 0.6, Rr * 0.16, A);
+      else bpBlob(-Rr * 0.3, -Rr * 1.2, Rr * 0.6, Rr * 0.25, MOSS);
+    }
   }
   bpFinish(false);
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
@@ -5287,7 +5690,7 @@ function drawTelegraphs() {
   for (const e of enemies) {
     if (e.state !== 'wind') continue;
     const M = e.M, k = 1 - Math.max(0, e.t) / M.wind;
-    if (e.kind === 'blinde') {
+    if (e.beh === 'blinde') {
       const zx = e.x + Math.cos(e.dir) * M.zoneOff, zy = e.y + Math.sin(e.dir) * M.zoneOff;
       ctx.fillStyle = 'rgba(255,40,40,.18)';
       ctx.beginPath(); ctx.arc(zx, zy, M.zone, 0, Math.PI * 2); ctx.fill();
@@ -5295,7 +5698,7 @@ function drawTelegraphs() {
       ctx.beginPath(); ctx.arc(zx, zy, M.zone * k, 0, Math.PI * 2); ctx.fill();
       ctx.strokeStyle = 'rgba(255,80,80,.9)'; ctx.lineWidth = 3;
       ctx.beginPath(); ctx.arc(zx, zy, M.zone, 0, Math.PI * 2); ctx.stroke();
-    } else if (e.kind === 'liane') {
+    } else if (e.beh === 'liane') {
       // bande du coup de fouet : elle se remplit jusqu'au coup
       ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.dir);
       ctx.fillStyle = 'rgba(255,40,40,.16)'; ctx.fillRect(0, -M.w / 2, M.len, M.w);
@@ -5336,8 +5739,26 @@ function drawHazards() {
       ctx.fillStyle = 'rgba(255,40,40,.16)'; ctx.fillRect(0, -h.w / 2, h.len, h.w);
       ctx.fillStyle = 'rgba(255,40,40,.38)'; ctx.fillRect(0, -h.w / 2, h.len * k, h.w);
       ctx.strokeStyle = 'rgba(255,80,80,.95)'; ctx.lineWidth = 3; ctx.strokeRect(0, -h.w / 2, h.len, h.w);
+      if (h.wind) { // bourrasque : flèches de vent qui avancent dans la bande
+        ctx.strokeStyle = 'rgba(230,245,255,.7)'; ctx.lineWidth = 6; ctx.lineCap = 'round';
+        for (let i = 0; i < 6; i++) { const x = ((i / 6 + time * 0.8) % 1) * h.len; for (const o of [-h.w * 0.25, h.w * 0.25]) { ctx.beginPath(); ctx.moveTo(x - 26, o - 20); ctx.lineTo(x, o); ctx.lineTo(x - 26, o + 20); ctx.stroke(); } }
+        ctx.lineCap = 'butt';
+      }
       ctx.restore();
     }
+  }
+  // tornades : tourbillon au sol et colonne de vent qui monte
+  for (const w of twisters) {
+    const a = w.t < 0 ? 1 + w.t / 0.6 : Math.min(1, (w.life - w.t) * 2);
+    ctx.globalAlpha = Math.max(0, a);
+    ctx.fillStyle = 'rgba(255,40,40,.14)'; ctx.beginPath(); ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,90,90,.8)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(w.x, w.y, w.r, 0, Math.PI * 2); ctx.stroke();
+    for (let j = 0; j < 9; j++) {
+      const hgt = j * 26 / K34, rr = w.r * (0.35 + j * 0.11), sp = time * 9 + j * 0.7;
+      ctx.strokeStyle = j % 2 ? 'rgba(220,240,255,.75)' : 'rgba(150,185,215,.7)'; ctx.lineWidth = 7;
+      ctx.beginPath(); ctx.ellipse(w.x + Math.sin(time * 3 + j * 0.5) * 8, w.y - hgt, rr, rr * 0.35 / K34 * 0.5, 0, sp % (Math.PI * 2), sp % (Math.PI * 2) + 4.2); ctx.stroke();
+    }
+    ctx.globalAlpha = 1;
   }
 }
 
@@ -5579,7 +6000,7 @@ function drawBrasier(e) {
 // =====================================================================
 // Dessinés en petits pixels sur une image à part (pieds en X, Y), puis agrandis sans flou.
 // Signaux gardés : yeux / cœur blancs quand il prépare une attaque, flash blanc, rotation plus rapide en phase 2 et 3.
-const BOSS34_TOP = { titan: 92, hydre: 84, colosse: 100, leviathan: 104, spore: 92, brasier: 112 }; // hauteur en pixels
+const BOSS34_TOP = { titan: 92, hydre: 84, colosse: 100, leviathan: 104, spore: 92, brasier: 112, golem: 114, harpie: 110, bobine: 114, wyverne: 106, meduse: 110, roitempete: 116 }; // hauteur en pixels
 // ---------- Boss en gros pixels : créatures extraterrestres dessinées pixel par pixel ----------
 // Petit moteur de pixel art : chaque forme (boule, membre, plaque) reçoit une ombre et une lumière (venue d'en haut à gauche),
 // un trait sombre entre les parties, puis toute la créature un contour noir. Dessins originaux (pas de copie d'images).
@@ -5662,6 +6083,8 @@ const LEAF = ['#0f2a14', '#1c5226', '#2f8a38', '#7ad05a'], MOSS = ['#18321a', '#
 const TEAL = ['#0e2628', '#18443e', '#2a6e5e', '#5aae90'], PALE = ['#3a2a30', '#7a6058', '#b89a84', '#e8d2b4'];
 const SCALE = ['#10142c', '#1c2a56', '#2e4a8a', '#5a7cc8'], FLESH = ['#2e1a36', '#54325e', '#82568a', '#b488b2'];
 const IRON = ['#16121a', '#302830', '#4e4248', '#7a6a70'], BONE = ['#4a3a30', '#8a7460', '#c8b090', '#f0e2c4'];
+const SLATE = ['#1a1c24', '#33384a', '#555d74', '#8892a8'], COPPER = ['#2a140c', '#5a2e18', '#9a5a30', '#d8945a'];
+const PLUME = ['#1a2230', '#34465c', '#5f7a96', '#a8c4dc'], GEL = ['#20183a', '#3c2e6a', '#6a58a8', '#b0a2e8'];
 const bossDraw = {
   // Titan Noyau : brute de roche voûtée, cristaux sur le dos, noyau qui pulse dans la poitrine, poings énormes
   titan(e, A, t, cast, d, f) {
@@ -5776,6 +6199,115 @@ const bossDraw = {
     if (plant) for (const [x, y, l] of [[-34, -88, 30], [30, -88, 24], [-12, -88, 14]]) for (let k = 0; k < l; k += 3) bpBlob(x + Math.sin(k * 0.5 + f * 0.3) * 3, y + k, 2.6, 2, LEAF, false); // lianes
     for (let k = 0; k < 3; k++) { const a = ((f + k * 3) % 9) / 9; bpPx(-10 + k * 9, -110 - a * 4, 2, 2, a < 0.5 ? '#ffe14a' : A[2]); } // braises
   },
+  // ===== Acte 2 =====
+  // Golem Faille : bloc de pierre géant, faille qui brille du haut en bas, mains-blocs, rochers qui flottent autour
+  golem(e, A, t, cast, d, f) {
+    const br = Math.round(Math.sin(f * 0.7) * 1.5);
+    for (let i = 0; i < 5; i++) { const a = f * 0.12 + i * 1.26; if (Math.sin(a) < 0) bpBlob(Math.cos(a) * 54, -66 + Math.sin(a) * 10, 5, 4, SLATE); } // rochers derrière
+    for (const s of [-1, 1]) { bpBox(s * 18 - 9, -32, 18, 26, 5, SLATE); bpBox(s * 18 - 12, -9, 24, 9, 3, SLATE); }
+    bpBox(-34, -92 + br, 68, 64, 12, SLATE); bpBox(-30, -100 + br, 60, 14, 6, SLATE);
+    for (const [x, y] of [[-24, -80], [22, -72], [-21, -50], [23, -46]]) bpBox(x - 5, y + br, 10, 8, 2, SLATE);
+    for (let y = -98; y < -30; y += 2) { const x = Math.round(Math.sin(y * 0.3) * 4); bpPx(x - 1, y + br, 3, 2, A[2]); bpPx(x, y + br, 1, 2, A[3]); } // faille
+    for (const s of [-1, 1]) {
+      const hy = cast ? -100 : -42 + Math.round(Math.sin(f * 0.7 + s) * 2);
+      bpLimb(s * 34, -86 + br, s * 46, (hy - 86) / 2, 10, 9, SLATE);
+      bpBox(s * 46 - 14, hy - 12, 28, 24, 6, SLATE); for (const k of [-8, 0, 8]) bpBox(s * 46 + k - 3, hy + 8, 6, 6, 2, SLATE);
+      bpSpike(s * 46, hy - 10, s * 50, hy - 22, 4, A);
+    }
+    bpBox(d * 2 - 13, -114 + br, 26, 18, 5, SLATE); bpPx(d * 2 - 9, -107 + br, 18, 4, '#0c0610');
+    bpPx(d * 2 - 8, -106 + br, 6, 2, cast ? '#ffffff' : A[3]); bpPx(d * 2 + 2, -106 + br, 6, 2, cast ? '#ffffff' : A[3]);
+    for (let i = 0; i < 5; i++) { const a = f * 0.12 + i * 1.26; if (Math.sin(a) >= 0) bpBlob(Math.cos(a) * 54, -66 + Math.sin(a) * 10, 5, 4, SLATE); } // rochers devant
+  },
+  // Harpie Orage : grand oiseau de tempête, ailes déployées, serres de fer, crête d'éclairs
+  harpie(e, A, t, cast, d, f) {
+    const flap = Math.sin(f * 0.9), hv = Math.round(flap * 3), wy = cast ? -12 : Math.round(flap * 8);
+    for (const s of [-1, 1]) for (let i = 0; i < 5; i++) { // ailes
+      const x1 = s * (28 + i * 6), y1 = -98 + i * 10 + wy * (1 - i * 0.15);
+      bpLimb(s * 12, -68 + hv + i * 3, x1, y1, 6 - i * 0.5, 3, PLUME); bpSpike(x1, y1, x1 + s * 8, y1 + 10, 3, i % 2 ? A : PLUME);
+    }
+    for (const s of [-1, 1]) { bpLimb(s * 8, -36 + hv, s * 10, -8, 4, 3, BONE); for (const k of [-4, 0, 4]) bpSpike(s * 10 + k, -6, s * 10 + k * 1.5, 2, 1.6, IRON); }
+    bpBlob(0, -56 + hv, 17, 24, PLUME); bpBlob(0, -50 + hv, 10, 16, PALE);
+    for (let k = 0; k < 4; k++) bpSpike(-6 + k * 4, -36 + hv, -7 + k * 4, -26 + hv, 2.4, PLUME); // plumes du ventre
+    bpBlob(d * 3, -86 + hv, 12, 11, PLUME);
+    bpSpike(d * 11, -86 + hv, d * 24, -82 + hv, 4, ['#4a2a10', '#a06020', '#e0a040', '#ffe0a0']);
+    if (cast) bpSpike(d * 11, -80 + hv, d * 20, -74 + hv, 3, ['#4a2a10', '#a06020', '#e0a040', '#ffe0a0']);
+    bpEye(d * 6, -89 + hv, 3, A[2], 1, cast);
+    for (let k = 0; k < 4; k++) bpSpike(-d * (2 + k * 4), -94 + hv, -d * (8 + k * 6), -110 + hv + k * 3, 2.5, A); // crête
+    if (f % 3 === 0 || cast) for (let k = 0; k < 4; k++) bpPx(((f * 7 + k * 23) % 96) - 48, -104 + ((f * 5 + k * 11) % 44), 2, 2, A[3]);
+  },
+  // Colosse Bobine : robot géant de fer, bobines de cuivre, cœur électrique, poings qui crépitent
+  bobine(e, A, t, cast, d, f) {
+    const br = Math.round(Math.sin(f * 0.8) * 1.2);
+    for (const s of [-1, 1]) { bpLimb(s * 16, -34, s * 20, -9, 9, 8, IRON); bpBox(s * 20 - 11, -9, 22, 9, 3, IRON); }
+    bpBox(-32, -92 + br, 64, 60, 10, IRON);
+    for (let i = 0; i < 4; i++) bpBox(-20, -84 + i * 11 + br, 40, 6, 3, COPPER);
+    const p = 1 + Math.sin(t * (cast ? 18 : 6)) * 0.2;
+    bpBlob(0, -62 + br, 10 * p, 10 * p, A); bpBlob(-1, -64 + br, 4 * p, 4 * p, [A[3], A[3], '#ffffff', '#ffffff'], false);
+    for (const s of [-1, 1]) {
+      const hy = cast ? -96 : -46;
+      bpBlob(s * 34, -84 + br, 12, 10, IRON);
+      bpLimb(s * 36, -80 + br, s * 46, hy, 9, 8, IRON);
+      for (let k = 0; k < 3; k++) bpBlob(s * 46, hy - 4 + k * 7, 11, 4, COPPER);
+      bpBlob(s * 46, hy + 20, 8, 8, A);
+    }
+    bpBox(-14, -110 + br, 28, 18, 5, IRON); bpPx(-10, -104 + br, 20, 5, '#0c0610'); bpPx(-8 + d * 2, -103 + br, 16, 3, cast ? '#ffffff' : A[2]);
+    bpLimb(0, -110 + br, 0, -114 + br, 2, 2, COPPER); bpBlob(0, -114 + br, 3, 2.5, A, false);
+    if (f % 2 === 0 || cast) for (let k = 0; k < 6; k++) bpPx(Math.round(Math.sin(f + k * 1.3) * 52), -104 + ((f * 3 + k * 13) % 64), 3, 1, A[3]);
+  },
+  // Wyverne Quartz : dragon de pierre à quatre pattes, cristaux sur le dos, aile repliée, longue queue
+  wyverne(e, A, t, cast, d, f) {
+    const br = Math.round(Math.sin(f * 0.6) * 2), MEM = bpPal(bpMix(A[2], -0.35));
+    let lx = -d * 18, ly = -26;
+    for (let s = 0.15; s <= 1.001; s += 0.15) { const x = -d * (18 + s * 42), y = -26 + s * 18 + Math.sin(f * 0.5 + s * 3) * 4; bpLimb(lx, ly, x, y, 9 - s * 6, 9 - s * 7, SLATE); if (s > 0.3) bpSpike(x, y - 4, x - d * 2, y - 12, 2.5, A); lx = x; ly = y; }
+    { // aile repliée : membrane en triangles entre l'épaule et trois doigts, bord en festons
+      const sx = -d * 2, sy = -60 + br, tips = [[-d * 22, -104 + br], [-d * 40, -92 + br], [-d * 48, -70 + br], [-d * 30, -56 + br]];
+      const inTri = (px, py, a, b, c) => { const s = (p, q, r) => (p[0] - r[0]) * (q[1] - r[1]) - (q[0] - r[0]) * (p[1] - r[1]); const P = [px, py], d1 = s(P, a, b), d2 = s(P, b, c), d3 = s(P, c, a); return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0)); };
+      bpShape(-50, -106, 50, -52, (px, py) => { for (let i = 0; i < 3; i++) if (inTri(px, py, [sx, sy], tips[i], tips[i + 1])) return [-0.3 * d, -0.4 + i * 0.25, 0.85]; return null; }, MEM);
+      for (const [x, y] of tips.slice(0, 3)) { bpLimb(sx, sy, x, y, 3, 1.6, SLATE); bpSpike(x, y, x - d * 3, y - 5, 1.6, A, false); }
+    }
+    for (const x of [-16, 12]) { bpLimb(x, -38, x + 2, -7, 7, 5, SLATE); bpBlob(x + 3, -5, 8, 4, SLATE); for (const k of [-4, 0, 4]) bpSpike(x + 3 + k, -3, x + 4 + k, 2, 1.5, BONE); }
+    bpBlob(-2, -48 + br, 30, 20, SLATE); bpBlob(d * 4, -38 + br, 18, 9, BONE);
+    for (const [x, h] of [[-20, 14], [-8, 22], [4, 26], [16, 18]]) bpSpike(x * -d, -64 + br, x * -d + d * 2, -64 - h + br, 4.5, A); // cristaux du dos
+    let nx = d * 18, ny = -58 + br;
+    for (let s = 0.2; s <= 1.001; s += 0.2) { const x = d * (18 + s * 16), y = -58 + br - s * 28; bpLimb(nx, ny, x, y, 9 - s * 2, 9 - s * 2.4, SLATE); nx = x; ny = y; }
+    const hx = nx + d * 4, hy = ny - 4, jaw = cast ? 8 : 2;
+    bpBlob(hx, hy, 11, 9, SLATE); bpLimb(hx, hy + 1, hx + d * 20, hy + 3, 7, 4, SLATE); bpLimb(hx + d * 2, hy + 7 + jaw, hx + d * 18, hy + 7 + jaw, 4, 3, SLATE);
+    for (let k = 0; k < 4; k++) bpSpike(hx + d * (6 + k * 4), hy + 7, hx + d * (7 + k * 4), hy + 10, 1.3, BONE, false);
+    bpSpike(hx - d * 4, hy - 6, hx - d * 14, hy - 18, 3, A); bpSpike(hx + d * 2, hy - 7, hx - d * 2, hy - 19, 3, A); // cornes de cristal
+    bpEye(hx + d * 5, hy - 2, 3, A[2], 1, cast);
+  },
+  // Méduse Ion : méduse géante qui flotte, cloche lumineuse, tentacules qui crépitent, trois yeux
+  meduse(e, A, t, cast, d, f) {
+    const hv = Math.round(Math.sin(f * 0.5) * 3), bell = bpPal(bpMix(A[2], -0.15));
+    for (let i = 0; i < 7; i++) {
+      const x0 = -30 + i * 10; let lx = x0, ly = -50 + hv;
+      for (let s = 1; s <= 6; s++) { const x = x0 + Math.sin(f * 0.6 + i + s * 0.8) * (3 + s), y = -50 + hv + s * 8; bpLimb(lx, ly, x, y, 3 - s * 0.3, 2.6 - s * 0.3, GEL); lx = x; ly = y; }
+      if (cast || f % 4 === i % 4) bpPx(lx - 1, ly, 2, 2, A[3]);
+    }
+    for (const s of [-1, 1]) { let lx = s * 7, ly = -52 + hv; for (let k = 1; k <= 5; k++) { const x = s * 7 + Math.sin(f * 0.4 + k + s) * 6, y = -52 + hv + k * 9; bpLimb(lx, ly, x, y, 5 - k * 0.6, 4.5 - k * 0.6, bell); lx = x; ly = y; } }
+    bpShape(-46, -110 + hv, 46, -48 + hv, (px, py) => { const nx = px / 45, ny = (py + 50 - hv) / 58; if (py > -50 + hv || nx * nx + ny * ny > 1) return null; return [nx, ny, Math.sqrt(1 - nx * nx - ny * ny)]; }, bell);
+    for (let x = -42; x <= 42; x += 7) bpBlob(x, -49 + hv, 4, 2.6, bell, false);
+    bpBlob(0, -84 + hv, 16, 11, bpPal(bpMix(A[2], 0.25)), false);
+    for (const [x, y] of [[-14, -70], [0, -66], [14, -70]]) bpEye(x + d * 2, y + hv, 3.6, A[2], (f + x) % 19 < 2 ? 0.2 : 1, cast);
+    if (f % 2 === 0 || cast) for (let k = 0; k < 5; k++) { const a = f * 0.4 + k * 1.25; bpPx(Math.cos(a) * 50, -70 + Math.sin(a) * 30 + hv, 2, 2, A[3]); }
+  },
+  // Roi Tempête : torse de pierre qui flotte sur une tornade, cape de nuages, couronne d'éclairs, orbes dans les mains
+  roitempete(e, A, t, cast, d, f) {
+    const hv = Math.round(Math.sin(f * 0.6) * 3), CL = ['#3a4656', '#6a7a8e', '#a8b8ca', '#e6eef6'];
+    for (let i = 0; i < 8; i++) { const y = -4 - i * 6, w = 6 + i * 3.5, sh = Math.sin(f * 0.8 + i) * 4; bpBlob(sh, y, w, 3.5, i % 2 ? PLUME : CL, false); } // tornade
+    for (const [x, y, r] of [[-30, -56, 14], [30, -56, 14], [-40, -76, 11], [40, -76, 11], [0, -48, 18]]) bpBlob(x, y + hv, r, r * 0.8, CL); // cape de nuages
+    bpBox(-24, -96 + hv, 48, 46, 10, SLATE); for (let y = -90; y < -54; y += 2) bpPx(Math.round(Math.sin(y * 0.35) * 3) - 1, y + hv, 2, 2, A[2]); // faille
+    for (const s of [-1, 1]) {
+      const hy = cast ? -104 : -60 + Math.round(Math.sin(f * 0.6 + s) * 2);
+      bpBlob(s * 26, -90 + hv, 12, 10, SLATE);
+      bpLimb(s * 28, -88 + hv, s * 46, hy + hv, 8, 7, SLATE);
+      bpBlob(s * 48, hy + hv, 10, 9, SLATE);
+      const p = 1 + Math.sin(t * 8 + s) * 0.2; bpBlob(s * 48, hy + hv - 14, 6 * p, 6 * p, A); bpPx(s * 48 - 1, hy + hv - 16, 2, 2, '#ffffff');
+    }
+    bpBlob(d * 2, -102 + hv, 12, 10, SLATE); bpPx(d * 2 - 8, -104 + hv, 16, 4, '#0c0610');
+    bpPx(d * 2 - 7, -103 + hv, 5, 2, cast ? '#ffffff' : A[3]); bpPx(d * 2 + 2, -103 + hv, 5, 2, cast ? '#ffffff' : A[3]);
+    for (let k = -2; k <= 2; k++) bpSpike(d * 2 + k * 5, -110 + hv, d * 2 + k * 6, -117 + hv + Math.abs(k), 2.2, A); // couronne d'éclairs
+  },
 };
 function drawBoss34(e) {
   const t = time, key = BOSS.key, cast = e.state === 'cast', d = Math.cos(e.angle) < 0 ? -1 : 1, fade = bossFade(e), white = bossWhite(e);
@@ -5869,7 +6401,7 @@ function drawRoots(e) {
 
 // ---------- Monstres en 3/4 (petits pixels agrandis sans flou) ----------
 // h = hauteur du dessin en pixels (pour placer la barre de vie), S = taille d'un pixel en unités de l'arène
-const MON34 = { S: 2, drone: { h: 38 }, liane: { h: 42 }, blinde: { h: 46 } };
+const MON34 = { S: 2, drone: { h: 38 }, liane: { h: 42 }, blinde: { h: 46 }, rafale: { h: 40 }, roc: { h: 54 }, arc: { h: 54 } };
 const mon34cv = document.createElement('canvas'); mon34cv.width = 80; mon34cv.height = 68;
 // Dessinés tournés vers la droite, puis retournés s'ils regardent à gauche
 function drawMonster34(e, white) {
@@ -5878,7 +6410,55 @@ function drawMonster34(e, white) {
   const r = (x, y, w, h, c) => { g.fillStyle = C(c); g.fillRect(X + x, Y + y, w, h); };
   const wind = e.state === 'wind', d = Math.cos(e.angle) < 0 ? -1 : 1, back = Math.sin(e.angle) < -0.5, el = !!e.elite;
   const blink = Math.sin(time * 6 + e.x) > 0, GOLD = '#ffd34d', GOLD2 = '#c8902a';
-  if (e.kind === 'drone') {
+  if (e.kind === 'rafale') {
+    // faucon rafale (Vol) : oiseau-drone à grandes ailes de métal, œil jaune, queue en plumes
+    const hv = Math.round(Math.sin(time * 9 + e.step) * 2), b = -24 + hv, fl = Math.round(Math.sin(time * 18 + e.x) * 3);
+    const H = '#7fa8cc', HL = '#e0f4ff', HD = '#3f5f80', K = '#121c2a';
+    for (let i = 0; i < 3; i++) r(-18 - i * 3, b + 2 + i, 5, 2, i % 2 ? HD : H);                 // queue en plumes
+    r(-22, b + 7, 3, 1, '#e0f4ff');
+    { // aile qui bat : rangées de plumes au-dessus du dos (le battement les lève ou les baisse)
+      const up = fl; // de -3 à 3
+      for (let i = 0; i < 4; i++) {
+        const y = b - 8 - i * (3 + up * 0.6), x = -6 - i * 3;
+        r(x, y, 14 - i, 3, i % 2 ? H : HD); r(x, y, 14 - i, 1, HL); r(x - 2, y + 1, 3, 2, i === 3 ? '#ffffff' : HL);
+      }
+      if (el) r(-16, b - 22 - up * 2, 5, 1, GOLD);
+    }
+    r(-10, b - 6, 20, 12, H); r(-10, b - 6, 20, 2, HL); r(-10, b + 4, 20, 2, HD); r(-11, b - 4, 1, 8, HL); // corps
+    r(-6, b - 1, 12, 2, el ? GOLD2 : '#2a4a6a');                                                 // bande
+    r(8, b - 10, 9, 9, H); r(8, b - 10, 9, 2, HL); r(16, b - 7, 4, 3, '#ffb02e'); r(19, b - 5, 2, 2, '#c8801a'); // tête et bec
+    if (!back) { r(12, b - 8, 3, 3, K); r(13, b - 7, 2, 2, wind ? '#ffffff' : '#ffe14a'); }
+    r(-4, b + 6, 2, 4, K); r(3, b + 6, 2, 4, K); r(-5, b + 9, 4, 1, '#ffb02e'); r(2, b + 9, 4, 1, '#ffb02e'); // serres
+    if (el) { r(9, b - 13, 2, 3, GOLD); r(12, b - 14, 2, 4, GOLD); r(15, b - 13, 2, 3, GOLD); }
+    if (wind) for (let i = 0; i < 4; i++) r(-30 - i * 4, b - 2 + i * 2, 4, 1, '#e0f4ff');       // il prend son élan
+  } else if (e.kind === 'roc') {
+    // golem roc (Roche) : gros tas de rochers qui marche, cristaux orange dans les fissures, poings de pierre
+    const A = '#8a7458', AL = '#c4ad86', AD = '#4f402e', K = '#241c14', CR = wind ? '#ffffff' : '#ff9a3d';
+    const ls = Math.round(Math.sin(e.step) * 2), up = wind ? -12 : 0;
+    for (const [lx, lift] of [[-13, Math.max(0, ls)], [5, Math.max(0, -ls)]]) { r(lx, -12 - lift, 9, 9, AD); r(lx, -12 - lift, 9, 2, A); r(lx - 1, -4 - lift, 11, 4, K); }
+    r(-17, -44, 34, 32, A); r(-17, -44, 34, 3, AL); r(-17, -44, 3, 30, AL); r(-17, -15, 34, 3, AD); r(14, -41, 3, 27, AD); // corps
+    r(-12, -48, 22, 6, A); r(-12, -48, 22, 2, AL); r(-6, -52, 10, 5, AD); r(-6, -52, 10, 1, A);   // épaules et tête
+    r(-9, -30, 8, 1, K); r(-2, -29, 1, 7, K); r(4, -24, 9, 1, K); r(-12, -20, 6, 1, K);           // fissures
+    r(-8, -31, 3, 2, CR); r(6, -25, 2, 2, CR); r(-11, -21, 2, 2, CR);                             // cristaux dans les fissures
+    if (!back) { r(-5, -49, 4, 3, K); r(2, -49, 4, 3, K); r(-4, -48, 2, 2, CR); r(3, -48, 2, 2, CR); } // yeux
+    for (const [px, s] of [[-27, -1], [17, 1]]) {                                                 // bras et poings
+      r(px + (s < 0 ? 4 : 0), -40 + up, 7, 14, AD); r(px, -27 + up, 11, 11, A); r(px, -27 + up, 11, 2, AL); r(px, -18 + up, 11, 2, AD);
+    }
+    if (el) { for (const x of [-10, -2, 6]) { r(x, -56, 3, 4, GOLD); r(x + 1, -58, 1, 2, GOLD); } r(-12, -48, 22, 1, GOLD); }
+  } else if (e.kind === 'arc') {
+    // bobine arc (Électrique) : pylône sur pattes, bobines de cuivre, boule d'énergie et arcs qui crépitent
+    const M = '#5a6070', ML = '#9aa2b4', MD = '#30343e', Y = '#ffe14a', YL = '#fff6b0', CU = '#c87a3a';
+    const ls = Math.round(Math.sin(e.step) * 2), sp = Math.sin(time * 25 + e.x) > 0;
+    for (const [lx, lift] of [[-12, Math.max(0, ls)], [-3, Math.max(0, -ls)], [6, Math.max(0, ls)]]) { r(lx, -10 - lift, 3, 8, MD); r(lx - 1, -3 - lift, 5, 3, M); }
+    r(-11, -16, 22, 6, M); r(-11, -16, 22, 1, ML); r(-11, -11, 22, 1, MD);                       // socle
+    r(-3, -40, 6, 25, MD); r(-3, -40, 2, 25, M);                                                  // mât
+    for (let i = 0; i < 4; i++) { const w = 16 - i * 3; r(-w / 2, -20 - i * 6, w, 3, CU); r(-w / 2, -20 - i * 6, w, 1, '#ffb070'); } // bobines de cuivre
+    r(-6, -50, 12, 11, wind ? '#ffffff' : Y); r(-4, -52, 8, 2, Y); r(-4, -39, 8, 1, Y); r(-3, -48, 4, 4, YL);  // boule d'énergie
+    if (!back) { r(-2, -46, 2, 2, '#30343e'); r(2, -46, 2, 2, '#30343e'); }
+    if (sp || wind) { r(7, -49, 3, 1, YL); r(10, -51, 2, 1, Y); r(-10, -44, 3, 1, YL); r(-13, -42, 2, 1, Y); r(5, -56, 1, 3, YL); } // arcs
+    if (wind) for (let i = 0; i < 5; i++) r(8 + i * 4, -46 + (i % 2) * 2, 3, 1, i % 2 ? Y : YL);   // il charge son arc
+    if (el) { r(-6, -54, 12, 1, GOLD); r(-5, -57, 2, 3, GOLD); r(3, -57, 2, 3, GOLD); }
+  } else if (e.kind === 'drone') {
     // drone de combat : coque blindée, gros œil-caméra, deux réacteurs sur les côtés, canon dessous
     const hv = Math.round(Math.sin(time * 8 + e.step) * 2), b = -22 + hv, fl = Math.sin(time * 40 + e.x) > 0 ? 1 : 0;
     const H = '#c2401f', HL = '#ff7a4a', HD = '#7a2410', K = '#2a0c06';
@@ -5977,7 +6557,7 @@ function drawEnemy(e) {
   drawMonster34(e, white);
   ctx.restore();
   // barre de vie
-  const bw = e.kind === 'blinde' ? 64 : e.kind === 'liane' ? 50 : 40, bx = e.x - bw / 2, by = e.y - (MON34[e.kind] || MON34.blinde).h * MON34.S * (e.elite ? ELITE.size : 1) - 12; // au-dessus de la tête
+  const bw = e.beh === 'blinde' ? 64 : e.beh === 'liane' ? 50 : 40, bx = e.x - bw / 2, by = e.y - (MON34[e.kind] || MON34.blinde).h * MON34.S * (e.elite ? ELITE.size : 1) - 12; // au-dessus de la tête
   ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(bx - 1, by - 1, bw + 2, 7);
   ctx.fillStyle = tc(e.type).bar;
   ctx.fillRect(bx, by, bw * Math.max(0, e.hp) / e.max, 5);
@@ -6124,6 +6704,17 @@ function drawEffects() {
       ctx.fillStyle = f.c; ctx.globalAlpha = (1 - k) * 0.18;
       ctx.beginPath(); ctx.arc(f.x, f.y, f.r * Math.min(1, k * 1.6), 0, Math.PI * 2); ctx.fill();
       ctx.globalAlpha = 1;
+    } else if (f.kind === 'bolt') { // éclair : ligne brisée qui tombe du ciel, éclat au sol
+      const top = f.y - 900 / K34, n = 9; let px = f.x, py = top;
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      for (const [col, w] of [['rgba(255,226,74,.55)', 26], ['#fff27a', 11], ['#ffffff', 4]]) {
+        ctx.globalAlpha = 1 - k; ctx.strokeStyle = col; ctx.lineWidth = w * (1 - k * 0.5);
+        ctx.beginPath(); ctx.moveTo(f.x, top); px = f.x; py = top;
+        for (let i = 1; i <= n; i++) { py = top + (f.y - top) * i / n; px = i === n ? f.x : f.x + Math.sin(f.seed + i * 2.7) * 46; ctx.lineTo(px, py); }
+        ctx.stroke();
+      }
+      ctx.fillStyle = '#fff6b0'; ctx.globalAlpha = (1 - k) * 0.5; ctx.beginPath(); ctx.arc(f.x, f.y, WEATHER.boltR * (0.6 + k * 0.6), 0, Math.PI * 2); ctx.fill();
+      ctx.globalAlpha = 1; ctx.lineCap = 'butt'; ctx.lineJoin = 'miter';
     } else if (f.kind === 'ringhit') {
       ctx.globalAlpha = (1 - k) * 0.4; ctx.fillStyle = f.c;
       ctx.beginPath(); ctx.arc(f.x, f.y, f.r2, 0, Math.PI * 2); ctx.arc(f.x, f.y, f.r1, 0, Math.PI * 2, true); ctx.fill();
@@ -6458,6 +7049,7 @@ function render(t) {
   drawBurns();
   drawZones();
   drawHazards();
+  drawWeather();
   drawAim();
   drawArenaSmoke(t);
   // 2. robots, monstres et piliers sur leur propre calque net, pour leur ajouter un contour sombre
@@ -6876,7 +7468,7 @@ function codexTab(tab, box) {
     ARENAS.forEach((A, i) => {
       const B = A.boss; if (!B) return;
       const cv = document.createElement('canvas'); cv.width = 162; cv.height = 177; bossPortrait(cv, B, 0.4); cv.className = 'cx-boss';
-      const ch = ACT.chapters.find(c => c.arena === i);
+      const ch = ACTS.flatMap(A => A.chapters).find(c => c.arena === i);
       codexCard(box, { name: B.name, c: tc(B.types[0]).c, c2: '#fff', tag: 'Boss', tagC: '#ff3b5c', sub: ch ? `Chapitre ${ch.n} · ${ch.name}` : A.short, img: cv,
         lines: [`Types : ${B.types.map(t => chip(typeName(t), tc(t).c)).join(' › ')}`, `Faible contre : ${[...new Set(B.types.flatMap(strongVs))].map(typeName).join(', ') || '—'}`, `Butin : pièces ${B.types.map(typeName).join(' ou ')}`] });
     });
@@ -6936,8 +7528,9 @@ const CAPSULE = { dupFrags: 15 }; // robot déjà obtenu → 15 fragments par é
 const capTotal = () => CAPS.reduce((a, k) => a + (save.caps[k.key] || 0), 0);
 // récompense d'acte : une capsule épique à 100 % des étoiles (une seule fois)
 function checkActRewards() {
-  if (!save.gifts.act1 && actStars() >= allLevels.length * 3) {
-    save.gifts.act1 = 1; save.caps.epique++; persist(); toast('Acte 1 terminé à 100 % : +1 capsule épique !');
+  for (const A of ACTS) { // chaque acte à 100 % des étoiles : une capsule épique
+    const k = 'act' + (A.ai + 1);
+    if (!save.gifts[k] && A.levels.every(l => lvSave(l.id).stars >= 3)) { save.gifts[k] = 1; save.caps.epique++; persist(); toast(`${A.name} terminé à 100 % : +1 capsule épique !`); }
   }
 }
 // ---------- Paliers d'étoiles de chaque chapitre : 3 coffres (1/3, 2/3 et toutes les étoiles du chapitre) ----------
@@ -8599,7 +9192,7 @@ setInterval(() => {
 let pickLv = null;
 // types des ennemis d'un niveau : monstres des vagues, et les 2 types du boss
 function levelFoes(l) {
-  const A = ARENAS[ACT.chapters[l.ci].arena], isBoss = l.kind === 'boss', kinds = new Set();
+  const A = ARENAS[chapOf(l).arena], isBoss = l.kind === 'boss', kinds = new Set();
   if (l.survive) l.survive.pool.forEach(k => kinds.add(k));
   else (isBoss ? A.waves : l.waves || []).forEach(w => Object.keys(w).forEach(k => kinds.add(k)));
   if (l.elite) kinds.add(l.elite);
@@ -8890,9 +9483,11 @@ const acctPower = () => ownedKeys().reduce((a, k) => a + powerOf(robotStats(k)),
 const ACHIEVEMENTS = [
   { n: 'Premier combat', d: 'Jouer un combat', ok: () => save.games >= 1 },
   { n: 'Vétéran', d: 'Jouer 50 combats', ok: () => save.games >= 50 },
-  { n: 'Premier boss', d: 'Battre un boss', ok: () => allLevels.some(l => l.kind === 'boss' && lvWon(l)) },
-  { n: 'Sans faute', d: '3 étoiles sur 5 niveaux', ok: () => allLevels.filter(l => lvSave(l.id).stars >= 3).length >= 5 },
-  { n: 'Acte 1 terminé', d: "Gagner tous les niveaux de l'acte 1", ok: () => allLevels.every(lvWon) },
+  { n: 'Premier boss', d: 'Battre un boss', ok: () => ALL_LEVELS.some(l => l.kind === 'boss' && lvWon(l)) },
+  { n: 'Sans faute', d: '3 étoiles sur 5 niveaux', ok: () => ALL_LEVELS.filter(l => lvSave(l.id).stars >= 3).length >= 5 },
+  { n: 'Acte 1 terminé', d: "Gagner tous les niveaux de l'acte 1", ok: () => ACTS[0].levels.every(lvWon) },
+  { n: 'Acte 2 terminé', d: "Gagner tous les niveaux de l'acte 2", ok: () => ACTS[1].levels.every(lvWon) },
+  { n: 'Acte 2 terminé', d: "Gagner tous les niveaux de l'acte 2", ok: () => ACTS[1].levels.every(lvWon) },
   { n: 'Petite équipe', d: 'Avoir 5 robots', ok: () => ownedKeys().length >= 5 },
   { n: 'Collectionneur', d: 'Avoir 15 robots', ok: () => ownedKeys().length >= 15 },
   { n: 'Codex complet', d: `Avoir les ${Object.keys(ROBOTS).length} robots`, ok: () => ownedKeys().length >= Object.keys(ROBOTS).length },
@@ -8937,7 +9532,7 @@ function renderProfile() {
   // chiffres du compte
   const S = $('pfStats'); S.innerHTML = '';
   const nR = Object.keys(ROBOTS).length;
-  for (const [l, v, c] of [['Puissance totale', '⚡ ' + fmtNum(acctPower()), 'pw'], ['Robots obtenus', `${keys.length} / ${nR}`], ['Étoiles de l\'histoire', `${actStars()} / ${allLevels.length * 3}`], ['Combats joués', fmtNum(save.games || 0)]]) {
+  for (const [l, v, c] of [['Puissance totale', '⚡ ' + fmtNum(acctPower()), 'pw'], ['Robots obtenus', `${keys.length} / ${nR}`], ['Étoiles de l\'histoire', `${ALL_LEVELS.reduce((a, l) => a + lvSave(l.id).stars, 0)} / ${ALL_LEVELS.length * 3}`], ['Combats joués', fmtNum(save.games || 0)]]) {
     S.append(mk('span', '', l)); const b = mk('b', c || '', v); S.append(b);
   }
   // meilleurs robots : le premier en grand, puis les 3 suivants
@@ -9317,7 +9912,7 @@ const LB_SOON = 'Pas de connexion : tu ne vois que tes propres scores pour l\'in
 // les boss du mode histoire, dans l'ordre des chapitres (sans doublon)
 function rankBosses() {
   const out = [], seen = {};
-  for (const ch of ACT.chapters) {
+  for (const ch of ACTS.flatMap(A => A.chapters)) {
     if (ch.soon) continue;
     const B = ARENAS[ch.arena] && ARENAS[ch.arena].boss;
     if (B && !seen[B.key]) { seen[B.key] = 1; out.push({ B, ch }); }
@@ -9505,7 +10100,7 @@ function usePot(k) {
   fx.push({ kind: 'ring', x: player.x, y: player.y, r: 110, t: 0, life: 0.4, c: it.c });
   sfx('charge');
 }
-window.__olin = { showRank, showGuild, ITEMS, usePot, showShop, buyItem, giveType2,  ROBOTS, drawRobot34, player, joy, cds, cast, buttons, game, get enemies() { return enemies; }, restart, MONSTERS, get WAVES() { return WAVES; }, typeMult, get BOSS() { return BOSS; }, ARENAS, ACT, allLevels, startLevel, showActs, showChapter, get LV() { return LV; }, get CUR() { return CUR; }, hit, get boss() { return boss; }, hazards, zones, turrets, applyStatus, step: dt => update(dt), stats, showTitle, endGame, pickRobot, get robot() { return robot; }, SPELLS, get save() { return save; }, robotStats, powerOf, rollItem, openGarage, showBag, showRoster, showCapsules, openCapsule, CAPS, rollStars, get curStats() { return curStats; }, get boss34cv() { return BP.cv; }, bossDraw, hub: { hbuf, hubP, hubFx, get HPX() { return HPX; }, get cam() { return [hubCamX, hubCamY]; } } };
+window.__olin = { ACTS, ALL_LEVELS, setAct, weather, strikes, twisters, hazards, showRank, showGuild, ITEMS, usePot, showShop, buyItem, giveType2,  ROBOTS, drawRobot34, player, joy, cds, cast, buttons, game, get enemies() { return enemies; }, restart, MONSTERS, get WAVES() { return WAVES; }, typeMult, get BOSS() { return BOSS; }, ARENAS, ACT, allLevels, startLevel, showActs, showChapter, get LV() { return LV; }, get CUR() { return CUR; }, hit, get boss() { return boss; }, hazards, zones, turrets, applyStatus, step: dt => update(dt), stats, showTitle, endGame, pickRobot, get robot() { return robot; }, SPELLS, get save() { return save; }, robotStats, powerOf, rollItem, openGarage, showBag, showRoster, showCapsules, openCapsule, CAPS, rollStars, get curStats() { return curStats; }, get boss34cv() { return BP.cv; }, bossDraw, hub: { hbuf, hubP, hubFx, get HPX() { return HPX; }, get cam() { return [hubCamX, hubCamY]; } } };
 }
 </script>
 </body>
