@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="520211583">
+<meta name="olin-build" content="144925246">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -390,7 +390,7 @@ canvas.px{display:block}
 #capKinds button.zero{opacity:.55}
 #capOdds{display:flex;flex-wrap:wrap;gap:4px 10px;font:800 11px var(--mono);color:var(--nye);flex:none}
 #capReveal .cr-stars{font:900 20px var(--mono);color:var(--nye);letter-spacing:2px;text-shadow:0 0 8px rgba(255,212,0,.7)}
-#capCv{width:min(100%,38vh);height:auto;aspect-ratio:1;image-rendering:pixelated}
+#capCv{width:min(100%,50vh);height:auto;aspect-ratio:1}
 #capReveal{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
 #capReveal.on{display:flex}
 #capReveal canvas{width:min(70%,36vh);height:auto}
@@ -517,6 +517,34 @@ canvas.px{display:block}
 #pfTop3 .pw{font-size:11px}
 #pfTop3 .ln{font-size:9px}
 .pfNone{font:700 11px var(--mono);color:#6a6488;text-align:center;padding:12px}
+/* ---------- Paramètres (roue dentée en haut à droite) ---------- */
+#title #snd{padding:0!important;min-width:40px;min-height:36px!important;display:flex;align-items:center;justify-content:center}
+#snd svg{width:20px;height:20px;display:block;transition:transform .3s}
+#snd:hover svg{transform:rotate(45deg)}
+#setDlg{position:fixed;inset:0;z-index:7;display:none;align-items:center;justify-content:center;background:rgba(6,4,16,.82);padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#setDlg.on{display:flex}
+#setCard{width:min(640px,100%);max-height:100%;display:flex;flex-direction:column;padding:10px 14px 12px;box-sizing:border-box}
+#setHead{display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:6px}
+#setX{position:absolute;right:0;top:50%;transform:translateY(-50%);min-width:36px;min-height:32px;padding:0;font-size:14px}
+#setBody{overflow-y:auto;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;padding:2px 4px 4px}
+.setSec{grid-column:1/-1;font:900 10px var(--mono);color:var(--nmg);text-transform:uppercase;letter-spacing:.12em;margin-top:6px;border-bottom:1px solid #2a2240;padding-bottom:3px}
+.setRow{display:flex;align-items:center;gap:10px;min-height:34px}
+.setRow label{flex:none;width:96px;font:800 10.5px var(--mono);color:#cfd8ea;text-transform:uppercase;letter-spacing:.04em}
+.setRow small{display:block;font:700 8.5px var(--mono);color:#6a6488;text-transform:none;letter-spacing:0}
+.setRow input[type=range]{flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:6px;background:linear-gradient(90deg,#29e7ff,#ff2bd6) 0/var(--p,50%) 100% no-repeat,#1a1430;outline:none;margin:0}
+.setRow input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;background:#fff;border:3px solid #29e7ff;transform:rotate(45deg);box-shadow:0 0 8px rgba(41,231,255,.7)}
+.setRow input[type=range]::-moz-range-thumb{width:16px;height:16px;background:#fff;border:3px solid #29e7ff;border-radius:0}
+.setRow output{flex:none;width:40px;text-align:right;font:900 11px var(--mono);color:#fff}
+.setSw{flex:1;display:flex;gap:4px}
+.setSw button{flex:1;border:0;clip-path:var(--ch);background:rgba(20,14,34,.92);color:#8a84a8;min-height:30px;font:800 9.5px var(--mono);text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
+.setSw button.on{background:var(--ncy);color:#16121e}
+#setFoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
+#setFoot small{font:700 9px var(--mono);color:#6a6488}
+#setReset{padding:6px 12px;min-height:30px;font-size:10px}
+#fpsBox{position:fixed;left:50%;bottom:max(4px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:999;font:900 10px var(--mono);color:#3dff8a;background:rgba(0,0,0,.6);padding:2px 6px;pointer-events:none;display:none}
+#fpsBox.on{display:block}
+.noscan #title::after,.noscan #actList::after{display:none}
+@media (max-width:560px){#setBody{grid-template-columns:1fr}}
 /* ---------- Histoire : galaxie (un acte = une planète) ---------- */
 #actList,#acts{background:#05040f!important}
 .scr>canvas.scrbg{position:absolute!important;inset:0;width:100%;height:100%;z-index:0!important}
@@ -804,7 +832,7 @@ canvas.px{display:block}
     <button id="hbag" type="button" class="pxb ye dmg"><span class="pxl" data-t="SAC"></span><small id="hbagn"></small></button>
     <button id="hroster" type="button" class="pxb gr dmg"><span class="pxl" data-t="CODEX"></span><small id="hrostn"></small></button>
   </div>
-  <button id="snd" class="pxb vi" type="button">Son : oui</button>
+  <button id="snd" class="pxb vi" type="button" aria-label="Paramètres" title="Paramètres"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
 </div>
   <div id="topbar">
     <button id="tbProf" class="pxb vi" type="button"><span id="tbLvl">1</span><span id="tbWho"><span id="tbName">Pilote</span><span id="tbXp"><i id="tbXpFill"></i></span><span id="tbXpTxt"></span></span></button>
@@ -852,6 +880,13 @@ canvas.px{display:block}
     </div>
   </div>
 </div></div>
+<!-- Paramètres -->
+<div id="setDlg"><div id="setCard" class="pxp cy"><div class="hz"></div>
+  <div id="setHead"><span id="setHeadT"></span><button id="setX" class="pxb vi" type="button">✕</button></div>
+  <div id="setBody"></div>
+  <div id="setFoot"><small id="setVer"></small><button id="setReset" class="pxb vi" type="button">Valeurs par défaut</button></div>
+</div></div>
+<div id="fpsBox"></div>
 <div id="toast"></div>
 <!-- en portrait sur téléphone : le jeu se joue en paysage -->
 <div id="rotate"><div class="rot-ph"><i></i></div><b>Tourne ton téléphone</b><small>Olin se joue en paysage.<br>Rien ne tourne ? Désactive le verrouillage de l’orientation dans le centre de contrôle.</small></div>
@@ -1863,21 +1898,69 @@ function refreshProgressUI() {
 }
 
 // ---------- Sons (fabriqués par le navigateur, aucun fichier) ----------
-let actx = null, soundOn = true; try { soundOn = localStorage.getItem('olin-sound') !== 'off'; } catch (_) {}
+// ---------- Réglages du joueur (enregistrés sur cet appareil) ----------
+const SET_DEF = { sfx: 80, music: 45, zoom: 100, shake: 100, eco: false, scan: true, dmg: true, joy: 100, btn: 100, fps: false };
+const SET = Object.assign({}, SET_DEF);
+try { Object.assign(SET, JSON.parse(localStorage.getItem('olin-settings') || '{}')); if (localStorage.getItem('olin-sound') === 'off' && !localStorage.getItem('olin-settings')) SET.sfx = SET.music = 0; } catch (_) {}
+const devDpr = cap => Math.min(window.devicePixelRatio || 1, SET.eco ? 1.25 : cap);
+let actx = null, soundOn = SET.sfx > 0;
 const sndLast = {};
 function unlockAudio() {
   try {
     if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
     if (actx.state === 'suspended') actx.resume();
+    setAudioLevels(); musicSync();
   } catch (_) {}
 }
+// volumes : effets et musique passent chacun par leur propre réglage
+let sfxBus = null, musicBus = null;
+function setAudioLevels() {
+  soundOn = SET.sfx > 0;
+  if (!actx) return;
+  if (!sfxBus) { sfxBus = actx.createGain(); sfxBus.connect(actx.destination); musicBus = actx.createGain(); musicBus.connect(actx.destination); }
+  sfxBus.gain.value = Math.pow(SET.sfx / 100, 1.5) * 1.25;
+  musicBus.gain.value = Math.pow(SET.music / 100, 1.5) * 0.55;
+}
+const audioOut = () => sfxBus || actx.destination;
+// ---------- Musique : une boucle synthwave douce, jouée par le jeu lui-même (rien à télécharger) ----------
+// La minor → F → C → G, 96 battements par minute : basse, arpège, nappe. Elle s'arrête quand le volume est à 0.
+const MUS = { on: false, timer: 0, next: 0, step: 0, bpm: 96 };
+const MUS_CH = [[57, 60, 64], [53, 57, 60], [48, 52, 55], [55, 59, 62]]; // notes MIDI des accords
+const midiHz = m => 440 * Math.pow(2, (m - 69) / 12);
+function musNote(wave, f, t, dur, vol, cut) {
+  const o = actx.createOscillator(), g = actx.createGain();
+  o.type = wave; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + Math.min(0.03, dur * 0.3)); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  if (cut) { const fl = actx.createBiquadFilter(); fl.type = 'lowpass'; fl.frequency.value = cut; o.connect(fl); fl.connect(g); } else o.connect(g);
+  g.connect(musicBus); o.start(t); o.stop(t + dur + 0.05);
+}
+function musSchedule() {
+  if (!actx || actx.state !== 'running') return;
+  const s16 = 60 / MUS.bpm / 4;
+  if (MUS.next < actx.currentTime) MUS.next = actx.currentTime + 0.05;
+  while (MUS.next < actx.currentTime + 0.35) {
+    const st = MUS.step, bar = Math.floor(st / 16) % 4, i = st % 16, C = MUS_CH[bar], t = MUS.next;
+    if (i % 2 === 0) musNote('sawtooth', midiHz(C[0] - 24), t, s16 * 1.8, i % 4 === 0 ? 0.11 : 0.07, 420); // basse
+    const arp = [0, 1, 2, 1, 2, 0, 1, 2][i % 8] + (i >= 8 ? 3 : 0), oct = arp >= 3 ? 12 : 0;
+    musNote('triangle', midiHz(C[arp % 3] + 12 + oct), t, s16 * 1.4, 0.05); // arpège
+    if (i === 0) for (const n of C) musNote('sine', midiHz(n), t, s16 * 15, 0.035); // nappe
+    if (i % 4 === 0) { const n = actx.createOscillator(), g = actx.createGain(); n.type = 'sine'; n.frequency.setValueAtTime(110, t); n.frequency.exponentialRampToValueAtTime(40, t + 0.15); g.gain.setValueAtTime(0.18, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.18); n.connect(g); g.connect(musicBus); n.start(t); n.stop(t + 0.2); } // battement sourd
+    MUS.step++; MUS.next += s16;
+  }
+}
+function musicSync() {
+  const want = !!actx && SET.music > 0 && !document.hidden;
+  if (want && !MUS.on) { setAudioLevels(); MUS.on = true; MUS.next = 0; MUS.timer = setInterval(musSchedule, 100); musSchedule(); }
+  else if (!want && MUS.on) { MUS.on = false; clearInterval(MUS.timer); }
+}
+document.addEventListener('visibilitychange', () => { if (!actx) return; if (document.hidden) actx.suspend(); else actx.resume(); musicSync(); });
 // tone(type d'onde, fréquence de départ, fréquence d'arrivée, durée, volume, délai)
 function tone(wave, f0, f1, dur, vol, delay) {
   const t0 = actx.currentTime + (delay || 0);
   const o = actx.createOscillator(), g = actx.createGain();
   o.type = wave; o.frequency.setValueAtTime(f0, t0); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t0 + dur);
   g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(vol, t0 + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  o.connect(g); g.connect(actx.destination); o.start(t0); o.stop(t0 + dur + 0.02);
+  o.connect(g); g.connect(audioOut()); o.start(t0); o.stop(t0 + dur + 0.02);
 }
 function noise(dur, vol, freq, delay) {
   const t0 = actx.currentTime + (delay || 0), n = Math.floor(actx.sampleRate * dur);
@@ -1885,7 +1968,7 @@ function noise(dur, vol, freq, delay) {
   for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n);
   const s = actx.createBufferSource(), f = actx.createBiquadFilter(), g = actx.createGain();
   s.buffer = buf; f.type = 'lowpass'; f.frequency.value = freq || 1200; g.gain.value = vol;
-  s.connect(f); f.connect(g); g.connect(actx.destination); s.start(t0);
+  s.connect(f); f.connect(g); g.connect(audioOut()); s.start(t0);
 }
 function sfx(name) {
   if (!soundOn || !actx || actx.state !== 'running') return;
@@ -1940,10 +2023,10 @@ function pxResize() {
   for (const c of [ecv, scv]) { c.width = Math.ceil(W * DPR); c.height = Math.ceil(H * DPR); }
 }
 function resize() {
-  DPR = Math.min(window.devicePixelRatio || 1, 2);
+  DPR = devDpr(2);
   W = innerWidth; H = innerHeight;
   cv.width = W * DPR; cv.height = H * DPR;
-  zoom = Math.min(W, H) / 450; // plus le nombre est grand, plus la caméra est haute
+  zoom = Math.min(W, H) / 450 * SET.zoom / 100; // plus le nombre est grand, plus la caméra est proche (réglable dans les paramètres)
   pxResize();
 }
 addEventListener('resize', resize); resize();
@@ -1953,7 +2036,7 @@ function hideHint() {}
 
 // Dash dans le coin, les 3 sorts en arc de cercle autour, tous de la même taille
 function buttons() {
-  const R = Math.min(42, Math.min(W, H) * 0.095), m = 24;
+  const R = Math.min(42, Math.min(W, H) * 0.095) * SET.btn / 100, m = 24;
   const ox = W - m - R, oy = H - m - R, D = R * 3.4; // assez écartés pour ne pas se toucher
   const arc = deg => ({ x: ox + Math.cos(deg * Math.PI / 180) * D, y: oy + Math.sin(deg * Math.PI / 180) * D });
   return [
@@ -2086,12 +2169,6 @@ $('again').addEventListener('click', () => { unlockAudio(); if (spendEnergy(LV))
 $('menu').addEventListener('click', () => showChapter(LV.ci, LV.li));
 document.querySelectorAll('.rb').forEach(b => b.addEventListener('click', () => pickRobot(b.dataset.robot)));
 $('play').addEventListener('click', () => { unlockAudio(); openPick(LV); });
-$('snd').addEventListener('click', () => {
-  soundOn = !soundOn; unlockAudio();
-  try { localStorage.setItem('olin-sound', soundOn ? 'on' : 'off'); } catch (_) {}
-  $('snd').textContent = soundOn ? 'Son : oui' : 'Son : non';
-  sfx('wave-start');
-});
 
 function input() {
   let x = joy.dx, y = joy.dy;
@@ -2585,7 +2662,6 @@ function toMenu() { // remet le jeu en pause derrière les menus
 function showTitle() {
   toMenu(); hideScreens();
   $('title').classList.remove('off');
-  $('snd').textContent = soundOn ? 'Son : oui' : 'Son : non';
   $('hstars').textContent = currentText();
   checkActRewards();
   const nc = capTotal();
@@ -5582,6 +5658,7 @@ function drawEffects() {
 function drawTexts() {
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   for (const tx of texts) {
+    if (!SET.dmg && /^[\d\s+−-]+$/.test(String(tx.v))) continue; // chiffres de dégâts masqués (paramètres)
     const k = tx.t / 0.8;
     ctx.globalAlpha = 1 - Math.max(0, k - .5) * 2;
     ctx.font = `900 ${tx.size || (tx.big ? 30 : 20)}px ${UI_FONT}`;
@@ -5803,7 +5880,7 @@ function crispLayer(c, w, h) {
 }
 function render(t) {
   const main = ctx;
-  const sx = (Math.random() - .5) * shake, sy = (Math.random() - .5) * shake;
+  const shk = shake * SET.shake / 100, sx = (Math.random() - .5) * shk, sy = (Math.random() - .5) * shk;
   // sol (écrasé en 3/4) ; les sorts flottent un peu au-dessus du sol
   const toWorld = (c, lift = 0) => { c.setTransform(1 / PXS, 0, 0, 1 / PXS, 0, 0); c.translate(W / 2 + sx, H / 2 + sy - lift * zoom); c.scale(zoom, zoom * K34); c.translate(-cam.x, -cam.y); };
   // 1. sol, zones rouges, visée : directement sur l'écran (pas de calque en plus)
@@ -5849,7 +5926,7 @@ function render(t) {
   ctx.restore();
   // lignes d'écran rétro, très légères
   ctx.fillStyle = 'rgba(0,0,0,.13)';
-  for (let y = 0; y < H; y += 3) ctx.fillRect(0, y, W, 1);
+  if (SET.scan) for (let y = 0; y < H; y += 3) ctx.fillRect(0, y, W, 1);
   // voile rouge quand le robot prend un coup
   if (player.hurtT > 0) { ctx.fillStyle = `rgba(255,30,30,${player.hurtT * 0.6})`; ctx.fillRect(0, 0, W, H); }
   drawOffscreen();
@@ -6275,24 +6352,174 @@ function renderCapsules() {
   $('capOpen').disabled = !n || !!capAnim;
   $('capOpen').textContent = n ? `Ouvrir (${n})` : 'Aucune capsule';
 }
-// la capsule en pixel art, aux couleurs de sa rareté : elle tremble puis s'ouvre
-function drawCapsule(shakeK, openK) {
-  const K = CAPS.find(k => k.key === capKind);
-  const c = $('capCv'), N = 64; c.width = N; c.height = N;
-  const g = c.getContext('2d'); g.clearRect(0, 0, N, N);
-  const jx = shakeK ? Math.round((Math.random() - .5) * 4 * shakeK) : 0, cx = 32 + jx;
-  g.fillStyle = '#1a1028'; g.fillRect(14, 52, 36, 6); g.fillStyle = K.c; g.fillRect(14, 52, 36, 1);
-  g.globalAlpha = 0.25; g.fillRect(10, 58, 44, 3); g.globalAlpha = 1;
-  if (shakeK > 0.5 && capKind !== 'normal') { g.globalAlpha = (shakeK - 0.5) * 0.5; g.fillStyle = K.c; g.fillRect(cx - 20, 8, 40, 44); g.globalAlpha = 1; } // la capsule rare brille avant de s'ouvrir
-  if (openK > 0) { g.fillStyle = K.c; g.globalAlpha = 0.6 * openK; g.fillRect(cx - 4 - 16 * openK, 0, 8 + 32 * openK, 50); g.globalAlpha = 1; }
-  const lift = Math.round(openK * 14);
-  for (let y = 30; y < 50; y++) { const w = Math.round(15 * Math.sqrt(1 - ((y - 30) / 21) ** 2)); g.fillStyle = y % 3 ? '#3a2a55' : '#2a1d40'; g.fillRect(cx - w, y, w * 2, 1); }
-  g.fillStyle = '#ffe14a'; g.fillRect(cx - 15, 30, 30, 2);
-  for (let y = 10; y < 30; y++) { const w = Math.round(15 * Math.sqrt(1 - ((30 - y) / 21) ** 2)); g.fillStyle = y % 3 ? K.c : K.c2; g.fillRect(cx - w, y - lift, w * 2, 1); }
-  g.fillStyle = '#fff'; g.fillRect(cx - 9, 14 - lift, 3, 5); g.fillRect(cx - 6, 13 - lift, 2, 2);
-  g.fillStyle = '#29e7ff'; g.fillRect(cx - 3, 24 - lift, 6, 4);
-  g.fillStyle = '#05030a'; g.fillRect(cx + 6, 36, 1, 3); g.fillRect(cx + 7, 39, 1, 3); g.fillRect(cx + 6, 42, 1, 2);
+// ---------- La capsule : une pierre de cristal, couleur et aura selon la rareté ----------
+// Dessinée en pleine finesse (pas en pixels). Idle : elle flotte au-dessus de son socle, entourée de son aura.
+// Ouverture : elle tremble, se fissure petit à petit (la lumière passe par les fissures), puis éclate et révèle le robot.
+const CRYS = { T: [0, -84], RU: [36, -34], RD: [31, 42], B: [0, 84], LD: [-31, 42], LU: [-36, -34], IU: [5, -30], ID: [3, 38] };
+const CRYS_FACES = [ // facettes : points, teinte (0 = la plus claire)
+  [['T', 'LU', 'IU'], 0], [['T', 'IU', 'RU'], 1], [['LU', 'LD', 'ID', 'IU'], 1], [['IU', 'ID', 'RD', 'RU'], 3], [['LD', 'B', 'ID'], 2], [['ID', 'B', 'RD'], 4],
+];
+const CRYS_OUT = ['T', 'RU', 'RD', 'B', 'LD', 'LU'];
+const capRank = key => Math.max(0, CAPS.findIndex(k => k.key === key));
+function crysPal(hex) {
+  const b = hexRgb(hex), W = [255, 255, 255], K = [8, 4, 20];
+  return [mixRgb(b, W, 0.55), mixRgb(b, W, 0.2), b, mixRgb(b, K, 0.3), mixRgb(b, K, 0.55)].map(rgbCss).concat([rgbCss(mixRgb(b, W, 0.8))]);
 }
+const crysPath = (g, names, dx = 0, dy = 0) => { g.beginPath(); names.forEach((n, i) => { const [x, y] = CRYS[n]; i ? g.lineTo(x + dx, y + dy) : g.moveTo(x + dx, y + dy); }); g.closePath(); };
+// la pierre seule, centrée en (0,0), environ 72 × 168 ; st : { crack 0..1, cracks, glow 0..1, burst 0..1, shards }
+function drawCrystal(g, K, t, st = {}) {
+  const P = crysPal(K.c), rk = capRank(K.key), glow = st.glow || 0;
+  if (st.burst > 0) { // éclats qui partent dans tous les sens
+    const b = st.burst, e = 1 - Math.pow(1 - b, 2);
+    g.globalAlpha = Math.max(0, 1 - b * 1.1);
+    CRYS_FACES.forEach(([names, tone], i) => {
+      const S = st.shards[i], cx = names.reduce((a, n) => a + CRYS[n][0], 0) / names.length, cy = names.reduce((a, n) => a + CRYS[n][1], 0) / names.length;
+      g.save(); g.translate(cx + S.vx * e, cy + S.vy * e + 90 * b * b); g.rotate(S.r * e); g.translate(-cx, -cy);
+      crysPath(g, names); g.fillStyle = P[tone]; g.fill(); g.strokeStyle = P[5]; g.lineWidth = 1.5; g.stroke();
+      g.restore();
+    });
+    g.globalAlpha = 1;
+    return;
+  }
+  // contour sombre, puis les facettes
+  crysPath(g, CRYS_OUT); g.lineJoin = 'round'; g.strokeStyle = '#0b0812'; g.lineWidth = 7; g.stroke();
+  for (const [names, tone] of CRYS_FACES) { crysPath(g, names); g.fillStyle = P[tone]; g.fill(); }
+  g.save(); crysPath(g, CRYS_OUT); g.clip();
+  // cœur lumineux qui pulse (plus fort pendant l'ouverture)
+  const pulse = 0.5 + 0.5 * Math.sin(t * 2.4), cr = 30 + 10 * pulse + glow * 50;
+  const cg = g.createRadialGradient(0, 4, 0, 0, 4, cr);
+  cg.addColorStop(0, `rgba(255,255,255,${0.35 + 0.2 * pulse + glow * 0.6})`); cg.addColorStop(0.5, P[5].replace('rgb', 'rgba').replace(')', `,${0.25 + glow * 0.5})`)); cg.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = cg; g.fillRect(-60, -100, 120, 200);
+  // reflet qui glisse sur la pierre
+  const sx = ((t * 0.35) % 2.2 - 0.6) * 120;
+  const rg = g.createLinearGradient(sx - 30, -60, sx + 10, 40);
+  rg.addColorStop(0, 'rgba(255,255,255,0)'); rg.addColorStop(0.5, 'rgba(255,255,255,.28)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = rg; g.fillRect(-60, -100, 120, 200);
+  // arêtes claires
+  g.strokeStyle = 'rgba(255,255,255,.45)'; g.lineWidth = 1.4;
+  g.beginPath(); g.moveTo(...CRYS.T); g.lineTo(...CRYS.IU); g.lineTo(...CRYS.ID); g.lineTo(...CRYS.B); g.stroke();
+  g.strokeStyle = 'rgba(255,255,255,.25)'; g.beginPath(); g.moveTo(...CRYS.LU); g.lineTo(...CRYS.IU); g.lineTo(...CRYS.RU); g.moveTo(...CRYS.LD); g.lineTo(...CRYS.ID); g.lineTo(...CRYS.RD); g.stroke();
+  // petites étincelles sur la face claire
+  g.fillStyle = '#fff'; g.globalAlpha = 0.85;
+  g.beginPath(); g.moveTo(-17, -40); g.lineTo(-14, -34); g.lineTo(-17, -28); g.lineTo(-20, -34); g.closePath(); g.fill();
+  g.globalAlpha = 0.5; g.fillRect(-24, -22, 3, 14); g.globalAlpha = 1;
+  // fissures : la lumière passe à travers
+  if (st.crack > 0 && st.cracks) {
+    const n = st.cracks.length;
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    st.cracks.forEach((C, i) => {
+      const k = Math.min(1, Math.max(0, st.crack * n - i * 0.75)); if (k <= 0) return;
+      const m = Math.max(2, Math.ceil(C.length * k));
+      const path = () => { g.beginPath(); for (let j = 0; j < m; j++) { const [x, y] = C[j]; j ? g.lineTo(x, y) : g.moveTo(x, y); } };
+      g.shadowColor = K.c; g.shadowBlur = 8 + 14 * st.crack;
+      path(); g.strokeStyle = P[5]; g.lineWidth = 4.5; g.stroke();
+      g.shadowBlur = 0; path(); g.strokeStyle = '#ffffff'; g.lineWidth = 1.8; g.stroke();
+    });
+  }
+  g.restore();
+  // liseré de la couleur de la rareté
+  crysPath(g, CRYS_OUT); g.strokeStyle = P[1]; g.globalAlpha = 0.5 + rk * 0.12; g.lineWidth = 1.5; g.stroke(); g.globalAlpha = 1;
+}
+// fissures au hasard, à chaque ouverture (des lignes brisées qui partent du centre)
+function makeCracks() {
+  const out = [], n = 8;
+  for (let i = 0; i < n; i++) {
+    let x = (Math.random() - 0.5) * 16, y = (Math.random() - 0.5) * 40, a = (i / n) * Math.PI * 2 + Math.random() * 0.6;
+    const C = [[x, y]];
+    for (let s = 0; s < 8; s++) {
+      a += (Math.random() - 0.5) * 1.1; const L = 9 + Math.random() * 9;
+      x += Math.cos(a) * L; y += Math.sin(a) * L * 1.5;
+      C.push([x, y]);
+      if ((x * x) / (36 * 36) + (y * y) / (86 * 86) > 1) break;
+      if (Math.random() < 0.25 && s > 1) { // petite branche
+        const b = a + (Math.random() < 0.5 ? -1 : 1) * (0.7 + Math.random() * 0.5);
+        out.push([[x, y], [x + Math.cos(b) * 10, y + Math.sin(b) * 15], [x + Math.cos(b) * 18, y + Math.sin(b) * 26]]);
+      }
+    }
+    out.splice(Math.floor(Math.random() * (out.length + 1)), 0, C);
+  }
+  return out;
+}
+// la scène : aura, rayons, socle, étincelles, pierre
+function capDraw(now) {
+  const c = $('capCv'); if (!c || c.style.visibility === 'hidden') return;
+  const css = c.clientWidth || 260, dpr = Math.min(window.devicePixelRatio || 1, 2.5), px = Math.round(css * dpr);
+  if (c.width !== px) { c.width = px; c.height = px; }
+  const g = c.getContext('2d'), U = px / 260, t = now / 1000;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, px, px); g.setTransform(U, 0, 0, U, 0, 0);
+  const K = CAPS.find(k => k.key === capKind), rk = capRank(K.key), A = capAnim;
+  let crack = 0, glow = 0, burst = 0, shakeK = 0, flash = 0;
+  if (A) {
+    const s = (now - A.t0) / 1000, L = A.L;
+    glow = Math.min(1, s / (1.6 + L));
+    crack = Math.min(1, Math.max(0, (s - 0.25) / (1.45 + L)));
+    shakeK = crack;
+    if (s > 1.8 + L) { burst = Math.min(1, (s - 1.8 - L) / 0.7); flash = Math.max(0, 1 - Math.abs(burst - 0.08) / 0.4); }
+  }
+  const cx = 130 + (shakeK ? (Math.random() - 0.5) * 6 * shakeK * shakeK : 0), bob = A ? -6 * glow : Math.sin(t * 1.6) * 5, cy = 112 + bob;
+  // aura : halo + rayons qui tournent (plus il est rare, plus il y en a)
+  const P = crysPal(K.c), aur = 0.55 + 0.45 * Math.sin(t * 2), big = 1 + glow * 0.6;
+  const ag = g.createRadialGradient(cx, cy, 10, cx, cy, Math.min(118, (66 + rk * 14) * big)); // reste dans le cadre (pas de bord carré)
+  ag.addColorStop(0, K.c + (rk ? '88' : '44')); ag.addColorStop(0.55, K.c + (rk ? '2a' : '14')); ag.addColorStop(1, K.c + '00');
+  g.fillStyle = ag; g.fillRect(0, 0, 260, 260);
+  const rays = [0, 6, 9, 14][rk] + (A ? 6 : 0);
+  if (rays) {
+    g.save(); g.translate(cx, cy); g.rotate(t * (0.25 + glow * 1.5)); g.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < rays; i++) {
+      g.rotate(Math.PI * 2 / rays);
+      const len = Math.min(112, (88 + rk * 8) * big) * (0.85 + 0.15 * Math.sin(t * 3 + i)), w = 0.09;
+      const rg = g.createLinearGradient(0, 0, len, 0); rg.addColorStop(0, K.c + '55'); rg.addColorStop(1, K.c + '00');
+      g.fillStyle = rg; g.globalAlpha = 0.35 + 0.35 * aur;
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(len, -len * w); g.lineTo(len, len * w); g.closePath(); g.fill();
+    }
+    g.restore(); g.globalAlpha = 1;
+  }
+  // socle qui flotte
+  const sy = 222;
+  g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(130, sy + 6, 62 - bob, 11, 0, 0, Math.PI * 2); g.fill();
+  const pg = g.createLinearGradient(0, sy - 12, 0, sy + 8); pg.addColorStop(0, '#3a3058'); pg.addColorStop(1, '#16102a');
+  g.fillStyle = pg; g.beginPath(); g.ellipse(130, sy, 58, 12, 0, 0, Math.PI * 2); g.fill();
+  g.strokeStyle = K.c; g.lineWidth = 2; g.globalAlpha = 0.6 + 0.4 * aur; g.beginPath(); g.ellipse(130, sy - 2, 50, 9, 0, 0, Math.PI * 2); g.stroke(); g.globalAlpha = 1;
+  const beam = g.createLinearGradient(0, cy + 60, 0, sy); beam.addColorStop(0, K.c + '00'); beam.addColorStop(1, K.c + '55');
+  g.fillStyle = beam; g.beginPath(); g.moveTo(104, cy + 70); g.lineTo(156, cy + 70); g.lineTo(178, sy - 2); g.lineTo(82, sy - 2); g.closePath(); g.fill();
+  // étincelles qui montent
+  const np = 8 + rk * 7 + (A ? 14 : 0);
+  g.globalCompositeOperation = 'lighter';
+  for (let i = 0; i < np; i++) {
+    const ph = (t * (0.25 + (i % 5) * 0.06) + i * 0.618) % 1, a = i * 2.4;
+    const x = 130 + Math.cos(a) * (30 + (i * 13) % 70) * (1 + glow * 0.4), y = sy - ph * 190;
+    g.globalAlpha = Math.sin(ph * Math.PI) * 0.9; g.fillStyle = i % 3 ? K.c : '#ffffff';
+    const r = 1 + (i % 3) * 0.6; g.fillRect(x - r, y - r, r * 2, r * 2);
+  }
+  g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+  // la pierre
+  g.save(); g.translate(cx, cy); g.rotate(A ? 0 : Math.sin(t * 0.9) * 0.05); g.scale(0.95, 0.95);
+  drawCrystal(g, K, t, { crack, cracks: A && A.cracks, glow, burst, shards: A && A.shards });
+  g.restore();
+  // éclair blanc au moment où elle éclate
+  if (flash > 0) {
+    const fg = g.createRadialGradient(cx, cy, 0, cx, cy, 50 + burst * 70);
+    fg.addColorStop(0, `rgba(255,255,255,${flash})`); fg.addColorStop(0.4, K.c + Math.round(flash * 200).toString(16).padStart(2, '0')); fg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = fg; g.fillRect(0, 0, 260, 260);
+  }
+}
+let capLoopOn = false;
+function capLoop(now) {
+  if ($('caps').classList.contains('off')) { capLoopOn = false; capAnim = null; return; }
+  capDraw(now);
+  const A = capAnim;
+  if (A) {
+    const s = (now - A.t0) / 1000;
+    // petit bruit à chaque nouvelle fissure
+    const nc = Math.floor(Math.min(1, Math.max(0, (s - 0.25) / (1.45 + A.L))) * A.cracks.length);
+    if (nc > A.ticks) { A.ticks = nc; sfx('hit'); if (nc === A.cracks.length) sfx('charge'); }
+    if (!A.boom && s > 1.8 + A.L) { A.boom = true; sfx('kill'); }
+    if (s > 2.25 + A.L) { capAnim = null; revealCapsule(A.key, A.stars, A.res); renderCapsules(); }
+  }
+  requestAnimationFrame(capLoop);
+}
+// gardé pour les anciens appels : la capsule est maintenant animée en continu
+function drawCapsule() { if (!capLoopOn) { capLoopOn = true; requestAnimationFrame(capLoop); } }
 function rollStars(K) {
   let t = Math.random() * K.odds.reduce((a, o) => a + o[1], 0);
   for (const [s, p] of K.odds) { t -= p; if (t < 0) return s; }
@@ -6311,18 +6538,12 @@ function openCapsule() {
   else { r.frags += CAPSULE.dupFrags * stars; save.acct.scopes += ACCT.scopes.dup * stars; res = 'dup'; }
   save.caps[capKind]--;
   persist();
-  capAnim = { key };
-  hideReveal(); renderCapsules(); drawCapsule(0, 0); // la capsule réapparaît à chaque tirage
+  hideReveal();
+  // plus de suspense pour 3 étoiles et plus
+  capAnim = { key, stars, res, t0: performance.now(), L: stars >= 3 ? 0.7 : 0, cracks: makeCracks(), ticks: 0,
+    shards: CRYS_FACES.map(([names]) => { const cx = names.reduce((a, n) => a + CRYS[n][0], 0) / names.length, cy = names.reduce((a, n) => a + CRYS[n][1], 0) / names.length, d = Math.hypot(cx, cy) || 1; return { vx: cx / d * (110 + Math.random() * 80), vy: cy / d * (90 + Math.random() * 70) - 30, r: (Math.random() - 0.5) * 4 }; }) };
+  renderCapsules(); drawCapsule();
   sfx('charge');
-  const t0 = performance.now(), long = stars >= 3 ? 0.6 : 0; // plus de suspense pour 3 étoiles et plus
-  const step = () => {
-    const t = (performance.now() - t0) / 1000;
-    if ($('caps').classList.contains('off')) { capAnim = null; return; }
-    if (t < 1.4 + long) { drawCapsule(Math.min(1, t / (0.9 + long)), 0); requestAnimationFrame(step); return; }
-    if (t < 1.9 + long) { drawCapsule(0, (t - 1.4 - long) / 0.5); requestAnimationFrame(step); return; }
-    capAnim = null; revealCapsule(key, stars, res); renderCapsules();
-  };
-  requestAnimationFrame(step);
 }
 function revealCapsule(key, stars, res) {
   sfx('win');
@@ -7343,7 +7564,7 @@ function hubOn() {
 }
 function hubResize() {
   // environ 320 lignes visibles (entre le zoom serré et la vue large) ; sur iPhone les pixels restent nets à l'œil
-  const dpr = Math.min(window.devicePixelRatio || 1, 3), dev = Math.max(1, innerHeight * dpr / 320);
+  const dpr = devDpr(3), dev = Math.max(1, innerHeight * dpr / 320);
   HPX = dev / dpr;
   HBW = Math.ceil(innerWidth / HPX); HBH = Math.ceil(innerHeight / HPX);
   HQ = Math.min(2, Math.max(1, Math.round(HPX * dpr * 2) / 2)); // finesse plafonnée à 2 : au-delà, le vaisseau devient lourd à dessiner (lag sur iPhone)
@@ -7971,6 +8192,67 @@ onTap($('pfEdit'), () => openNameDlg());
 $('profDlg').addEventListener('pointerdown', e => { if (e.target === $('profDlg')) closeProfile(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('profDlg').classList.contains('on') && !$('nameDlg').classList.contains('on')) closeProfile(); });
 
+// =====================================================================
+// ---------- Paramètres : son, musique, caméra, confort, affichage ----------
+// =====================================================================
+// SET est déclaré tout en haut (voir « Réglages du joueur ») pour être lu dès le premier dessin.
+const SET_ROWS = [
+  { sec: 'Audio' },
+  { k: 'sfx', l: 'Effets sonores', min: 0, max: 100, step: 5, apply: () => setAudioLevels() },
+  { k: 'music', l: 'Musique', min: 0, max: 100, step: 5, apply: () => { setAudioLevels(); musicSync(); } },
+  { sec: 'Caméra et écran' },
+  { k: 'zoom', l: 'Zoom caméra', d: 'en combat', min: 70, max: 140, step: 5, apply: () => resize() },
+  { k: 'shake', l: "Tremblement", d: "de l'écran", min: 0, max: 100, step: 10 },
+  { k: 'eco', l: 'Graphismes', d: 'Économie : moins de batterie', opts: [[false, 'Haute qualité'], [true, 'Économie']], apply: () => { resize(); hubResize(); } },
+  { k: 'scan', l: 'Lignes rétro', d: "effet d'écran ancien", opts: [[true, 'Oui'], [false, 'Non']], apply: () => document.body.classList.toggle('noscan', !SET.scan) },
+  { sec: 'Combat' },
+  { k: 'dmg', l: 'Chiffres', d: 'de dégâts', opts: [[true, 'Oui'], [false, 'Non']] },
+  { k: 'joy', l: 'Joystick', d: 'taille', min: 70, max: 140, step: 5, apply: () => { joy.R = 50 * SET.joy / 100; } },
+  { k: 'btn', l: 'Boutons', d: 'taille des sorts', min: 70, max: 130, step: 5 },
+  { k: 'fps', l: 'Afficher FPS', d: 'images par seconde', opts: [[false, 'Non'], [true, 'Oui']], apply: () => $('fpsBox').classList.toggle('on', SET.fps) },
+];
+function saveSet() { try { localStorage.setItem('olin-settings', JSON.stringify(SET)); } catch (_) {} }
+function renderSettings() {
+  const H = $('setHeadT'); if (!H.firstChild) H.appendChild(pxText('PARAMÈTRES', 2.2, '#ffffff'));
+  const meta = document.querySelector('meta[name="olin-build"]');
+  $('setVer').textContent = 'Olin' + (meta && meta.content ? ' · version ' + meta.content : '');
+  const B = $('setBody'); B.innerHTML = '';
+  for (const R of SET_ROWS) {
+    if (R.sec) { B.appendChild(mk('div', 'setSec', R.sec)); continue; }
+    const row = mk('div', 'setRow'), lab = mk('label', '', R.l);
+    if (R.d) lab.appendChild(mk('small', '', R.d));
+    row.appendChild(lab);
+    if (R.opts) {
+      const sw = mk('div', 'setSw');
+      for (const [v, txt] of R.opts) {
+        const b = mk('button', SET[R.k] === v ? 'on' : '', txt); b.type = 'button';
+        onTap(b, () => { SET[R.k] = v; saveSet(); if (R.apply) R.apply(); sw.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); sfx('auto'); });
+        sw.appendChild(b);
+      }
+      row.appendChild(sw);
+    } else {
+      const inp = document.createElement('input'), out = mk('output');
+      inp.type = 'range'; inp.min = R.min; inp.max = R.max; inp.step = R.step; inp.value = SET[R.k];
+      const show = () => { out.textContent = SET[R.k] + ' %'; inp.style.setProperty('--p', (100 * (SET[R.k] - R.min) / (R.max - R.min)) + '%'); };
+      inp.addEventListener('input', () => { SET[R.k] = +inp.value; show(); if (R.apply) R.apply(); saveSet(); });
+      inp.addEventListener('change', () => { if (R.k === 'sfx') sfx('wave-start'); });
+      inp.addEventListener('pointerdown', e => e.stopPropagation());
+      show(); row.append(inp, out);
+    }
+    B.appendChild(row);
+  }
+}
+function openSettings() { unlockAudio(); renderSettings(); $('setDlg').classList.add('on'); }
+function closeSettings() { $('setDlg').classList.remove('on'); }
+onTap($('snd'), openSettings);
+onTap($('setX'), closeSettings);
+onTap($('setReset'), () => { Object.assign(SET, SET_DEF); saveSet(); SET_ROWS.forEach(R => R.apply && R.apply()); renderSettings(); toast('Paramètres remis par défaut'); });
+$('setDlg').addEventListener('pointerdown', e => { if (e.target === $('setDlg')) closeSettings(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('setDlg').classList.contains('on')) closeSettings(); });
+// compteur d'images par seconde
+{ let n = 0, t0 = performance.now(); const tick = now => { n++; if (now - t0 >= 500) { if (SET.fps) $('fpsBox').textContent = Math.round(n * 1000 / (now - t0)) + ' FPS'; n = 0; t0 = now; } requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+$('fpsBox').classList.toggle('on', SET.fps);
+joy.R = 50 * SET.joy / 100; document.body.classList.toggle('noscan', !SET.scan);
 showTitle();
 introStart();
 initStore();
@@ -8037,6 +8319,11 @@ function drawItem(g, it) {
 }
 function itemCanvas(it, cls) {
   const c = document.createElement('canvas'); c.width = 32; c.height = 32; if (cls) c.className = cls;
+  if (it.ic === 'caps') { // capsule : la pierre de cristal, en finesse
+    const K = CAPS.find(k => k.key === it.cap) || CAPS[0], g = c.getContext('2d'); c.width = c.height = 128; c.style.imageRendering = 'auto';
+    const ag = g.createRadialGradient(64, 64, 4, 64, 64, 62); ag.addColorStop(0, K.c + '77'); ag.addColorStop(1, K.c + '00'); g.fillStyle = ag; g.fillRect(0, 0, 128, 128);
+    g.translate(64, 64); g.scale(0.62, 0.62); drawCrystal(g, K, 0.6); return c;
+  }
   drawItem(c.getContext('2d'), it); return c;
 }
 
