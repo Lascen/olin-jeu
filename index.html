@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="323946948">
+<meta name="olin-build" content="1736529378">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -188,7 +188,7 @@ body{font:600 15px/1.3 system-ui,-apple-system,sans-serif;color:#e9f1ff}
   /* coins coupés « en escalier » (2 marches de 3 px) */
   --ch:polygon(6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px),0 6px,3px 6px,3px 3px,6px 3px);
 }
-canvas.px{image-rendering:pixelated;image-rendering:crisp-edges;display:block}
+canvas.px{display:block}
 /* fond animé (ville pixel) derrière l'accueil et la liste des actes */
 #menuBg{position:fixed;inset:0;width:100%;height:100%;z-index:3;display:none;pointer-events:none}
 #menuBg.on{display:block}
@@ -2194,29 +2194,31 @@ const PXFONT = {
 const PXACC = { 'É': ['E', [2, 4]], 'È': ['E', [8, 4]], 'Ê': ['E', [4, 10]], 'À': ['A', [8, 4]], 'Â': ['A', [4, 10]],
   'Î': ['I', [4, 10]], 'Ô': ['O', [4, 10]], 'Û': ['U', [4, 10]], 'Ù': ['U', [8, 4]], 'Ç': ['C', [0, 0]] };
 const NEON = { cy: '#29e7ff', mg: '#ff2bd6', ye: '#ffe14a', vi: '#9b5cff', wh: '#ffffff', rd: '#ff3b5c', gr: '#3dff8a' };
-// pxText : dessine un texte en pixels. colors = une couleur, ou une liste (une par ligne, du haut vers le bas)
-function pxText(str, scale, colors, shade) {
-  const chars = [...String(str).toUpperCase()];
-  const w = chars.length * 6 - 1, h = 9;
+// pxText : dessine un titre avec une police épaisse et fine (plus de gros pixels). colors = une couleur, ou une liste (dégradé du haut vers le bas)
+// q : finesse (pixels de l'image par pixel de taille) ; .lw / .lh = taille en « unités » (1 unité = scale pixels à l'écran)
+const TXT_FONT = '"Arial Black","Segoe UI Black","Helvetica Neue",Arial,sans-serif';
+function pxText(str, scale, colors, shade, q) {
+  const s = String(str).toUpperCase(), fs = 9 * scale;
+  const Q = q || Math.min(4, Math.max(2, Math.ceil((window.devicePixelRatio || 1) * 1.25)));
   const cv = document.createElement('canvas'); cv.className = 'px';
-  cv.width = w + 1; cv.height = h + 1;
-  const g = cv.getContext('2d');
-  const rowCol = r => Array.isArray(colors) ? colors[Math.min(colors.length - 1, Math.floor(r * colors.length / h))] : colors;
-  for (const pass of [0, 1]) { // 0 = ombre décalée, 1 = lettres
-    chars.forEach((ch, i) => {
-      let rows = PXFONT[ch], acc = null;
-      if (!rows && PXACC[ch]) { rows = PXFONT[PXACC[ch][0]]; acc = PXACC[ch][1]; }
-      if (!rows) rows = PXFONT['?'];
-      const all = [acc ? acc[0] : 0, acc ? acc[1] : 0, ...rows];
-      all.forEach((bits, r) => {
-        for (let x = 0; x < 5; x++) if (bits & (16 >> x)) {
-          g.fillStyle = pass ? rowCol(r) : (shade || 'rgba(0,0,0,.65)');
-          g.fillRect(i * 6 + x + (pass ? 0 : 1), r + (pass ? 0 : 1), 1, 1);
-        }
-      });
-    });
+  const g = cv.getContext('2d'), font = `900 ${fs}px ${TXT_FONT}`;
+  g.font = font;
+  const tw = g.measureText(s).width, off = Math.max(0.6, scale * 0.55);
+  const cssW = Math.ceil(tw + off + scale * 0.6 + 1), cssH = Math.ceil(10 * scale + off);
+  cv.width = Math.ceil(cssW * Q); cv.height = Math.ceil(cssH * Q);
+  g.setTransform(Q, 0, 0, Q, 0, 0); g.font = font; g.textBaseline = 'alphabetic';
+  const y = 9 * scale, x = scale * 0.3;
+  // ombre décalée
+  g.fillStyle = shade || 'rgba(0,0,0,.65)'; g.fillText(s, x + off, y + off);
+  // lettres : une couleur, ou un dégradé de haut en bas
+  let fill = colors;
+  if (Array.isArray(colors)) {
+    fill = g.createLinearGradient(0, y - 7.4 * scale, 0, y);
+    colors.forEach((c, i) => fill.addColorStop(colors.length > 1 ? i / (colors.length - 1) : 0, c));
   }
-  cv.style.width = (w + 1) * scale + 'px'; cv.style.height = (h + 1) * scale + 'px';
+  g.fillStyle = fill; g.fillText(s, x, y);
+  cv.lw = cssW / scale; cv.lh = cssH / scale; cv.q = Q * scale;
+  cv.style.width = cssW + 'px'; cv.style.height = cssH + 'px';
   return cv;
 }
 // remplit les <span class="pxl" data-t="..." data-s="taille" data-c="couleur">
@@ -2361,8 +2363,9 @@ function renderHome() {
   // logo abîmé : une fissure et quelques pixels arrachés
   const lg = lc.getContext('2d'), Rr = rng(11);
   let fx = 7, fy = 1;
-  for (let i = 0; i < 12; i++) { lg.clearRect(fx, fy, 1, 1); fx += Rr() < 0.5 ? 1 : 0; fy += 1; if (fy > 9) break; }
-  for (let i = 0; i < 6; i++) lg.clearRect(Math.floor(Rr() * lc.width), Math.floor(2 + Rr() * 7), 1, 1);
+  const lq = lc.q; // une « unité » de lettre = lq pixels de l'image
+  for (let i = 0; i < 12; i++) { lg.clearRect(fx * lq, fy * lq, lq * 0.5, lq); fx += Rr() < 0.5 ? 1 : 0; fy += 1; if (fy > 9) break; }
+  for (let i = 0; i < 6; i++) lg.clearRect(Math.floor(Rr() * lc.width), Math.floor(2 + Rr() * 7) * lq, lq * 0.6, lq * 0.6);
   lc.classList.add('glx'); logo.appendChild(lc);
   const sub = $('sub'); sub.innerHTML = '';
   sub.appendChild(pxText('ROBOTS · TYPES · ARÈNES', 2, '#ff2bd6'));
@@ -6646,7 +6649,7 @@ const HUB_SPOTS = [
 ];
 const HUB_BLOCK = [[8, 6, 44, 34], [506, 4, 552, 30]]; // caisses (décor)
 const hubLabelCache = {};
-function hubLabel(txt, c, s = 1) { const k = txt + c + s; return hubLabelCache[k] || (hubLabelCache[k] = hubScaleCv(pxText(txt, 1, c), s)); }
+function hubLabel(txt, c, s = 1) { const k = txt + c + s; return hubLabelCache[k] || (hubLabelCache[k] = hubScaleCv(pxText(txt, 1, c, null, 6), s)); }
 function hubScaleCv(cv, s) { if (s === 1) return cv; const o = document.createElement('canvas'); o.width = cv.width * s; o.height = cv.height * s; const g = o.getContext('2d'); g.imageSmoothingEnabled = false; g.drawImage(cv, 0, 0, o.width, o.height); return o; } // noms 2× plus gros quand on voit tout le vaisseau
 
 // boîte en 3/4 : dessus, face avant, et le côté qui regarde vers le centre
@@ -7092,12 +7095,13 @@ function hubDrawLabel(S, t, g, k) {
   if (near && S.soon) sub = hubLabel('BIENTÔT', '#6a6f88');
   else if (S.key === 'caps' && capTotal()) sub = hubLabel(`${capTotal()} À OUVRIR`, '#ffe14a');
   const sx = Math.round(x * u), sy = Math.round(y * u) - (near ? Math.round((2 + Math.sin(t * 6) * 1.5) * u) : 0);
-  const w = L.width * fp, h = L.height * fp, lx = sx - Math.round(w / 2), ly = sy - h;
+  const w = L.lw * fp, h = L.lh * fp, lx = sx - Math.round(w / 2), ly = sy - h;
+  g.imageSmoothingEnabled = true;
   g.fillStyle = 'rgba(8,7,26,.85)'; g.fillRect(lx - 2 * fp, ly - fp, w + 3 * fp, h + 2 * fp);
   g.fillStyle = S.soon ? '#3a3058' : S.c; g.fillRect(lx - 2 * fp, ly + h + fp, w + 3 * fp, fp);
   g.drawImage(L, lx, ly, w, h);
   let bot = ly + h + 2 * fp;
-  if (sub) { const sw = sub.width * base, sh = sub.height * base, ssx = sx - Math.round(sw / 2); g.fillStyle = 'rgba(8,7,26,.85)'; g.fillRect(ssx - base, bot + base, sw + 2 * base, sh + base); g.drawImage(sub, ssx, bot + base, sw, sh); bot += sh + 2 * base; }
+  if (sub) { const sw = sub.lw * base, sh = sub.lh * base, ssx = sx - Math.round(sw / 2); g.fillStyle = 'rgba(8,7,26,.85)'; g.fillRect(ssx - base, bot + base, sw + 2 * base, sh + base); g.drawImage(sub, ssx, bot + base, sw, sh); bot += sh + 2 * base; }
   if (near && !S.soon) { const ay = ly - 5 * fp + Math.round(Math.sin(t * 6) * 2 * fp); g.fillStyle = S.c; g.fillRect(sx - 2 * fp, ay, 5 * fp, fp); g.fillRect(sx - fp, ay + fp, 3 * fp, fp); g.fillRect(sx, ay + 2 * fp, fp, fp); }
   // zone tactile du nom (en pixels du décor, comme le reste du vaisseau)
   S._lab = [(lx - 8 * base) / u + hubCamX, (ly - 8 * base) / u + hubCamY, (lx + w + 8 * base) / u + hubCamX, bot / u + 4 + hubCamY];
