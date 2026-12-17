@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="3209653939">
+<meta name="olin-build" content="1475040553">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -530,6 +530,8 @@ canvas.px{display:block}
 #setBody{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-y:auto;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 18px;padding:2px 4px 4px}
 .setSec{grid-column:1/-1;font:900 10px var(--mono);color:var(--nmg);text-transform:uppercase;letter-spacing:.12em;margin-top:6px;border-bottom:1px solid #2a2240;padding-bottom:3px}
 .setRow{display:flex;align-items:center;gap:10px;min-height:34px}
+.setRow.setReset{grid-column:1/-1;justify-content:space-between}
+.setReset .pxb{flex:none;padding:7px 14px;min-height:34px;font-size:10px;white-space:nowrap}
 .setRow label{flex:none;width:96px;font:800 10.5px var(--mono);color:#cfd8ea;text-transform:uppercase;letter-spacing:.04em}
 .setRow small{display:block;font:700 8.5px var(--mono);color:#6a6488;text-transform:none;letter-spacing:0}
 .setRow input[type=range]{touch-action:none;box-sizing:content-box;padding:11px 0!important;background-clip:content-box!important;flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:6px;background:linear-gradient(90deg,#29e7ff,#ff2bd6) 0/var(--p,50%) 100% no-repeat,#1a1430;outline:none;margin:0}
@@ -549,7 +551,7 @@ canvas.px{display:block}
 /* ---------- Histoire : galaxie (un acte = une planète) ---------- */
 #actList,#acts{background:#05040f!important}
 .scr>canvas.scrbg{position:absolute!important;inset:0;width:100%;height:100%;z-index:0!important}
-#galPlanets{flex:1;min-height:0;display:flex;align-items:center;justify-content:space-evenly;gap:6px;padding-bottom:4px}
+#galPlanets{flex:1;min-height:0;display:flex;align-items:center;justify-content:space-evenly;gap:6px;padding-bottom:4px;margin-top:16px}
 .planet{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:0;color:#fff;cursor:pointer;min-width:0}
 .pl-wrap{position:relative;display:flex;justify-content:center}
 .pl-q{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;filter:drop-shadow(0 0 6px #9b5cff)}
@@ -692,6 +694,22 @@ canvas.px{display:block}
 /* Garage : liste des robots, puis fiche d'un robot */
 #glist{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-content:start;padding:6px 2px}
 #garage.list #gbody,#garage:not(.list) #glist{display:none}
+#advTabs{position:relative;z-index:1;display:flex;gap:6px;flex:none;margin:6px 0 0}
+#advTabs button{border:0;clip-path:var(--ch);background:linear-gradient(180deg,rgba(41,231,255,.14),rgba(10,7,22,.9));color:#cfd8ea;padding:6px 14px;min-height:32px;font:800 10px var(--mono);text-transform:uppercase;box-shadow:inset 0 0 0 1px rgba(41,231,255,.35),inset 0 -3px 0 rgba(41,231,255,.3);display:flex;align-items:center;gap:6px}
+#advTabs button.on{color:#fff;background:rgba(41,231,255,.3);box-shadow:inset 0 0 0 1px var(--ncy),inset 0 -3px 0 var(--ncy)}
+#advTabs button i{font:800 7.5px var(--mono);font-style:normal;background:#ffe14a;color:#16121e;padding:1px 4px}
+#advSoon{position:relative;z-index:1;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+#advSoon.off{display:none}
+#galPlanets[style*="hidden"]{position:absolute;pointer-events:none}
+.advcard{max-width:440px;margin:0 12px;padding:16px 20px;text-align:center;clip-path:var(--ch);background:linear-gradient(180deg,color-mix(in srgb,var(--kc) 20%,rgba(14,10,28,.9)),rgba(10,7,22,.94));box-shadow:inset 0 0 0 1px var(--kc),inset 0 -4px 0 var(--kc);display:flex;flex-direction:column;align-items:center;gap:8px}
+.advcard b{font:900 18px var(--mono);color:var(--kc);text-transform:uppercase;text-shadow:0 0 10px color-mix(in srgb,var(--kc) 60%,transparent)}
+.advcard p{font:700 11px/1.45 var(--mono);color:#cfd8ea;margin:0}
+.advsoon{font:900 10px var(--mono);background:#ffe14a;color:#16121e;padding:3px 10px;text-transform:uppercase;letter-spacing:.08em}
+#glist{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
+.pk.gmini{padding:5px 6px 6px;align-items:center;gap:1px;text-align:center}
+.pk.gmini .pk-nm{font-size:9.5px;max-width:100%}
+.pk.gmini canvas{height:52px}
+.pk.gmini .stars{font:700 10px var(--mono)} .pk.gmini .stars span{color:var(--nye)} .pk.gmini .stars .st-off{color:rgba(255,255,255,.18)}
 #gcount{font:700 10.5px var(--mono);color:#a9b4da;text-transform:uppercase}
 #garage:not(.list) #gcount{display:none}
 .pk .pk-role{font:700 8.5px var(--mono);color:#93a4c7;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -736,6 +754,21 @@ canvas.px{display:block}
 .rkwho small{font:700 9.5px var(--mono);color:#8f9cc4}
 .rkval{flex:none;font:900 12px var(--mono);color:#ffd34d}
 .rkrow .pxb{flex:none;padding:6px 12px;min-height:32px}
+.rkpod{display:flex;align-items:flex-end;justify-content:center;gap:8px;flex:none;padding:4px 0 6px}
+.rkpc{flex:0 1 190px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center}
+.rkpc.empty{visibility:hidden}
+.rkpm{font-size:22px;line-height:1} .rkpc.p1 .rkpm{font-size:28px}
+.rkpn{max-width:100%;font:900 11.5px var(--mono);color:#fff;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rkpc.p1 .rkpn{font-size:13px}
+.rkpc small{max-width:100%;font:700 9px var(--mono);color:#8f9cc4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rkpv{font:900 11px var(--mono);color:#ffd34d;margin-bottom:3px}
+.rkpb{align-self:stretch;display:flex;align-items:flex-start;justify-content:center;padding-top:3px;font:900 15px var(--mono);color:rgba(0,0,0,.45);clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% 100%,0 100%,0 6px)}
+.rkpc.p1 .rkpb{height:44px;background:linear-gradient(180deg,#ffe58a,#e0a82a 60%,#9a6a14);box-shadow:inset 0 2px 0 #fff6c8}
+.rkpc.p2 .rkpb{height:30px;background:linear-gradient(180deg,#eef2fa,#a8b0c4 60%,#5a6278);box-shadow:inset 0 2px 0 #fff}
+.rkpc.p3 .rkpb{height:20px;background:linear-gradient(180deg,#ffc08a,#c0702a 60%,#6a3a14);box-shadow:inset 0 2px 0 #ffe0c0}
+.rkpc.me .rkpn{color:var(--hc)!important;text-shadow:0 0 8px color-mix(in srgb,var(--hc) 60%,transparent)}
+.rkpod.sm .rkpc.p1 .rkpb{height:30px} .rkpod.sm .rkpc.p2 .rkpb{height:20px} .rkpod.sm .rkpc.p3 .rkpb{height:13px;font-size:11px;padding-top:1px}
+.rkpod.sm .rkpm{font-size:17px} .rkpod.sm .rkpc.p1 .rkpm{font-size:21px}
 .rkempty{color:#b5c3e0;font:700 10.5px/1.4 var(--mono);padding:10px 12px;background:rgba(10,7,22,.7);clip-path:var(--ch)}
 .rksoon{margin-top:6px;color:#8f9cc4;font:700 9.5px var(--mono);text-align:center;opacity:.85}
 .rkboss{flex:none;display:flex;flex-direction:column}
@@ -985,8 +1018,10 @@ canvas.px{display:block}
 <!-- Galaxie : chaque acte est une planète aux couleurs de ses types -->
 <div id="actList" class="scr off">
   <canvas id="galCv" class="px scrbg"></canvas>
-  <div class="stop"><button id="alBack" class="pxb" type="button">‹ Accueil</button><div class="stitle"><span class="pxl glx" data-t="HISTOIRE" data-s="3" data-c="cy"></span><small>Choisis une planète</small></div></div>
+  <div class="stop"><button id="alBack" class="pxb" type="button">‹ Accueil</button><div class="stitle"><span class="pxl glx" data-t="AVENTURES" data-s="3" data-c="cy"></span><small id="alSub">Choisis une planète</small></div></div>
+  <div id="advTabs"></div>
   <div id="galPlanets"></div>
+  <div id="advSoon" class="off"></div>
 </div>
 <!-- Carte de l'acte : îles flottantes reliées par un chemin qui passe par tous les niveaux -->
 <div id="acts" class="scr off">
@@ -2936,7 +2971,30 @@ function storyLoop() {
 function showActList() {
   if (needRobot()) return;
   toMenu(); hideScreens(); $('title').classList.add('off'); $('actList').classList.remove('off');
-  fillPx($('actList')); renderGalaxy(); storyLoop();
+  advTab = 'story'; fillPx($('actList')); renderAdvTabs(); renderGalaxy(); storyLoop();
+}
+// Aventures : l'Histoire (la galaxie) et, bientôt, les quêtes et les guerres d'alliance
+var advTab = 'story';
+const ADV_SOON = {
+  quest: { t: "Quêtes d'alliance", c: '#3dff8a', d: 'Des missions à faire avec ta guilde : chaque membre participe, et toute la guilde gagne les récompenses.' },
+  war: { t: "Guerres d'alliance", c: '#ff3b5c', d: 'Ta guilde affronte une autre guilde. Chaque victoire fait grimper ta guilde au classement.' },
+};
+function renderAdvTabs() {
+  const tabs = $('advTabs'); tabs.innerHTML = '';
+  for (const [k, n] of [['story', 'Histoire'], ['quest', "Quêtes d'alliance"], ['war', "Guerres d'alliance"]]) {
+    const b = el('button', k === advTab ? 'on' : '', n); b.type = 'button';
+    if (ADV_SOON[k]) b.appendChild(el('i', '', 'Bientôt'));
+    onTap(b, () => { if (advTab !== k) { advTab = k; sfx('auto'); renderAdvTabs(); } }); tabs.appendChild(b);
+  }
+  const story = advTab === 'story', S = $('advSoon'), A = ADV_SOON[advTab];
+  $('galPlanets').style.visibility = story ? '' : 'hidden';
+  $('alSub').textContent = story ? 'Choisis une planète' : 'Bientôt disponible';
+  S.classList.toggle('off', story); S.innerHTML = '';
+  if (A) {
+    const c = el('div', 'advcard'); c.style.setProperty('--kc', A.c);
+    c.append(el('b', '', A.t), el('p', '', A.d), el('span', 'advsoon', 'Bientôt'));
+    S.appendChild(c);
+  }
 }
 function renderGalaxy() {
   const box = $('galPlanets'); box.innerHTML = ''; galPl = [];
@@ -6161,16 +6219,13 @@ function renderGarageList() {
   const keys = ownedKeys(), box = $('glist'); box.innerHTML = '';
   $('gsave').textContent = 'Sauvegarde : ' + storeMode;
   $('gcount').textContent = `${keys.length} robot${keys.length > 1 ? 's' : ''} · touche un robot pour l'équiper`;
-  for (const k of keys) {
-    const r = save.robots[k], card = robotCardBase(k);
-    // fragments vers l'étoile suivante (jaune quand la promotion est possible)
-    const maxed = r.stars >= PROG.maxStars, need = PROG.fragNeed[r.stars], up = !maxed && r.frags >= need;
-    const bar = mk('div', 'pk-bar' + (up || maxed ? ' up' : '')), fill = mk('i');
-    fill.style.width = (maxed ? 100 : Math.min(100, 100 * r.frags / need)) + '%';
-    bar.append(fill, mk('span', '', maxed ? '5★ maximum' : up ? 'Promotion possible !' : `Fragments ${r.frags} / ${need}`));
-    const worn = SLOTS.filter(s => r.gear[s.key] && itemById(r.gear[s.key])).length;
-    const gear = mk('div', 'pk-gear'); gear.append(mk('span', '', 'Équipement'), mk('span', '', `${worn} / ${SLOTS.length}`));
-    card.append(bar, gear);
+  for (const k of keys) { // petite carte : juste le nom, les étoiles et le robot
+    const R = ROBOTS[k], r = save.robots[k], T = tc(R.type), card = mk('div', 'pk pxp gmini');
+    card.dataset.robot = k; card.style.setProperty('--c', T.c); card.style.setProperty('--gc', T.c);
+    const nm = mk('span', 'pk-nm', R.name); nm.style.color = T.c2;
+    const cv = document.createElement('canvas'); drawRobotCard(cv, k);
+    const st = mk('span', 'stars'); starsInto(st, r.stars);
+    card.append(nm, cv, st);
     onTap(card, () => { gKey = k; showGarageDetail(); });
     box.appendChild(card);
   }
@@ -7199,7 +7254,7 @@ function hp(x, y, h = 0) { const s = hubS(y); return [Math.round(HUB.w / 2 + (x 
 // À droite, le coin des robots (caissons, porte du Garage, machine à capsules) ; à gauche, les objets (Sac, Boutique, Forge).
 // foot = emprise au sol, lab = où poser le nom (x, y, hauteur), hgt = hauteur du meuble, face = sens du robot devant un mur (-1 gauche, 1 droite)
 const HUB_SPOTS = [
-  { key: 'story',  name: 'HISTOIRE', c: '#29e7ff', ix: 280, iy: 124, foot: [214, 70, 346, 100], lab: [280, 85, 80], hgt: 78, open: () => showActList() },
+  { key: 'story',  name: 'AVENTURES', c: '#29e7ff', ix: 280, iy: 124, foot: [214, 70, 346, 100], lab: [280, 85, 80], hgt: 78, open: () => showActList() },
   { key: 'robots', name: 'CODEX',    c: '#3dff8a', ix: 432, iy: 60,  foot: [368, 2, 496, 34],  lab: [432, 18, 74], hgt: 76, open: () => showRoster() },
   { key: 'garage', name: 'GARAGE',   c: '#ff2bd6', ix: 528, iy: 100, foot: [530, 50, 560, 150], lab: [560, 100, 74], labDx: -24, hgt: 76, face: 1, open: () => openGarage(), wallDoor: true },
   { key: 'caps',   name: 'CAPSULE',  c: '#ff3b5c', ix: 456, iy: 167, foot: [470, 150, 524, 184], lab: [497, 167, 74], hgt: 70, face: 1, open: () => showCapsules() },
@@ -7796,8 +7851,13 @@ function hubUpdate(dt) {
     if (p.target && Math.hypot(p.x - ox, p.y - oy) < SPD * dt * 0.2) { p.target = null; p.path = null; } // bloqué : on s'arrête
   } else p.lean *= 0.8;
   // poste le plus proche
+  // on peut ouvrir un poste en étant tout autour (devant, sur un côté, derrière), pas seulement à sa place exacte
   let best = null, bd = 44;
-  for (const S of HUB_SPOTS) { const d = Math.hypot(S.ix - p.x, S.iy - p.y); if (d < bd) { bd = d; best = S; } }
+  for (const S of HUB_SPOTS) {
+    const [x0, y0, x1, y1] = S.foot, ex = Math.max(x0 - p.x, 0, p.x - x1), ey = Math.max(y0 - p.y, 0, p.y - y1);
+    const d = Math.min(Math.hypot(S.ix - p.x, S.iy - p.y), 10 + 1.4 * Math.hypot(ex, ey)); // contre le meuble : ~22
+    if (d < bd) { bd = d; best = S; }
+  }
   if (best !== hubNear) {
     hubNear = best;
     const b = $('hubAct');
@@ -7912,7 +7972,7 @@ onTap($('hubAct'), () => hubOpen(hubNear));
 function hubFree() {
   if ($('title').classList.contains('off') || $('nameDlg').classList.contains('on')) return false;
   if (!$('garage').classList.contains('off') || !$('pickScr').classList.contains('off')) return false;
-  return ['actList', 'acts', 'bag', 'roster', 'caps'].every(id => $(id).classList.contains('off'));
+  return ['actList', 'acts', 'bag', 'roster', 'caps', 'shop', 'rank', 'guild'].every(id => $(id).classList.contains('off'));
 }
 addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 'e' || e.key === 'E') && hubFree()) hubOpen(hubNear); });
 
@@ -8418,6 +8478,32 @@ function renderSettings() {
     }
     B.appendChild(row);
   }
+  // Compte : tout effacer pour repartir de zéro (2 touches pour confirmer)
+  B.appendChild(mk('div', 'setSec', 'Compte'));
+  const row = mk('div', 'setRow setReset'), lab = mk('label', '', 'Réinitialiser');
+  lab.appendChild(mk('small', '', 'efface robots, objets, progression, guilde et classement'));
+  const rb = mk('button', 'pxb rd', 'Réinitialiser le compte'); rb.type = 'button';
+  onTap(rb, () => {
+    if (rb.dataset.sure !== '1') { rb.dataset.sure = '1'; rb.textContent = 'Tout effacer ? Touche encore'; sfx('deny'); setTimeout(() => { if (rb.isConnected) { rb.dataset.sure = ''; rb.textContent = 'Réinitialiser le compte'; } }, 4000); return; }
+    rb.textContent = 'Effacement…'; rb.disabled = true; resetAccount();
+  });
+  row.append(lab, rb); B.appendChild(row);
+}
+// efface tout : le compte en ligne (guilde, classement, records), le joueur anonyme, la sauvegarde ; puis le jeu redémarre comme au premier jour
+async function resetAccount() {
+  try {
+    if (await fbOk()) {
+      if (save.guild) await fbTimeout(LB.leaveGuild(), 8000).catch(() => {});
+      const F = FB.f, jobs = [F.deleteDoc(fbDoc('players', FB.uid))];
+      for (const { B } of rankBosses()) jobs.push(F.deleteDoc(fbDoc('bosses', B.key, 'runs', FB.uid)));
+      await fbTimeout(Promise.allSettled(jobs), 8000).catch(() => {});
+      await FB.U.signOut(FB.auth).catch(() => {});
+    }
+  } catch (_) {}
+  save = freshSave();
+  if (storeDoc) await storeDoc.set(JSON.parse(JSON.stringify(save))).catch(() => {});
+  try { localStorage.removeItem('olin-save'); localStorage.removeItem('olin-robot'); } catch (_) {}
+  location.reload();
 }
 function openSettings() { unlockAudio(); renderSettings(); $('setDlg').classList.add('on'); }
 function closeSettings() { $('setDlg').classList.remove('on'); }
@@ -8615,7 +8701,7 @@ function fbOk() {
       const app = A.initializeApp(FB_CONFIG), auth = U.getAuth(app);
       const user = await new Promise(res => { const off = U.onAuthStateChanged(auth, u => { off(); res(u); }); }); // joueur déjà connu sur cet appareil ?
       FB.uid = (user || (await U.signInAnonymously(auth)).user).uid;
-      FB.db = F.getFirestore(app); FB.f = F;
+      FB.db = F.getFirestore(app); FB.f = F; FB.auth = auth; FB.U = U;
       return true;
     })(), 12000).catch(e => { console.warn('Olin en ligne :', e && e.message); FB.failT = performance.now(); FB.p = null; return false; });
   }
@@ -8714,6 +8800,26 @@ function rankRow(pos, main, sub, val, me, col) {
   return r;
 }
 
+// le haut du classement : un podium avec les 3 premiers (2e, 1er, 3e), puis la liste classique à partir du 4e
+function rankFill(box, items, small) {
+  if (items.length) {
+    const pod = el('div', 'rkpod' + (small ? ' sm' : ''));
+    for (const i of [1, 0, 2]) {
+      const it = items[i], col = el('div', 'rkpc p' + (i + 1) + (it ? '' : ' empty') + (it && it.me ? ' me' : ''));
+      if (it) {
+        col.append(el('b', 'rkpm', ['🥇', '🥈', '🥉'][i]));
+        const nm = el('span', 'rkpn', it.name); if (it.col) nm.style.color = it.col;
+        col.append(nm);
+        if (it.sub) col.append(el('small', '', it.sub));
+        col.append(el('span', 'rkpv', it.val));
+      }
+      col.append(el('div', 'rkpb', String(i + 1)));
+      pod.appendChild(col);
+    }
+    box.appendChild(pod);
+  }
+  items.slice(3).forEach((it, i) => box.appendChild(rankRow(i + 4, it.name, it.sub, it.val, it.me, it.col)));
+}
 // ---------- Écran Classement : Puissance, Record, Guilde ----------
 var rankTab = 'power', rankOpen = null, rankTapT = 0, rankSeq = 0;
 function showRank() {
@@ -8738,7 +8844,7 @@ async function renderRank() {
     L.appendChild(el('div', 'rkhead', 'Puissance totale des pilotes (tous leurs robots)'));
     const w = lbWait(L), r = await lbGet(() => LB.players(), () => LB_LOCAL.players());
     if (my !== rankSeq) return; w.remove(); err = r.err;
-    r.list.sort((a, b) => b.power - a.power).forEach((p, i) => L.appendChild(rankRow(i + 1, p.name + (p.me ? ' (toi)' : ''), p.guild ? 'Guilde ' + p.guild : '', '⚡ ' + fmtNum(p.power), p.me)));
+    rankFill(L, r.list.sort((a, b) => b.power - a.power).map(p => ({ name: p.name + (p.me ? ' (toi)' : ''), sub: p.guild ? 'Guilde ' + p.guild : '', val: '⚡ ' + fmtNum(p.power), me: p.me })));
   } else if (tab === 'record') {
     L.appendChild(el('div', 'rkhead', 'Meilleurs temps pour vaincre chaque boss : touche un boss pour voir son classement'));
     for (const { B, ch } of rankBosses()) {
@@ -8756,7 +8862,7 @@ async function renderRank() {
         const r = await lbGet(() => LB.bossTimes(B.key), () => LB_LOCAL.bossTimes(B.key));
         if (my !== rankSeq) return; w.remove(); err = r.err;
         if (!r.list.length) dd.appendChild(el('div', 'rkempty', 'Aucun record pour l\'instant : bats ce boss pour inscrire ton temps.'));
-        r.list.sort((a, b) => a.t - b.t).forEach((p, i) => { const R = ROBOTS[p.robot]; dd.appendChild(rankRow(i + 1, p.name + (p.me ? ' (toi)' : ''), R ? R.name : '', fmtTime(p.t), p.me, null)); });
+        rankFill(dd, r.list.sort((a, b) => a.t - b.t).map(p => ({ name: p.name + (p.me ? ' (toi)' : ''), sub: ROBOTS[p.robot] ? ROBOTS[p.robot].name : '', val: fmtTime(p.t), me: p.me })), true);
       }
     }
     L.scrollTop = y0;
@@ -8765,7 +8871,7 @@ async function renderRank() {
     const w = lbWait(L), r = await lbGet(() => LB.guilds(), () => LB_LOCAL.guilds());
     if (my !== rankSeq) return; w.remove(); err = r.err;
     if (!r.list.length) L.appendChild(el('div', 'rkempty', 'Aucune guilde pour l\'instant. Crée la tienne au poste GUILDE du vaisseau.'));
-    r.list.sort((a, b) => b.power - a.power).forEach((G, i) => L.appendChild(rankRow(i + 1, G.name, `${G.members} membre${G.members > 1 ? 's' : ''}`, '⚡ ' + fmtNum(G.power), G.mine, G.c)));
+    rankFill(L, r.list.sort((a, b) => b.power - a.power).map(G => ({ name: G.name, sub: `${G.members} membre${G.members > 1 ? 's' : ''}`, val: '⚡ ' + fmtNum(G.power), me: G.mine, col: G.c })));
   }
   if (err || !LB.online) L.appendChild(el('div', 'rksoon', LB_SOON));
 }
