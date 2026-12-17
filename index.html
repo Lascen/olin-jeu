@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="144342519">
+<meta name="olin-build" content="1593986503">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -312,6 +312,9 @@ canvas.px{display:block}
 #tag{border-radius:0!important;clip-path:polygon(4px 0,100% 0,100% calc(100% - 4px),calc(100% - 4px) 100%,0 100%,0 4px);text-transform:uppercase;font-weight:900;font-size:12px!important}
 #name{font-size:13px!important;font-weight:900;text-transform:uppercase;text-shadow:2px 2px 0 #05030a}
 #hp{border-radius:0!important;border:2px solid #3a2a55!important;background:#0c0818!important;height:15px!important;width:190px!important}
+/* combat : seulement la vie du robot, en bas au milieu (le nom, les étoiles et le type sont cachés) */
+#top{display:none!important}
+#hp{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);margin:0;width:min(250px,32vw)!important;height:17px!important;box-shadow:0 0 0 2px rgba(5,3,10,.7)}
 #hp::after,#bbar::after{content:'';position:absolute;inset:0;box-shadow:inset 0 0 0 1px rgba(5,3,10,.9);pointer-events:none}
 #hpfill{background:linear-gradient(#ffb0a0 0 2px,#ff5a45 2px 55%,#c8281a 55%)!important;box-shadow:2px 0 0 #ffd0c4}
 #hptxt,#btxt{z-index:1;font-weight:900;font-size:10.5px!important;text-shadow:1px 1px 0 #05030a!important}
@@ -2946,8 +2949,7 @@ function monPortrait(cv, kind, elite, t) {
 function bossPortrait(cv, boss, t, typeIdx = 0) {
   withPortrait(t, () => { BOSS = boss; drawBoss34({ type: boss.types[typeIdx], angle: 0.25, state: 'idle', stage: 1, phase: 1, r: boss.r, x: 0, y: 0, t: 0, flash: 0, trans: 0 }); });
   const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height);
-  const q = boss34cv._q; g.imageSmoothingEnabled = true;
-  g.drawImage(boss34cv, 10 * q, 4 * q, 108 * q, 118 * q, 0, 0, cv.width, cv.height);
+  g.drawImage(BP.cv, 10, 4, 108, 118, 0, 0, cv.width, cv.height);
 }
 
 // ---- Boucle d'animation des menus Histoire (planètes qui tournent, monstres de la fenêtre) ----
@@ -4772,70 +4774,177 @@ function hiCv(cv, w, h, q) {
   cv._q = q;
   return g;
 }
-const FLOOR_U = 4; // 1 pixel de l'image du sol = 4 unités de l'arène
+// ---------- Zones de combat : planète détruite, en pixel art ----------
+// Chaque chapitre de l'acte a son décor : sol de roche abîmée, ruines, herbe, rivières de lave ou d'eau, flaques, arbres.
+// Le sol est dessiné une seule fois (1 pixel = 4 unités de l'arène) ; la lave et l'eau sont animées par-dessus.
+const FLOOR_U = 4;
+const LAVA = ['#5a0e08', '#b8281a', '#ff6a1d', '#ffd34d'], WATERP = ['#0b1f40', '#16407e', '#2a6fc8', '#8fc8ff'], SWAMP = ['#0c241e', '#17402f', '#2a6a4e', '#8ac8a0'];
+const ARENA_DECO = {
+  a1: { ground: ['#1a1214', '#271b1c', '#372625', '#4a332e'], grass: ['#2a2412', '#423a18', '#625624', '#8e7e34'], cliff: ['#120c0e', '#22181a', '#352626', '#4e3834'],
+    lava: { rivers: 1, w: 9, pools: 3 }, water: { rivers: 0, pools: 1 }, grassAmt: 0.12, slabs: 5, fires: 9, glow: '#ff6a1d',
+    obst: ['ruin', 'burnt', 'burnt', 'ruin', 'boulder', 'boulder'] },
+  a2: { ground: ['#121a1e', '#1c272b', '#283638', '#374746'], grass: ['#10261a', '#1a3c22', '#2a5a30', '#4a7e44'], cliff: ['#0c1214', '#162024', '#223034', '#34464a'],
+    water: { rivers: 1, w: 11, pools: 6 }, lava: { rivers: 0, pools: 0 }, grassAmt: 0.3, slabs: 3, fires: 2, glow: '#2f8cff',
+    obst: ['boulder', 'boulder', 'ruin', 'ruin', 'tree', 'tree', 'boulder', 'tree'] },
+  a3: { ground: ['#18160f', '#252117', '#342e1f', '#463e28'], grass: ['#10261a', '#1a3c20', '#2a5a2a', '#4e823c'], cliff: ['#100e0a', '#1e1a12', '#2e281c', '#463c2a'],
+    water: { rivers: 1, w: 6, pools: 3 }, lava: { rivers: 0, pools: 0 }, grassAmt: 0.45, slabs: 4, fires: 1, glow: '#38b84a',
+    obst: ['tree', 'tree', 'tree', 'tree', 'ruin', 'ruin', 'boulder', 'tree'] },
+  a4: { ground: ['#141519', '#1e2026', '#2a2c33', '#3a3c43'], grass: ['#1a2a18', '#2a4224', '#3e6232', '#6a8a4a'], cliff: ['#0e0f12', '#1a1c22', '#282a32', '#3c3e48'],
+    water: { rivers: 1, w: 8, pools: 2 }, lava: { rivers: 0, pools: 2 }, grassAmt: 0.1, slabs: 10, fires: 5, glow: '#29a8ff',
+    obst: ['wreck', 'wreck', 'wreck', 'wreck', 'ruin', 'ruin'] },
+  a5: { ground: ['#12160f', '#1b2217', '#262f1f', '#34402a'], grass: ['#0f2418', '#18381e', '#265028', '#447436'], cliff: ['#0c100a', '#161c12', '#22291c', '#343e2a'],
+    swamp: true, water: { rivers: 0, pools: 11 }, lava: { rivers: 0, pools: 0 }, grassAmt: 0.36, slabs: 2, fires: 1, glow: '#3dff8a',
+    obst: ['deadtree', 'deadtree', 'tree', 'deadtree', 'boulder', 'ruin', 'deadtree', 'boulder'] },
+  a6: { ground: ['#171416', '#221e20', '#302a2a', '#423938'], grass: ['#2a2412', '#423a18', '#625624', '#8e7e34'], cliff: ['#100c0c', '#1e1818', '#2e2424', '#463434'],
+    lava: { rivers: 2, w: 8, pools: 3 }, water: { rivers: 0, pools: 0 }, grassAmt: 0.06, slabs: 6, fires: 13, glow: '#ff6a1d',
+    obst: ['ruin', 'ruin', 'ruin', 'ruin', 'burnt', 'burnt', 'boulder', 'boulder'] },
+};
+const deco = () => ARENA_DECO[CUR.key] || ARENA_DECO.a1;
+// bruit doux (valeurs au hasard sur une grille, lissées) pour des sols naturels
+function makeNoise(R) {
+  const P = new Float32Array(4096); for (let i = 0; i < 4096; i++) P[i] = R();
+  const v = (x, y) => P[((x & 63) * 64 + (y & 63))];
+  const n = (x, y) => { const xi = Math.floor(x), yi = Math.floor(y), xf = x - xi, yf = y - yi, u = xf * xf * (3 - 2 * xf), w = yf * yf * (3 - 2 * yf);
+    return (v(xi, yi) * (1 - u) + v(xi + 1, yi) * u) * (1 - w) + (v(xi, yi + 1) * (1 - u) + v(xi + 1, yi + 1) * u) * w; };
+  return (x, y) => n(x, y) * 0.55 + n(x * 2.1 + 17, y * 2.1 + 9) * 0.3 + n(x * 4.3 + 41, y * 4.3 + 23) * 0.15;
+}
 const floorCache = {};
 function floorImage() {
   const key = arenaIdx;
   if (floorCache[key]) return floorCache[key];
-  const F = CUR.floor, Wd = Math.ceil(ARENA.w / FLOOR_U), Hd = Math.ceil(ARENA.h / FLOOR_U);
-  // dessiné 3 fois plus fin que la grille du sol, pour des fissures et des brûlures douces
-  const FQ = 3, c = document.createElement('canvas'); c.width = Wd * FQ; c.height = Hd * FQ;
-  const g = c.getContext('2d'), R = rng(77 + key * 13), T = 25; // dalle = 100 unités = 25 pixels
-  g.setTransform(FQ, 0, 0, FQ, 0, 0);
-  g.fillStyle = '#05030a'; g.fillRect(0, 0, Wd, Hd);
-  for (let x = 0; x < Wd; x += T) for (let y = 0; y < Hd; y += T) {
-    const base = (((x + y) / T) & 1) ? F[1] : F[2];
-    g.fillStyle = base; g.fillRect(x + 0.6, y + 0.6, T - 1.2, T - 1.2);
-    const gr = g.createLinearGradient(x, y, x + T, y + T); // léger volume sur chaque dalle
-    gr.addColorStop(0, 'rgba(255,255,255,.05)'); gr.addColorStop(0.5, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(0,0,0,.16)');
-    g.fillStyle = gr; g.fillRect(x + 0.6, y + 0.6, T - 1.2, T - 1.2);
-    g.fillStyle = 'rgba(255,255,255,.06)'; g.fillRect(x + 0.6, y + 0.6, T - 1.2, 0.4); // reflet fin en haut de la dalle
-    if (R() < 0.22) { g.fillStyle = 'rgba(0,0,0,.2)'; g.beginPath(); g.roundRect(x + 1 + R() * 12, y + 1 + R() * 12, 6 + R() * 8, 4 + R() * 6, 1.5); g.fill(); }
-  }
-  // traces de brûlure : taches sombres aux bords doux
-  for (let k = 0; k < 16; k++) {
-    const cx = R() * Wd, cy = R() * Hd, r = 8 + R() * 20;
-    g.save(); g.translate(cx, cy); g.scale(1, 1 / 1.3);
-    const gr = g.createRadialGradient(0, 0, 0, 0, 0, r);
-    gr.addColorStop(0, 'rgba(0,0,0,.6)'); gr.addColorStop(0.45, 'rgba(0,0,0,.4)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
-    g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill(); g.restore();
-  }
-  // fissures : traits fins qui serpentent, avec un petit reflet
-  g.lineCap = 'round'; g.lineJoin = 'round';
-  const crack = (x, y, a, len, w) => {
-    const pts = [[x, y]];
-    for (let i = 0; i < len; i++) {
-      a += (R() - .5) * 0.9; x += Math.cos(a); y += Math.sin(a); pts.push([x, y]);
-      if (R() < 0.04 && w > 0.5) crack(x, y, a + (R() < .5 ? 1 : -1), 8, w * 0.6);
+  const D = deco(), Wd = Math.ceil(ARENA.w / FLOOR_U), Hd = Math.ceil(ARENA.h / FLOOR_U), N = Wd * Hd;
+  const R = rng(77 + key * 13), nz = makeNoise(R), nz2 = makeNoise(R), hw = ARENA.w / 2, hh = ARENA.h / 2;
+  const U = (fx, fy) => [fx * FLOOR_U - hw, fy * FLOOR_U - hh]; // pixel du sol → unités de l'arène
+  const blocked = (fx, fy, m) => { const [ux, uy] = U(fx, fy); return Math.hypot(ux, uy) < 300 + m * 4 || CUR.pillars.some(p => Math.hypot(p.x - ux, p.y - uy) < p.r + 40 + m * 4); };
+  // distance au bord de la lave et de l'eau (négatif = dedans)
+  const lavaE = new Float32Array(N).fill(99), watE = new Float32Array(N).fill(99);
+  const stamp = (E, cx, cy, r, ragged) => {
+    for (let y = Math.max(0, Math.floor(cy - r - 14)); y < Math.min(Hd, cy + r + 14); y++) for (let x = Math.max(0, Math.floor(cx - r - 14)); x < Math.min(Wd, cx + r + 14); x++) {
+      const e = Math.hypot(x - cx, y - cy) - r * (ragged ? 0.8 + nz2(x * 0.12, y * 0.12) * 0.45 : 1), i = y * Wd + x;
+      if (e < E[i]) E[i] = e;
     }
-    g.strokeStyle = '#020105'; g.lineWidth = w; g.beginPath(); pts.forEach(([X, Y], i) => i ? g.lineTo(X, Y) : g.moveTo(X, Y)); g.stroke();
-    g.strokeStyle = 'rgba(255,255,255,.05)'; g.lineWidth = w * 0.5; g.beginPath(); pts.forEach(([X, Y], i) => i ? g.lineTo(X + 0.7, Y + 0.5) : g.moveTo(X + 0.7, Y + 0.5)); g.stroke();
   };
-  for (let k = 0; k < 34; k++) crack(R() * Wd, R() * Hd, R() * Math.PI * 2, 12 + R() * 50, 0.7 + R() * 0.5);
-  // trous dans le sol avec une lueur rouge au fond
-  for (let k = 0; k < 7; k++) {
-    const cx = R() * Wd, cy = R() * Hd, r = 4 + R() * 5;
-    if (Math.hypot(cx - Wd / 2, cy - Hd / 2) < 70) continue; // le centre reste propre pour le boss
-    g.save(); g.translate(cx, cy); g.scale(1.3, 1);
-    const gr = g.createRadialGradient(0, 0, 0, 0, 0, r);
-    gr.addColorStop(0, '#ff3b1d'); gr.addColorStop(0.15, '#3a0a10'); gr.addColorStop(0.55, '#12040a'); gr.addColorStop(0.85, '#030106'); gr.addColorStop(1, 'rgba(3,1,6,0)');
-    g.fillStyle = gr; g.beginPath(); g.arc(0, 0, r, 0, Math.PI * 2); g.fill(); g.restore();
+  const rivers = [];
+  const river = (E, w) => { // rivière : part d'un bord, serpente vers le bord d'en face, en évitant le centre et les obstacles
+    const side = R() < 0.5;
+    let x = side ? -10 : Wd * (0.15 + R() * 0.7), y = side ? Hd * (0.15 + R() * 0.7) : -10;
+    const tx = side ? Wd + 10 : Wd * (0.15 + R() * 0.7), ty = side ? Hd * (0.15 + R() * 0.7) : Hd + 10;
+    let a = Math.atan2(ty - y, tx - x); const pts = [];
+    for (let k = 0; k < 900; k++) {
+      const want = Math.atan2(ty - y, tx - x); a += (R() - 0.5) * 0.5 + Math.atan2(Math.sin(want - a), Math.cos(want - a)) * 0.08;
+      const [ux, uy] = U(x, y), dc = Math.hypot(ux, uy); if (dc < 520) a += Math.atan2(Math.sin(Math.atan2(uy, ux) - a), Math.cos(Math.atan2(uy, ux) - a)) * 0.25;
+      for (const p of CUR.pillars) { const d = Math.hypot(p.x - ux, p.y - uy); if (d < p.r + 160) { const aw = Math.atan2(uy - p.y, ux - p.x); a += Math.atan2(Math.sin(aw - a), Math.cos(aw - a)) * 0.2; } }
+      x += Math.cos(a) * 2; y += Math.sin(a) * 2; pts.push([x, y]);
+      stamp(E, x, y, w * (0.85 + nz2(k * 0.05, 3) * 0.35), false);
+      if (x < -12 || y < -12 || x > Wd + 12 || y > Hd + 12) break;
+    }
+    rivers.push({ lava: E === lavaE, w, pts: pts.map(([px, py]) => U(px, py)) });
+  };
+  const pool = (E, r0) => { for (let tries = 0; tries < 40; tries++) { const x = 14 + R() * (Wd - 28), y = 14 + R() * (Hd - 28), r = r0 * (0.7 + R() * 0.6); if (blocked(x, y, r)) continue; stamp(E, x, y, r, true); return [x, y, r]; } };
+  for (let k = 0; k < (D.lava.rivers || 0); k++) river(lavaE, D.lava.w);
+  for (let k = 0; k < (D.water.rivers || 0); k++) river(watE, D.water.w);
+  const pools = [];
+  for (let k = 0; k < (D.lava.pools || 0); k++) { const p = pool(lavaE, 12); if (p) pools.push({ lava: true, x: p[0], y: p[1], r: p[2] }); }
+  for (let k = 0; k < (D.water.pools || 0); k++) { const p = pool(watE, D.swamp ? 15 : 9); if (p) pools.push({ lava: false, x: p[0], y: p[1], r: p[2] }); }
+  // dalles en ruine : restes d'un ancien pavage, il manque des dalles
+  const slab = new Uint8Array(N);
+  for (let k = 0; k < D.slabs; k++) {
+    const sx = Math.floor(R() * (Wd - 60)) + 10, sy = Math.floor(R() * (Hd - 50)) + 10, cw = 2 + Math.floor(R() * 4), ch = 2 + Math.floor(R() * 3), T = 11;
+    for (let i = 0; i < cw; i++) for (let j = 0; j < ch; j++) {
+      if (R() < 0.3) continue; const tone = 1 + Math.floor(R() * 3);
+      for (let y = sy + j * T + 1; y < sy + (j + 1) * T; y++) for (let x = sx + i * T + 1; x < sx + (i + 1) * T; x++) if (x < Wd && y < Hd) slab[y * Wd + x] = (x === sx + (i + 1) * T - 1 || y === sy + (j + 1) * T - 1) ? 9 : tone;
+    }
   }
-  // gravats le long des murs et en petits tas : petits cailloux arrondis
-  const rubble = (x, y, n) => { for (let i = 0; i < n; i++) { const s = 0.8 + R() * 2.2; g.fillStyle = ['#2a2238', '#3a3048', '#1a1426', '#4a3e58'][Math.floor(R() * 4)]; g.beginPath(); g.ellipse(x + (R() - .5) * 8, y + (R() - .5) * 6, s, s * 0.75, R() * 3, 0, Math.PI * 2); g.fill(); } };
-  for (let x = 4; x < Wd; x += 6 + R() * 10) { if (R() < .6) rubble(x, 4 + R() * 4, 5); if (R() < .6) rubble(x, Hd - 5 - R() * 4, 5); }
-  for (let y = 4; y < Hd; y += 6 + R() * 10) { if (R() < .6) rubble(4 + R() * 4, y, 5); if (R() < .6) rubble(Wd - 5 - R() * 4, y, 5); }
-  for (let k = 0; k < 14; k++) rubble(R() * Wd, R() * Hd, 10 + R() * 10);
-  // bande de danger jaune et noire le long du bord : rayures en biais
-  g.save(); g.beginPath(); g.rect(0.5, 0.5, Wd - 1, Hd - 1); g.rect(3, 3, Wd - 6, Hd - 6); g.clip('evenodd');
-  g.fillStyle = 'rgba(255,225,74,.32)';
-  for (let s = -Hd; s < Wd + Hd; s += 8) { g.beginPath(); g.moveTo(s, 0); g.lineTo(s + 4, 0); g.lineTo(s + 4 - Hd, Hd); g.lineTo(s - Hd, Hd); g.fill(); }
-  g.restore();
-  g.setTransform(1, 0, 0, 1, 0, 0);
-  // foyers d'incendie (animés pendant le combat)
+  const BY = [0, 0.5, 0.75, 0.25], lavaGlow = [255, 106, 29];
+  const hex = c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
+  const G = D.ground.map(hex), GR = D.grass.map(hex), LV = LAVA.map(hex), WT = (D.swamp ? SWAMP : WATERP).map(hex);
+  const c = document.createElement('canvas'); c.width = Wd; c.height = Hd;
+  const g = c.getContext('2d'), img = g.createImageData(Wd, Hd), px = img.data;
+  const h01 = (x, y) => { let h = (x * 374761393 + y * 668265263 + key * 9157) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
+  for (let y = 0; y < Hd; y++) for (let x = 0; x < Wd; x++) {
+    const i = y * Wd + x, b = BY[(x & 1) + (y & 1) * 2] - 0.375, le = lavaE[i], we = watE[i];
+    let col;
+    if (le < 0) { const k = -le + b * 1.4; col = LV[k > 4 ? 3 : k > 1.8 ? 2 : k > 0.6 ? 1 : 0]; if (k > 4 && h01(x, y) < 0.25) col = LV[2]; }
+    else if (we < 0) { const k = -we + b * 1.4; col = WT[k > 5 ? 0 : k > 2 ? 1 : 2]; if (h01(x >> 1, y) > 0.985) col = WT[3]; }
+    else {
+      const n = nz(x * 0.045, y * 0.045), gn = nz2(x * 0.03 + 50, y * 0.03 + 50) + (we < 10 ? (10 - we) * 0.025 : 0) - (le < 14 ? 0.4 : 0);
+      const edge = Math.min(x, y, Wd - 1 - x, Hd - 1 - y), shade = Math.max(0, 1 - edge / 26) * 0.9;
+      if (gn > 1 - D.grassAmt && !slab[i]) { const k = (gn - (1 - D.grassAmt)) * 5 + (h01(x, y) - 0.5) * 1.2 + b; col = GR[k > 1.6 ? 3 : k > 0.7 ? 2 : k > 0.15 ? 1 : 0]; }
+      else if (slab[i]) col = slab[i] === 9 ? G[0] : G[Math.min(3, slab[i])];
+      else { const k = n * 3.6 + b * 0.9 - 0.4; col = G[Math.max(0, Math.min(3, Math.floor(k)))]; }
+      col = col.slice();
+      if (le < 2.5 && le >= 0) col = [42, 12, 8];                         // croûte noire au bord de la lave
+      else if (we < 2.2 && we >= 0) col = col.map(v => v * 0.6);           // bord mouillé
+      const glow = le < 16 ? (1 - le / 16) * 0.45 : 0;                     // la lave éclaire le sol autour
+      for (let k = 0; k < 3; k++) col[k] = col[k] * (1 - shade * 0.55) * (1 - glow) + lavaGlow[k] * glow;
+    }
+    px[i * 4] = col[0]; px[i * 4 + 1] = col[1]; px[i * 4 + 2] = col[2]; px[i * 4 + 3] = 255;
+  }
+  // fissures et cratères, en pixels sombres (jamais dans la lave ni l'eau)
+  const dry = (x, y) => { const i = (y | 0) * Wd + (x | 0); return x >= 0 && y >= 0 && x < Wd && y < Hd && lavaE[i] > 1 && watE[i] > 1; };
+  const dot = (x, y, k) => { if (!dry(x, y)) return; const i = ((y | 0) * Wd + (x | 0)) * 4; px[i] *= k; px[i + 1] *= k; px[i + 2] *= k; };
+  for (let k = 0; k < 40; k++) { let x = R() * Wd, y = R() * Hd, a = R() * 6.3; const L = 10 + R() * 40; for (let s = 0; s < L; s++) { a += (R() - 0.5) * 0.9; x += Math.cos(a); y += Math.sin(a); dot(x, y, 0.45); if (R() < 0.3) dot(x + 1, y, 0.75); } }
+  for (let k = 0; k < 7; k++) { const cx = R() * Wd, cy = R() * Hd, r = 5 + R() * 9; if (blocked(cx, cy, r)) continue;
+    for (let y = -r - 2; y <= r + 2; y++) for (let x = -r - 2; x <= r + 2; x++) { const d = Math.hypot(x, y * 1.2); if (d < r - 1.5) dot(cx + x, cy + y, 0.62 + (y / r) * 0.1); else if (d < r + 1 && y < 0) dot(cx + x, cy + y, 1.35); } }
+  // cailloux : petits rochers clairs dessus, ombre dessous
+  for (let k = 0; k < 160; k++) { const x = Math.floor(R() * Wd), y = Math.floor(R() * Hd), s = R() < 0.2 ? 2 : 1; if (!dry(x, y)) continue;
+    for (let a = 0; a < s + 1; a++) for (let bb = 0; bb < s; bb++) { const i = ((y + bb) * Wd + x + a) * 4; if (x + a < Wd && y + bb < Hd) { px[i] = G[3][0] * 1.15; px[i + 1] = G[3][1] * 1.15; px[i + 2] = G[3][2] * 1.15; } }
+    dot(x, y + s, 0.5); dot(x + 1, y + s, 0.5); }
+  g.putImageData(img, 0, 0);
+  // foyers d'incendie : près de la lave et des arbres brûlés en priorité
   const fires = [];
-  for (let k = 0; k < 16; k++) { const fx = (R() - .5) * ARENA.w * 0.9, fy = (R() - .5) * ARENA.h * 0.9; if (Math.hypot(fx, fy) > 340 && !CUR.pillars.some(p => Math.hypot(p.x - fx, p.y - fy) < p.r + 60)) fires.push({ x: fx, y: fy }); }
-  return floorCache[key] = { c, fires, smoke: [] };
+  for (let k = 0; k < D.fires * 6 && fires.length < D.fires; k++) {
+    const fx = (R() - .5) * ARENA.w * 0.9, fy = (R() - .5) * ARENA.h * 0.9, fi = Math.floor((fx + hw) / FLOOR_U) + Math.floor((fy + hh) / FLOOR_U) * Wd;
+    if (Math.hypot(fx, fy) < 340 || CUR.pillars.some(p => Math.hypot(p.x - fx, p.y - fy) < p.r + 60) || watE[fi] < 4 || lavaE[fi] < 1) continue;
+    if (D.lava.rivers + D.lava.pools > 0 && lavaE[fi] > 30 && k < D.fires * 4) continue;
+    fires.push({ x: fx, y: fy });
+  }
+  const sparkPools = pools.map(p => ({ lava: p.lava, x: p.x * FLOOR_U - hw, y: p.y * FLOOR_U - hh, r: p.r * FLOOR_U }));
+  return floorCache[key] = { c, fires, smoke: [], rivers, pools: sparkPools, wall: backWallImage(D, R) };
+}
+// falaise du fond : roche en couches, bord du haut cassé
+function backWallImage(D, R) {
+  const Wd = Math.ceil((ARENA.w + 80) / FLOOR_U), Hs = Math.ceil(170 / K34 / FLOOR_U) + 8;
+  const c = document.createElement('canvas'); c.width = Wd; c.height = Hs;
+  const g = c.getContext('2d'), img = g.createImageData(Wd, Hs), px = img.data, nz = makeNoise(R);
+  const C = D.cliff.map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+  for (let x = 0; x < Wd; x++) {
+    const top = Math.round(nz(x * 0.06, 1) * 14 + (nz(x * 0.4, 7) > 0.62 ? 3 : 0));
+    for (let y = top; y < Hs; y++) {
+      const band = nz(x * 0.02, y * 0.18) * 4 + (y / Hs) * -1.2 + ([0, 0.5, 0.75, 0.25][(x & 1) + (y & 1) * 2] - 0.375) * 0.6;
+      let col = C[Math.max(0, Math.min(3, Math.floor(band)))];
+      if (y === top) col = C[3]; else if (y > Hs - 4) col = C[0];
+      if (nz(x * 0.3, y * 0.05) > 0.78) col = C[0]; // fissures verticales
+      const i = (y * Wd + x) * 4; px[i] = col[0]; px[i + 1] = col[1]; px[i + 2] = col[2]; px[i + 3] = 255;
+    }
+  }
+  g.putImageData(img, 0, 0); return c;
+}
+// lave et eau qui coulent, bulles, reflets (dessinés chaque image par-dessus le sol)
+function drawLiquids(t) {
+  const F = floorImage();
+  for (const rv of F.rivers) {
+    const P = rv.pts, n = P.length, sp = rv.lava ? 16 : 26; // vitesse (points de chemin par seconde)
+    ctx.fillStyle = rv.lava ? '#ffe9a0' : '#d4ecff';
+    for (let k = 0; k < n; k += 7) {
+      const s = Math.floor(k + t * sp) % n, p = P[s], o = ((k * 37) % 7 - 3) * rv.w * 0.45;
+      if (rv.lava && (k / 7) % 3 === 1) continue;
+      const q = P[Math.min(n - 1, s + 1)], ang = Math.atan2(q[1] - p[1], q[0] - p[0]);
+      ctx.globalAlpha = 0.5 + 0.3 * Math.sin(t * 3 + k);
+      ctx.fillRect(Math.round((p[0] - Math.sin(ang) * o) / 4) * 4, Math.round((p[1] + Math.cos(ang) * o) / 4) * 4, rv.lava ? 8 : 12, 4);
+    }
+    ctx.globalAlpha = 1;
+  }
+  for (const p of F.pools) {
+    for (let k = 0; k < 3; k++) {
+      const ph = (t * (p.lava ? 0.7 : 0.5) + k / 3 + p.x * 0.001) % 1, a = k * 2.1 + p.y;
+      const x = Math.round((p.x + Math.cos(a) * p.r * 0.5) / 4) * 4, y = Math.round((p.y + Math.sin(a) * p.r * 0.4) / 4) * 4;
+      ctx.globalAlpha = 1 - ph;
+      if (p.lava) { ctx.fillStyle = '#ffe14a'; const s = ph < 0.5 ? 4 : 8; ctx.fillRect(x, y, s, s); }
+      else { ctx.strokeStyle = '#a9d8ff'; ctx.lineWidth = 4; ctx.strokeRect(x - ph * 20, y - ph * 10, 8 + ph * 40, 4 + ph * 20); }
+    }
+    ctx.globalAlpha = 1;
+  }
 }
 // flammes et fumée qui montent des foyers de l'arène (sous les robots, pour ne pas gêner)
 function drawArenaSmoke(t) {
@@ -4843,150 +4952,101 @@ function drawArenaSmoke(t) {
   const dt = Math.min(0.05, now - (F.last || now)); F.last = now;
   for (const f of F.fires) {
     if (!game.paused && Math.random() < dt * 5) F.smoke.push({ x: f.x + (Math.random() - .5) * 20, y: f.y - 20, vx: 14 + Math.random() * 12, vy: -(30 + Math.random() * 25), life: 0, max: 2.5 + Math.random() * 1.5 });
-    const fl = Math.sin(t * 13 + f.x) * 4;
-    ctx.fillStyle = 'rgba(255,59,29,.25)'; ctx.fillRect(f.x - 30, f.y - 8, 60, 16);
-    ctx.fillStyle = '#ff3b1d'; ctx.fillRect(f.x - 14, f.y - 22 - fl, 28, 26 + fl);
-    ctx.fillStyle = '#ff8a2a'; ctx.fillRect(f.x - 9, f.y - 34 - fl, 18, 30 + fl);
-    ctx.fillStyle = '#ffe14a'; ctx.fillRect(f.x - 4, f.y - 26 - fl * 1.4, 8, 18);
+    const fl = Math.round(Math.sin(t * 13 + f.x) * 2) * 4;
+    ctx.fillStyle = 'rgba(255,59,29,.22)'; ctx.fillRect(f.x - 28, f.y - 8, 56, 16);
+    ctx.fillStyle = '#2a120c'; ctx.fillRect(f.x - 16, f.y - 4, 32, 8);
+    ctx.fillStyle = '#ff3b1d'; ctx.fillRect(f.x - 12, f.y - 20 - fl, 24, 20 + fl);
+    ctx.fillStyle = '#ff8a2a'; ctx.fillRect(f.x - 8, f.y - 32 - fl, 16, 28 + fl);
+    ctx.fillStyle = '#ffe14a'; ctx.fillRect(f.x - 4, f.y - 24 - fl, 8, 16);
   }
   for (let i = F.smoke.length - 1; i >= 0; i--) {
     const s = F.smoke[i];
     if (!game.paused) { s.life += dt; s.x += s.vx * dt; s.y += s.vy * dt; }
     if (s.life > s.max) { F.smoke.splice(i, 1); continue; }
-    const k = s.life / s.max, size = 16 + k * 46;
+    const k = s.life / s.max, size = Math.round((16 + k * 46) / 4) * 4;
     ctx.fillStyle = `rgba(22,16,30,${0.5 * (1 - k)})`;
-    ctx.fillRect(s.x - size / 2, s.y - size / 2, size, size);
+    ctx.fillRect(Math.round(s.x / 4) * 4 - size / 2, Math.round(s.y / 4) * 4 - size / 2, size, size);
   }
   if (F.smoke.length > 220) F.smoke.splice(0, F.smoke.length - 220);
 }
 function drawArena(t) {
-  const hw = ARENA.w / 2, hh = ARENA.h / 2;
-  const FI = floorImage();
-  const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = true;
-  ctx.drawImage(FI.c, -hw, -hh, Math.ceil(ARENA.w / FLOOR_U) * FLOOR_U, Math.ceil(ARENA.h / FLOOR_U) * FLOOR_U);
+  const hw = ARENA.w / 2, hh = ARENA.h / 2, FI = floorImage(), C = deco().cliff;
+  const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(FI.c, -hw, -hh, FI.c.width * FLOOR_U, FI.c.height * FLOOR_U);
   ctx.imageSmoothingEnabled = sm;
-  if (CUR.pillarStyle === 'rock') {
-    // flaques d'eau qui scintillent
-    for (const [px, py, pr] of [[-520, -560, 120], [560, 560, 140], [-1000, 120, 90], [1020, -100, 100], [250, -620, 70]]) {
-      ctx.fillStyle = `rgba(47,140,255,${.12 + Math.sin(t * 1.5 + px) * .04})`;
-      ctx.beginPath(); ctx.ellipse(px, py, pr, pr * .55, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.strokeStyle = 'rgba(143,208,255,.18)'; ctx.lineWidth = 2;
-      const k = .6 + ((t * .3 + Math.abs(px) / 97) % 1) * .4; // onde qui s'agrandit
-      ctx.beginPath(); ctx.ellipse(px, py, pr * k, pr * .55 * k, 0, 0, Math.PI * 2); ctx.stroke();
-    }
-  }
-  ctx.save();
-  ctx.strokeStyle = CUR.rings[0]; ctx.lineWidth = 6;
-  ctx.beginPath(); ctx.arc(0, 0, 260, 0, Math.PI * 2); ctx.stroke();
-  ctx.strokeStyle = CUR.rings[1]; ctx.lineWidth = 3;
-  ctx.setLineDash([24, 18]); ctx.lineDashOffset = -t * 30;
-  ctx.beginPath(); ctx.arc(0, 0, 320, 0, Math.PI * 2); ctx.stroke();
-  ctx.restore();
-  // mur épais avec des créneaux cassés, et un liseré néon
-  ctx.fillStyle = CUR.wall;
+  drawLiquids(t);
+  // bords de l'arène : roche sombre, sans liseré lumineux
+  ctx.fillStyle = C[1];
   ctx.fillRect(-hw - 40, -hh - 40, ARENA.w + 80, 40); ctx.fillRect(-hw - 40, hh, ARENA.w + 80, 40);
   ctx.fillRect(-hw - 40, -hh, 40, ARENA.h); ctx.fillRect(hw, -hh, 40, ARENA.h);
-  ctx.fillStyle = '#05030a';
-  for (let x = -hw; x < hw; x += 160) { const n = (x * 7919) % 5; ctx.fillRect(x + 20, -hh - 40, 40 + n * 8, 16 + n * 4); ctx.fillRect(x + 90, hh + 24 - n * 3, 30 + n * 6, 16 + n * 3); }
-  for (let y = -hh; y < hh; y += 160) { const n = Math.abs(y * 104729) % 5; ctx.fillRect(-hw - 40, y + 30, 16 + n * 4, 40 + n * 8); ctx.fillRect(hw + 24 - n * 3, y + 70, 16 + n * 3, 30 + n * 6); }
-  ctx.strokeStyle = CUR.edge; ctx.lineWidth = 6; ctx.setLineDash([140, 30, 60, 20]);
-  ctx.strokeRect(-hw, -hh, ARENA.w, ARENA.h); ctx.setLineDash([]);
+  ctx.fillStyle = C[0];
+  for (let x = -hw; x < hw; x += 64) { const n = Math.abs((x * 7919) % 5); ctx.fillRect(x, hh, 32 + n * 8, 8 + n * 4); }
+  for (let y = -hh; y < hh; y += 64) { const n = Math.abs((y * 104729) % 5); ctx.fillRect(-hw - 8 - n * 4, y, 8 + n * 4, 32 + n * 6); ctx.fillRect(hw, y + 20, 8 + n * 4, 28 + n * 6); }
 }
-
-// mur du fond de l'arène, debout (dessiné sur le sol écrasé : sa hauteur est donc divisée par K34)
+// falaise du fond, debout (dessinée sur le sol écrasé : sa hauteur est donc divisée par K34)
 function drawBackWall(t) {
-  const hw = ARENA.w / 2, hh = ARENA.h / 2, Hs = 170 / K34, y0 = -hh - 40 - Hs, x0 = -hw - 40, w = ARENA.w + 80;
-  ctx.fillStyle = CUR.wall; ctx.fillRect(x0, y0, w, Hs);
-  ctx.fillStyle = 'rgba(5,3,10,.45)'; ctx.fillRect(x0, y0, w, Hs); // face dans l'ombre
-  for (let x = x0; x < x0 + w; x += 160) {
-    ctx.fillStyle = 'rgba(5,3,10,.6)'; ctx.fillRect(x, y0, 8, Hs);          // jointures des plaques
-    ctx.fillStyle = 'rgba(255,255,255,.05)'; ctx.fillRect(x + 8, y0, 6, Hs);
-    const n = Math.abs((x * 7919) % 5);
-    // hublots / panneaux lumineux, certains abîmés qui clignotent
-    const on = n !== 2 || Math.sin(t * 9 + x) > 0;
-    ctx.fillStyle = 'rgba(5,3,10,.8)'; ctx.fillRect(x + 40, y0 + Hs * 0.3, 80, Hs * 0.3);
-    ctx.fillStyle = on ? CUR.rings[1] : '#1a1426'; ctx.globalAlpha = on ? 0.35 + 0.1 * Math.sin(t * 2 + n) : 1;
-    ctx.fillRect(x + 46, y0 + Hs * 0.3 + 8, 68, Hs * 0.3 - 16); ctx.globalAlpha = 1;
-    // fissures
-    if (n === 4) { ctx.fillStyle = '#05030a'; for (let k = 0; k < 6; k++) ctx.fillRect(x + 20 + k * 6, y0 + Hs * 0.7 + k * 10, 6, 10); }
-  }
-  ctx.fillStyle = CUR.edge; ctx.fillRect(x0, y0, w, 10 / K34);            // liseré néon en haut
-  ctx.fillStyle = 'rgba(5,3,10,.6)'; ctx.fillRect(x0, y0 + Hs - 16 / K34, w, 16 / K34); // pied du mur
+  const hw = ARENA.w / 2, hh = ARENA.h / 2, W = floorImage().wall, Hs = W.height * FLOOR_U;
+  const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(W, -hw - 40, -hh - 40 - Hs + 8 * FLOOR_U, W.width * FLOOR_U, Hs);
+  ctx.imageSmoothingEnabled = sm;
 }
-// pilier en 3/4 : ombre au sol, face avant en volume, et le dessus (l'ancien dessin vu d'en haut, écrasé)
-function drawPillar34(p, t) {
-  const st = p.temp ? 'rock' : CUR.pillarStyle, sq = st === 'crate' || st === 'planter', w = sq ? p.r * 0.9 : p.r, H = p.r * 1.2, x = p.x, y = p.y * K34;
-  const col = { tank: ['#1a2130', '#2a3448', '#4a5878'], crate: ['#241a17', '#3a2a26', '#6a4a3a'], planter: ['#2e2416', '#4a3a24', '#6e5634'], rock: ['#1a2426', '#2a3a3c', '#47605f'] }[st] || ['#161d30', '#26324d', '#3c4f78'];
-  ctx.save();
-  ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(x + 14, y + 8, w * 1.15, w * K34 * 0.95, 0, 0, Math.PI * 2); ctx.fill();
-  const top = sq ? y - H + w * K34 : y - H, bot = sq ? y + w * K34 : y;
-  ctx.fillStyle = col[0]; ctx.fillRect(x - w, top, w * 2, bot - top);
-  if (!sq) { ctx.beginPath(); ctx.ellipse(x, y, w, w * K34, 0, 0, Math.PI); ctx.fill(); }
-  ctx.fillStyle = col[1]; ctx.fillRect(x - w, top, w * 0.4, bot - top); // côté éclairé
-  ctx.fillStyle = col[2]; ctx.fillRect(x - w, top, 3, bot - top);
-  ctx.fillStyle = 'rgba(5,3,10,.55)'; for (const k of [0.35, 0.7]) ctx.fillRect(x - w, top + (bot - top) * k, w * 2, 3); // cerclages
-  ctx.fillStyle = `rgba(${(CUR.ringRgb || '41,231,255')},${.35 + Math.sin(t * 3 + p.x) * .2})`; ctx.fillRect(x + w * 0.35, top + (bot - top) * 0.45, 6, 6);
-  ctx.translate(x, y - H); ctx.scale(1, K34); ctx.translate(-x, -p.y);
-  drawPillar(p, t);
-  ctx.restore();
-}
-function drawPillar(p, t) {
-  if (CUR.pillarStyle === 'tank') {
-    // cuve ronde avec des cerclages et une petite fuite lumineuse
-    ctx.fillStyle = '#2a3448'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2); ctx.fill();
-    ctx.strokeStyle = '#4a5878'; ctx.lineWidth = 5; ctx.stroke();
-    ctx.strokeStyle = '#1a2030'; ctx.lineWidth = 4;
-    ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.68, 0, Math.PI * 2); ctx.stroke();
-    ctx.fillStyle = '#3a4868'; ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 0.35, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = `rgba(41,168,255,${.55 + Math.sin(t * 3 + p.x) * .25})`;
-    ctx.fillRect(p.x + p.r * 0.5, p.y - 4, 10, 8);
-    return;
-  }
-  if (CUR.pillarStyle === 'crate') {
-    // caisse de métal renforcée, avec un coin cabossé
-    const s = p.r * 0.9;
-    ctx.fillStyle = '#3a2a26'; ctx.fillRect(p.x - s, p.y - s, s * 2, s * 2);
-    ctx.strokeStyle = '#6a4a3a'; ctx.lineWidth = 5; ctx.strokeRect(p.x - s, p.y - s, s * 2, s * 2);
-    ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(p.x - s, p.y - s); ctx.lineTo(p.x + s, p.y + s); ctx.moveTo(p.x + s, p.y - s); ctx.lineTo(p.x - s, p.y + s); ctx.stroke();
-    ctx.fillStyle = '#05030a'; ctx.beginPath(); ctx.moveTo(p.x + s, p.y - s); ctx.lineTo(p.x + s - 18, p.y - s); ctx.lineTo(p.x + s, p.y - s + 14); ctx.closePath(); ctx.fill();
-    ctx.fillStyle = `rgba(255,138,61,${.5 + Math.sin(t * 4 + p.y) * .25})`; ctx.fillRect(p.x - 6, p.y - 6, 12, 12);
-    return;
-  }
-  if (CUR.pillarStyle === 'planter') {
-    // bac à plantes carré avec un buisson
-    const s = p.r * 0.92;
-    ctx.fillStyle = '#4a3a24'; ctx.fillRect(p.x - s, p.y - s, s * 2, s * 2);
-    ctx.strokeStyle = '#6e5634'; ctx.lineWidth = 4; ctx.strokeRect(p.x - s, p.y - s, s * 2, s * 2);
-    ctx.fillStyle = '#2a1f14'; ctx.fillRect(p.x - s * .78, p.y - s * .78, s * 1.56, s * 1.56);
-    for (let i = 0; i < 5; i++) {
-      const a = i / 5 * Math.PI * 2 + p.x, d = s * .38;
-      ctx.fillStyle = i % 2 ? '#2f8a3a' : '#3fae4a';
-      ctx.beginPath(); ctx.arc(p.x + Math.cos(a) * d, p.y + Math.sin(a) * d, s * .42, 0, Math.PI * 2); ctx.fill();
+// ---- obstacles : ruines, arbres, rochers, épaves, en pixel art (dessinés une fois, puis gardés) ----
+const STONE = ['#24202a', '#46404e', '#6c6474', '#9a92a2'], CHAR = ['#0c0a0a', '#1e1616', '#30241f', '#4a3630'], RUST = ['#2a1610', '#4a2a18', '#7a4424', '#a86a3a'];
+const OB_U = 2.6; // unités de l'arène par pixel du dessin
+function obstacleSprite(p) {
+  const D = deco(), st = p.temp ? 'boulder' : (D.obst[CUR.pillars.indexOf(p) % D.obst.length] || 'boulder'), ck = CUR.key + st + p.r;
+  if (p._sp && p._sp.k === ck) return p._sp;
+  const Rr = p.r / OB_U, W = Math.ceil(Rr * 3.4) + 6, H = Math.ceil(Rr * 3.4) + 6, X = Math.floor(W / 2), Y = H - Math.ceil(Rr * 0.6) - 3;
+  const save = { W: BP.W, H: BP.H, X: BP.X, Y: BP.Y, buf: BP.buf };
+  Object.assign(BP, { W, H, X, Y, buf: new Uint32Array(W * H) });
+  const R = rng(Math.round(p.x * 7 + p.y * 13 + p.r)), A = bpPal(D.glow);
+  if (st === 'ruin') { // colonne cassée, gravats au pied, rune qui brille
+    bpBlob(0, -Rr * 0.1, Rr * 1.05, Rr * 0.42, STONE);
+    const top = -Rr * (1.6 + R() * 0.7);
+    bpBox(-Rr * 0.55, top, Rr * 1.1, -top, 3, STONE); bpBox(-Rr * 0.7, -Rr * 0.35, Rr * 1.4, Rr * 0.35, 2, STONE);
+    for (let k = -2; k <= 2; k++) bpSpike(k * Rr * 0.22, top + 2, k * Rr * 0.22 + (R() - 0.5) * 4, top - 2 - R() * Rr * 0.5, Rr * 0.14, STONE);
+    for (const k of [-0.3, 0, 0.3]) bpPx(k * Rr, top + 4, 1, -top - Rr * 0.4 - 4, STONE[0]);
+    bpBox(Rr * 0.5, -Rr * 0.25, Rr * 0.6, Rr * 0.32, 2, STONE); // morceau tombé
+    bpBlob(-Rr * 0.35, top + Rr * 0.3, Rr * 0.3, Rr * 0.18, MOSS); bpBlob(-Rr * 0.5, -Rr * 0.2, Rr * 0.35, Rr * 0.15, MOSS);
+    bpBox(-2, top + (-top) * 0.45, 4, 4, 1, A, false);
+  } else if (st === 'tree' || st === 'deadtree' || st === 'burnt') {
+    const bark = st === 'burnt' ? CHAR : BARK;
+    for (const s of [-1, 1]) bpLimb(0, -Rr * 0.3, s * Rr * 0.75, 0, Rr * 0.18, 2, bark);
+    bpLimb(0, 0, 0, -Rr * 1.7, Rr * 0.3, Rr * 0.2, bark);
+    for (let y = -Rr * 1.6; y < -2; y += 3) bpPx(Math.round(Math.sin(y * 0.4) * Rr * 0.1), y, 1, 2, bark[0]);
+    if (st === 'tree') {
+      for (const [x, y, r] of [[-0.6, -1.7, 0.65], [0.6, -1.75, 0.62], [0, -2.25, 0.75], [-0.25, -1.55, 0.6], [0.3, -2.0, 0.6]]) bpBlob(x * Rr, y * Rr, r * Rr, r * Rr * 0.85, LEAF);
+      for (let k = 0; k < 6; k++) bpPx((R() - 0.5) * Rr * 1.6, -Rr * (1.6 + R() * 0.8), 2, 2, LEAF[3]);
+    } else {
+      for (const [a, l] of [[-2.4, 1.0], [-0.8, 0.95], [-1.6, 0.7], [-2.0, 0.6]]) { const ex = Math.cos(a) * Rr * l, ey = -Rr * 1.55 + Math.sin(a) * Rr * l; bpLimb(0, -Rr * 1.5, ex, ey, Rr * 0.12, 1, bark); bpLimb(ex, ey, ex + Math.cos(a + 0.6) * Rr * 0.35, ey + Math.sin(a + 0.6) * Rr * 0.35, 1.2, 0.6, bark); }
+      if (st === 'burnt') for (let k = 0; k < 7; k++) bpPx((R() - 0.5) * Rr * 0.5, -R() * Rr * 1.5, 1, 1, R() < 0.5 ? '#ff6a1d' : '#ffd34d');
+      else for (let k = 0; k < 4; k++) { const x = (R() - 0.5) * Rr * 1.4; bpPx(x, -Rr * 1.7, 1, 3 + R() * 5, MOSS[2]); }
     }
-    ctx.fillStyle = `rgba(255,170,60,${.5 + Math.sin(t * 3 + p.y) * .25})`; // petite fleur
-    ctx.beginPath(); ctx.arc(p.x, p.y, s * .16, 0, Math.PI * 2); ctx.fill();
-    return;
+  } else if (st === 'wreck') { // épave de métal rouillé : cuve renversée, tuyau, rivets
+    bpBlob(0, -Rr * 0.1, Rr * 1.1, Rr * 0.4, ['#0c0a0a', '#16120e', '#1e1812', '#241e16'], false);
+    bpBox(-Rr * 0.95, -Rr * 1.15, Rr * 1.9, Rr * 1.05, 4, RUST);
+    for (const k of [-0.5, 0, 0.5]) bpPx(k * Rr, -Rr * 1.15, 2, Rr * 1.05, RUST[0]);
+    bpLimb(Rr * 0.6, -Rr * 1.3, Rr * 0.6, -Rr * 2.1, Rr * 0.2, Rr * 0.2, IRON); bpLimb(Rr * 0.6, -Rr * 2.1, Rr * 0.1, -Rr * 2.3, Rr * 0.18, Rr * 0.18, IRON);
+    for (const [x, y] of [[-0.8, -1], [0.8, -1], [-0.8, -0.25], [0.8, -0.25]]) bpPx(x * Rr, y * Rr, 2, 2, BONE[2]);
+    bpBox(-Rr * 0.3, -Rr * 0.8, Rr * 0.6, Rr * 0.3, 1, A, false);
+  } else { // rocher, avec de la mousse ou des cristaux
+    bpBlob(Rr * 0.45, -Rr * 0.35, Rr * 0.6, Rr * 0.5, ROCK); bpBlob(-Rr * 0.15, -Rr * 0.65, Rr * 0.95, Rr * 0.75, ROCK);
+    for (let k = 0; k < 5; k++) bpPx(-Rr * 0.6 + k * Rr * 0.3, -Rr * (0.5 + R() * 0.5), 2, 1, ROCK[0]);
+    if (D.glow === '#ff6a1d') for (const [x, a] of [[-0.5, -0.5], [-0.1, 0], [0.3, 0.4]]) bpSpike(x * Rr, -Rr * 1.1, x * Rr + a * 6, -Rr * 1.1 - Rr * 0.6, Rr * 0.16, A);
+    else bpBlob(-Rr * 0.3, -Rr * 1.2, Rr * 0.6, Rr * 0.25, MOSS);
   }
-  if (CUR.pillarStyle === 'rock') {
-    // rocher arrondi couvert de mousse
-    ctx.fillStyle = '#2a3a3c';
-    ctx.beginPath();
-    for (let i = 0; i < 9; i++) { const a = i / 9 * Math.PI * 2, k = 0.86 + ((i * 37 + p.x) % 7) / 50; ctx.lineTo(p.x + Math.cos(a) * p.r * k, p.y + Math.sin(a) * p.r * k); }
-    ctx.closePath(); ctx.fill();
-    ctx.strokeStyle = '#47605f'; ctx.lineWidth = 4; ctx.stroke();
-    ctx.fillStyle = 'rgba(56,184,74,.55)';
-    ctx.beginPath(); ctx.ellipse(p.x - p.r * .2, p.y - p.r * .25, p.r * .55, p.r * .35, -0.4, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = `rgba(180,240,106,${.5 + Math.sin(t * 2 + p.x) * .2})`;
-    ctx.beginPath(); ctx.arc(p.x + p.r * .3, p.y + p.r * .2, p.r * .14, 0, Math.PI * 2); ctx.fill();
-    return;
-  }
-  ctx.fillStyle = '#26324d';
-  ctx.beginPath();
-  for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 + Math.PI / 6; ctx.lineTo(p.x + Math.cos(a) * p.r, p.y + Math.sin(a) * p.r); }
-  ctx.closePath(); ctx.fill();
-  ctx.strokeStyle = '#3c4f78'; ctx.lineWidth = 4; ctx.stroke();
-  ctx.fillStyle = `rgba(47,140,255,${.55 + Math.sin(t * 2 + p.x) * .2})`;
-  ctx.beginPath(); ctx.arc(p.x, p.y, p.r * .32, 0, Math.PI * 2); ctx.fill();
+  bpFinish(false);
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const im = cv.getContext('2d').createImageData(W, H); new Uint32Array(im.data.buffer).set(BP.buf); cv.getContext('2d').putImageData(im, 0, 0);
+  Object.assign(BP, save);
+  return p._sp = { k: ck, cv, X, Y };
+}
+function drawPillar34(p, t) {
+  const S = obstacleSprite(p), x = p.x, y = p.y * K34;
+  ctx.fillStyle = 'rgba(0,0,0,.42)'; ctx.beginPath(); ctx.ellipse(x + 10, y + 6, p.r * 1.1, p.r * K34 * 0.8, 0, 0, Math.PI * 2); ctx.fill();
+  const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(S.cv, x - S.X * OB_U, y - S.Y * OB_U, S.cv.width * OB_U, S.cv.height * OB_U);
+  ctx.imageSmoothingEnabled = sm;
 }
 
 // Zones d'attaque au sol (dessinées sous tout le monde)
@@ -5286,123 +5346,222 @@ function drawBrasier(e) {
 // =====================================================================
 // Dessinés en petits pixels sur une image à part (pieds en X, Y), puis agrandis sans flou.
 // Signaux gardés : yeux / cœur blancs quand il prépare une attaque, flash blanc, rotation plus rapide en phase 2 et 3.
-const boss34cv = document.createElement('canvas'); boss34cv.width = 128; boss34cv.height = 124;
 const BOSS34_TOP = { titan: 92, hydre: 84, colosse: 100, leviathan: 104, spore: 92, brasier: 112 }; // hauteur en pixels
-function drawBoss34(e) {
-  const g = hiCv(boss34cv, 128, 124, hiQ(ctx, e.r / 38));
-  const X = 64, Y = 118, t = time, key = BOSS.key;
-  const col = tc(e.type).c, col2 = tc(e.type).c2, fade = bossFade(e), white = bossWhite(e), casting = e.state === 'cast';
-  const C = c => white ? '#ffffff' : c, d = Math.cos(e.angle) < 0 ? -1 : 1;
-  const sp = e.stage === 3 ? 2.6 : e.phase === 2 ? 1.5 : 0.8;          // vitesse des parties qui tournent
-  const pulse = 1 + Math.sin(t * (casting ? 18 : 5)) * 0.12;
-  const r = (x, y, w, h, c) => { g.fillStyle = C(c); g.fillRect(Math.round(X + x), Math.round(Y + y), Math.round(w), Math.round(h)); };
-  const disc = (x, y, rx, ry, c) => { g.fillStyle = C(c); for (let k = -Math.ceil(ry); k <= Math.ceil(ry); k++) { const w = Math.round(rx * Math.sqrt(Math.max(0, 1 - (k / ry) ** 2))); if (w > 0) g.fillRect(Math.round(X + x - w), Math.round(Y + y + k), w * 2, 1); } };
-  const line = (x0, y0, x1, y1, rad, c) => { const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / 2); for (let i = 0; i <= n; i++) disc(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, rad, rad, c); };
-  const glowA = a => { g.globalAlpha = a; };
-
-  if (key === 'hydre') {
-    // racines / flaque qui tournent au sol
-    for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 - t * sp; for (let k = 0; k < 4; k++) r(Math.cos(a + k * 0.12) * (40 + k * 3) - 3, Math.sin(a + k * 0.12) * 10 - 2, 6, 3, col); }
-    disc(0, -22, 33, 23, col); disc(0, -22, 31, 21, '#24454c'); disc(-8, -30, 16, 8, '#2f5a62');                       // bulbe
-    glowA(0.5); for (let i = 0; i < 5; i++) { const a = i * 1.3 + 0.4; disc(Math.cos(a) * 18, -22 + Math.sin(a) * 11, 3, 3, col2); } glowA(1);
-    for (const i of [-1, 1, 0]) {                                                        // 3 cous, celui du milieu devant
-      const sw = Math.sin(t * (casting ? 9 : 3) + i * 1.7) * 5;
-      const bx = i * 12, by = -32, hx = i * 30 + d * 8 + sw, hy = (i === 0 ? -76 : -64) + Math.cos(t * 2 + i) * 2;
-      const cx = i * 26 - sw, cy = -56;
-      for (let s = 0; s <= 1; s += 0.06) { const u = 1 - s, x = u * u * bx + 2 * u * s * cx + s * s * hx, y = u * u * by + 2 * u * s * cy + s * s * hy; disc(x, y, 6, 6, '#3f6a72'); disc(x - 2, y - 2, 2, 2, '#5f8f96'); r(x - 1, y - 6, 2, 2, col); }
-      r(hx - 10, hy - 7, 20, 13, col); r(hx - 9, hy - 6, 18, 11, '#355a60'); r(hx - 9, hy - 6, 18, 2, '#5f8f96');              // tête
-      r(hx + d * 9 - (d < 0 ? 8 : 0), hy - 3, 8, casting ? 4 : 3, '#355a60');            // museau
-      if (casting) r(hx + d * 9 - (d < 0 ? 8 : 0), hy + 2, 8, 3, '#0a1416');            // gueule ouverte
-      r(hx - 4 + d * 2, hy - 4, 3, 3, casting ? '#ffffff' : col2); r(hx + 2 + d * 2, hy - 4, 3, 3, casting ? '#ffffff' : col2);
-    }
-    disc(0, -24, 7 * pulse, 6 * pulse, casting ? '#ffffff' : col);                     // cœur
-  } else if (key === 'colosse') {
-    const fire = e.type === 'feu', sway = Math.sin(t * (casting ? 10 : 2.5)) * 5;
-    for (let i = 0; i < 5; i++) r(-40 + i * 18, -6 + (i % 2) * 2, 14, 6, '#4a3422');   // racines
-    r(-14, -26, 10, 26, '#4a3422'); r(4, -26, 10, 26, '#4a3422');                      // pieds-racines
-    for (const s of [-1, 1]) {                                                          // bras-branches
-      const ex = s * 52, ey = -84 + (s === d ? sway : -sway) - (casting ? 8 : 0);
-      line(s * 22, -60, ex, ey, 5, '#5a3f28');
-      line(ex, ey, ex + s * 10, ey - 12, 2, '#5a3f28'); line(ex, ey, ex + s * 14, ey + 4, 2, '#5a3f28');
-    }
-    r(-24, -76, 48, 54, '#5a3f28'); disc(0, -76, 24, 8, '#5a3f28'); disc(0, -22, 24, 6, '#5a3f28'); // tronc
-    for (const x of [-14, -2, 12]) for (let y = -70; y < -26; y += 4) r(x + Math.round(Math.sin(y * 0.2 + x) * 2), y, 2, 4, '#3a281a');
-    for (let i = 0; i < 9; i++) {                                                       // couronne : feuilles ou flammes
-      const a = i / 9 * Math.PI * 2 + t * (e.stage === 3 ? 1.6 : 0.3), cx = Math.cos(a) * 28, cy = -84 + Math.sin(a) * 9;
-      if (fire) { const fl = 12 + Math.sin(t * 14 + i * 2) * 4; r(cx - 4, cy - fl, 8, fl, i % 2 ? col : col2); r(cx - 2, cy - fl - 3, 4, 4, '#ffe14a'); }
-      else disc(cx, cy, 9, 7, i % 2 ? col : '#2a8a35');
-    }
-    glowA(0.35); disc(0, -48, 13 * pulse, 10 * pulse, col2); glowA(1);                  // œil-cœur
-    disc(0, -48, 7 * pulse, 5 * pulse, casting ? '#ffffff' : col);
-  } else if (key === 'leviathan') {
-    const spin = t * sp;
-    const seg = [];
-    for (let i = 11; i >= 0; i--) { const a = spin * 0.6 + i * 0.62; seg.push({ i, x: Math.cos(a) * (12 + i * 2.6), y: -(11 - i) * 6.2 - 6 + Math.sin(a) * 6, s: 9 + (11 - i) * 0.35 }); }
-    for (const S of seg) {                                                              // anneaux du corps, de la queue au cou
-      disc(S.x, S.y, S.s + 1, S.s * 0.85 + 1, col); disc(S.x, S.y, S.s, S.s * 0.85, S.i % 2 ? '#2a3550' : '#34405e');
-      if (S.i % 3 === 1) r(S.x - 2, S.y - S.s - 3, 4, 4, col2);                         // évents
-    }
-    const hx = seg[seg.length - 1].x * 0.3 + d * 6, hy = -86, jaw = casting ? 10 : 3 + Math.round(Math.sin(t * 4));
-    disc(hx, hy, 15, 12, '#2a3550');                                                    // tête
-    r(d > 0 ? hx : hx - 30, hy - 9, 30, 8, '#3a4768');                                 // mâchoire du haut
-    r(d > 0 ? hx : hx - 28, hy - 1 + jaw, 28, 7, '#3a4768');                           // mâchoire du bas
-    for (let k = 0; k < 4; k++) { const tx = d > 0 ? hx + 8 + k * 6 : hx - 12 - k * 6; r(tx, hy - 1, 3, 3, '#e6f4ff'); r(tx, hy - 3 + jaw, 3, 3, '#e6f4ff'); }
-    r(hx - 3 + d * 2, hy - 7, 4, 4, casting ? '#ffffff' : col2); r(hx - 9 + d * 2, hy - 6, 3, 3, casting ? '#ffffff' : col2);
-    if (Math.random() < 0.3) fx.push({ kind: 'spark', x: e.x + (Math.random() - .5) * e.r, y: e.y - e.r, vx: (Math.random() - .5) * 40, vy: -80 - Math.random() * 60, t: 0, life: 0.6, c: e.type === 'feu' ? '#ffb07a' : '#cfe8ff', s: 6 });
-  } else if (key === 'spore') {
-    const breathe = 1 + Math.sin(t * (casting ? 9 : 2.5)) * 0.05, n = e.stage === 3 ? 10 : 7;
-    const spores = []; for (let i = 0; i < n; i++) { const a = t * (e.phase === 2 ? 1.4 : 0.8) + i / n * Math.PI * 2; spores.push({ x: Math.cos(a) * 56, y: -34 + Math.sin(a) * 14 + Math.sin(t * 3 + i) * 3, front: Math.sin(a) > 0, c: i % 2 ? col : col2 }); }
-    for (const s of spores) if (!s.front) r(s.x - 2, s.y - 2, 4, 4, s.c);              // spores derrière
-    r(-18, -8, 36, 8, '#c9bfa8'); r(-14, -50, 28, 44, '#d9cfb8'); r(-14, -50, 4, 44, '#efe6d2'); // pied
-    r(-9, -34, 6, 4, casting ? col : '#1a1024'); r(3, -34, 6, 4, casting ? col : '#1a1024'); // yeux
-    const cw = 48 * breathe, ch = 30 * breathe, cap = e.type === 'eau' ? '#1f3f6a' : '#3a2650';
-    for (let k = 0; k <= ch; k++) { const w = Math.round(cw * Math.sqrt(1 - (k / ch) ** 2)); r(-w - 1, -50 - k, w * 2 + 2, 1, col); }
-    for (let k = 0; k < ch; k++) { const w = Math.round((cw - 2) * Math.sqrt(1 - (k / ch) ** 2)); r(-w, -50 - k, w * 2, 1, cap); }
-    r(-cw, -52, cw * 2, 5, '#1a1024');                                                  // lamelles
-    const gl = casting ? '#ffffff' : col2;
-    for (const [x, y, s] of [[-0.55, 0.45, 5], [0.05, 0.75, 6], [0.55, 0.42, 4], [-0.2, 0.25, 3], [0.33, 0.2, 3]]) disc(x * cw, -54 - y * ch, s * breathe, s * breathe * 0.8, gl);
-    for (const s of spores) if (s.front) r(s.x - 2, s.y - 2, 4, 4, s.c);               // spores devant
-  } else if (key === 'brasier') {
-    const stomp = Math.round(Math.sin(t * (casting ? 12 : 3)) * 2);
-    for (const s of [-1, 1]) { const o = s > 0 ? stomp : -stomp; r(s * 22 - 6, -28 + o, 12, 24, '#3a2e30'); r(s * 22 - 6, -28 + o, 3, 24, '#5a4648'); r(s * 22 - 7, -16 + o, 14, 5, col); r(s * 22 - 10, -6 + o, 20, 6, '#1a1416'); } // pattes, genoux
-    for (const s of [-1, 1]) {                                                          // cheminées
-      r(s * 18 - 6, -106, 12, 26, '#3a2a26'); r(s * 18 - 7, -107, 14, 3, '#2a1e1a');
-      const fl = 10 + Math.sin(t * 15 + s) * 4;
-      r(s * 18 - 4, -107 - fl, 8, fl, e.type === 'feu' ? '#ffe14a' : PLANT2); r(s * 18 - 5, -107 - fl * 0.5, 10, fl * 0.5, col);
-    }
-    r(-37, -85, 74, 60, col); r(-35, -83, 70, 56, '#4a3630');                          // corps du four
-    for (let k = -2; k <= 2; k++) r(k * 14 - 1, -83, 3, 56, '#2a1e1a');
-    r(-35, -83, 70, 3, '#6a4e44');
-    for (const [x, y] of [[-31, -79], [27, -79], [-31, -33], [27, -33]]) r(x, y, 4, 4, '#8a6a5a');        // rivets
-    r(-41, -66, 6, 14, '#2a1e1a'); r(35, -66, 6, 14, '#2a1e1a');                        // poignées
-    glowA(0.3 + 0.15 * Math.sin(t * 6)); disc(0, -54, 30 * pulse, 16 * pulse, col2); glowA(1); // lueur de la forge
-    r(-20, -64, 40, 20, '#12080a');                                                     // gueule
-    r(-17 * pulse, -61, 34 * pulse, 14, casting ? '#ffffff' : col2); r(-14, -52, 28, 3, col);
-    for (let k = 0; k < 3; k++) { const a = (t * 1.5 + k / 3) % 1; r(-10 + k * 9 + Math.sin(t * 5 + k) * 3, -108 - a * 18, 2, 2, a < 0.5 ? '#ffe14a' : col); } // braises
-    if (e.type === 'plante') for (let k = 0; k < 4; k++) for (let y = -83; y < -27; y += 2) r(-30 + k * 19 + Math.round(Math.sin(y * 0.15 + t * 3 + k) * 4), y, 4, 2, PLANT);
-  } else {
-    // Titan Noyau : golem mécanique, anneau qui tourne autour du torse, noyau qui pulse
-    const ring = front => { for (let k = 0; k < 14; k += 2) { const a = k / 14 * Math.PI * 2 + t * sp; if ((Math.sin(a) > 0) === front) r(Math.cos(a) * 44 - 4, -52 + Math.sin(a) * 12 - 2, 8, 4, col); } };
-    ring(false);
-    const stomp = Math.round(Math.sin(t * 3) * 2), up = casting ? -10 : 0;
-    r(-22, -26 - stomp, 13, 26, '#2a3040'); r(9, -26 + stomp, 13, 26, '#2a3040');      // jambes
-    r(-25, -4, 18, 4, '#1a1f2c'); r(7, -4, 18, 4, '#1a1f2c');
-    for (const s of [-1, 1]) { r(s > 0 ? 28 : -42, -70, 14, 12, '#3a4560'); r(s > 0 ? 30 : -40, -58 + up, 10, 24, '#3a4560'); r(s > 0 ? 28 : -42, -36 + up, 14, 10, col); } // bras-pistons
-    disc(0, -52, 29, 27, col); disc(0, -52, 26, 24, '#252c3d');                         // torse
-    r(-26, -54, 52, 2, '#1a1f2c');
-    glowA(0.35); disc(0, -52, 13 * pulse, 13 * pulse, col2); glowA(1);                 // noyau
-    disc(0, -52, 8 * pulse, 8 * pulse, casting ? '#ffffff' : col);
-    r(-10, -90, 20, 13, '#1a1f2c'); r(-8 + d * 2, -85, 16, 3, casting ? '#ffffff' : col2); // tête
-    r(d * 18 - 4, -84, 8, 8, '#1a1f2c'); r(d * 18 + (d > 0 ? 4 : -10), -82, 6, 4, '#1a1f2c'); // canon d'épaule
-    ring(true);
+// ---------- Boss en gros pixels : créatures extraterrestres dessinées pixel par pixel ----------
+// Petit moteur de pixel art : chaque forme (boule, membre, plaque) reçoit une ombre et une lumière (venue d'en haut à gauche),
+// un trait sombre entre les parties, puis toute la créature un contour noir. Dessins originaux (pas de copie d'images).
+const BP = { W: 128, H: 124, X: 64, Y: 118, buf: new Uint32Array(128 * 124), cv: null, img: null, key: '' };
+const bpCol = {};
+function bpc(hex) { // '#rrggbb' → couleur pour ImageData (ABGR)
+  let v = bpCol[hex]; if (v !== undefined) return v;
+  const n = parseInt(hex.slice(1), 16);
+  return bpCol[hex] = (0xff000000 | ((n & 0xff) << 16) | (n & 0xff00) | ((n >> 16) & 0xff)) >>> 0;
+}
+function bpMix(hex, k) { // k < 0 : vers le noir, k > 0 : vers le blanc
+  const n = parseInt(hex.slice(1), 16), f = c => Math.round(k < 0 ? c * (1 + k) : c + (255 - c) * k);
+  return '#' + [n >> 16, (n >> 8) & 255, n & 255].map(c => f(c).toString(16).padStart(2, '0')).join('');
+}
+const bpPal = c => [bpMix(c, -0.62), bpMix(c, -0.3), c, bpMix(c, 0.45)]; // ombre, milieu, clair, reflet
+const BAYER = [0, 0.5, 0.75, 0.25];
+const BPL = [-0.5, -0.62, 0.6]; // direction de la lumière
+// remplit une forme : inside(x, y) → normale [nx, ny, nz] ou null ; pal = 4 tons ; line = trait sombre au bord de la forme
+function bpShape(x0, y0, x1, y1, inside, pal, line = true) {
+  const B = BP.buf, W = BP.W, H = BP.H, P = pal.map(bpc), L = bpc(bpMix(pal[0], -0.5));
+  x0 = Math.max(0, Math.floor(BP.X + x0)); x1 = Math.min(W - 1, Math.ceil(BP.X + x1));
+  y0 = Math.max(0, Math.floor(BP.Y + y0)); y1 = Math.min(H - 1, Math.ceil(BP.Y + y1));
+  for (let py = y0; py <= y1; py++) for (let px = x0; px <= x1; px++) {
+    const n = inside(px - BP.X + 0.5, py - BP.Y + 0.5); if (!n) continue;
+    if (line && (!inside(px - BP.X - 0.5, py - BP.Y + 0.5) || !inside(px - BP.X + 1.5, py - BP.Y + 0.5) || !inside(px - BP.X + 0.5, py - BP.Y - 0.5) || !inside(px - BP.X + 0.5, py - BP.Y + 1.5))) { B[py * W + px] = L; continue; }
+    const s = n[0] * BPL[0] + n[1] * BPL[1] + n[2] * BPL[2] + (BAYER[(px & 1) + (py & 1) * 2] - 0.375) * 0.16;
+    B[py * W + px] = P[s > 0.82 ? 3 : s > 0.38 ? 2 : s > -0.05 ? 1 : 0];
   }
-  // ombre au sol, puis le boss agrandi
-  const S = e.r / 38, fy = e.y + e.r * 0.25; // taille d'un pixel du boss
+}
+// boule (ellipse) en relief
+function bpBlob(x, y, rx, ry, pal, line) {
+  if (rx < 0.6 || ry < 0.6) return;
+  bpShape(x - rx, y - ry, x + rx, y + ry, (px, py) => { const nx = (px - x) / rx, ny = (py - y) / ry, d = nx * nx + ny * ny; return d > 1 ? null : [nx, ny, Math.sqrt(1 - d)]; }, pal, line);
+}
+// membre (capsule qui s'affine) entre deux points
+function bpLimb(xa, ya, xb, yb, ra, rb, pal, line) {
+  const dx = xb - xa, dy = yb - ya, L2 = dx * dx + dy * dy || 1, m = Math.max(ra, rb);
+  bpShape(Math.min(xa, xb) - m, Math.min(ya, yb) - m, Math.max(xa, xb) + m, Math.max(ya, yb) + m, (px, py) => {
+    const k = Math.max(0, Math.min(1, ((px - xa) * dx + (py - ya) * dy) / L2)), cx = xa + dx * k, cy = ya + dy * k, r = ra + (rb - ra) * k;
+    const nx = (px - cx) / r, ny = (py - cy) / r, d = nx * nx + ny * ny; return d > 1 ? null : [nx, ny, Math.sqrt(1 - d)];
+  }, pal, line);
+}
+// pointe (triangle) : épine, griffe, dent, flamme
+function bpSpike(xa, ya, xb, yb, w, pal, line) { bpLimb(xa, ya, xb, yb, w, 0.35, pal, line); }
+// plaque (rectangle arrondi) en relief doux
+function bpBox(x, y, w, h, rad, pal, line) {
+  bpShape(x, y, x + w, y + h, (px, py) => {
+    const qx = Math.max(x + rad - px, 0, px - (x + w - rad)), qy = Math.max(y + rad - py, 0, py - (y + h - rad));
+    if (qx * qx + qy * qy > rad * rad) return null;
+    const nx = ((px - x) / w - 0.5) * 1.3, ny = ((py - y) / h - 0.5) * 1.3; return [nx, ny, 0.7];
+  }, pal, line);
+}
+function bpPx(x, y, w, h, c) { // pixels pleins (yeux, dents, détails)
+  const B = BP.buf, v = bpc(c);
+  for (let py = Math.max(0, Math.round(BP.Y + y)); py < Math.min(BP.H, Math.round(BP.Y + y + h)); py++)
+    for (let px = Math.max(0, Math.round(BP.X + x)); px < Math.min(BP.W, Math.round(BP.X + x + w)); px++) B[py * BP.W + px] = v;
+}
+// œil qui brille : globe, iris de la couleur du type, pupille, reflet
+function bpEye(x, y, r, iris, open = 1, white) {
+  bpBlob(x, y, r, r * open, ['#2a1e30', '#c8c0d8', '#f2ecff', '#ffffff']);
+  if (open < 0.3) return;
+  bpBlob(x + r * 0.15, y, r * 0.62, r * 0.62 * open, bpPal(iris), false);
+  bpPx(x + r * 0.1 - 0.5, y - r * 0.35 * open, Math.max(1, r * 0.35), Math.max(1, r * 0.7 * open), white ? '#ffffff' : '#0c0610');
+  bpPx(x - r * 0.45, y - r * 0.5 * open, 1, 1, '#ffffff');
+}
+// contour noir de toute la créature, et le flash blanc quand elle est touchée
+function bpFinish(white) {
+  const B = BP.buf, W = BP.W, H = BP.H, O = bpc('#0c0614'), Wh = bpc('#ffffff'), out = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const i = y * W + x; if (B[i]) continue;
+    if ((x > 0 && B[i - 1] && B[i - 1] !== O) || (x < W - 1 && B[i + 1] && B[i + 1] !== O) || (y > 0 && B[i - W] && B[i - W] !== O) || (y < H - 1 && B[i + W] && B[i + W] !== O)) out.push(i);
+  }
+  for (const i of out) B[i] = O;
+  if (white) for (let i = 0; i < B.length; i++) if (B[i] && B[i] !== O) B[i] = Wh;
+}
+
+// ---- les 6 boss ----
+const ROCK = ['#241c2e', '#3e3248', '#5e506a', '#857892'], BARK = ['#24160f', '#432a1b', '#6a4529', '#93683c'];
+const LEAF = ['#0f2a14', '#1c5226', '#2f8a38', '#7ad05a'], MOSS = ['#18321a', '#2c5a2a', '#4a8a3a', '#8ac25a'];
+const TEAL = ['#0e2628', '#18443e', '#2a6e5e', '#5aae90'], PALE = ['#3a2a30', '#7a6058', '#b89a84', '#e8d2b4'];
+const SCALE = ['#10142c', '#1c2a56', '#2e4a8a', '#5a7cc8'], FLESH = ['#2e1a36', '#54325e', '#82568a', '#b488b2'];
+const IRON = ['#16121a', '#302830', '#4e4248', '#7a6a70'], BONE = ['#4a3a30', '#8a7460', '#c8b090', '#f0e2c4'];
+const bossDraw = {
+  // Titan Noyau : brute de roche voûtée, cristaux sur le dos, noyau qui pulse dans la poitrine, poings énormes
+  titan(e, A, t, cast, d, f) {
+    const br = Math.round(Math.sin(f * 0.8) * 1.5), lift = cast ? 1 : 0;
+    for (const s of [-1, 1]) { bpLimb(s * 17, -30, s * 20, -8, 11, 10, ROCK); bpBlob(s * 21, -6, 14, 7, ROCK); for (const k of [-6, 0, 6]) bpSpike(s * 21 + k, -4, s * 21 + k + s * 2, 1, 2.2, BONE); }
+    for (const [x, y, a] of [[-22, -84, -0.6], [-10, -94, -0.2], [4, -96, 0.1], [17, -90, 0.45], [27, -80, 0.8]]) // cristaux du dos
+      bpSpike(x, y + br, x + Math.sin(a) * 16, y - 15 + br, 5, A);
+    bpBlob(0, -58 + br, 36, 32, ROCK); bpBlob(-8, -66 + br, 20, 14, ROCK, false);
+    for (const s of [-1, 1]) {
+      const fx = s * 47, fy = lift ? -100 : -26 + Math.round(Math.sin(f * 0.8 + s) * 2), sx = s * 31, sy = -72 + br;
+      bpLimb(sx, sy, s * 44, (sy + fy) / 2 + 4, 12, 10, ROCK); bpLimb(s * 44, (sy + fy) / 2 + 4, fx, fy, 10, 11, ROCK);
+      bpBlob(sx, sy, 17, 14, ROCK); bpSpike(sx + s * 4, sy - 10, sx + s * 14, sy - 24, 4, A);
+      bpBlob(fx, fy, 14, 12, ROCK); for (const k of [-7, 0, 7]) bpBlob(fx + k * 0.9, fy + 9, 4, 3, BONE);
+    }
+    for (const [a, l] of [[0.5, 20], [2.4, 18], [3.6, 16], [5.2, 22], [1.4, 14]]) for (let i = 7; i < l; i += 2) bpPx(Math.cos(a + i * 0.04) * i - 0.5, -56 + br + Math.sin(a + i * 0.04) * i * 0.8, 1, 1, A[2]); // fissures qui brillent
+    const p = 1 + Math.sin(t * (cast ? 16 : 5)) * 0.15;
+    bpBlob(0, -56 + br, 12 * p, 12 * p, A); bpBlob(-2, -59 + br, 5 * p, 5 * p, [A[3], A[3], '#ffffff', '#ffffff'], false);
+    bpBlob(d * 3, -86 + br, 14, 11, ROCK); bpBox(d * 3 - 12, -92 + br, 24, 5, 2, ROCK); // tête enfoncée, front lourd
+    for (const k of [-6, 0, 6]) bpEye(d * 3 + k, -84 + br + (k ? 0 : -1), 2.6, A[2], 1, cast);
+    bpPx(d * 3 - 6, -78 + br, 12, cast ? 4 : 2, '#0c0610'); if (cast) for (let k = -5; k < 6; k += 3) bpPx(d * 3 + k, -78 + br, 1, 1, '#ffffff');
+  },
+  // Hydre Racine : bulbe à trois cous d'anguille, dans une mare, racines qui s'enfoncent dans le sol
+  hydre(e, A, t, cast, d, f) {
+    const W = bpPal(e.type === 'eau' ? '#2f8cff' : '#38b84a');
+    bpBlob(0, -4, 50, 9, W, false); for (let k = 0; k < 6; k++) bpPx(Math.cos(f * 0.5 + k) * 38 - 2, -5 + Math.sin(k * 2) * 4, 5, 1, W[3]);
+    for (const s of [-1, 1]) for (const k of [0, 1]) bpLimb(s * (14 + k * 10), -16, s * (40 + k * 12), -2 + k * 2, 5 - k, 2, BARK);
+    bpBlob(0, -24, 32, 22, TEAL); bpBlob(0, -16, 20, 10, PALE);
+    for (let k = -2; k <= 2; k++) bpBlob(k * 11, -38 + Math.abs(k) * 4, 4, 4, A); // pustules qui brillent
+    for (const i of [-1, 1, 0]) {
+      const sw = Math.round(Math.sin(f * 0.6 + i * 1.7) * 5), hx = i * 32 + d * 6 + sw, hy = (i === 0 ? -86 : -70) + Math.round(Math.cos(f * 0.5 + i) * 2);
+      const cx = i * 24 - sw, cy = -60;
+      let lx = i * 12, ly = -34;
+      for (let s = 0.12; s <= 1.001; s += 0.12) { const u = 1 - s, x = u * u * i * 12 + 2 * u * s * cx + s * s * hx, y = u * u * -34 + 2 * u * s * cy + s * s * hy; bpLimb(lx, ly, x, y, 8 - s * 2, 8 - s * 2.4, TEAL); lx = x; ly = y; }
+      for (let s = 0.2; s < 0.95; s += 0.25) { const u = 1 - s, x = u * u * i * 12 + 2 * u * s * cx + s * s * hx, y = u * u * -34 + 2 * u * s * cy + s * s * hy; bpSpike(x, y - 5, x - d * 4, y - 12, 2.5, A); }
+      bpBlob(hx, hy, 11, 8, TEAL); bpLimb(hx, hy + 1, hx + d * 14, hy + 2, 6, 4, TEAL); // tête et museau
+      bpSpike(hx - d * 6, hy - 5, hx - d * 15, hy - 13, 3, A); bpSpike(hx - d * 2, hy - 7, hx - d * 6, hy - 17, 3, A); // nageoires
+      if (cast) { bpPx(hx + d * (d > 0 ? 3 : -15), hy + 3, 12, 4, '#0c0610'); for (let k = 0; k < 4; k++) bpPx(hx + d * (5 + k * 3) - (d < 0 ? 1 : 0), hy + 3, 1, 2, '#ffffff'); }
+      bpEye(hx + d * 3, hy - 2, 3.2, A[2], 1, cast);
+    }
+  },
+  // Colosse Écorce : arbre-géant, visage creusé dans l'écorce, couronne de feuilles (ou de flammes)
+  colosse(e, A, t, cast, d, f) {
+    const fire = e.type === 'feu', sway = Math.round(Math.sin(f * 0.5) * 3);
+    for (const s of [-1, 1]) for (const k of [0, 1]) bpLimb(s * 10, -16, s * (30 + k * 14), -2 + k * 2, 7 - k * 2, 2, BARK);
+    for (const s of [-1, 1]) { // bras-branches
+      const hx = s * 50, hy = (cast ? -100 : -64) + (s === d ? sway : -sway);
+      bpLimb(s * 22, -66, s * 40, (cast ? -88 : -70), 8, 6, BARK); bpLimb(s * 40, (cast ? -88 : -70), hx, hy, 6, 4, BARK);
+      for (const [a, l] of [[-0.6, 12], [0.1, 13], [0.8, 10]]) bpSpike(hx, hy, hx + s * Math.cos(a) * l, hy + Math.sin(a) * l, 2.4, BARK);
+      bpBlob(s * 36, -72, 7, 5, fire ? A : MOSS);
+    }
+    bpBox(-25, -84, 50, 74, 14, BARK); for (const x of [-15, -4, 9, 18]) for (let y = -78; y < -16; y += 3) bpPx(x + Math.round(Math.sin(y * 0.25 + x) * 1.5), y, 1, 2, BARK[0]); // nervures
+    bpBlob(-10, -58, 7, 6, ['#0c0610', '#0c0610', '#160c10', '#1a1014'], false); bpBlob(10, -58, 7, 6, ['#0c0610', '#0c0610', '#160c10', '#1a1014'], false); // orbites
+    for (const s of [-1, 1]) bpBlob(s * 10 + d, -58, 2.6, 2.6, [A[2], A[3], '#ffffff', '#ffffff'], false);
+    bpBox(-12, -42, 24, cast ? 10 : 5, 2, ['#0c0610', '#0c0610', '#160c10', '#1a1014'], false); for (let k = -9; k < 10; k += 4) bpPx(k, -42, 2, 2, BONE[2]);
+    bpBlob(-16, -30, 9, 6, MOSS); bpBlob(17, -76, 8, 5, MOSS);
+    for (let i = 0; i < 11; i++) { // couronne
+      const a = i / 11 * Math.PI * 2 + f * (e.stage === 3 ? 0.25 : 0.06), cx = Math.cos(a) * 30, cy = -92 + Math.sin(a) * 9;
+      if (fire) { const fl = 12 + ((i * 7 + f) % 5) * 2; bpSpike(cx, cy + 4, cx + Math.sin(f + i) * 3, cy - fl, 6, A); bpSpike(cx, cy + 2, cx, cy - fl * 0.5, 3, bpPal('#ffe14a'), false); }
+      else bpBlob(cx, cy, 11, 8, i % 3 ? LEAF : bpPal(A[2]));
+    }
+    if (!fire) bpBlob(0, -100, 14, 9, LEAF);
+  },
+  // Léviathan Vapeur : serpent cuirassé qui sort du sol en anneaux, crête de nageoires, mâchoires à crocs
+  leviathan(e, A, t, cast, d, f) {
+    for (const [hx, w] of [[-36, 11], [-9, 13]]) { // anneaux qui sortent du sol
+      bpBlob(hx, -2, w + 6, 5, ['#0c0610', '#140c18', '#1c1424', '#241a2e'], false);
+      for (let a = 0; a <= Math.PI; a += 0.22) { const x = hx + Math.cos(Math.PI - a) * w, y = -2 - Math.sin(a) * (w * 1.6); bpBlob(x, y, 7, 7, SCALE); if (a > 0.6 && a < 2.6) bpSpike(x, y - 5, x - 2, y - 12, 2.5, A); }
+    }
+    bpBlob(26, -2, 20, 6, ['#0c0610', '#140c18', '#1c1424', '#241a2e'], false);
+    const sw = Math.round(Math.sin(f * 0.6) * 4);
+    let lx = 26, ly = -4;
+    for (let s = 0.1; s <= 1.001; s += 0.1) { // cou qui se dresse
+      const x = 26 + Math.sin(s * 2.4) * 18 * -d + sw * s - d * s * 6, y = -4 - s * 80;
+      bpLimb(lx, ly, x, y, 12 - s * 3, 12 - s * 3.3, SCALE); bpLimb(lx + d * 4, ly, x + d * 4, y, 5, 5, BONE, false);
+      if (s > 0.2) bpSpike(x - d * 6, y, x - d * 16, y - 6, 3, A);
+      lx = x; ly = y;
+    }
+    const hx = lx + d * 6, hy = ly - 4, jaw = cast ? 9 : 2 + (f % 8 < 4 ? 1 : 0);
+    bpLimb(hx, hy, hx + d * 24, hy + 2, 10, 6, SCALE); // museau
+    bpLimb(hx + d * 2, hy + 6 + jaw, hx + d * 22, hy + 6 + jaw, 6, 4, SCALE); // mâchoire du bas
+    for (let k = 0; k < 5; k++) { const x = hx + d * (8 + k * 4); bpSpike(x, hy + 6, x + d, hy + 10, 1.4, BONE, false); bpSpike(x, hy + 5 + jaw, x + d, hy + 1 + jaw, 1.4, BONE, false); }
+    for (let k = 0; k < 4; k++) bpSpike(hx - d * (2 + k * 5), hy - 8 + k, hx - d * (10 + k * 7), hy - 22 + k * 3, 3, A); // crête
+    bpEye(hx + d * 6, hy - 3, 3.4, A[2], 1, cast);
+    if (f % 6 < 3) for (let k = 0; k < 3; k++) bpPx(-36 + k * 30 + ((f * 3 + k * 5) % 7), -30 - ((f * 4 + k * 9) % 20), 2, 2, e.type === 'feu' ? '#ffd0a0' : '#dff2ff'); // vapeur
+  },
+  // Mère Spore : énorme champignon vivant, chapeau constellé de taches qui brillent, rangée d'yeux, bouche à crocs
+  spore(e, A, t, cast, d, f) {
+    const br = Math.round(Math.sin(f * 0.6) * 2), cap = bpPal(bpMix(A[2], -0.25));
+    for (const s of [-1, 1]) for (const k of [0, 1]) bpLimb(s * (8 + k * 10), -10, s * (20 + k * 16), 0, 6 - k, 3, FLESH);
+    bpBlob(0, -30, 31, 27 + br, FLESH); bpBlob(0, -22, 18, 12, PALE);
+    for (const [x, y, r] of [[-20, -44, 3], [-10, -48, 3.4], [0, -50, 3.8], [10, -48, 3.4], [20, -44, 3]]) bpEye(x + d, y - br * 0.5, r, A[2], (f + x) % 23 < 2 ? 0.2 : 1, cast); // yeux qui clignent
+    bpBox(-14, -30 + br, 28, cast ? 12 : 6, 3, ['#0c0610', '#0c0610', '#160c10', '#1a1014'], false);
+    for (let k = -11; k < 12; k += 4) { bpSpike(k, -30 + br, k + 1, -25 + br, 1.6, BONE, false); if (cast) bpSpike(k + 2, -18 + br, k + 2, -23 + br, 1.4, BONE, false); }
+    bpShape(-58, -96, 58, -54, (px, py) => { const nx = px / 56, ny = (py + 58) / 36; if (py > -58 || nx * nx + ny * ny > 1) return null; return [nx, ny, Math.sqrt(1 - nx * nx - ny * ny)]; }, cap); // chapeau
+    for (let x = -52; x < 52; x += 3) bpPx(x, -58, 2, 3, '#1a0e1e'); // lamelles
+    for (const [x, y, r] of [[-30, -70, 6], [-8, -84, 7], [18, -76, 5], [36, -66, 4], [-44, -62, 3], [4, -66, 4], [-22, -86, 3]]) bpBlob(x, y, r, r * 0.8, [A[2], A[3], '#ffffff', '#ffffff'], false);
+    for (let i = 0; i < 6; i++) { const a = f * 0.15 + i; bpPx(Math.cos(a) * 56, -40 + Math.sin(a * 1.3) * 26, 2, 2, i % 2 ? A[3] : A[2]); } // spores
+  },
+  // Brasier Sylvestre : four ambulant sur deux pattes de fer, gueule-grille brûlante, cheminées qui crachent
+  brasier(e, A, t, cast, d, f) {
+    const st = f % 8 < 4 ? 2 : 0, plant = e.type === 'plante';
+    for (const s of [-1, 1]) { const o = s > 0 ? st : 2 - st; bpLimb(s * 20, -34, s * 26, -14 - o, 7, 6, IRON); bpLimb(s * 26, -14 - o, s * 22, -3, 6, 5, IRON); bpBlob(s * 26, -15 - o, 6, 6, A); bpBox(s * 22 - 10, -6, 20, 6, 2, IRON); }
+    for (const s of [-1, 1]) { bpBox(s * 18 - 7, -112, 14, 30, 3, IRON); bpBox(s * 18 - 9, -114, 18, 5, 2, IRON); const fl = 10 + ((f + (s > 0 ? 3 : 0)) % 5) * 2; bpSpike(s * 18, -112, s * 18 + Math.sin(f) * 2, -112 - fl, 5, plant ? LEAF : A); bpSpike(s * 18, -112, s * 18, -112 - fl * 0.5, 2.5, bpPal('#ffe14a'), false); }
+    bpBox(-38, -90, 76, 60, 9, IRON); bpBox(-38, -92, 76, 8, 4, IRON);
+    for (const [x, y] of [[-32, -80], [28, -80], [-32, -40], [28, -40]]) bpBlob(x, y, 2.4, 2.4, BONE, false); // rivets
+    const p = cast ? 1 : 0.6 + ((f % 4) / 10);
+    bpBox(-24, -70, 48, 26, 5, ['#0c0610', '#1a0a0a', '#2a0e0a', '#3a120c']);
+    bpBox(-20, -66, 40, 18, 3, [A[0], A[1], A[2], cast ? '#ffffff' : A[3]], false); bpBlob(0, -57, 14 * p, 6 * p, [A[2], A[3], '#ffe14a', '#ffffff'], false);
+    for (let k = -18; k <= 18; k += 6) bpPx(k, -70, 2, 26, '#1a1014'); // grille
+    for (const s of [-1, 1]) bpEye(s * 13, -82, 3.2, A[2], 1, cast);
+    bpBox(-44, -74, 7, 18, 2, IRON); bpBox(37, -74, 7, 18, 2, IRON);
+    if (plant) for (const [x, y, l] of [[-34, -88, 30], [30, -88, 24], [-12, -88, 14]]) for (let k = 0; k < l; k += 3) bpBlob(x + Math.sin(k * 0.5 + f * 0.3) * 3, y + k, 2.6, 2, LEAF, false); // lianes
+    for (let k = 0; k < 3; k++) { const a = ((f + k * 3) % 9) / 9; bpPx(-10 + k * 9, -120 - a * 4, 2, 2, a < 0.5 ? '#ffe14a' : A[2]); } // braises
+  },
+};
+function drawBoss34(e) {
+  const t = time, key = BOSS.key, cast = e.state === 'cast', d = Math.cos(e.angle) < 0 ? -1 : 1, fade = bossFade(e), white = bossWhite(e);
+  const f = Math.floor(t * (e.stage === 3 ? 14 : 9)); // le dessin change 9 fois par seconde (animation en pixel art)
+  const ck = key + e.type + f + (cast ? 'c' : '') + (white ? 'w' : '') + d + e.stage;
+  if (!BP.cv) { BP.cv = document.createElement('canvas'); BP.cv.width = BP.W; BP.cv.height = BP.H; BP.img = BP.cv.getContext('2d').createImageData(BP.W, BP.H); }
+  if (BP.key !== ck) {
+    BP.key = ck; BP.buf.fill(0);
+    (bossDraw[key] || bossDraw.titan)(e, bpPal(tc(e.type).c), t, cast, d, f);
+    bpFinish(white);
+    new Uint32Array(BP.img.data.buffer).set(BP.buf); BP.cv.getContext('2d').putImageData(BP.img, 0, 0);
+  }
+  // ombre au sol, puis le boss agrandi (gros pixels nets)
+  const S = e.r / 38, fy = e.y + e.r * 0.25;
   ctx.globalAlpha = 0.5 * fade; ctx.fillStyle = '#000'; ctx.beginPath(); ctx.ellipse(e.x, fy, e.r * 1.25, e.r * 0.45, 0, 0, Math.PI * 2); ctx.fill();
   drawRoots(e);
   ctx.globalAlpha = fade;
-  const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = true;
-  const bq = boss34cv._q; ctx.drawImage(boss34cv, 0, 0, 128 * bq, 124 * bq, e.x - X * S, fy - Y * S, 128 * S, 124 * S);
+  const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
+  ctx.drawImage(BP.cv, e.x - BP.X * S, fy - BP.Y * S, BP.W * S, BP.H * S);
   ctx.imageSmoothingEnabled = sm; ctx.globalAlpha = 1;
   typeBadge(e.type, e.x, fy - (BOSS34_TOP[key] || 92) * S - 16, 11);
   drawStatus(e, fy - (BOSS34_TOP[key] || 92) * S - 36);
@@ -8973,7 +9132,7 @@ function usePot(k) {
   fx.push({ kind: 'ring', x: player.x, y: player.y, r: 110, t: 0, life: 0.4, c: it.c });
   sfx('charge');
 }
-window.__olin = { showRank, showGuild, ITEMS, usePot, showShop, buyItem, giveType2,  ROBOTS, drawRobot34, player, joy, cds, cast, buttons, game, get enemies() { return enemies; }, restart, MONSTERS, get WAVES() { return WAVES; }, typeMult, get BOSS() { return BOSS; }, ARENAS, ACT, allLevels, startLevel, showActs, showChapter, get LV() { return LV; }, get CUR() { return CUR; }, hit, get boss() { return boss; }, hazards, zones, turrets, applyStatus, step: dt => update(dt), stats, showTitle, endGame, pickRobot, get robot() { return robot; }, SPELLS, get save() { return save; }, robotStats, powerOf, rollItem, openGarage, showBag, showRoster, showCapsules, openCapsule, CAPS, rollStars, get curStats() { return curStats; }, boss34cv, hub: { hbuf, hubP, hubFx, get HPX() { return HPX; }, get cam() { return [hubCamX, hubCamY]; } } };
+window.__olin = { showRank, showGuild, ITEMS, usePot, showShop, buyItem, giveType2,  ROBOTS, drawRobot34, player, joy, cds, cast, buttons, game, get enemies() { return enemies; }, restart, MONSTERS, get WAVES() { return WAVES; }, typeMult, get BOSS() { return BOSS; }, ARENAS, ACT, allLevels, startLevel, showActs, showChapter, get LV() { return LV; }, get CUR() { return CUR; }, hit, get boss() { return boss; }, hazards, zones, turrets, applyStatus, step: dt => update(dt), stats, showTitle, endGame, pickRobot, get robot() { return robot; }, SPELLS, get save() { return save; }, robotStats, powerOf, rollItem, openGarage, showBag, showRoster, showCapsules, openCapsule, CAPS, rollStars, get curStats() { return curStats; }, get boss34cv() { return BP.cv; }, bossDraw, hub: { hbuf, hubP, hubFx, get HPX() { return HPX; }, get cam() { return [hubCamX, hubCamY]; } } };
 }
 </script>
 </body>
