@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2877743600">
+<meta name="olin-build" content="3202977002">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -6969,7 +6969,7 @@ function hubDrawSpot(S, t) {
       const [rx, ry] = hp(x0 + 18, 18, 10), pu = (t * 0.9 + i * 0.33) % 1;
       g.strokeStyle = `rgba(61,255,138,${k ? 0.7 * (1 - pu) : 0.15})`; g.lineWidth = 1; g.beginPath(); g.ellipse(rx, ry, 9 + pu * 5, 3 + pu * 1.5, 0, 0, 7); g.stroke();
       const [px, py] = hp(x0 + 18, 30, 10);
-      if (k) { g.globalAlpha = 0.9; drawRobot34(g, ROBOTS[k], px, py, { t, noShadow: true }); g.globalAlpha = 1; }
+      if (k) hubRobot(ROBOTS[k], px, py, { t, noShadow: true }, 0.9);
       // vitre, reflets, bulles d'énergie qui montent
       const [gx, gy] = hp(x0 + 2, 32, 58), [gx2, gy2] = hp(x0 + 34, 32, 10);
       g.fillStyle = k ? 'rgba(61,255,138,.08)' : 'rgba(41,231,255,.10)'; g.fillRect(gx, gy, gx2 - gx, gy2 - gy);
@@ -7174,6 +7174,22 @@ function hubOpen(S) {
   unlockAudio(); hubPtr.id = null; hubPtr.drag = false;
   S.open();
 }
+// Les robots du vaisseau sont peints en pleine finesse : on pose sur l'écran ce qui est déjà dessiné en gros pixels,
+// on peint le robot par-dessus, puis la suite du décor continue sur un calque vide (ce qui passe devant reste devant)
+let hubHiG = null, hubHiW = 0, hubHiH = 0, hubHiK = 1;
+function hubFlush() {
+  const g = hubHiG; if (!g) return;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.globalAlpha = 1;
+  g.drawImage(hbuf, 0, 0, hubHiW, hubHiH);
+  hb.save(); hb.setTransform(1, 0, 0, 1, 0, 0); hb.clearRect(0, 0, hbuf.width, hbuf.height); hb.restore();
+}
+function hubRobot(R, x, y, o, alpha = 1) {
+  if (!hubHiG) { hb.globalAlpha = alpha; drawRobot34(hb, R, x, y, o); hb.globalAlpha = 1; return; }
+  hubFlush();
+  const g = hubHiG; g.setTransform(hubHiW / hbuf.width, 0, 0, hubHiH / hbuf.height, 0, 0); g.globalAlpha = alpha;
+  drawRobot34(g, R, x, y, o);
+  g.globalAlpha = 1; g.setTransform(1, 0, 0, 1, 0, 0);
+}
 function hubRender(t) {
   const vw = hbuf.width, vh = hbuf.height;
   // caméra : suit le robot, sans sortir de la salle
@@ -7184,17 +7200,18 @@ function hubRender(t) {
   const minY = sceneTop - barH, maxY = sceneBot - vh;
   hubCamY = maxY <= minY ? (minY + maxY) / 2 : Math.max(minY, Math.min(maxY, py - barH - (vh - barH) * 0.6));
   hubCamX = Math.round(hubCamX); hubCamY = Math.round(hubCamY);
+  hubHiG = hubG; hubHiK = hubCv.width / innerWidth; hubHiW = Math.round(vw * HPX * hubHiK); hubHiH = Math.round(vh * HPX * hubHiK);
   hubRoom(t);
   const items = HUB_SPOTS.filter(s => !s.wallDoor).map(S => ({ y: S.foot[3], d: () => hubDrawSpot(S, t) }));
   items.push({ y: 34, d: () => hubBox(8, 6, 44, 34, 24, '#3a3058', '#2a2240', '#1c1630') });
   items.push({ y: 30, d: () => { hubBox(506, 4, 552, 30, 20, '#3a3058', '#2a2240', '#1c1630'); hubBox(512, 8, 540, 26, 34, '#4a3e68', '#3a3058', '#2a2240'); const [x, y] = hp(526, 26, 34); hubRect(x - 4, y - 2, 8, 2, '#ffe14a'); } });
-  items.push({ y: hubP.y, d: () => { const [x, y] = hp(hubP.x, hubP.y); drawRobot34(hb, ROBOTS[pickedRobot], x, y, { t, back: hubP.back, lean: hubP.lean, moving: hubP.moving, step: hubP.step }); } });
+  items.push({ y: hubP.y, d: () => { const [x, y] = hp(hubP.x, hubP.y); hubRobot(ROBOTS[pickedRobot], x, y, { t, back: hubP.back, lean: hubP.lean, moving: hubP.moving, step: hubP.step }); } });
   items.sort((a, b) => a.y - b.y).forEach(i => i.d());
   hubFrontShips(t); // vaisseaux qui passent tout près, devant la coque
   // assemblage en gros pixels, puis le joystick en pleine résolution
   const g = hubG, k = hubCv.width / innerWidth;
   g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
-  g.drawImage(hbuf, 0, 0, Math.round(vw * HPX * k), Math.round(vh * HPX * k));
+  hubFlush(); hubHiG = null;
   for (const S of HUB_SPOTS) if (S !== hubNear) hubDrawLabel(S, t, g, k);
   if (hubNear) hubDrawLabel(hubNear, t, g, k); // le poste proche par-dessus les autres
   if (hubPtr.drag) {
