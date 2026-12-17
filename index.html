@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="3936252786">
+<meta name="olin-build" content="867556633">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -649,6 +649,22 @@ canvas.px{display:block}
 #actGoals .goal.act{opacity:.85}
 @keyframes tgPulse{from{filter:brightness(1)}to{filter:brightness(1.25)}}
 .chDot.rdy{box-shadow:0 0 0 2px #ffe14a}
+/* Codex : onglets et cartes de bibliothèque */
+#rosTabs{display:flex;gap:6px;flex:none;margin:2px 0 4px;overflow-x:auto;scrollbar-width:none}
+#rosTabs button{font:800 10.5px var(--mono);text-transform:uppercase;color:#cfd8ea;background:rgba(20,14,34,.9);border:0;clip-path:var(--ch);padding:6px 12px;min-height:30px;white-space:nowrap}
+#rosTabs button.on{background:linear-gradient(180deg,#46516e,#2e3650);color:#fff;box-shadow:inset 0 0 0 2px #8f9cc4}
+.rcard.cx{overflow-y:auto;scrollbar-width:none}
+.rcard.cx::-webkit-scrollbar{display:none}
+.rcard .cx-img{display:flex;justify-content:center;align-items:flex-end;gap:4px;flex-wrap:wrap;padding:4px 0}
+.rcard .cx-img canvas{width:auto;max-width:100%;min-height:0;background:none}
+.rcard canvas.cx-pix{width:40px!important;height:40px;image-rendering:pixelated}
+.rcard .cx-img canvas:not(.cx-pix):not(.cx-boss):not(.cx-mon){width:56px!important;height:56px;image-rendering:pixelated}
+.rcard canvas.cx-boss{height:min(110px,30vh)!important;width:auto!important}
+.rcard canvas.cx-mon{height:min(90px,26vh)!important;width:auto!important}
+.cx-gi{display:flex;flex-direction:column;align-items:center;gap:1px}
+.cx-gi .sicon{width:38px!important;height:38px!important}
+.cx-gi small{font:700 8px var(--mono);color:#93a4c7;text-transform:uppercase}
+.cx-chip{font-style:normal;font:900 8.5px var(--mono);text-transform:uppercase;color:#fff;padding:1px 5px;text-shadow:1px 1px 0 rgba(0,0,0,.5)}
 #tierWin{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(4,2,12,.72)}
 #tierWin.off{display:none}
 #tierCard{--c:var(--nye);min-width:min(380px,90vw);max-width:92vw;max-height:calc(100vh - 16px);overflow-y:auto;padding:12px 16px;text-align:center;color:#dfe8ff}
@@ -1075,6 +1091,7 @@ canvas.px{display:block}
 <!-- Robots : tous les robots du jeu -->
 <div id="roster" class="scr off">
   <div class="stop"><button id="rosBack" class="pxb" type="button">‹ Accueil</button><div class="stitle"><span class="pxl glx" data-t="CODEX" data-s="3" data-c="cy"></span><small id="rosCount"></small></div></div>
+  <div id="rosTabs"></div>
   <div id="rosCards"></div>
 </div>
 <!-- Galaxie : chaque acte est une planète aux couleurs de ses types -->
@@ -6816,12 +6833,74 @@ function drawRobotCard(c, key) {
   try { blitRobot34(90, 130, robot, { t: time }, 1, 1.5); } // robot en 3/4, comme dans le jeu
   finally { ctx = old; robot = oldR; }
 }
+let rosTab = 'robots';
+// une carte du Codex : titre, étiquette colorée, image, lignes de texte
+function codexCard(box, o) {
+  const card = el('div', 'rcard pxp cx' + (o.lock ? ' lock' : '')); card.style.setProperty('--c', o.c || '#8f9cc4');
+  const top = el('div', 'rc-top'), nm = el('span', 'rc-name', o.name); nm.style.color = o.c2 || o.c || '#fff'; top.append(nm);
+  if (o.tag) { const ty = el('span', 'rc-type', o.tag); ty.style.background = o.tagC || o.c; top.append(ty); }
+  card.append(top);
+  if (o.sub) card.append(el('div', 'rc-role', o.sub));
+  if (o.img) { const w = el('div', 'cx-img'); w.append(...[].concat(o.img)); card.append(w); }
+  for (const ln of o.lines || []) { const d = el('div', 'rc-sp'); if (ln.nodeType) d.append(ln); else d.innerHTML = ln; card.append(d); }
+  box.appendChild(card); return card;
+}
+const chip = (txt, c) => `<i class="cx-chip" style="background:${c}">${txt}</i>`;
+function codexTab(tab, box) {
+  if (tab === 'gear') {
+    codexCard(box, { name: 'Comment ça marche', c: '#8f9cc4', sub: 'Les équipements',
+      lines: [
+        `<b>Type</b> : ${GEAR_TYPES.map(t => chip(typeName(t), tc(t).c)).join(' ')} — un boss ne donne que des pièces de ses types, une mission celles de ses monstres.`,
+        `<b>Classe</b> : ${GEAR_CLS.map(c => chip(CLS_LABEL[c], '#2e3650')).join(' ')} — un robot ne porte que les pièces de sa classe <b>et</b> de son type.`,
+        `<b>Panoplie</b> : 3 pièces du même type = ${PANOPLY[0].txt} ; 6 pièces = ${PANOPLY[1].txt}.`,
+      ] });
+    codexCard(box, { name: 'Raretés', c: '#ffd400', sub: 'Chance de tomber · bonus',
+      lines: RARITY.map(R => `${chip(R.name, R.c)} ${R.w} % · stats ×${R.m} · ${R.n} bonus`) });
+    SLOTS.forEach((S, i) => {
+      const icons = GEAR_CLS.map((c, j) => { const w = el('span', 'cx-gi'); w.append(slotIcon(S.key, '#8f9cc4', 0, tc(GEAR_TYPES[(i + j) % 3]).c, c), el('small', '', CLS_LABEL[c])); return w; });
+      codexCard(box, { name: S.name, c: '#8f9cc4', sub: 'Emplacement', img: icons,
+        lines: [`Bonus principal : <b>${STAT[S.main].name}</b>`, `Bonus en plus : ${S.alt.map(k => STAT[k].name).join(', ')}`, (S.key === 'armeD' || S.key === 'armeG') ? 'Sa forme change selon la classe.' : 'La couleur suit le type de la pièce.'] });
+    });
+  } else if (tab === 'conso') {
+    const pix = name => { const c = document.createElement('canvas'); c.width = c.height = 12; drawPixIcon(c.getContext('2d'), name); c.className = 'cx-pix'; return c; };
+    codexCard(box, { name: 'Scopes', c: '#ffd34d', sub: 'Monnaie', img: pix('scope'), lines: [`Victoire de mission : ${ACCT.scopes.mission} · de boss : ${ACCT.scopes.boss(0)} et plus · nouvelle étoile : ${ACCT.scopes.star}`, 'Coffres d\'étoiles des chapitres.', 'Sert à acheter à la Boutique.'] });
+    codexCard(box, { name: 'Énergie', c: '#ffe14a', sub: 'Pour combattre', img: pix('energy'), lines: [`Mission : ${ACCT.cost.mission} · boss : ${ACCT.cost.boss}`, `Se recharge seule : 1 toutes les ${ACCT.enEvery / 60} min, jusqu'à ${ACCT.enMax}.`, `Une victoire rend ${ACCT.winEnergy} énergie.`] });
+    codexCard(box, { name: 'Fragments', c: '#c58cff', sub: 'Pour les étoiles des robots', img: pix('frag'), lines: ['Gagnés contre les boss, et avec un robot déjà obtenu en capsule.', 'Servent à monter les étoiles d\'un robot au Garage.'] });
+    for (const it of ITEMS.filter(i => !i.soon)) {
+      const where = it.cap ? (CAPS.find(k => k.key === it.cap) || {}).how : POT_KEYS.includes(it.key) ? 'Coffres d\'étoiles des chapitres.' : '';
+      const odds = it.cap ? (CAPS.find(k => k.key === it.cap) || { odds: [] }).odds.map(([s, p]) => `${s}★ ${p} %`).join(' · ') : '';
+      codexCard(box, { name: it.name, c: it.c, sub: it.cap ? 'Capsule robot' : it.ic === 'pot' ? 'Potion de combat' : 'Objet', img: itemCanvas(it),
+        lines: [it.desc, odds && 'Chances : ' + odds, `Boutique : <b>${it.price} Scopes</b>`, where].filter(Boolean) });
+    }
+  } else if (tab === 'foes') {
+    ARENAS.forEach((A, i) => {
+      const B = A.boss; if (!B) return;
+      const cv = document.createElement('canvas'); cv.width = 162; cv.height = 177; bossPortrait(cv, B, 0.4); cv.className = 'cx-boss';
+      const ch = ACT.chapters.find(c => c.arena === i);
+      codexCard(box, { name: B.name, c: tc(B.types[0]).c, c2: '#fff', tag: 'Boss', tagC: '#ff3b5c', sub: ch ? `Chapitre ${ch.n} · ${ch.name}` : A.short, img: cv,
+        lines: [`Types : ${B.types.map(t => chip(typeName(t), tc(t).c)).join(' › ')}`, `Faible contre : ${[...new Set(B.types.flatMap(strongVs))].map(typeName).join(', ') || '—'}`, `Butin : pièces ${B.types.map(typeName).join(' ou ')}`] });
+    });
+    for (const k in MONSTERS) {
+      const M = MONSTERS[k], cv = document.createElement('canvas'); cv.width = cv.height = 180; monPortrait(cv, k, false, 0); cv.className = 'cx-mon';
+      codexCard(box, { name: M.name, c: tc(M.type).c, c2: '#fff', tag: typeName(M.type), sub: 'Monstre', img: cv,
+        lines: [MON_TIP[k] || '', `PV : ${M.hp} · dégâts : ${M.dmg}`, `Faible contre : ${strongVs(M.type).map(typeName).join(', ') || '—'}`] });
+    }
+  }
+}
 function showRoster() {
   toMenu(); hideScreens(); $('title').classList.add('off'); $('roster').classList.remove('off');
   menuBgOn(true); fillPx($('roster'));
   const keys = Object.keys(ROBOTS);
   $('rosCount').textContent = `Robots : ${ownedKeys().length} / ${keys.length} obtenus`;
+  // onglets : le Codex est la bibliothèque du jeu
+  const tabs = $('rosTabs'); tabs.innerHTML = '';
+  for (const [k, lab] of [['robots', 'Robots'], ['gear', 'Équipements'], ['conso', 'Consommables'], ['foes', 'Boss et monstres']]) {
+    const b = el('button', rosTab === k ? 'on' : '', lab); b.type = 'button';
+    onTap(b, () => { rosTab = k; showRoster(); $('rosCards').scrollLeft = 0; });
+    tabs.appendChild(b);
+  }
   const box = $('rosCards'); box.innerHTML = '';
+  if (rosTab !== 'robots') return codexTab(rosTab, box);
   for (const k of keys) {
     const R = ROBOTS[k], r = save.robots[k], T = tc(R.type), card = el('div', 'rcard pxp' + (owns(k) ? '' : ' lock'));
     card.style.setProperty('--c', T.c);
@@ -7707,7 +7786,8 @@ const HUB_SPOTS = [
   { key: 'garage', name: 'GARAGE',   c: '#ff2bd6', ix: 528, iy: 100, foot: [530, 50, 560, 150], lab: [560, 100, 74], labDx: -24, hgt: 76, face: 1, open: () => openGarage(), wallDoor: true },
   { key: 'caps',   name: 'CAPSULE',  c: '#ff3b5c', ix: 456, iy: 167, foot: [470, 150, 524, 184], lab: [497, 167, 74], hgt: 70, face: 1, open: () => showCapsules() },
   { key: 'bag',    name: 'SAC',      c: '#ffe14a', ix: 127, iy: 58,  foot: [92, 2, 162, 30],   lab: [127, 16, 78], hgt: 78, open: () => showBag() },
-  { key: 'shop',   name: 'BOUTIQUE', c: '#9b5cff', ix: 70,  iy: 110, foot: [8, 70, 48, 150],   lab: [24, 110, 76], hgt: 64, face: -1, open: () => showShop() },
+  { key: 'shop',   name: 'BOUTIQUE', c: '#9b5cff', ix: 76,  iy: 110, foot: [8, 70, 48, 150],   lab: [24, 110, 76], hgt: 64, face: -1, sortY: 70, // contre le mur : le robot devant est dessiné par-dessus
+    open: () => showShop() },
   { key: 'rank',   name: 'CLASSEMENT', c: '#ffc83d', ix: 390, iy: 160, foot: [357, 172, 422, 194], lab: [390, 183, 50], hgt: 40, open: () => showRank() },
   { key: 'guild',  name: 'GUILDE',   c: '#5c8bff', ix: 178, iy: 162, foot: [150, 176, 206, 194], lab: [178, 176, 66], hgt: 60, open: () => showGuild() },
   { key: 'forge',  name: 'FORGE',    c: '#ff8a2a', ix: 71,  iy: 164, foot: [24, 176, 118, 198], lab: [71, 187, 32], hgt: 32, soon: true },
@@ -8063,9 +8143,13 @@ function hubDrawSpot(S, t) {
       const [rx, ry] = hp(x0 + 18, 18, 10), pu = (t * 0.9 + i * 0.33) % 1;
       g.strokeStyle = `rgba(61,255,138,${k ? 0.7 * (1 - pu) : 0.15})`; g.lineWidth = 1; g.beginPath(); g.ellipse(rx, ry, 9 + pu * 5, 3 + pu * 1.5, 0, 0, 7); g.stroke();
       const [px, py] = hp(x0 + 18, 30, 10);
-      if (k) { hb.globalAlpha = 0.9; drawRobot34Cached('pod' + i, 12, hb, ROBOTS[k], px, py, { t, noShadow: true }); hb.globalAlpha = 1; }
-      // vitre, reflets, bulles d'énergie qui montent
       const [gx, gy] = hp(x0 + 2, 32, 58), [gx2, gy2] = hp(x0 + 34, 32, 10);
+      if (k) { // robot réduit et recadré dans la vitre du caisson
+        hb.save(); hb.beginPath(); hb.rect(gx + 1, gy + 1, gx2 - gx - 2, gy2 - gy + 2); hb.clip();
+        hb.translate(px, py); hb.scale(0.62, 0.62); hb.globalAlpha = 0.9;
+        drawRobot34Cached('pod' + i, 12, hb, ROBOTS[k], 0, 0, { t, noShadow: true }); hb.restore();
+      }
+      // vitre, reflets, bulles d'énergie qui montent
       g.fillStyle = k ? 'rgba(61,255,138,.08)' : 'rgba(41,231,255,.10)'; g.fillRect(gx, gy, gx2 - gx, gy2 - gy);
       if (k) for (let b = 0; b < 3; b++) { const by = gy2 - 4 - ((t * 14 + b * 13 + i * 7) % (gy2 - gy - 8)); hubRect(gx + 5 + ((b * 9 + i * 5) % (gx2 - gx - 10)), by, 1, 1, 'rgba(185,255,210,.6)'); }
       hubRect(gx, gy, 1, gy2 - gy, 'rgba(185,246,255,.5)'); hubRect(gx2 - 1, gy, 1, gy2 - gy, 'rgba(185,246,255,.3)');
@@ -8348,7 +8432,7 @@ function hubRender(t) {
   hubCamX = Math.round(hubCamX); hubCamY = Math.round(hubCamY);
   hubHiG = hubG; hubHiK = hubCv.width / innerWidth; hubHiW = Math.round(vw * HPX * hubHiK); hubHiH = Math.round(vh * HPX * hubHiK);
   hubRoom(t);
-  const items = HUB_SPOTS.filter(s => !s.wallDoor).map(S => ({ y: S.foot[3], d: () => hubDrawSpot(S, t) }));
+  const items = HUB_SPOTS.filter(s => !s.wallDoor).map(S => ({ y: S.sortY != null ? S.sortY : S.foot[3], d: () => hubDrawSpot(S, t) }));
   items.push({ y: 34, d: () => hubBox(8, 6, 44, 34, 24, '#3a3058', '#2a2240', '#1c1630') });
   items.push({ y: 30, d: () => { hubBox(506, 4, 552, 30, 20, '#3a3058', '#2a2240', '#1c1630'); hubBox(512, 8, 540, 26, 34, '#4a3e68', '#3a3058', '#2a2240'); const [x, y] = hp(526, 26, 34); hubRect(x - 4, y - 2, 8, 2, '#ffe14a'); } });
   items.push({ y: hubP.y, d: () => { const [x, y] = hp(hubP.x, hubP.y); hubRobot(ROBOTS[pickedRobot], x, y, { t, back: hubP.back, lean: hubP.lean, moving: hubP.moving, step: hubP.step }); } });
@@ -8973,19 +9057,19 @@ requestAnimationFrame(frame);
 // =====================================================================
 // tab : shop (boutique), alli (alliance), price en Scopes. use : s'utilise depuis « Mes objets ».
 var ITEMS = [
-  { key: 'pv',  tab: 'shop', name: 'Potion de PV',          desc: 'En combat : soigne 40 % des PV (1 par combat)',                    price: 20,  c: '#ff4a5e', ic: 'pot', sym: 'cross' },
-  { key: 'def', tab: 'shop', name: 'Potion de défense',     desc: 'En combat : −50 % de dégâts pendant 5 s (1 par combat)',           price: 25,  c: '#3f8cff', ic: 'pot', sym: 'shield' },
-  { key: 'vit', tab: 'shop', name: 'Potion de vitesse',     desc: 'En combat : +40 % de vitesse pendant 5 s (1 par combat)',          price: 25,  c: '#ffd34d', ic: 'pot', sym: 'bolt' },
-  { key: 'nrj', tab: 'shop', name: "Potion d'énergie",      desc: '+50 énergie pour lancer des combats (peut dépasser 100)', price: 40, c: '#29e7ff', ic: 'cell', use: true },
-  { key: 'typecap', tab: 'shop', name: 'Capsule de type',   desc: 'Donne un 2e type au hasard à un de tes robots : il devient double type', price: 600, c: '#3dff8a', ic: 'cube', use: true },
-  { key: 'cap_normal',     tab: 'shop', cap: 'normal',     name: 'Capsule robot normale',     desc: 'Un robot au hasard (1★)',          price: 80,   c: '#a9b1bd', ic: 'caps' },
-  { key: 'cap_rare',       tab: 'shop', cap: 'rare',       name: 'Capsule robot rare',        desc: 'Un robot au hasard (1 à 2★)',      price: 200,  c: '#1e90ff', ic: 'caps' },
-  { key: 'cap_epique',     tab: 'shop', cap: 'epique',     name: 'Capsule robot épique',      desc: 'Un robot au hasard (1 à 3★)',      price: 500,  c: '#b23cff', ic: 'caps' },
-  { key: 'cap_legendaire', tab: 'shop', cap: 'legendaire', name: 'Capsule robot légendaire',  desc: 'Un robot au hasard (3 à 5★)',      price: 1200, c: '#ffd400', ic: 'caps' },
-  { key: 'anrj', tab: 'alli', name: "Énergie d'alliance",   desc: "Pour lancer des combats d'alliance",                price: 40, c: '#b06cff', ic: 'cell', soon: true },
-  { key: 'apv',  tab: 'alli', name: "PV d'alliance",        desc: "Soigne 40 % des PV, seulement en combat d'alliance", price: 20, c: '#ff4a5e', ic: 'pot', sym: 'cross', soon: true },
-  { key: 'adef', tab: 'alli', name: "Défense d'alliance",   desc: "−50 % de dégâts 5 s, seulement en combat d'alliance", price: 25, c: '#3f8cff', ic: 'pot', sym: 'shield', soon: true },
-  { key: 'avit', tab: 'alli', name: "Vitesse d'alliance",   desc: "+40 % de vitesse 5 s, seulement en combat d'alliance", price: 25, c: '#ffd34d', ic: 'pot', sym: 'bolt', soon: true },
+  { key: 'pv',  tab: 'shop', name: 'Potion de PV',          desc: 'En combat : soigne 40 % des PV (1 par combat)',                    price: 60,  c: '#ff4a5e', ic: 'pot', sym: 'cross' },
+  { key: 'def', tab: 'shop', name: 'Potion de défense',     desc: 'En combat : −50 % de dégâts pendant 5 s (1 par combat)',           price: 75,  c: '#3f8cff', ic: 'pot', sym: 'shield' },
+  { key: 'vit', tab: 'shop', name: 'Potion de vitesse',     desc: 'En combat : +40 % de vitesse pendant 5 s (1 par combat)',          price: 75,  c: '#ffd34d', ic: 'pot', sym: 'bolt' },
+  { key: 'nrj', tab: 'shop', name: "Potion d'énergie",      desc: '+50 énergie pour lancer des combats (peut dépasser 100)', price: 120, c: '#29e7ff', ic: 'cell', use: true },
+  { key: 'typecap', tab: 'shop', name: 'Capsule de type',   desc: 'Donne un 2e type au hasard à un de tes robots : il devient double type', price: 2000, c: '#3dff8a', ic: 'cube', use: true },
+  { key: 'cap_normal',     tab: 'shop', cap: 'normal',     name: 'Capsule robot normale',     desc: 'Un robot au hasard (1★)',          price: 250,  c: '#a9b1bd', ic: 'caps' },
+  { key: 'cap_rare',       tab: 'shop', cap: 'rare',       name: 'Capsule robot rare',        desc: 'Un robot au hasard (1 à 2★)',      price: 600, c: '#1e90ff', ic: 'caps' },
+  { key: 'cap_epique',     tab: 'shop', cap: 'epique',     name: 'Capsule robot épique',      desc: 'Un robot au hasard (1 à 3★)',      price: 1500, c: '#b23cff', ic: 'caps' },
+  { key: 'cap_legendaire', tab: 'shop', cap: 'legendaire', name: 'Capsule robot légendaire',  desc: 'Un robot au hasard (3 à 5★)',      price: 4000, c: '#ffd400', ic: 'caps' },
+  { key: 'anrj', tab: 'alli', name: "Énergie d'alliance",   desc: "Pour lancer des combats d'alliance",                price: 120, c: '#b06cff', ic: 'cell', soon: true },
+  { key: 'apv',  tab: 'alli', name: "PV d'alliance",        desc: "Soigne 40 % des PV, seulement en combat d'alliance", price: 60, c: '#ff4a5e', ic: 'pot', sym: 'cross', soon: true },
+  { key: 'adef', tab: 'alli', name: "Défense d'alliance",   desc: "−50 % de dégâts 5 s, seulement en combat d'alliance", price: 75, c: '#3f8cff', ic: 'pot', sym: 'shield', soon: true },
+  { key: 'avit', tab: 'alli', name: "Vitesse d'alliance",   desc: "+40 % de vitesse 5 s, seulement en combat d'alliance", price: 75, c: '#ffd34d', ic: 'pot', sym: 'bolt', soon: true },
 ];
 var ITEM = Object.fromEntries(ITEMS.map(i => [i.key, i]));
 var itemN = k => (save.items && save.items[k]) || 0;
