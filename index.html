@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="135131249">
+<meta name="olin-build" content="520211583">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -456,6 +456,67 @@ canvas.px{display:block}
 #nameCard .prow{display:flex;gap:10px;justify-content:center}
 #play small{display:block;font:700 10px var(--mono);color:#ffd9cf;margin-top:2px;letter-spacing:.04em}
 #play.poor small{color:#ff8a6a}
+/* ---------- Intro (lancement du jeu) et premier pseudo ---------- */
+#intro{position:fixed;inset:0;z-index:990;background:#04020a;transition:opacity .45s;touch-action:none}
+#intro.out{opacity:0;pointer-events:none}
+#intro canvas{position:absolute;inset:0;width:100%;height:100%}
+#welcome{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);display:none;width:min(360px,88vw);padding:14px 18px 16px;text-align:center}
+#welcome.on{display:block;animation:wlc .5s ease-out}
+@keyframes wlc{from{opacity:0;transform:translate(-50%,-40%)}}
+#welcome h4{margin:0 0 4px;font:900 15px var(--mono);color:#fff;text-transform:uppercase;letter-spacing:.1em}
+#welcome p{margin:0 0 10px;font:700 11px var(--mono);color:#a9b4da}
+#welcome .wrow{display:flex;gap:8px}
+#wName{flex:1;min-width:0;box-sizing:border-box;font:700 16px var(--mono);color:#fff;background:#0b0818;border:2px solid #29e7ff;padding:9px 10px;outline:none}
+#wDice{min-width:46px;font-size:18px;padding:0}
+#wGo{width:100%;margin:10px 0 0;min-height:42px;font-size:13px}
+/* ---------- Profil du pilote ---------- */
+#profDlg{position:fixed;inset:0;z-index:7;display:none;align-items:center;justify-content:center;background:rgba(6,4,16,.82);padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#profDlg.on{display:flex}
+#profCard{width:min(760px,100%);max-height:100%;display:flex;flex-direction:column;padding:10px 14px 12px;box-sizing:border-box}
+#pfHead{display:flex;align-items:center;justify-content:center;position:relative;margin-bottom:6px}
+#pfHead canvas{display:block}
+#pfX{position:absolute;right:0;top:50%;transform:translateY(-50%);min-width:36px;min-height:32px;padding:0;font-size:14px}
+#pfBody{display:flex;gap:10px;min-height:0;flex:1;overflow:hidden}
+#pfLeft{width:36%;display:flex;flex-direction:column;gap:8px;min-height:0}
+#pfRight{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0;overflow:auto}
+.pfBox{padding:9px 10px;box-sizing:border-box}
+#pfId{text-align:center}
+#pfAv{width:86px;height:72px;display:block;margin:-6px auto -4px}
+#pfNameRow{display:flex;align-items:center;justify-content:center;gap:6px}
+#pfName{font:900 15px var(--mono);color:#fff;letter-spacing:.04em}
+#pfEdit{min-width:28px;min-height:26px;padding:0;font-size:12px}
+#pfTitle{font:900 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;margin-top:3px}
+#pfLvl{font:700 10px var(--mono);color:#a9b4da;margin-top:3px;text-transform:uppercase;letter-spacing:.06em}
+#pfXp{height:5px;background:#1a1430;margin:5px 8px 0;overflow:hidden}
+#pfXp i{display:block;height:100%;background:linear-gradient(90deg,#29e7ff,#ff2bd6)}
+#pfAch{flex:1;min-height:0;display:flex;flex-direction:column}
+#pfAch h5,#pfRight h5{margin:0 0 6px;font:900 11px var(--mono);color:#fff;text-transform:uppercase;letter-spacing:.08em;display:flex;justify-content:space-between}
+#pfAch h5 b{color:#ffe14a}
+#pfAchList{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:4px}
+.ach{display:flex;gap:7px;align-items:center;font:700 10px var(--mono);color:#6a6488;padding:4px 5px;background:rgba(255,255,255,.03)}
+.ach i{font-style:normal;width:16px;height:16px;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;background:#1a1430;color:#4a4468}
+.ach b{display:block;font-size:10.5px;color:#8a84a8}
+.ach.ok{color:#a9b4da}.ach.ok b{color:#fff}.ach.ok i{background:#ffe14a;color:#16121e}
+#pfStats{display:grid;grid-template-columns:1fr auto;gap:3px 12px;font:700 11px var(--mono);color:#a9b4da;text-transform:uppercase;letter-spacing:.04em;padding:2px 2px 6px;border-bottom:1px solid #2a2240}
+#pfStats b{color:#fff;text-align:right;font-weight:900}
+#pfStats b.pw{color:#ffe14a}
+#pfBest{display:flex;gap:10px;align-items:center;padding:6px 10px}
+#pfBest{padding:4px 10px}
+#pfBest canvas{width:118px;height:98px;flex:none;margin:-8px -4px -10px -8px}
+.pfR .stars{font-size:15px;letter-spacing:1px}
+.pfR .nm{font:900 15px var(--mono);letter-spacing:.04em;margin:1px 0}
+.pfR .pw{font:900 13px var(--mono);color:#ffe14a}
+.pfR .ln{font:700 10px var(--mono);color:#a9b4da;text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
+.pfR .ln b{color:#fff}
+#pfTop3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+#pfTop3 .pfR{padding:5px 6px 6px 2px;display:flex;align-items:center;gap:2px;min-width:0}
+#pfTop3 .pfInf{min-width:0}
+#pfTop3 canvas{width:66px;height:55px;flex:none;display:block;margin:-6px -2px -8px -4px}
+#pfTop3 .stars{font-size:10px;letter-spacing:0}
+#pfTop3 .nm{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#pfTop3 .pw{font-size:11px}
+#pfTop3 .ln{font-size:9px}
+.pfNone{font:700 11px var(--mono);color:#6a6488;text-align:center;padding:12px}
 /* ---------- Histoire : galaxie (un acte = une planète) ---------- */
 #actList,#acts{background:#05040f!important}
 .scr>canvas.scrbg{position:absolute!important;inset:0;width:100%;height:100%;z-index:0!important}
@@ -763,6 +824,33 @@ canvas.px{display:block}
   <input id="nameIn" type="text" maxlength="14" autocomplete="off" spellcheck="false">
   <p>14 caractères au plus. Tu pourras le changer quand tu veux.</p>
   <div class="prow"><button id="nameNo" class="btn2 pxb vi" type="button">Annuler</button><button id="nameOk" class="btn2 pxb" type="button">Valider</button></div>
+</div></div>
+<!-- Intro au lancement, puis (première fois) le choix du pseudo -->
+<div id="intro"><canvas id="introCv"></canvas>
+  <div id="welcome" class="pxp cy"><div class="hz"></div><h4>Bienvenue à bord</h4>
+    <p>Choisis ton pseudo de pilote</p>
+    <div class="wrow"><input id="wName" type="text" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Ton pseudo"><button id="wDice" class="pxb vi" type="button" title="Un pseudo au hasard">⚄</button></div>
+    <button id="wGo" class="pxb hzd" type="button">C'est parti</button>
+  </div>
+</div>
+<!-- Profil du pilote (appui sur le profil en haut à gauche) -->
+<div id="profDlg"><div id="profCard" class="pxp cy"><div class="hz"></div>
+  <div id="pfHead"><span id="pfHeadT"></span><button id="pfX" class="pxb vi" type="button">✕</button></div>
+  <div id="pfBody">
+    <div id="pfLeft">
+      <div id="pfId" class="pfBox pxp"><canvas id="pfAv"></canvas>
+        <div id="pfNameRow"><span id="pfName"></span><button id="pfEdit" class="pxb vi" type="button" title="Changer de pseudo">✎</button></div>
+        <div id="pfTitle"></div><div id="pfLvl"></div><div id="pfXp"><i></i></div>
+      </div>
+      <div id="pfAch" class="pfBox pxp"><h5><span>Succès</span><b id="pfAchN"></b></h5><div id="pfAchList"></div></div>
+    </div>
+    <div id="pfRight">
+      <div id="pfStats"></div>
+      <h5><span>Meilleurs robots</span></h5>
+      <div id="pfBest" class="pfR pxp"></div>
+      <div id="pfTop3"></div>
+    </div>
+  </div>
 </div></div>
 <div id="toast"></div>
 <!-- en portrait sur téléphone : le jeu se joue en paysage -->
@@ -1770,6 +1858,8 @@ function refreshProgressUI() {
     else if (!$('title').classList.contains('off')) { $('hstars').textContent = currentText(); renderTopbar(); }
   }
   if (!$('garage').classList.contains('off')) { if (gView === 'list') renderGarageList(); else renderGarage(); }
+  if ($('profDlg').classList.contains('on')) renderProfile();
+  if (window.intro && intro.wait && !intro.done && save.acct.named) { renderTopbar(); introEnd(); } // pseudo retrouvé dans la sauvegarde du compte
 }
 
 // ---------- Sons (fabriqués par le navigateur, aucun fichier) ----------
@@ -7619,14 +7709,270 @@ function saveName() {
   const v = $('nameIn').value.replace(/\s+/g, ' ').trim().slice(0, 14);
   if (!v) { toast('Écris un pseudo'); return; }
   save.acct.name = v; save.acct.named = true; persist();
-  closeNameDlg(); renderTopbar(); toast(`Bienvenue, ${v} !`);
+  closeNameDlg(); renderTopbar(); if ($('profDlg').classList.contains('on')) renderProfile(); toast(`Pseudo changé : ${v}`);
 }
-onTap($('tbProf'), () => { unlockAudio(); openNameDlg(); });
+onTap($('tbProf'), () => { unlockAudio(); openProfile(); });
 onTap($('nameOk'), saveName);
 onTap($('nameNo'), closeNameDlg);
 $('nameIn').addEventListener('keydown', e => { if (e.key === 'Enter') saveName(); else if (e.key === 'Escape') closeNameDlg(); e.stopPropagation(); });
 
+// =====================================================================
+// ---------- Intro au lancement : le nom OLIN dans l'espace, vaisseaux, planètes et quelques robots ----------
+// =====================================================================
+const INTRO_LEN = 2.2; // secondes
+var intro = { on: false, t0: 0, cv: null, g: null, w: 0, h: 0, dpr: 1, logo: null, stars: [], fx: [], wait: false, done: false };
+function introResize() {
+  const I = intro, d = Math.min(3, window.devicePixelRatio || 1);
+  I.dpr = d; I.w = innerWidth; I.h = innerHeight;
+  I.cv.width = Math.round(I.w * d); I.cv.height = Math.round(I.h * d);
+  const s = Math.max(4, Math.min(I.w / 40, I.h / 13)); // grand nom : environ la moitié de la largeur
+  I.logo = pxText('OLIN', s, ['#ffffff', '#b9f6ff', '#29e7ff', '#29e7ff', '#9b8cff', '#ff2bd6', '#ff2bd6', '#c21aa6', '#c21aa6'], '#3a0a4a', Math.min(3, Math.max(2, d)));
+}
+function introStart() {
+  const I = intro;
+  I.cv = $('introCv'); I.g = I.cv.getContext('2d');
+  const R = rng(91);
+  I.stars = []; for (let i = 0; i < 260; i++) I.stars.push({ x: R() * 2 - 1, y: R() * 2 - 1, z: R(), ph: R() * 6.28 });
+  // 4 robots en clin d'œil : 2 sur la grande planète, 1 sur la petite, 1 dans le cockpit du croiseur
+  const keys = Object.keys(ROBOTS), pick = [];
+  for (const k of ['feu', 'eau', 'plante']) if (ROBOTS[k]) pick.push(k);
+  while (pick.length < 4) { const k = keys[Math.floor(Math.random() * keys.length)]; if (!pick.includes(k)) pick.push(k); }
+  pick.sort(() => Math.random() - 0.5);
+  I.bots = pick;
+  I.fx = [
+    { kind: 'chasseur', x0: -0.15, y: 0.2, vx: 0.75, sc: 2.2, c: '#ff2bd6', d: 0.15 },
+    { kind: 'escadrille', x0: 1.15, y: 0.8, vx: -0.55, sc: 2, c: '#29e7ff', d: 0.35 },
+    { kind: 'chasseur', x0: 1.1, y: 0.33, vx: -0.9, sc: 1.6, c: '#ffe14a', d: 0.9 },
+  ];
+  introResize();
+  addEventListener('resize', introResize);
+  I.on = true; I.t0 = performance.now();
+  const skip = () => { if (I.t0 && (performance.now() - I.t0) / 1000 > 0.25) I.t0 -= INTRO_LEN * 1000; };
+  onTap($('intro'), e => { if (e && e.target && e.target.closest && e.target.closest('#welcome')) return; skip(); });
+  requestAnimationFrame(introFrame);
+}
+// planète : sphère dégradée, ombre, anneau éventuel
+function introPlanet(g, x, y, r, c, ring, t) {
+  if (ring) { g.strokeStyle = ring; g.globalAlpha = 0.45; g.lineWidth = r * 0.07; g.beginPath(); g.ellipse(x, y, r * 1.9, r * 0.42, -0.22, Math.PI, Math.PI * 2); g.stroke(); g.globalAlpha = 1; }
+  const gr = g.createRadialGradient(x - r * 0.4, y - r * 0.45, r * 0.1, x, y, r);
+  gr.addColorStop(0, c[2]); gr.addColorStop(0.45, c[1]); gr.addColorStop(1, c[0]);
+  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  g.save(); g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.clip();
+  g.globalAlpha = 0.18; g.fillStyle = c[0];
+  for (let k = -3; k <= 3; k++) g.fillRect(x - r + ((t * 6 + k * 17) % (r * 0.6)), y + k * r * 0.22, r * 1.4, r * 0.06);
+  g.globalAlpha = 0.55; g.fillStyle = '#04020a'; g.beginPath(); g.arc(x + r * 0.45, y + r * 0.4, r * 1.05, 0, Math.PI * 2); g.fill();
+  g.restore(); g.globalAlpha = 1;
+  g.strokeStyle = c[2]; g.globalAlpha = 0.35; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, r + 1, Math.PI * 0.9, Math.PI * 1.6); g.stroke(); g.globalAlpha = 1;
+  if (ring) { g.strokeStyle = ring; g.globalAlpha = 0.8; g.lineWidth = r * 0.07; g.beginPath(); g.ellipse(x, y, r * 1.9, r * 0.42, -0.22, 0, Math.PI); g.stroke(); g.globalAlpha = 1; }
+}
+// petit robot debout (k = taille), avec son ombre sur la planète
+function introBot(g, key, x, y, k, t, flip) {
+  g.save(); g.translate(x, y); g.scale(flip ? -k : k, k);
+  drawRobot34(g, ROBOTS[key], 0, 0, { t, noShadow: false });
+  g.restore();
+}
+// petit vaisseau dessiné en traits simples (même famille que ceux autour du vaisseau du menu)
+function introShip(g, S, x, y, t) {
+  const d = S.vx > 0 ? 1 : -1, s = S.sc, R = (X, Y, w, h, c) => { g.fillStyle = c; g.fillRect(x + (d > 0 ? X : -X - w) * s, y + Y * s, w * s, h * s); };
+  const fl = Math.sin(t * 30 + S.x0 * 9) > 0 ? 1 : 0;
+  if (S.kind === 'chasseur') {
+    R(-6, -1, 10, 3, '#3a3058'); R(4, 0, 3, 1, '#8a8fa8'); R(-3, -3, 4, 2, '#2a2240'); R(-3, 2, 4, 2, '#2a2240');
+    R(0, -1, 2, 1, S.c); R(-8 - fl, 0, 2 + fl, 1, '#29e7ff'); R(-16 - fl * 2, 0, 8, 1, 'rgba(41,231,255,.3)');
+  } else {
+    for (const [ox, oy] of [[0, 0], [-7, -5], [-7, 5]]) { R(ox - 3, oy, 6, 2, '#3a3058'); R(ox + 3, oy, 1, 1, S.c); R(ox - 5 - fl, oy, 2 + fl, 1, '#ff2bd6'); R(ox - 11 - fl, oy, 6, 1, 'rgba(255,43,214,.3)'); }
+  }
+}
+// croiseur avec un cockpit vitré : un robot est aux commandes
+function introCruiser(g, x, y, s, key, t) {
+  g.save(); g.translate(x, y); g.scale(s, s);
+  // traînée des réacteurs
+  const fl = 0.7 + Math.sin(t * 40) * 0.3;
+  const tr = g.createLinearGradient(-150, 0, -70, 0); tr.addColorStop(0, 'rgba(41,231,255,0)'); tr.addColorStop(1, `rgba(41,231,255,${0.55 * fl})`);
+  g.fillStyle = tr; g.fillRect(-150, -9, 80, 7); g.fillRect(-150, 6, 80, 7);
+  // coque
+  g.fillStyle = '#241c3a'; g.beginPath(); g.moveTo(-72, -16); g.lineTo(40, -14); g.lineTo(78, 2); g.lineTo(40, 20); g.lineTo(-72, 18); g.closePath(); g.fill();
+  g.fillStyle = '#3a3058'; g.beginPath(); g.moveTo(-72, -16); g.lineTo(40, -14); g.lineTo(60, -6); g.lineTo(-72, -6); g.closePath(); g.fill();
+  g.fillStyle = '#16102a'; g.fillRect(-60, 4, 90, 3);
+  g.fillStyle = '#ff2bd6'; g.fillRect(-40, 10, 26, 2); g.fillStyle = '#29e7ff'; g.fillRect(-8, 10, 26, 2);
+  g.fillStyle = '#ff8a2a'; g.fillRect(-76, -10, 5, 7); g.fillRect(-76, 7, 5, 7);
+  for (let i = 0; i < 5; i++) { g.fillStyle = Math.sin(t * 3 + i) > 0 ? '#ffe14a' : '#5a4a20'; g.fillRect(-56 + i * 12, -2, 4, 3); }
+  // cockpit : bulle vitrée avec un robot dedans
+  const cx = 38, cy = -16, cr = 17;
+  g.save(); g.beginPath(); g.arc(cx, cy, cr, Math.PI, Math.PI * 2); g.closePath(); g.clip();
+  g.fillStyle = 'rgba(41,231,255,.18)'; g.fillRect(cx - cr, cy - cr, cr * 2, cr);
+  g.save(); g.translate(cx, cy + 17); g.scale(0.3, 0.3); drawRobot34(g, ROBOTS[key], 0, 0, { t, noShadow: true }); g.restore();
+  g.fillStyle = 'rgba(185,246,255,.22)'; g.beginPath(); g.ellipse(cx - 6, cy - 9, 7, 3, -0.4, 0, Math.PI * 2); g.fill();
+  g.restore();
+  g.strokeStyle = '#b9f6ff'; g.globalAlpha = 0.7; g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, cr, Math.PI, Math.PI * 2); g.stroke(); g.globalAlpha = 1;
+  g.fillStyle = '#3a3058'; g.fillRect(cx - cr - 2, cy - 1, cr * 2 + 4, 3);
+  g.restore();
+}
+function introFrame(now) {
+  const I = intro; if (!I.on) return;
+  const t = Math.max(0, (now - I.t0) / 1000), g = I.g, W = I.w, H = I.h, d = I.dpr;
+  const ease = u => 1 - Math.pow(1 - Math.min(1, Math.max(0, u)), 3);
+  g.setTransform(d, 0, 0, d, 0, 0); g.imageSmoothingEnabled = true;
+  g.fillStyle = '#04020a'; g.fillRect(0, 0, W, H);
+  // nébuleuses
+  for (const [fx, fy, fr, c] of [[0.18, 0.3, 0.55, '255,43,214'], [0.85, 0.75, 0.6, '41,231,255'], [0.5, 0.95, 0.5, '155,92,255']]) {
+    const gr = g.createRadialGradient(fx * W, fy * H, 0, fx * W, fy * H, fr * W);
+    gr.addColorStop(0, `rgba(${c},.13)`); gr.addColorStop(1, `rgba(${c},0)`);
+    g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  }
+  // étoiles : la caméra avance doucement (elles s'écartent du centre)
+  const zoom = 1 + t * 0.06;
+  for (const S of I.stars) {
+    const k = zoom * (1 + S.z * t * 0.12), x = W / 2 + S.x * W * 0.6 * k, y = H / 2 + S.y * H * 0.6 * k;
+    if (x < 0 || y < 0 || x > W || y > H) continue;
+    const tw = 0.55 + 0.45 * Math.sin(t * (2 + S.z * 3) + S.ph), r = S.z > 0.92 ? 1.4 : S.z > 0.6 ? 1 : 0.7;
+    g.globalAlpha = tw * (0.35 + S.z * 0.65); g.fillStyle = S.z > 0.85 ? '#ffffff' : S.z > 0.5 ? '#b9b4ff' : '#6a64a8';
+    g.fillRect(x - r / 2, y - r / 2, r, r);
+  }
+  g.globalAlpha = 1;
+  const U = Math.min(W, H * 2.1) / 844; // échelle (référence : téléphone en paysage)
+  // grande planète en bas à gauche, 2 robots dessus
+  const p1x = W * 0.12 - t * 3, p1y = H * 1.02 + 0, p1r = 120 * U * (1 + t * 0.02);
+  introPlanet(g, p1x, p1y, p1r, ['#200a28', '#6a1f5a', '#ff5ca8'], null, t);
+  const top = a => [p1x + Math.cos(a) * p1r, p1y + Math.sin(a) * p1r];
+  { const [x, y] = top(-1.2); introBot(g, I.bots[0], x, y + 3, 0.5 * U, t); }
+  { const [x, y] = top(-0.8); introBot(g, I.bots[1], x, y + 3, 0.44 * U, t + 0.5, true); }
+  // planète à anneau en haut à droite, 1 robot sur le dessus
+  const p2x = W * 0.88 + t * 2, p2y = H * 0.2, p2r = 40 * U;
+  introPlanet(g, p2x, p2y, p2r, ['#1a1240', '#3a2a7a', '#9b8cff'], '#b9a8ff', t);
+  introBot(g, I.bots[2], p2x - p2r * 0.1, p2y - p2r + 3, 0.34 * U, t + 1);
+  // petite planète lointaine
+  introPlanet(g, W * 0.66, H * 0.86, 14 * U, ['#0a2420', '#1f6a5a', '#3dffc8'], null, t);
+  // vaisseaux qui passent
+  for (const S of I.fx) {
+    const u = t - S.d; if (u < 0) continue;
+    introShip(g, S, (S.x0 + S.vx * u * 0.55) * W, S.y * H, t);
+  }
+  // le croiseur traverse lentement le bas de l'écran, un robot aux commandes
+  introCruiser(g, W * (1.08 - Math.min(t, 6) * 0.13), H * 0.72, 1.1 * U, I.bots[3], t);
+  // le nom : il arrive de très près et recule à sa place (puis remonte si on choisit un pseudo)
+  const L = I.logo, lk = 1 + 2.4 * (1 - ease(t / 1.1)), la = Math.min(1, t / 0.35);
+  const up = I.wait ? ease((t - INTRO_LEN) / 0.5) : 0;
+  const lw = parseFloat(L.style.width) * lk * (1 - up * 0.45), lh = parseFloat(L.style.height) * lk * (1 - up * 0.45);
+  const ly = H * (0.42 - up * 0.25);
+  g.globalAlpha = la; g.drawImage(L, W / 2 - lw / 2, ly - lh / 2, lw, lh); g.globalAlpha = 1;
+  // sous-titre et barre de chargement
+  if (!I.wait) {
+    const a = Math.min(1, Math.max(0, (t - 0.9) / 0.4));
+    g.globalAlpha = a; g.fillStyle = '#a9b4da'; g.font = `700 ${Math.round(11 * Math.max(1, U))}px ${UI_FONT}`; g.textAlign = 'center';
+    g.fillText('ROBOTS  ·  TYPES  ·  ARÈNES', W / 2, ly + lh / 2 + 18 * Math.max(1, U));
+    const bw = Math.min(220, W * 0.3), by = H - 26, k = ease(t / INTRO_LEN);
+    g.globalAlpha = Math.min(1, t / 0.3); g.fillStyle = '#1a1430'; g.fillRect(W / 2 - bw / 2, by, bw, 3);
+    const bg = g.createLinearGradient(W / 2 - bw / 2, 0, W / 2 + bw / 2, 0); bg.addColorStop(0, '#29e7ff'); bg.addColorStop(1, '#ff2bd6');
+    g.fillStyle = bg; g.fillRect(W / 2 - bw / 2, by, bw * k, 3); g.globalAlpha = 1;
+  }
+  // fin de l'intro : soit on va au vaisseau, soit on choisit d'abord son pseudo
+  if (t >= INTRO_LEN && !I.wait && !I.done) {
+    if (!save.acct.named) { I.wait = true; $('welcome').classList.add('on'); setTimeout(() => { if (matchMedia('(hover:hover)').matches) $('wName').focus(); }, 300); }
+    else introEnd();
+  }
+  requestAnimationFrame(introFrame);
+}
+function introEnd() {
+  const I = intro; if (I.done) return;
+  I.done = true; $('welcome').classList.remove('on'); $('wName').blur();
+  $('intro').classList.add('out');
+  setTimeout(() => { I.on = false; $('intro').style.display = 'none'; removeEventListener('resize', introResize); }, 500);
+}
+// premier lancement : le pseudo
+const NAME_A = ['Nova', 'Zéro', 'Pixel', 'Ion', 'Orbit', 'Turbo', 'Néon', 'Quark', 'Vega', 'Comète', 'Rivet', 'Astro', 'Volt', 'Photon'];
+const NAME_B = ['Pilote', 'Rider', 'X', '7', 'Kid', 'Prime', 'Spark', 'Fox', 'Ace', '42', 'Lynx', 'Bolt'];
+onTap($('wDice'), () => {
+  const a = NAME_A[Math.floor(Math.random() * NAME_A.length)], b = NAME_B[Math.floor(Math.random() * NAME_B.length)];
+  $('wName').value = (/^\d|^X$/.test(b) ? a + b : a + ' ' + b).slice(0, 14);
+});
+function welcomeOk() {
+  const v = $('wName').value.replace(/\s+/g, ' ').trim().slice(0, 14);
+  if (!v) { toast('Écris un pseudo, ou lance le dé'); return; }
+  unlockAudio();
+  save.acct.name = v; save.acct.named = true; persist();
+  renderTopbar(); introEnd(); toast(`Bienvenue à bord, ${v} !`);
+}
+onTap($('wGo'), welcomeOk);
+$('wName').addEventListener('keydown', e => { if (e.key === 'Enter') welcomeOk(); e.stopPropagation(); });
+
+// =====================================================================
+// ---------- Profil du pilote : identité, titre, succès, puissance du compte, meilleurs robots ----------
+// =====================================================================
+// titres : gagnés avec le niveau du pilote
+const PILOT_TITLES = [
+  [1, 'Recrue', '#a9b4da'], [5, 'Mécano', '#3dff8a'], [10, 'Pilote', '#29e7ff'], [15, 'Lieutenant', '#5ab4ff'],
+  [20, 'Capitaine', '#9b8cff'], [30, 'Commandant', '#ff2bd6'], [40, 'Amiral', '#ff8a2a'], [50, "Légende d'Olin", '#ffe14a'],
+];
+const pilotTitle = lvl => PILOT_TITLES.reduce((a, T) => lvl >= T[0] ? T : a, PILOT_TITLES[0]);
+const acctPower = () => ownedKeys().reduce((a, k) => a + powerOf(robotStats(k)), 0);
+// succès : calculés à partir de la sauvegarde (rien à suivre en plus)
+const ACHIEVEMENTS = [
+  { n: 'Premier combat', d: 'Jouer un combat', ok: () => save.games >= 1 },
+  { n: 'Vétéran', d: 'Jouer 50 combats', ok: () => save.games >= 50 },
+  { n: 'Premier boss', d: 'Battre un boss', ok: () => allLevels.some(l => l.kind === 'boss' && lvWon(l)) },
+  { n: 'Sans faute', d: '3 étoiles sur 5 niveaux', ok: () => allLevels.filter(l => lvSave(l.id).stars >= 3).length >= 5 },
+  { n: 'Acte 1 terminé', d: "Gagner tous les niveaux de l'acte 1", ok: () => allLevels.every(lvWon) },
+  { n: 'Petite équipe', d: 'Avoir 5 robots', ok: () => ownedKeys().length >= 5 },
+  { n: 'Collectionneur', d: 'Avoir 15 robots', ok: () => ownedKeys().length >= 15 },
+  { n: 'Codex complet', d: `Avoir les ${Object.keys(ROBOTS).length} robots`, ok: () => ownedKeys().length >= Object.keys(ROBOTS).length },
+  { n: 'Promotion', d: 'Un robot à 3 étoiles', ok: () => ownedKeys().some(k => save.robots[k].stars >= 3) },
+  { n: 'Au sommet', d: `Un robot à ${PROG.maxStars} étoiles`, ok: () => ownedKeys().some(k => save.robots[k].stars >= PROG.maxStars) },
+  { n: 'Bien équipé', d: "10 pièces d'équipement", ok: () => save.inv.length >= 10 },
+  { n: 'Pilote confirmé', d: 'Pilote niveau 10', ok: () => save.acct.lvl >= 10 },
+  { n: 'Puissance 5 000', d: 'Puissance totale du compte', ok: () => acctPower() >= 5000 },
+];
+function profRobotBox(box, k, big) {
+  const R = ROBOTS[k], r = save.robots[k], T = tc(R.type);
+  box.innerHTML = '';
+  const cv = document.createElement('canvas'); drawRobotCard(cv, k);
+  const inf = mk('div', 'pfInf'), st = mk('div', 'stars'); starsInto(st, r.stars);
+  const nm = mk('div', 'nm', R.name); nm.style.color = T.c2;
+  const pw = mk('div', 'pw', '⚡ ' + fmtNum(powerOf(robotStats(k))));
+  const ln = mk('div', 'ln'); ln.append(document.createTextNode('Niveau '), mk('b', '', `${r.lvl}`), document.createTextNode(` / ${lvlCap(r)}`));
+  if (big) { const ty = mk('div', 'ln', T.label + (ROBOT_ROLE[k] ? ' · ' + ROBOT_ROLE[k] : '')); ty.style.color = T.c; inf.append(st, nm, pw, ty, ln); }
+  else inf.append(st, nm, pw, ln);
+  box.append(cv, inf);
+}
+function renderProfile() {
+  const a = save.acct, T = pilotTitle(a.lvl), max = a.lvl >= ACCT.maxLvl;
+  const H = $('pfHeadT'); if (!H.firstChild) H.appendChild(pxText('PROFIL DU PILOTE', 2.2, '#ffffff'));
+  const keys = ownedKeys().sort((x, y) => powerOf(robotStats(y)) - powerOf(robotStats(x)));
+  // avatar : le meilleur robot
+  const av = $('pfAv');
+  if (keys[0]) drawRobotCard(av, keys[0]); else { av.width = av.height = 1; }
+  $('pfName').textContent = a.name;
+  $('pfTitle').textContent = T[1]; $('pfTitle').style.color = T[2];
+  $('pfLvl').textContent = `Pilote niveau ${a.lvl}` + (max ? ' · max' : ` · XP ${fmtNum(a.xp)} / ${fmtNum(ACCT.xpNeed(a.lvl))}`);
+  $('pfXp').firstChild.style.width = max ? '100%' : `${Math.min(100, 100 * a.xp / ACCT.xpNeed(a.lvl))}%`;
+  // succès : faits en premier
+  const list = $('pfAchList'); list.innerHTML = '';
+  const done = ACHIEVEMENTS.map(A => ({ A, ok: !!A.ok() })).sort((x, y) => y.ok - x.ok);
+  $('pfAchN').textContent = `${done.filter(x => x.ok).length} / ${ACHIEVEMENTS.length}`;
+  for (const { A, ok } of done) {
+    const row = mk('div', 'ach' + (ok ? ' ok' : '')), txt = mk('div');
+    txt.append(mk('b', '', A.n), document.createTextNode(A.d));
+    row.append(mk('i', '', ok ? '★' : '·'), txt); list.appendChild(row);
+  }
+  // chiffres du compte
+  const S = $('pfStats'); S.innerHTML = '';
+  const nR = Object.keys(ROBOTS).length;
+  for (const [l, v, c] of [['Puissance totale', '⚡ ' + fmtNum(acctPower()), 'pw'], ['Robots obtenus', `${keys.length} / ${nR}`], ['Étoiles de l\'histoire', `${actStars()} / ${allLevels.length * 3}`], ['Combats joués', fmtNum(save.games || 0)]]) {
+    S.append(mk('span', '', l)); const b = mk('b', c || '', v); S.append(b);
+  }
+  // meilleurs robots : le premier en grand, puis les 3 suivants
+  const best = $('pfBest'), top3 = $('pfTop3'); top3.innerHTML = '';
+  if (keys[0]) { best.style.display = ''; profRobotBox(best, keys[0], true); } else { best.style.display = 'none'; top3.appendChild(mk('div', 'pfNone', 'Pas encore de robot')); }
+  for (const k of keys.slice(1, 4)) { const b = mk('div', 'pfR pxp'); profRobotBox(b, k, false); top3.appendChild(b); }
+}
+function openProfile() { renderProfile(); $('profDlg').classList.add('on'); }
+function closeProfile() { $('profDlg').classList.remove('on'); }
+onTap($('pfX'), closeProfile);
+onTap($('pfEdit'), () => openNameDlg());
+$('profDlg').addEventListener('pointerdown', e => { if (e.target === $('profDlg')) closeProfile(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('profDlg').classList.contains('on') && !$('nameDlg').classList.contains('on')) closeProfile(); });
+
 showTitle();
+introStart();
 initStore();
 requestAnimationFrame(frame);
 // =====================================================================
