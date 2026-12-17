@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="1604203742">
+<meta name="olin-build" content="3244307976">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1902,7 +1902,12 @@ function fixSave(s) {
     if (!it.type) it.type = GEAR_TYPES[it.id % 3];
     if (!it.cls) { const k = Object.keys(s.robots).find(k => Object.values(s.robots[k].gear || {}).includes(it.id)); it.cls = k ? ((ROBOTS[k] && ROBOTS[k].role) || 'tireur') : GEAR_CLS[it.id % 4]; }
   }
-  for (const k in s.robots) for (const sl in s.robots[k].gear) { const it = s.inv.find(i => i.id === s.robots[k].gear[sl]); if (it && it.cls && it.cls !== ((ROBOTS[k] && ROBOTS[k].role) || 'tireur')) delete s.robots[k].gear[sl]; }
+  // pièces déjà portées avant la règle « bonne classe et bon type » : elles prennent la classe et le type de leur robot
+  for (const k in s.robots) for (const sl in s.robots[k].gear) {
+    const it = s.inv.find(i => i.id === s.robots[k].gear[sl]), RB = ROBOTS[k]; if (!it || !RB) continue;
+    it.cls = RB.role || 'tireur';
+    if (it.type !== RB.type && it.type !== s.robots[k].type2) it.type = RB.type;
+  }
   if (s.items.rev > 0) { s.acct.scopes += 80 * s.items.rev; delete s.items.rev; } // résurrection retirée : remboursée
   if (!s.gifts.shop1) { s.gifts.shop1 = 1; s.acct.scopes += 500; } // pour essayer la boutique
   if (!s.gifts.roles) { s.gifts.roles = 1; for (const k of ['pyrolame', 'recif', 'floreal']) s.robots[k].owned = true; } // pour essayer les autres rôles
@@ -1924,6 +1929,8 @@ function robotStats(key) {
     const it = itemById(r.gear[slot]);
     if (it) for (const st in it.stats) s[st] += it.stats[st];
   }
+  const P = panoply(key); // bonus de panoplie : 3 ou 6 pièces du même type
+  s.hp *= 1 + P.hp; s.atk *= 1 + P.atk;
   s.hp = Math.round(s.hp); s.atk = Math.round(s.atk);
   s.spd = Math.min(400, Math.round(s.spd)); s.crit = Math.min(50, Math.round(s.crit * 10) / 10);
   return s;
@@ -1939,7 +1946,18 @@ const GEAR_TYPES = ['feu', 'eau', 'plante'];
 const GEAR_CLS = ['tireur', 'guerrier', 'tank', 'soigneur'];
 const CLS_LABEL = { tireur: 'Distance', guerrier: 'Corps à corps', tank: 'Tank', soigneur: 'Soigneur' };
 const roleOf = key => (ROBOTS[key] && ROBOTS[key].role) || 'tireur';
-const canWear = (it, key) => !it.cls || it.cls === roleOf(key);
+// un robot ne porte que les pièces de sa classe ET de son type (ou de son 2e type)
+const robotTypes = key => [ROBOTS[key] && ROBOTS[key].type, save.robots[key] && save.robots[key].type2].filter(Boolean);
+const canWear = (it, key) => (!it.cls || it.cls === roleOf(key)) && (!it.type || robotTypes(key).includes(it.type));
+// Bonus de panoplie : pièces portées du même type. 3 pièces : +5 % PV ; 6 pièces : +10 % PV et +10 % attaque.
+const PANOPLY = [{ n: 3, hp: 0.05, atk: 0, txt: '+5 % PV' }, { n: 6, hp: 0.10, atk: 0.10, txt: '+10 % PV et +10 % attaque' }];
+function panoply(key) {
+  const r = save.robots[key], cnt = {};
+  for (const sl in (r && r.gear) || {}) { const it = itemById(r.gear[sl]); if (it && it.type) cnt[it.type] = (cnt[it.type] || 0) + 1; }
+  let type = null, n = 0; for (const t in cnt) if (cnt[t] > n) { n = cnt[t]; type = t; }
+  const lv = PANOPLY.filter(p => n >= p.n).pop();
+  return { type, n, hp: lv ? lv.hp : 0, atk: lv ? lv.atk : 0, txt: lv ? lv.txt : '' };
+}
 const pickOne = a => a[Math.floor(Math.random() * a.length)];
 const gearCol = it => tc(it.type || 'feu').c;
 function rollItem(o = {}) {
@@ -6602,8 +6620,8 @@ function renderGarage() {
   // puissance et statistiques
   $('gpow').textContent = powerOf(st);
   const gs = $('gstats'); gs.innerHTML = '';
-  for (const [k, v] of [['Type', T.label + (save.robots[gKey] && save.robots[gKey].type2 ? ' / ' + tc(save.robots[gKey].type2).label : '')], ['Rôle', ROLE_LABEL[R.role || 'tireur']], ['PV', st.hp], ['Attaque', st.atk + ' %'], ['Vitesse', st.spd], ['Critique', st.crit + ' %']]) {
-    const a = el('span', '', k), b = el('span', '', v); if (k === 'Type') b.style.color = T.c2; gs.append(a, b);
+  for (const [k, v] of [['Type', T.label + (save.robots[gKey] && save.robots[gKey].type2 ? ' / ' + tc(save.robots[gKey].type2).label : '')], ['Rôle', ROLE_LABEL[R.role || 'tireur']], ['PV', st.hp], ['Attaque', st.atk + ' %'], ['Vitesse', st.spd], ['Critique', st.crit + ' %'], ['Panoplie', (() => { const P = panoply(gKey); return P.n ? `${P.n}/6 ${typeName(P.type)}${P.txt ? ' : ' + P.txt : ' (3 pour le bonus)'}` : '0/6'; })()]]) {
+    const a = el('span', '', k), b = el('span', '', v); if (k === 'Type') b.style.color = T.c2; if (k === 'Panoplie' && panoply(gKey).txt) b.style.color = tc(panoply(gKey).type).c; gs.append(a, b);
   }
   // étoiles et fragments
   starsInto($('gstars'), r.stars);
@@ -6735,7 +6753,7 @@ function renderBagInfo() {
   // équiper directement sur un robot
   const eq = el('div', 'bi-eq');
   const wear = ownedKeys().filter(k => canWear(it, k)); // seulement les robots de la classe de la pièce
-  if (!wear.length) eq.appendChild(el('div', 'bi-own', `Aucun de tes robots n'est de la classe ${CLS_LABEL[it.cls]}.`));
+  if (!wear.length) eq.appendChild(el('div', 'bi-own', `Pour un robot ${typeName(it.type)} de la classe ${CLS_LABEL[it.cls]} : tu n'en as pas encore.`));
   for (const k of wear) {
     const b = el('button', '', own === k ? `${ROBOTS[k].name} : équipée` : `Équiper sur ${ROBOTS[k].name}`); b.type = 'button';
     b.style.background = tc(ROBOTS[k].type).c2; b.disabled = own === k;
