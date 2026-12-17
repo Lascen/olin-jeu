@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="1643005210">
+<meta name="olin-build" content="1823701476">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -403,8 +403,8 @@ canvas.px{display:block}
 #shop .stitle{display:flex;align-items:center;gap:12px}
 #shop .stitle small{font:800 11px var(--mono);color:#ffd34d;text-transform:uppercase;letter-spacing:.05em}
 #shopTabs{display:flex;gap:6px;flex:none;margin:6px 0}
-#shopTabs button{border:0;clip-path:var(--ch);background:rgba(20,14,34,.92);color:#cfd8ea;padding:6px 14px;min-height:32px;font:800 10px var(--mono);text-transform:uppercase;box-shadow:inset 0 -3px 0 #3a2a55}
-#shopTabs button.on{color:#fff;box-shadow:inset 0 -3px 0 var(--nvi);background:rgba(50,26,90,.95)}
+:is(#shopTabs,#rankTabs,#guildTabs) button{border:0;clip-path:var(--ch);background:rgba(20,14,34,.92);color:#cfd8ea;padding:6px 14px;min-height:32px;font:800 10px var(--mono);text-transform:uppercase;box-shadow:inset 0 -3px 0 #3a2a55}
+:is(#shopTabs,#rankTabs,#guildTabs) button.on{color:#fff;box-shadow:inset 0 -3px 0 var(--nvi);background:rgba(50,26,90,.95)}
 #shopGrid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;padding:2px 2px 8px;align-content:start}
 .sitem{border:0;clip-path:var(--ch);background:rgba(20,14,34,.92);box-shadow:inset 0 -3px 0 var(--kc);padding:8px 8px 10px;display:flex;flex-direction:column;align-items:center;gap:3px;color:#cfd8ea;font:700 9.5px/1.25 var(--mono);text-align:center}
 .sitem canvas{width:64px;height:64px;image-rendering:pixelated;flex:none}
@@ -720,34 +720,78 @@ canvas.px{display:block}
 #rosCards{touch-action:pan-x;-webkit-overflow-scrolling:touch}
 #bagGrid,#bagInfo,#gplist,#capPool,#lvInfo,#shopGrid{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #actMap{touch-action:pan-x;overscroll-behavior:contain}
+/* ---------- Classement et Guilde ---------- */
+#rank{--hc:#ffc83d} #guild{--hc:#5c8bff}
+#rank .stop::before{content:'OLIN-OS // CLASSEMENT'} #guild .stop::before{content:'OLIN-OS // GUILDES'}
+:is(#rank,#guild) .stop .pxb{padding:8px 14px;min-height:38px;flex:none;white-space:nowrap}
+#rankTabs,#guildTabs{display:flex;gap:6px;flex:none;margin:6px 0}
+#rankList,#guildBody{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;flex-direction:column;gap:5px;padding:2px 2px 10px}
+.rkhead{color:#8f9cc4;font:700 10.5px var(--mono);padding:2px 2px 4px}
+.rkrow{display:flex;align-items:center;gap:10px;padding:7px 12px;flex:none;clip-path:var(--ch);background:linear-gradient(90deg,color-mix(in srgb,var(--hc) 10%,rgba(14,10,28,.85)),rgba(10,7,22,.88));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hc) 25%,transparent)}
+.rkrow.me{box-shadow:inset 0 0 0 1px var(--hc),inset 4px 0 0 var(--hc)}
+.rkpos{width:30px;flex:none;text-align:center;font:900 13px var(--mono);color:#cfd8ea}
+.rkrow.p1 .rkpos{font-size:18px} .rkrow.p2 .rkpos,.rkrow.p3 .rkpos{font-size:16px}
+.rkwho{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.rknm{font:800 12px var(--mono);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-transform:uppercase}
+.rkwho small{font:700 9.5px var(--mono);color:#8f9cc4}
+.rkval{flex:none;font:900 12px var(--mono);color:#ffd34d}
+.rkrow .pxb{flex:none;padding:6px 12px;min-height:32px}
+.rkempty{color:#b5c3e0;font:700 10.5px/1.4 var(--mono);padding:10px 12px;background:rgba(10,7,22,.7);clip-path:var(--ch)}
+.rksoon{margin-top:6px;color:#8f9cc4;font:700 9.5px var(--mono);text-align:center;opacity:.85}
+.rkboss{flex:none;display:flex;flex-direction:column}
+.rkbh{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:10px;padding:9px 12px;clip-path:var(--ch);background:linear-gradient(90deg,color-mix(in srgb,var(--hc) 14%,rgba(14,10,28,.88)),rgba(10,7,22,.9));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hc) 35%,transparent),inset 0 -3px 0 color-mix(in srgb,var(--hc) 45%,transparent)}
+.rkbh b{font:900 12.5px var(--mono);color:#fff;text-transform:uppercase;white-space:nowrap}
+.rkbh small{font:700 9.5px var(--mono);color:#8f9cc4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;flex:1}
+.rkbh .tys{display:flex;gap:3px;flex:none}
+.rkbh .tys i{font:800 8px var(--mono);font-style:normal;color:#06040e;padding:2px 5px;text-transform:uppercase}
+.rkme{flex:none;font:800 9.5px var(--mono);color:#ffd34d}
+.rkchev{flex:none;font:900 16px var(--mono);font-style:normal;color:var(--hc);transition:transform .2s}
+.rkboss.open .rkchev{transform:rotate(90deg)}
+.rkboss.open .rkbh{background:color-mix(in srgb,var(--hc) 26%,rgba(14,10,28,.9))}
+.rkdrop{display:flex;flex-direction:column;gap:4px;padding:5px 0 4px 18px;animation:rkdrop .18s ease-out}
+@keyframes rkdrop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.gdform{display:flex;flex-direction:column;gap:7px;max-width:420px;width:100%;margin:4px auto 0;padding:14px 16px;clip-path:var(--ch);background:linear-gradient(180deg,color-mix(in srgb,var(--hc) 14%,rgba(14,10,28,.85)),rgba(10,7,22,.92));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hc) 40%,transparent)}
+.gdform label{font:800 10px var(--mono);color:#cfd8ea;text-transform:uppercase;letter-spacing:.05em}
+#gdName{box-sizing:border-box;width:100%;font:700 16px var(--mono);color:#fff;background:#0b0818;border:2px solid var(--hc);padding:8px 10px;outline:none;border-radius:0}
+.gdcols{display:flex;gap:8px}
+.gdcols button{width:30px;height:30px;border:0;clip-path:var(--ch);opacity:.55;cursor:pointer}
+.gdcols button.on{opacity:1;box-shadow:inset 0 0 0 3px #fff}
+.gdform .pxb{margin-top:6px}
+:is(.gdform,.gdcard,.rkrow) .pxb{min-height:40px;padding:9px 20px;flex:none;box-sizing:border-box}
+.gdcard{display:flex;flex-direction:column;align-items:center;gap:4px;max-width:420px;width:100%;margin:4px auto 0;padding:14px 16px;clip-path:var(--ch);background:linear-gradient(180deg,color-mix(in srgb,var(--kc) 22%,rgba(14,10,28,.85)),rgba(10,7,22,.92));box-shadow:inset 0 0 0 1px var(--kc),inset 0 -4px 0 var(--kc)}
+.gdcard small{font:800 9.5px var(--mono);color:#8f9cc4;text-transform:uppercase;letter-spacing:.08em}
+.gdcard b{font:900 20px var(--mono);color:var(--kc);text-transform:uppercase;text-shadow:0 0 10px color-mix(in srgb,var(--kc) 60%,transparent)}
+.gdcard span{font:700 10.5px var(--mono);color:#cfd8ea}
+.gdcard .pxb{margin-top:8px}
+.gdnote{color:#8f9cc4;font:700 10px var(--mono);text-align:center;margin-top:6px}
 /* ---------- Menus en hologrammes, projetés sur le pont du vaisseau ---------- */
 #garage{background:rgba(6,4,16,.5)!important}
 #garage:not(.off)~#title{visibility:hidden} /* le vaisseau laisse la place au pont derrière le Garage */
 .scr{background:rgba(6,4,16,.5)!important}
 #bag{--hc:var(--nye)} #shop{--hc:var(--nvi)} #caps{--hc:var(--nrd)} #roster{--hc:var(--ngr)} #garage{--hc:var(--nmg)}
 /* apparition en grésillant, comme un hologramme qui s'allume */
-:is(#bag,#shop,#caps,#roster,#garage)>*{animation:holoOn .42s linear}
+:is(#bag,#shop,#caps,#roster,#rank,#guild,#garage)>*{animation:holoOn .42s linear}
 @keyframes holoOn{0%{opacity:0}25%{opacity:.75}35%{opacity:.25}55%{opacity:.9}65%{opacity:.6}100%{opacity:1}}
 /* bandeau du haut : réglette lumineuse et nom du système */
-:is(#bag,#shop,#caps,#roster) .stop,#gtop{position:relative;padding-bottom:7px}
-:is(#bag,#shop,#caps,#roster) .stop::after,#gtop::after{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;pointer-events:none;
+:is(#bag,#shop,#caps,#roster,#rank,#guild) .stop,#gtop{position:relative;padding-bottom:7px}
+:is(#bag,#shop,#caps,#roster,#rank,#guild) .stop::after,#gtop::after{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;pointer-events:none;
   background:linear-gradient(90deg,var(--hc) 0 26%,color-mix(in srgb,var(--hc) 35%,transparent) 26% 70%,transparent) top/100% 2px no-repeat,
   repeating-linear-gradient(90deg,color-mix(in srgb,var(--hc) 55%,transparent) 0 1px,transparent 1px 9px) bottom/100% 3px no-repeat}
-:is(#bag,#shop,#caps,#roster) .stop::before{position:absolute;right:2px;top:50%;transform:translateY(-60%);font:700 9px var(--mono);letter-spacing:.14em;color:color-mix(in srgb,var(--hc) 70%,#fff);opacity:.75;pointer-events:none;
+:is(#bag,#shop,#caps,#roster,#rank,#guild) .stop::before{position:absolute;right:2px;top:50%;transform:translateY(-60%);font:700 9px var(--mono);letter-spacing:.14em;color:color-mix(in srgb,var(--hc) 70%,#fff);opacity:.75;pointer-events:none;
   padding:3px 8px;border:1px solid color-mix(in srgb,var(--hc) 45%,transparent);background:color-mix(in srgb,var(--hc) 8%,rgba(6,4,16,.6));clip-path:polygon(6px 0,100% 0,100% 100%,0 100%,0 6px)}
 #bag .stop::before{content:'OLIN-OS // INVENTAIRE'} #shop .stop::before{content:'OLIN-OS // MARCHAND'} #caps .stop::before{content:'OLIN-OS // INCUBATEUR'} #roster .stop::before{content:'OLIN-OS // ARCHIVES'}
-@media (max-width:760px){:is(#bag,#shop,#caps,#roster) .stop::before{display:none}}
+@media (max-width:760px){:is(#bag,#shop,#caps,#roster,#rank,#guild) .stop::before{display:none}}
 /* panneaux : verre teinté, lignes de balayage, équerres lumineuses dans les coins */
-:is(#bag,#shop,#caps,#roster,#garage) .pxp{--c:var(--hc);--in:linear-gradient(180deg,color-mix(in srgb,var(--c) 16%,rgba(8,6,20,.7)),rgba(8,6,20,.86) 45%,rgba(8,6,20,.92));filter:drop-shadow(0 0 7px color-mix(in srgb,var(--c) 40%,transparent))}
-:is(#bag,#shop,#caps,#roster,#garage) .pxp::after{background:
+:is(#bag,#shop,#caps,#roster,#rank,#guild,#garage) .pxp{--c:var(--hc);--in:linear-gradient(180deg,color-mix(in srgb,var(--c) 16%,rgba(8,6,20,.7)),rgba(8,6,20,.86) 45%,rgba(8,6,20,.92));filter:drop-shadow(0 0 7px color-mix(in srgb,var(--c) 40%,transparent))}
+:is(#bag,#shop,#caps,#roster,#rank,#guild,#garage) .pxp::after{background:
   linear-gradient(var(--c),var(--c)) left 5px top 5px/12px 2px no-repeat,linear-gradient(var(--c),var(--c)) left 5px top 5px/2px 12px no-repeat,
   linear-gradient(var(--c),var(--c)) right 5px top 5px/12px 2px no-repeat,linear-gradient(var(--c),var(--c)) right 5px top 5px/2px 12px no-repeat,
   linear-gradient(var(--c),var(--c)) left 5px bottom 5px/12px 2px no-repeat,linear-gradient(var(--c),var(--c)) left 5px bottom 5px/2px 12px no-repeat,
   linear-gradient(var(--c),var(--c)) right 5px bottom 5px/12px 2px no-repeat,linear-gradient(var(--c),var(--c)) right 5px bottom 5px/2px 12px no-repeat,
   repeating-linear-gradient(0deg,color-mix(in srgb,var(--c) 7%,transparent) 0 1px,transparent 1px 4px),var(--in)}
 /* onglets et filtres : petites touches de verre */
-#shopTabs button,#bagFilters button,#capKinds button{background:linear-gradient(180deg,color-mix(in srgb,var(--hc) 14%,rgba(14,10,28,.85)),rgba(10,7,22,.9))!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hc) 35%,transparent),inset 0 -3px 0 color-mix(in srgb,var(--hc) 30%,transparent)}
-#shopTabs button.on{background:color-mix(in srgb,var(--hc) 30%,rgba(14,10,28,.9))!important;box-shadow:inset 0 0 0 1px var(--hc),inset 0 -3px 0 var(--hc);color:#fff}
+#shopTabs button,#rankTabs button,#guildTabs button,#bagFilters button,#capKinds button{background:linear-gradient(180deg,color-mix(in srgb,var(--hc) 14%,rgba(14,10,28,.85)),rgba(10,7,22,.9))!important;box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hc) 35%,transparent),inset 0 -3px 0 color-mix(in srgb,var(--hc) 30%,transparent)}
+:is(#shopTabs,#rankTabs,#guildTabs) button.on{background:color-mix(in srgb,var(--hc) 30%,rgba(14,10,28,.9))!important;box-shadow:inset 0 0 0 1px var(--hc),inset 0 -3px 0 var(--hc);color:#fff}
 #bagFilters button.on{background:var(--nye)!important;box-shadow:none}
 #capKinds button.on{background:var(--kc)!important;box-shadow:none}
 /* cartes de la boutique : verre, liseré de la couleur de l'article, reflet en haut */
@@ -913,6 +957,18 @@ canvas.px{display:block}
   <div class="stop"><button id="shopBack" class="pxb" type="button">‹ Accueil</button><div class="stitle"><span class="pxl glx" data-t="BOUTIQUE" data-s="3" data-c="vi"></span><small id="shopScopes"></small></div></div>
   <div id="shopTabs"></div>
   <div id="shopGrid"></div>
+</div>
+<!-- Classement : puissance des pilotes, records contre les boss, guildes -->
+<div id="rank" class="scr off">
+  <div class="stop"><button id="rankBack" class="pxb" type="button">‹ Accueil</button><div class="stitle"><span class="pxl glx" data-t="CLASSEMENT" data-s="3" data-c="ye"></span></div></div>
+  <div id="rankTabs"></div>
+  <div id="rankList"></div>
+</div>
+<!-- Guilde : en créer une ou en rejoindre une -->
+<div id="guild" class="scr off">
+  <div class="stop"><button id="guildBack" class="pxb" type="button">‹ Accueil</button><div class="stitle"><span class="pxl glx" data-t="GUILDE" data-s="3" data-c="cy"></span></div></div>
+  <div id="guildTabs"></div>
+  <div id="guildBody"></div>
 </div>
 <!-- Sac : tout l'équipement récupéré -->
 <div id="bag" class="scr off">
@@ -1681,7 +1737,7 @@ const SLOTS = [
 const BASE_STATS = { hp: 500, atk: 100, spd: 300, crit: 5 };
 
 function newRobotSave() { return { lvl: 1, xp: 0, stars: 1, frags: 0, gear: {} }; }
-function newSave() { return { v: 1, robots: {}, inv: [], nextId: 1, bests: {}, cleared: {}, levels: {}, games: 0, capsules: 0, caps: { normal: 0, rare: 0, epique: 0, legendaire: 0 }, gifts: {}, acct: newAcct() }; }
+function newSave() { return { v: 1, robots: {}, inv: [], nextId: 1, bests: {}, cleared: {}, levels: {}, games: 0, capsules: 0, caps: { normal: 0, rare: 0, epique: 0, legendaire: 0 }, gifts: {}, brec: {}, guild: null, acct: newAcct() }; }
 // Un nouveau joueur commence avec rien : juste 1 cristal normal (un robot 1 étoile). Les cadeaux donnés aux anciennes sauvegardes ne s'appliquent pas.
 function freshSave() {
   const s = newSave();
@@ -2204,12 +2260,13 @@ function resetInputs() {
 addEventListener('blur', resetInputs);
 document.addEventListener('visibilitychange', () => { if (document.hidden) resetInputs(); });
 // on bloque le défilement de la page (joystick, zoom), sauf dans les listes qui défilent au doigt
-const TOUCH_SCROLL = '#pkGrid,#glist,#rosCards,#bagGrid,#bagInfo,#gplist,#capPool,#lvInfo,#actMap,#shopGrid,#setBody';
+const TOUCH_SCROLL = '#pkGrid,#glist,#rosCards,#bagGrid,#bagInfo,#gplist,#capPool,#lvInfo,#actMap,#shopGrid,#setBody,#rankList,#guildBody';
 document.addEventListener('touchmove', e => { if (!(e.target.closest && e.target.closest(TOUCH_SCROLL))) e.preventDefault(); }, { passive: false });
 document.addEventListener('gesturestart', e => e.preventDefault());
 // Clavier pour tester sur PC : ZQSD / flèches, 1 2 3 (ou J K L) pour les sorts, Espace pour le dash
 const KEYCAST = { '1': 's1', '&': 's1', 'j': 's1', '2': 's2', 'é': 's2', 'k': 's2', '3': 's3', '"': 's3', 'l': 's3', ' ': 'dash' };
 addEventListener('keydown', e => {
+  if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; // on écrit dans un champ (pseudo, nom de guilde) : pas de sorts ni de déplacement
   const k = e.key.toLowerCase();
   hideHint();
   if (KEYCAST[k] && !e.repeat) { cast(KEYCAST[k]); e.preventDefault(); return; }
@@ -2338,6 +2395,8 @@ function endGame(win) {
   let record = false, best = ls.t ? { t: ls.t } : null;
   if (win && (!best || stats.t < best.t)) { ls.t = stats.t; best = { t: stats.t }; record = true; }
   if (win && BOSS) save.cleared[CUR.key] = true;
+  // record contre ce boss (pour le Classement) : le temps et le robot utilisé
+  if (win && BOSS) { const br = save.brec[BOSS.key]; if (!br || stats.t < br.t) save.brec[BOSS.key] = { t: stats.t, robot: pickedRobot }; }
   // récompenses (XP, fragments, équipement) — la sauvegarde se fait dedans
   const wavesDone = LV.survive ? (win ? 3 : Math.floor(3 * (1 - Math.max(0, game.survT) / LV.survive.t)))
     : win || boss ? WAVES.length : Math.max(0, game.wave);
@@ -2707,7 +2766,7 @@ let toastT = 0;
 function toast(txt, ms = 1800) { const t = $('toast'); t.textContent = txt; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
 // tant que le joueur n'a aucun robot, il doit d'abord ouvrir son cristal
 function needRobot() { if (ownedKeys().length) return false; sfx('deny'); toast(capTotal() ? 'Ouvre d\'abord ton cristal à la machine CAPSULE' : 'Il te faut un robot : passe par la machine CAPSULE', 2600); return true; }
-function hideScreens() { for (const id of ['actList', 'acts', 'bag', 'roster', 'caps', 'shop']) $(id).classList.add('off'); menuBgOn(false); }
+function hideScreens() { for (const id of ['actList', 'acts', 'bag', 'roster', 'caps', 'shop', 'rank', 'guild']) $(id).classList.add('off'); menuBgOn(false); }
 function toMenu() { // remet le jeu en pause derrière les menus
   restart(); game.state = 'title';
   $('hud').style.visibility = 'hidden'; $('over').classList.remove('on');
@@ -7144,6 +7203,8 @@ const HUB_SPOTS = [
   { key: 'caps',   name: 'CAPSULE',  c: '#ff3b5c', ix: 456, iy: 167, foot: [470, 150, 524, 184], lab: [497, 167, 74], hgt: 70, face: 1, open: () => showCapsules() },
   { key: 'bag',    name: 'SAC',      c: '#ffe14a', ix: 127, iy: 58,  foot: [92, 2, 162, 30],   lab: [127, 16, 78], hgt: 78, open: () => showBag() },
   { key: 'shop',   name: 'BOUTIQUE', c: '#9b5cff', ix: 70,  iy: 110, foot: [8, 70, 48, 150],   lab: [24, 110, 76], hgt: 64, face: -1, open: () => showShop() },
+  { key: 'rank',   name: 'CLASSEMENT', c: '#ffc83d', ix: 390, iy: 160, foot: [357, 172, 422, 194], lab: [390, 183, 50], hgt: 40, open: () => showRank() },
+  { key: 'guild',  name: 'GUILDE',   c: '#5c8bff', ix: 178, iy: 162, foot: [150, 176, 206, 194], lab: [178, 176, 66], hgt: 60, open: () => showGuild() },
   { key: 'forge',  name: 'FORGE',    c: '#ff8a2a', ix: 71,  iy: 164, foot: [24, 176, 118, 198], lab: [71, 187, 32], hgt: 32, soon: true },
 ];
 const HUB_BLOCK = [[8, 6, 44, 34], [506, 4, 552, 30]]; // caisses (décor)
@@ -7578,6 +7639,45 @@ function hubDrawSpot(S, t) {
     const hy = Math.round(Math.sin(t * 2) * 2), [px2, py2] = hp(28, 110, 52);
     g.globalAlpha = 0.75; hubRect(px2 - 6, py2 - 6 + hy, 12, 9, 'rgba(155,92,255,.35)'); hubRect(px2 - 6, py2 - 6 + hy, 12, 1, '#c9a8ff');
     hubRect(px2 - 3, py2 - 4 + hy, 2, 2, '#ffffff'); hubRect(px2 + 1, py2 - 1 + hy, 2, 2, '#ffffff'); hubRect(px2 - 2, py2 - 1 + hy, 1, 1, '#ffffff'); hubRect(px2 - 1, py2 - 2 + hy, 1, 1, '#ffffff'); hubRect(px2, py2 - 3 + hy, 1, 1, '#ffffff'); hubRect(px2 + 1, py2 - 4 + hy, 1, 1, '#ffffff');
+    g.globalAlpha = 1;
+  } else if (S.key === 'rank') {
+    // podium du Classement : 3 marches (argent, or, bronze) et une coupe holographique qui tourne au-dessus
+    const fr = hubBox(401, 172, 422, 194, 10, '#8a5a2a', '#5a3a1a', '#3a2410'); // 3e
+    const fc = hubBox(379, 172, 401, 194, 22, '#ffd34d', '#b8862a', '#7a5a1a'); // 1er
+    const fl = hubBox(357, 172, 379, 194, 15, '#cfd8ea', '#7a8298', '#4a5068'); // 2e
+    const num = (f, rows, c) => { const x0 = f.x + Math.round(f.w / 2) - 1, y0 = f.y + 2; rows.forEach((r, j) => { for (let i = 0; i < 3; i++) if (r & (4 >> i)) hubRect(x0 + i - 1, y0 + j, 1, 1, c); }); };
+    num(fc, [2, 6, 2, 2, 7], '#fff6c8'); num(fl, [6, 1, 2, 4, 7], '#ffffff'); num(fr, [6, 1, 2, 1, 6], '#ffd8a8');
+    hubRect(fc.x, fc.y, fc.w, 1, '#ffffff'); hubRect(fl.x, fl.y, fl.w, 1, '#ffffff'); hubRect(fr.x, fr.y, fr.w, 1, '#ffb070');
+    // coupe : flotte et « tourne » (sa largeur respire)
+    const [cx, cy0] = hp(390, 183, 40), cy = cy0 + Math.round(Math.sin(t * 2.2) * 2), w = 3 + Math.round(Math.abs(Math.cos(t * 1.6)) * 3);
+    g.globalAlpha = 0.25; hubRect(cx - 9, cy - 10, 18, 22, '#ffc83d'); g.globalAlpha = 1;
+    hubRect(cx - w, cy - 8, w * 2, 6, '#ffd34d'); hubRect(cx - w, cy - 8, w * 2, 1, '#fff6c8');
+    hubRect(cx - w - 2, cy - 7, 2, 1, '#ffd34d'); hubRect(cx - w - 2, cy - 7, 1, 3, '#ffd34d'); hubRect(cx + w, cy - 7, 2, 1, '#ffd34d'); hubRect(cx + w + 1, cy - 7, 1, 3, '#ffd34d'); // anses
+    hubRect(cx - Math.max(1, w - 2), cy - 2, Math.max(2, (w - 2) * 2), 2, '#e0a82a'); hubRect(cx - 1, cy, 2, 3, '#b8862a'); hubRect(cx - 3, cy + 3, 6, 2, '#ffd34d');
+    // faisceau du socle et étincelles
+    const [bx, by] = hp(390, 183, 22); g.globalAlpha = 0.18 + 0.08 * Math.sin(t * 5); hubRect(bx - 4, cy + 5, 8, by - cy - 5, '#ffe14a'); g.globalAlpha = 1;
+    for (let i = 0; i < 4; i++) { const p = (t * 0.6 + i * 0.25) % 1, a = i * 1.7 + t; hubRect(cx + Math.cos(a) * 11, cy - 4 - p * 10, 1, 1, p < 0.5 ? '#ffffff' : '#ffd34d'); }
+  } else if (S.key === 'guild') {
+    // poste des Guildes : pupitre, deux mâts avec la bannière (couleur de ta guilde) et un blason holographique
+    const gc = save.guild ? save.guild.c : '#5c8bff';
+    const f = hubBox(150, 178, 206, 194, 14, '#2a3a6a', '#1a2448', '#121a34');
+    hubRect(f.x, f.y, f.w, 2, gc);
+    for (let i = 0; i < 5; i++) hubRect(f.x + 5 + i * 9, f.y + 6, 5, 3, (Math.floor(t * 3) + i) % 4 ? '#14204a' : gc); // voyants
+    // mâts et bannière
+    for (const mx of [158, 198]) { const a = hp(mx, 176, 62), b = hp(mx, 176, 0); hubRect(a[0], a[1], 1, b[1] - a[1], '#8a94b8'); hubRect(a[0] - 1, a[1] - 1, 3, 2, '#cfd8ea'); }
+    const [ax, ay] = hp(161, 176, 60), [zx, zy] = hp(195, 176, 26), wave = Math.round(Math.sin(t * 2.5));
+    hubRect(ax, ay, zx - ax, 2, '#cfd8ea');
+    for (let x = ax; x < zx; x += 2) { const d = Math.round(Math.sin(t * 3 + x * 0.3) * 1); hubRect(x, ay + 2, 2, zy - ay - 4 + d, gc); }
+    for (let x = ax; x < zx; x += 4) hubRect(x, zy - 2 + Math.round(Math.sin(t * 3 + x * 0.3)), 2, 3, gc); // franges
+    // blason sur la bannière
+    const mx2 = Math.round((ax + zx) / 2), my = Math.round(ay + (zy - ay) * 0.45) + wave;
+    hubRect(mx2 - 5, my - 6, 10, 8, '#0b0818'); hubRect(mx2 - 4, my + 2, 8, 2, '#0b0818'); hubRect(mx2 - 2, my + 4, 4, 2, '#0b0818');
+    hubRect(mx2 - 4, my - 5, 8, 6, '#ffffff'); hubRect(mx2 - 3, my + 1, 6, 2, '#ffffff'); hubRect(mx2 - 1, my + 3, 2, 1, '#ffffff');
+    hubRect(mx2 - 1, my - 4, 2, 6, gc); hubRect(mx2 - 3, my - 2, 6, 2, gc);
+    // petit hologramme de membres au-dessus du pupitre
+    const [hx, hy0] = hp(178, 186, 26), hy = hy0 + Math.round(Math.sin(t * 2) * 1.5);
+    g.globalAlpha = 0.7;
+    for (const [dx, s] of [[-7, 0.8], [0, 1], [7, 0.8]]) { hubRect(hx + dx - 1, hy - 7 * s, 3, 3, gc); hubRect(hx + dx - 2, hy - 3 * s, 5, 3 * s + 1, gc); }
     g.globalAlpha = 1;
   } else if (S.key === 'forge') {
     // forge (bientôt) : établi, enclume, foyer qui rougeoie et quelques étincelles
@@ -8469,6 +8569,153 @@ function renderShop() {
   }
 }
 onTap($('shopBack'), showTitle);
+// =====================================================================
+// ---------- Classement et guildes ----------
+// =====================================================================
+// Pour l'instant, tout reste sur l'appareil : le joueur ne voit que lui-même (et sa guilde).
+// Quand le jeu aura une base en ligne, il suffira de remplacer LB par une version qui lit et écrit
+// dans cette base (mêmes fonctions, mêmes réponses) : les menus n'auront pas à changer.
+const GUILD_COLORS = ['#29e7ff', '#ff2bd6', '#3dff8a', '#ffe14a', '#ff8a2a', '#9b5cff'];
+const LB = {
+  online: false,
+  async players() { return [{ name: save.acct.name, power: acctPower(), guild: save.guild ? save.guild.name : '', me: true }]; },
+  async bossTimes(key) { const r = save.brec[key]; return r ? [{ name: save.acct.name, robot: r.robot, t: r.t, me: true }] : []; },
+  async guilds() { const G = save.guild; return G ? [{ id: G.id, name: G.name, c: G.c, power: acctPower(), members: 1, mine: true }] : []; },
+  async createGuild(name, c) { save.guild = { id: 'g' + Date.now().toString(36), name, c, chief: true, since: Date.now() }; persist(); return save.guild; },
+  async joinGuild(G) { save.guild = { id: G.id, name: G.name, c: G.c, chief: false, since: Date.now() }; persist(); return save.guild; },
+  async leaveGuild() { save.guild = null; persist(); },
+};
+const LB_SOON = 'Classement en ligne bientôt : pour l\'instant, tu n\'y vois que toi.';
+// les boss du mode histoire, dans l'ordre des chapitres (sans doublon)
+function rankBosses() {
+  const out = [], seen = {};
+  for (const ch of ACT.chapters) {
+    if (ch.soon) continue;
+    const B = ARENAS[ch.arena] && ARENAS[ch.arena].boss;
+    if (B && !seen[B.key]) { seen[B.key] = 1; out.push({ B, ch }); }
+  }
+  return out;
+}
+function rankRow(pos, main, sub, val, me, col) {
+  const r = el('div', 'rkrow' + (me ? ' me' : '') + (pos <= 3 ? ' p' + pos : ''));
+  const n = el('b', 'rkpos', pos <= 3 ? ['', '🥇', '🥈', '🥉'][pos] : '#' + pos);
+  const who = el('div', 'rkwho'); const nm = el('span', 'rknm', main); if (col) nm.style.color = col; who.appendChild(nm);
+  if (sub) who.appendChild(el('small', '', sub));
+  r.append(n, who, el('span', 'rkval', val));
+  return r;
+}
+
+// ---------- Écran Classement : Puissance, Record, Guilde ----------
+var rankTab = 'power', rankOpen = null, rankTapT = 0;
+function showRank() {
+  toMenu(); hideScreens(); $('title').classList.add('off'); $('rank').classList.remove('off');
+  menuBgOn(true); fillPx($('rank')); renderRank();
+}
+async function renderRank() {
+  const tabs = $('rankTabs'); tabs.innerHTML = '';
+  for (const [k, n] of [['power', 'Puissance'], ['record', 'Record'], ['guild', 'Guilde']]) {
+    const b = el('button', k === rankTab ? 'on' : '', n); b.type = 'button';
+    onTap(b, () => { if (rankTab !== k) { rankTab = k; sfx('auto'); renderRank(); } }); tabs.appendChild(b);
+  }
+  const L = $('rankList'); L.innerHTML = ''; L.scrollTop = 0;
+  const tab = rankTab;
+  if (tab === 'power') {
+    const list = (await LB.players()).sort((a, b) => b.power - a.power);
+    if (rankTab !== tab) return;
+    L.appendChild(el('div', 'rkhead', 'Puissance totale des pilotes (tous leurs robots)'));
+    list.forEach((p, i) => L.appendChild(rankRow(i + 1, p.name + (p.me ? ' (toi)' : ''), p.guild ? 'Guilde ' + p.guild : '', '⚡ ' + fmtNum(p.power), p.me)));
+  } else if (tab === 'record') {
+    L.appendChild(el('div', 'rkhead', 'Meilleurs temps pour vaincre chaque boss : touche un boss pour voir son classement'));
+    for (const { B, ch } of rankBosses()) {
+      const box = el('div', 'rkboss' + (rankOpen === B.key ? ' open' : ''));
+      const hd = el('button', 'rkbh'); hd.type = 'button';
+      const ty = el('span', 'tys'); for (const t of B.types) { const s = el('i', '', tc(t).label); s.style.background = tc(t).c; ty.appendChild(s); }
+      const mine = save.brec[B.key];
+      hd.append(el('b', '', B.name), el('small', '', `Chapitre ${ch.n} · ${ch.name}`), ty, el('span', 'rkme', mine ? 'Ton record ' + fmtTime(mine.t) : ''), el('i', 'rkchev', '›'));
+      // la liste est redessinée tout de suite : on ignore le 2e « clic » du même toucher, qui la refermerait
+      onTap(hd, () => { const now = performance.now(); if (now - rankTapT < 450) return; rankTapT = now; rankOpen = rankOpen === B.key ? null : B.key; sfx('auto'); renderRank(); });
+      box.appendChild(hd);
+      if (rankOpen === B.key) {
+        const dd = el('div', 'rkdrop');
+        const list = (await LB.bossTimes(B.key)).sort((a, b) => a.t - b.t);
+        if (rankTab !== tab) return;
+        if (!list.length) dd.appendChild(el('div', 'rkempty', 'Aucun record pour l\'instant : bats ce boss pour inscrire ton temps.'));
+        list.forEach((p, i) => { const R = ROBOTS[p.robot]; dd.appendChild(rankRow(i + 1, p.name + (p.me ? ' (toi)' : ''), R ? R.name : '', fmtTime(p.t), p.me, null)); });
+        box.appendChild(dd);
+      }
+      L.appendChild(box);
+    }
+  } else {
+    const list = (await LB.guilds()).sort((a, b) => b.power - a.power);
+    if (rankTab !== tab) return;
+    L.appendChild(el('div', 'rkhead', 'Puissance totale des guildes (tous leurs membres)'));
+    if (!list.length) L.appendChild(el('div', 'rkempty', 'Aucune guilde pour l\'instant. Crée la tienne au poste GUILDE du vaisseau.'));
+    list.forEach((G, i) => L.appendChild(rankRow(i + 1, G.name, `${G.members} membre${G.members > 1 ? 's' : ''}`, '⚡ ' + fmtNum(G.power), G.mine, G.c)));
+  }
+  if (!LB.online) L.appendChild(el('div', 'rksoon', LB_SOON));
+}
+onTap($('rankBack'), showTitle);
+
+// ---------- Écran Guilde : Créer, Rejoindre ----------
+var guildTab = 'create', guildColor = GUILD_COLORS[0];
+function showGuild() {
+  toMenu(); hideScreens(); $('title').classList.add('off'); $('guild').classList.remove('off');
+  menuBgOn(true); fillPx($('guild')); renderGuild();
+}
+async function renderGuild() {
+  const tabs = $('guildTabs'); tabs.innerHTML = '';
+  for (const [k, n] of [['create', 'Créer'], ['join', 'Rejoindre']]) {
+    const b = el('button', k === guildTab ? 'on' : '', n); b.type = 'button';
+    onTap(b, () => { if (guildTab !== k) { guildTab = k; sfx('auto'); renderGuild(); } }); tabs.appendChild(b);
+  }
+  const B = $('guildBody'); B.innerHTML = '';
+  const G = save.guild;
+  if (G) { // déjà dans une guilde : sa carte, et le bouton pour la quitter
+    const card = el('div', 'gdcard'); card.style.setProperty('--kc', G.c);
+    card.append(el('small', '', 'Ta guilde'), el('b', '', G.name), el('span', '', `${G.chief ? 'Chef' : 'Membre'} · 1 membre · ⚡ ${fmtNum(acctPower())}`));
+    const q = el('button', 'pxb vi', 'Quitter la guilde'); q.type = 'button';
+    onTap(q, async () => {
+      if (q.dataset.sure !== '1') { q.dataset.sure = '1'; q.textContent = 'Sûr ? Touche encore'; sfx('deny'); return; }
+      await LB.leaveGuild(); sfx('auto'); toast(`Tu as quitté ${G.name}`); renderGuild();
+    });
+    card.appendChild(q); B.appendChild(card);
+    B.appendChild(el('div', 'gdnote', guildTab === 'create' ? 'Pour créer une autre guilde, quitte d\'abord la tienne.' : 'Pour rejoindre une autre guilde, quitte d\'abord la tienne.'));
+    return;
+  }
+  if (guildTab === 'create') {
+    const f = el('div', 'gdform');
+    f.appendChild(el('label', '', 'Nom de la guilde'));
+    const inp = document.createElement('input'); inp.id = 'gdName'; inp.maxLength = 16; inp.placeholder = '3 à 16 caractères'; inp.autocomplete = 'off'; inp.spellcheck = false;
+    f.appendChild(inp);
+    f.appendChild(el('label', '', 'Couleur'));
+    const sw = el('div', 'gdcols');
+    for (const c of GUILD_COLORS) {
+      const b = el('button', c === guildColor ? 'on' : ''); b.type = 'button'; b.style.background = c;
+      onTap(b, () => { guildColor = c; sw.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); sfx('auto'); });
+      sw.appendChild(b);
+    }
+    f.appendChild(sw);
+    const ok = el('button', 'pxb gr', 'Créer la guilde'); ok.type = 'button';
+    onTap(ok, async () => {
+      const v = inp.value.replace(/\s+/g, ' ').trim();
+      if (v.length < 3) { sfx('deny'); toast('Le nom doit faire au moins 3 caractères'); return; }
+      inp.blur(); await LB.createGuild(v.slice(0, 16), guildColor); sfx('win'); toast(`Guilde ${v} créée !`); renderGuild();
+    });
+    f.appendChild(ok);
+    B.appendChild(f);
+  } else {
+    const list = (await LB.guilds()).filter(g => !g.mine);
+    if (guildTab !== 'join' || save.guild) return;
+    if (!list.length) B.appendChild(el('div', 'rkempty', 'Aucune guilde à rejoindre pour l\'instant. Les guildes des autres joueurs apparaîtront ici quand le jeu sera en ligne.'));
+    for (const g of list) {
+      const r = rankRow(0, g.name, `${g.members} membre${g.members > 1 ? 's' : ''} · ⚡ ${fmtNum(g.power)}`, '', false, g.c);
+      const j = el('button', 'pxb gr', 'Rejoindre'); j.type = 'button';
+      onTap(j, async () => { await LB.joinGuild(g); sfx('win'); toast(`Bienvenue dans ${g.name} !`); renderGuild(); });
+      r.querySelector('.rkval').replaceWith(j); r.querySelector('.rkpos').remove(); B.appendChild(r);
+    }
+  }
+}
+onTap($('guildBack'), showTitle);
 
 // ---------- Potions en combat ----------
 var POT_CD = 1.5, potReady = 0;
@@ -8484,7 +8731,7 @@ function usePot(k) {
   fx.push({ kind: 'ring', x: player.x, y: player.y, r: 110, t: 0, life: 0.4, c: it.c });
   sfx('charge');
 }
-window.__olin = { ITEMS, usePot, showShop, buyItem, giveType2,  ROBOTS, drawRobot34, player, joy, cds, cast, buttons, game, get enemies() { return enemies; }, restart, MONSTERS, get WAVES() { return WAVES; }, typeMult, get BOSS() { return BOSS; }, ARENAS, ACT, allLevels, startLevel, showActs, showChapter, get LV() { return LV; }, get CUR() { return CUR; }, hit, get boss() { return boss; }, hazards, zones, turrets, applyStatus, step: dt => update(dt), stats, showTitle, endGame, pickRobot, get robot() { return robot; }, SPELLS, get save() { return save; }, robotStats, powerOf, rollItem, openGarage, showBag, showRoster, showCapsules, openCapsule, CAPS, rollStars, get curStats() { return curStats; }, boss34cv, hub: { hbuf, hubP, hubFx, get HPX() { return HPX; }, get cam() { return [hubCamX, hubCamY]; } } };
+window.__olin = { showRank, showGuild, ITEMS, usePot, showShop, buyItem, giveType2,  ROBOTS, drawRobot34, player, joy, cds, cast, buttons, game, get enemies() { return enemies; }, restart, MONSTERS, get WAVES() { return WAVES; }, typeMult, get BOSS() { return BOSS; }, ARENAS, ACT, allLevels, startLevel, showActs, showChapter, get LV() { return LV; }, get CUR() { return CUR; }, hit, get boss() { return boss; }, hazards, zones, turrets, applyStatus, step: dt => update(dt), stats, showTitle, endGame, pickRobot, get robot() { return robot; }, SPELLS, get save() { return save; }, robotStats, powerOf, rollItem, openGarage, showBag, showRoster, showCapsules, openCapsule, CAPS, rollStars, get curStats() { return curStats; }, boss34cv, hub: { hbuf, hubP, hubFx, get HPX() { return HPX; }, get cam() { return [hubCamX, hubCamY]; } } };
 }
 </script>
 </body>
