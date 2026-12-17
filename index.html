@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="3244307976">
+<meta name="olin-build" content="3936252786">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -640,6 +640,28 @@ canvas.px{display:block}
 #actGoals{display:flex;gap:8px;justify-content:center;align-items:center;min-height:30px;font:700 9.5px var(--mono);color:#93a4c7;text-transform:uppercase;flex-wrap:wrap}
 #actGoals .goal{display:flex;align-items:center;gap:6px;padding:4px 10px;clip-path:var(--ch);background:rgba(20,14,34,.9);color:#93a4c7}
 #actGoals .goal.ok{background:rgba(255,225,74,.15);color:var(--nye)}
+/* paliers d'étoiles du chapitre : 3 coffres */
+#tierGoals{display:flex;gap:6px;align-items:center}
+#actGoals .goal.tier{border:0;font:inherit;text-transform:uppercase;cursor:pointer;padding:2px 9px 2px 4px}
+#actGoals .goal.tier .tg-ic{width:22px;height:22px;image-rendering:pixelated}
+#actGoals .goal.tier.rdy{background:linear-gradient(180deg,#ffe14a,#ff9f1a);color:#1a0f00;animation:tgPulse 1s ease-in-out infinite alternate}
+#actGoals .goal.tier.lock{opacity:.5}
+#actGoals .goal.act{opacity:.85}
+@keyframes tgPulse{from{filter:brightness(1)}to{filter:brightness(1.25)}}
+.chDot.rdy{box-shadow:0 0 0 2px #ffe14a}
+#tierWin{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(4,2,12,.72)}
+#tierWin.off{display:none}
+#tierCard{--c:var(--nye);min-width:min(380px,90vw);max-width:92vw;max-height:calc(100vh - 16px);overflow-y:auto;padding:12px 16px;text-align:center;color:#dfe8ff}
+#tierCard h3{font:900 13px var(--mono);text-transform:uppercase;margin:0 0 2px;color:#fff}
+#tierCard .tw-need{font:900 12px var(--mono);color:var(--nye);margin:0 0 6px}
+#tierCard .rwtiles{justify-content:center}
+#tierCard .rwt{animation:none;min-width:84px}
+#tierCard .rwt canvas{width:38px;height:38px}
+#tierCard .tw-row{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:6px}
+#tierCard button{min-height:34px;padding:0 16px;border:0;clip-path:var(--ch);font:900 11px var(--mono);text-transform:uppercase}
+#tierCard .tw-go{background:linear-gradient(180deg,#ffe14a,#ff9f1a);color:#1a0f00}
+#tierCard .tw-x{background:#2e3650;color:#dfe8ff}
+#tierCard .tw-lock{font:700 10px var(--mono);color:#93a4c7}
 /* ---------- Fenêtre d'un niveau ---------- */
 #lvWin{position:absolute!important;z-index:6!important;top:calc(max(8px,env(safe-area-inset-top)) + 46px);right:max(14px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));width:min(440px,58vw);display:flex;flex-direction:column;padding:8px 11px 9px;--c:var(--ncy);--g:rgba(41,231,255,.3);animation:lvin .18s steps(3)}
 #lvWin.boss{--c:var(--nrd);--g:rgba(255,59,92,.35)}
@@ -1069,6 +1091,8 @@ canvas.px{display:block}
   <div id="actMap"><div id="mapIn"><canvas id="islandPx"></canvas><div id="actNodes"></div></div></div>
   <button id="mapPrev" class="mapArrow pxb vi" type="button" aria-label="Île précédente">‹</button><button id="mapNext" class="mapArrow pxb vi" type="button" aria-label="Île suivante">›</button>
   <div id="actGoals"></div>
+  <!-- palier d'étoiles d'un chapitre : récompenses -->
+  <div id="tierWin" class="off"><div id="tierCard" class="pxp"></div></div>
   <!-- fenêtre d'un niveau : monstres présents, récompenses, étoiles, combattre -->
   <div id="lvWin" class="pxp off">
     <div id="lvTop"><span id="lvChap"></span><button id="lvClose" type="button" aria-label="Fermer">✕</button></div>
@@ -3445,11 +3469,9 @@ function renderActMap() {
     d.addEventListener('click', () => goIsle(ci, true));
     dots.append(d);
   });
-  gl.append(dots, mk('span', 'glab', 'Objectifs :'));
-  for (const [pct, lab] of [[.5, 'Récomp. 1 bientôt'], [.75, 'Récomp. 2 bientôt'], [1, save.gifts.act1 ? 'Capsule ✓' : 'Capsule robot']]) {
-    const need = Math.ceil(total * pct);
-    gl.append(mk('span', 'goal' + (got >= need ? ' ok' : ''), `${need} ★ · ${lab}`));
-  }
+  const tg = mk('div', ''); tg.id = 'tierGoals';
+  gl.append(dots, tg, mk('span', 'goal act' + (got >= total ? ' ok' : ''), `Acte ${total} ★ · ${save.gifts.act1 ? 'Capsule ✓' : 'Capsule épique'}`));
+  tierCi = -1;
   if (!$('lvWin').classList.contains('off')) markSel();
   updateIsleNav();
 }
@@ -3473,6 +3495,7 @@ function updateIsleNav() {
   $('mapPrev').classList.toggle('off', m.scrollLeft < 8);
   $('mapNext').classList.toggle('off', m.scrollLeft > m.scrollWidth - m.clientWidth - 8);
   document.querySelectorAll('.chDot').forEach(d => d.classList.toggle('on', +d.dataset.ci === i));
+  renderTierGoals();
 }
 function markSel() { document.querySelectorAll('.mnode').forEach(n => n.classList.toggle('sel', !$('lvWin').classList.contains('off') && n.dataset.id === (LV && LV.id))); }
 function selectLevel(l, noScroll) {
@@ -6825,8 +6848,8 @@ function showRoster() {
 // =====================================================================
 // 4 sortes de capsules : chances d'étoiles du robot obtenu
 const CAPS = [
-  { key: 'normal',     name: 'Normale',    c: '#a9b1bd', c2: '#5a6070', odds: [[1, 100]],                 how: 'Cadeaux de bienvenue et de mise à jour.' },
-  { key: 'rare',       name: 'Rare',       c: '#1e90ff', c2: '#0e4f99', odds: [[1, 65], [2, 35]],         how: 'Cadeaux (bientôt : récompenses d\'acte).' },
+  { key: 'normal',     name: 'Normale',    c: '#a9b1bd', c2: '#5a6070', odds: [[1, 100]],                 how: 'Paliers d\'étoiles des chapitres, cadeaux.' },
+  { key: 'rare',       name: 'Rare',       c: '#1e90ff', c2: '#0e4f99', odds: [[1, 65], [2, 35]],         how: 'Dernier palier d\'étoiles des chapitres.' },
   { key: 'epique',     name: 'Épique',     c: '#b23cff', c2: '#6a1a9e', odds: [[1, 50], [2, 25], [3, 25]], how: 'Terminer un acte à 100 % des étoiles.' },
   { key: 'legendaire', name: 'Légendaire', c: '#ffd400', c2: '#a88400', odds: [[3, 90], [4, 9], [5, 1]],   how: 'Pas encore disponible.' },
 ];
@@ -6837,6 +6860,80 @@ function checkActRewards() {
   if (!save.gifts.act1 && actStars() >= allLevels.length * 3) {
     save.gifts.act1 = 1; save.caps.epique++; persist(); toast('Acte 1 terminé à 100 % : +1 capsule épique !');
   }
+}
+// ---------- Paliers d'étoiles de chaque chapitre : 3 coffres (1/3, 2/3 et toutes les étoiles du chapitre) ----------
+// Les récompenses montent avec le numéro du chapitre.
+const POT_KEYS = ['pv', 'def', 'vit'];
+function chapTier(ci, t) { // t = 1, 2 ou 3
+  const c = ACT.chapters[ci], n = c.n, max = c.levels.length * 3;
+  return {
+    need: Math.ceil(max * t / 3),
+    pots: t + Math.floor((n - 1) / 2),
+    scopes: Math.round((30 + 30 * t) * (1 + 0.5 * (n - 1)) / 5) * 5,
+    cap: n <= 3 ? (t < 3 ? 'normal' : 'rare') : (t === 1 ? 'normal' : t === 2 ? 'rare' : 'epique'),
+  };
+}
+const tierKey = (ci, t) => `ch${ACT.chapters[ci].n}_${t}`;
+const tierDone = (ci, t) => !!(save.gifts.tiers && save.gifts.tiers[tierKey(ci, t)]);
+const tierReady = (ci, t) => !tierDone(ci, t) && chapStars(ci) >= chapTier(ci, t).need;
+function claimTier(ci, t) {
+  if (!tierReady(ci, t)) return null;
+  const T = chapTier(ci, t), got = {};
+  for (let i = 0; i < T.pots; i++) { const k = POT_KEYS[Math.floor(Math.random() * 3)]; got[k] = (got[k] || 0) + 1; save.items[k] = itemN(k) + 1; }
+  save.acct.scopes += T.scopes; save.caps[T.cap] = (save.caps[T.cap] || 0) + 1;
+  (save.gifts.tiers || (save.gifts.tiers = {}))[tierKey(ci, t)] = 1;
+  persist(); return got;
+}
+// fenêtre d'un palier : ce qu'on gagne, en images, et le bouton pour le récupérer
+function showTier(ci, t) {
+  const T = chapTier(ci, t), c = ACT.chapters[ci], box = $('tierWin'), card = $('tierCard');
+  card.innerHTML = '';
+  const tiles = el('div', 'rwtiles');
+  const tile = (icon, val, lab, col) => { const d = el('div', 'rwt'); d.style.setProperty('--rc', col); d.append(icon, el('b', '', val), el('small', '', lab)); tiles.appendChild(d); };
+  const pix = name => { const cv = document.createElement('canvas'); cv.width = cv.height = 12; drawPixIcon(cv.getContext('2d'), name); return cv; };
+  const fill = got => {
+    tiles.innerHTML = '';
+    if (got) for (const k in got) tile(itemCanvas(ITEM[k]), '×' + got[k], ITEM[k].name, ITEM[k].c);
+    else tile(itemCanvas(ITEM[POT_KEYS[(ci + t) % 3]]), '×' + T.pots, T.pots > 1 ? 'Potions au hasard' : 'Potion au hasard', '#ff8ad0');
+    tile(pix('scope'), '+' + T.scopes, 'Scopes', '#ffd34d');
+    const K = CAPS.find(k => k.key === T.cap); tile(itemCanvas(ITEM['cap_' + T.cap]), '×1', 'Cristal ' + ({ normal: 'normal', rare: 'rare', epique: 'épique' }[T.cap] || ''), K.c);
+  };
+  fill(null);
+  const have = chapStars(ci), done = tierDone(ci, t), ready = tierReady(ci, t);
+  card.append(el('h3', '', `Ch.${c.n} ${c.name} · palier ${t}`), el('p', 'tw-need', `${Math.min(have, T.need)} / ${T.need} ★` + (done ? ' · récupéré' : '')), tiles);
+  const row = el('div', 'tw-row');
+  const close = el('button', 'tw-x', 'Fermer'); close.type = 'button'; onTap(close, () => box.classList.add('off'));
+  if (ready) {
+    const b = el('button', 'tw-go', 'Récupérer'); b.type = 'button';
+    onTap(b, () => {
+      const got = claimTier(ci, t); if (!got) return;
+      sfx('win'); fill(got); b.remove(); card.querySelector('.tw-need').textContent = `${T.need} / ${T.need} ★ · récupéré`;
+      renderTierGoals(true);
+    });
+    row.append(b);
+  } else if (!done) row.append(el('span', 'tw-lock', `Encore ${T.need - have} ★ dans ce chapitre`));
+  row.append(close); card.append(row);
+  box.classList.remove('off');
+}
+// barre sous la carte : les 3 coffres du chapitre affiché
+let tierCi = -1;
+function renderTierGoals(force) {
+  const gl = $('tierGoals'); if (!gl) return;
+  const ci = typeof curIsle === 'function' ? curIsle() : 0;
+  if (ci === tierCi && !force) return; tierCi = ci;
+  gl.innerHTML = '';
+  const open = chapOpen(ci);
+  gl.append(el('span', 'glab', `Ch.${ACT.chapters[ci].n} ★ ${chapStars(ci)}`));
+  for (let t = 1; t <= 3; t++) {
+    const T = chapTier(ci, t), done = tierDone(ci, t), ready = tierReady(ci, t);
+    const b = el('button', 'goal tier' + (done ? ' ok' : ready ? ' rdy' : '') + (open ? '' : ' lock'));
+    b.type = 'button';
+    const cv = itemCanvas(ITEM['cap_' + T.cap]); cv.className = 'tg-ic';
+    b.append(cv, el('span', '', done ? `${T.need} ★ ✓` : ready ? `${T.need} ★ · Ouvrir !` : `${T.need} ★`));
+    b.addEventListener('click', () => showTier(ci, t));
+    gl.append(b);
+  }
+  document.querySelectorAll('.chDot').forEach(d => d.classList.toggle('rdy', [1, 2, 3].some(t => tierReady(+d.dataset.ci, t))));
 }
 let capAnim = null, capKind = 'normal';
 function showCapsules() {
