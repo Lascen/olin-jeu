@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="973703524">
+<meta name="olin-build" content="2847847006">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1680,6 +1680,14 @@ const BASE_STATS = { hp: 500, atk: 100, spd: 300, crit: 5 };
 
 function newRobotSave() { return { lvl: 1, xp: 0, stars: 1, frags: 0, gear: {} }; }
 function newSave() { return { v: 1, robots: {}, inv: [], nextId: 1, bests: {}, cleared: {}, levels: {}, games: 0, capsules: 0, caps: { normal: 0, rare: 0, epique: 0, legendaire: 0 }, gifts: {}, acct: newAcct() }; }
+// Un nouveau joueur commence avec rien : juste 1 cristal normal (un robot 1 étoile). Les cadeaux donnés aux anciennes sauvegardes ne s'appliquent pas.
+function freshSave() {
+  const s = newSave();
+  s.caps.normal = 1;
+  for (const g of ['welcome', 'robots2', 'caps4', 'shop1', 'roles']) s.gifts[g] = 1;
+  for (const k in ROBOTS) s.robots[k] = Object.assign(newRobotSave(), { owned: false });
+  return s;
+}
 // ---------- Compte du joueur : pseudo, niveau, monnaies, énergie (faciles à changer) ----------
 const ACCT = {
   maxLvl: 50,
@@ -1734,7 +1742,7 @@ const bestKey = robotKey => arenaIdx === 0 ? robotKey : `${robotKey}-${CUR.key}`
 // l'arène 2 se débloque en gagnant l'arène 1 (un ancien record de l'arène 1 compte aussi)
 const arenaOpen = i => i === 0 || !!save.cleared[ARENAS[i - 1].key] || (i === 1 && Object.keys(save.bests).some(k => !k.includes('-')));
 function fixSave(s) {
-  s = (s && typeof s === 'object') ? s : newSave();
+  s = (s && typeof s === 'object') ? s : freshSave();
   const d = newSave();
   for (const k in d) if (s[k] === undefined) s[k] = d[k];
   if (!Array.isArray(s.inv)) s.inv = [];
@@ -2653,7 +2661,9 @@ function renderHome() {
 }
 
 let toastT = 0;
-function toast(txt) { const t = $('toast'); t.textContent = txt; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 1800); }
+function toast(txt, ms = 1800) { const t = $('toast'); t.textContent = txt; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
+// tant que le joueur n'a aucun robot, il doit d'abord ouvrir son cristal
+function needRobot() { if (ownedKeys().length) return false; sfx('deny'); toast(capTotal() ? 'Ouvre d\'abord ton cristal à la machine CAPSULE' : 'Il te faut un robot : passe par la machine CAPSULE', 2600); return true; }
 function hideScreens() { for (const id of ['actList', 'acts', 'bag', 'roster', 'caps', 'shop']) $(id).classList.add('off'); menuBgOn(false); }
 function toMenu() { // remet le jeu en pause derrière les menus
   restart(); game.state = 'title';
@@ -2671,6 +2681,7 @@ function showTitle() {
   $('hrostn').textContent = `Collection · ${ownedKeys().length} / ${Object.keys(ROBOTS).length}`;
   renderHome(); menuBg.classList.remove('on');
   renderTopbar(); hubOn();
+  if (!ownedKeys().length && capTotal()) toast('Bienvenue ! Va à la machine CAPSULE ouvrir ton premier cristal', 4000);
 }
 // « En cours : Acte 1 · Chapitre 2 » = le premier chapitre ouvert qui a encore un niveau à gagner
 function currentText() {
@@ -2819,6 +2830,7 @@ function storyLoop() {
 
 // ---- Galaxie : un acte = une planète ----
 function showActList() {
+  if (needRobot()) return;
   toMenu(); hideScreens(); $('title').classList.add('off'); $('actList').classList.remove('off');
   fillPx($('actList')); renderGalaxy(); storyLoop();
 }
@@ -6025,6 +6037,7 @@ function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.
 let gView = 'list';
 let garageFrom = null; // d'où on a ouvert le Garage (le Codex, ou le vaisseau)
 function openGarage(key) {
+  if (needRobot()) return;
   gKey = pickedRobot; $('gpanel').classList.add('off'); $('garage').classList.remove('off'); fillPx($('garage')); menuBgOn(true);
   if (typeof key === 'string' && owns(key)) { gKey = key; showGarageDetail(); } else showGarageList();
 }
@@ -6533,7 +6546,7 @@ function openCapsule() {
   const keys = Object.keys(ROBOTS), key = keys[Math.floor(Math.random() * keys.length)], stars = rollStars(K);
   const r = save.robots[key];
   let res;
-  if (!r.owned) { r.owned = true; r.stars = Math.max(r.stars, stars); res = 'new'; }
+  if (!r.owned) { const first = !ownedKeys().length; r.owned = true; r.stars = Math.max(r.stars, stars); res = 'new'; if (first) pickRobot(key); }
   else if (stars > r.stars) { r.stars = stars; res = 'up'; }
   else { r.frags += CAPSULE.dupFrags * stars; save.acct.scopes += ACCT.scopes.dup * stars; res = 'dup'; }
   save.caps[capKind]--;
@@ -8104,6 +8117,7 @@ function introFrame(now) {
 function introEnd() {
   const I = intro; if (I.done) return;
   I.done = true; $('welcome').classList.remove('on'); $('wName').blur();
+  if (!ownedKeys().length && capTotal()) setTimeout(() => toast('Bienvenue ! Va à la machine CAPSULE ouvrir ton premier cristal', 4500), 700);
   $('intro').classList.add('out');
   setTimeout(() => { I.on = false; $('intro').style.display = 'none'; removeEventListener('resize', introResize); }, 500);
 }
