@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="3054616463">
+<meta name="olin-build" content="2877743600">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -5114,15 +5114,12 @@ function drawEnemy(e) {
   drawStatus(e, by - 12);
 }
 
-// le robot en 3/4 : dessiné en petits pixels sur une image à part, puis agrandi sans flou
-const spr34 = document.createElement('canvas'); spr34.width = 180; spr34.height = 140; // assez grand pour les armes, les ailes et les pattes
+// le robot en 3/4 : dessiné directement à la finesse de l'écran
 const SPR34 = 1.7; // taille d'un pixel du robot, en unités de l'arène
 function blitRobot34(x, y, R, o, alpha = 1, S = SPR34) {
-  const g = spr34.getContext('2d'); g.clearRect(0, 0, 180, 140);
-  drawRobot34(g, R, 90, 126, { ...o, noShadow: true });
-  const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; ctx.globalAlpha = alpha;
-  ctx.drawImage(spr34, x - 90 * S, y - 126 * S, 180 * S, 140 * S);
-  ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = sm;
+  ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, y); ctx.scale(S, S);
+  drawRobot34(ctx, R, 0, 0, { ...o, noShadow: true });
+  ctx.restore();
 }
 // sens du regard : de dos quand il vise vers le fond, penché à gauche ou à droite
 function facing34(a) { return { back: Math.sin(a) < -0.35, lean: Math.cos(a) }; }
@@ -6198,22 +6195,36 @@ const CH = {
 };
 for (const k in CH) if (ROBOTS[k]) ROBOTS[k].ch = CH[k];
 const CH_DEF = CH.feu;
-// Le robot est dessiné sur une image à part, puis entouré d'un contour sombre (comme une vraie illustration pixel)
+// Le robot est dessiné sur une image à part, à la finesse de l'écran, puis entouré d'un fin contour sombre
 const RB_W = 180, RB_H = 140, RB_X = 90, RB_Y = 126;
 const rbA = document.createElement('canvas'), rbB = document.createElement('canvas');
-rbA.width = rbB.width = RB_W; rbA.height = rbB.height = RB_H;
 const rbAg = rbA.getContext('2d'), rbBg = rbB.getContext('2d');
+let rbRes = 0;
 function drawRobot34(g, R, x, y, o = {}) {
-  x = Math.round(x); y = Math.round(y);
   if (!o.noShadow) { g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(x, y, 15, 4, 0, 0, Math.PI * 2); g.fill(); }
-  rbAg.clearRect(0, 0, RB_W, RB_H);
-  drawRobotBody(rbAg, R, RB_X, RB_Y, { ...o, noShadow: true });
-  rbBg.clearRect(0, 0, RB_W, RB_H);
-  for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) rbBg.drawImage(rbA, dx, dy);
-  rbBg.globalCompositeOperation = 'source-in'; rbBg.fillStyle = o.white ? '#ffffff' : '#0b0812'; rbBg.fillRect(0, 0, RB_W, RB_H);
+  // finesse : combien de pixels de l'écran pour un pixel du robot (plafonnée pour rester fluide)
+  const T = g.getTransform(), sc = Math.hypot(T.a, T.b);
+  const res = sc < 1.5 ? 1 : Math.min(4, Math.round(sc * 2) / 2);
+  if (res !== rbRes) { rbRes = res; rbA.width = rbB.width = Math.ceil(RB_W * res); rbA.height = rbB.height = Math.ceil(RB_H * res); }
+  const w = rbA.width, h = rbA.height;
+  rbAg.setTransform(1, 0, 0, 1, 0, 0); rbAg.clearRect(0, 0, w, h);
+  drawRobotBody(rbAg, R, RB_X * res, RB_Y * res, { ...o, noShadow: true, res });
+  if (res > 1 && !o.white) { // ombrage doux : lumière en haut, ombre vers les pieds
+    rbAg.globalCompositeOperation = 'source-atop';
+    const gr = rbAg.createLinearGradient(0, (RB_Y - 70) * res, 0, RB_Y * res);
+    gr.addColorStop(0, 'rgba(255,255,255,.14)'); gr.addColorStop(0.45, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(10,0,30,.32)');
+    rbAg.fillStyle = gr; rbAg.fillRect(0, 0, w, h);
+    rbAg.globalCompositeOperation = 'source-over';
+  }
+  rbBg.clearRect(0, 0, w, h);
+  const ow = Math.max(1, Math.round(res * 0.55));
+  const dirs = res > 1 ? [[-1, 0], [1, 0], [0, -1], [0, 1], [-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.7, 0.7]] : [[-1, 0], [1, 0], [0, -1], [0, 1]];
+  for (const [dx, dy] of dirs) rbBg.drawImage(rbA, Math.round(dx * ow), Math.round(dy * ow));
+  rbBg.globalCompositeOperation = 'source-in'; rbBg.fillStyle = o.white ? '#ffffff' : '#0b0812'; rbBg.fillRect(0, 0, w, h);
   rbBg.globalCompositeOperation = 'source-over';
-  const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = false;
-  g.drawImage(rbB, x - RB_X, y - RB_Y); g.drawImage(rbA, x - RB_X, y - RB_Y);
+  const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = res > 1;
+  if (res > 1) { g.drawImage(rbB, x - RB_X, y - RB_Y, RB_W, RB_H); g.drawImage(rbA, x - RB_X, y - RB_Y, RB_W, RB_H); }
+  else { x = Math.round(x); y = Math.round(y); g.drawImage(rbB, x - RB_X, y - RB_Y); g.drawImage(rbA, x - RB_X, y - RB_Y); }
   g.imageSmoothingEnabled = sm;
 }
 function drawRobotBody(g, R, x, y, o = {}) {
@@ -6223,10 +6234,12 @@ function drawRobotBody(g, R, x, y, o = {}) {
   const stepA = o.moving ? Math.round(Math.sin(st) * 2) : 0; // une jambe se lève, puis l'autre
   x = Math.round(x); y = Math.round(y);
   if (!o.noShadow) { g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(x, y, 13, 4, 0, 0, Math.PI * 2); g.fill(); }
-  g.save(); g.translate(x, y); g.scale(side, 1); // dessiné tourné vers la droite, puis retourné s'il regarde à gauche
+  const RS = o.res || 1, fine = RS > 1;
+  g.save(); g.translate(x, y); g.scale(side * RS, RS); // dessiné tourné vers la droite, puis retourné s'il regarde à gauche
   const r = (X, Y, w, h, c) => { g.fillStyle = C(c); g.fillRect(X, Y, w, h); };
   const seg = (x0, y0, x1, y1, w, c) => {
-    g.fillStyle = C(c); const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+    g.fillStyle = C(c); const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1) * (fine ? 3 : 1);
+    if (fine) { for (let i = 0; i <= n; i++) { const u = i / n; g.fillRect(x0 + (x1 - x0) * u - w / 2, y0 + (y1 - y0) * u - w / 2, w, w); } return; }
     for (let i = 0; i <= n; i++) { const u = i / n; g.fillRect(Math.round(x0 + (x1 - x0) * u - w / 2), Math.round(y0 + (y1 - y0) * u - w / 2), w, w); }
   };
   const poly = (pts, c) => { g.fillStyle = C(c); g.beginPath(); pts.forEach(([X, Y], i) => i ? g.lineTo(X, Y) : g.moveTo(X, Y)); g.closePath(); g.fill(); };
