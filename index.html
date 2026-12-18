@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2269193197">
+<meta name="olin-build" content="357592079">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -552,6 +552,7 @@ canvas.px{display:block}
 .setReset .pxb{flex:none;padding:7px 14px;min-height:34px;font-size:10px;white-space:nowrap}
 .setRow label{flex:none;width:96px;font:800 10.5px var(--mono);color:#cfd8ea;text-transform:uppercase;letter-spacing:.04em}
 .setRow small{display:block;font:700 8.5px var(--mono);color:#6a6488;text-transform:none;letter-spacing:0}
+#setCode{flex:1;min-width:0;max-width:200px;height:34px;padding:0 10px;border:0;background:#0a0716;box-shadow:inset 0 0 0 1px var(--ncy);color:#fff;font:800 16px var(--mono);text-transform:uppercase;-webkit-user-select:text;user-select:text}
 .setRow input[type=range]{touch-action:none;box-sizing:content-box;padding:11px 0!important;background-clip:content-box!important;flex:1;min-width:0;-webkit-appearance:none;appearance:none;height:6px;background:linear-gradient(90deg,#29e7ff,#ff2bd6) 0/var(--p,50%) 100% no-repeat,#1a1430;outline:none;margin:0}
 .setRow input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;background:#fff;border:3px solid #29e7ff;transform:rotate(45deg);box-shadow:0 0 8px rgba(41,231,255,.7)}
 .setRow input[type=range]::-moz-range-thumb{width:16px;height:16px;background:#fff;border:3px solid #29e7ff;border-radius:0}
@@ -661,6 +662,12 @@ canvas.px{display:block}
 .rcard .cx-img canvas:not(.cx-pix):not(.cx-boss):not(.cx-mon){width:56px!important;height:56px;image-rendering:pixelated}
 .rcard canvas.cx-boss{height:min(110px,30vh)!important;width:auto!important}
 .rcard canvas.cx-mon{height:min(90px,26vh)!important;width:auto!important}
+.rcard.cx .rc-sp:has(.cx-tab){flex:1 1 0;min-height:0;overflow-y:auto;scrollbar-width:none}
+.cx-tab{display:grid;grid-template-columns:20px repeat(4,1fr);gap:3px;align-items:center;justify-items:center}
+.cx-tab small{font:800 8px var(--mono);color:#93a4c7;text-transform:uppercase}
+.rcard .cx-tab .sicon{width:36px!important;height:36px!important}
+.rcard .cx-tab .sicon canvas{min-height:0;background:none}
+.rcard .cx-tab canvas.tyic{width:18px;height:18px;min-height:0;background:none}
 .cx-gi{display:flex;flex-direction:column;align-items:center;gap:1px}
 .cx-gi .sicon{width:38px!important;height:38px!important}
 .cx-gi small{font:700 8px var(--mono);color:#93a4c7;text-transform:uppercase}
@@ -764,7 +771,9 @@ canvas.px{display:block}
 #glist{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
 .pk.gmini{padding:5px 6px 6px;align-items:center;gap:1px;text-align:center}
 .pk.gmini .pk-nm{font-size:9.5px;max-width:100%}
-.pk.gmini canvas{height:52px}
+.pk.gmini canvas{height:42px}
+.pk.gmini canvas.tyic{position:absolute;left:5px;top:20px;width:20px;height:20px}
+.pk.gmini .pk-role{font:800 8px/9px var(--mono);color:#cfd8ea;max-width:100%}
 .pk.gmini .stars{font:700 10px var(--mono)} .pk.gmini .stars span{color:var(--nye)} .pk.gmini .stars .st-off{color:rgba(255,255,255,.18)}
 #gcount{font:700 10.5px var(--mono);color:#a9b4da;text-transform:uppercase}
 #garage:not(.list) #gcount{display:none}
@@ -791,7 +800,7 @@ canvas.px{display:block}
 #hubAct .ha-go{font:900 26px var(--mono);font-style:normal;color:var(--c);margin-left:auto;animation:hago 1s steps(2) infinite}
 @keyframes hago{50%{transform:translateX(3px)}}
 /* listes qui défilent au doigt sur iPhone */
-#rosCards{touch-action:pan-x;-webkit-overflow-scrolling:touch}
+#rosCards{touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
 #bagGrid,#bagInfo,#gplist,#capPool,#lvInfo,#shopGrid{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #actMap{touch-action:pan-x;overscroll-behavior:contain}
 /* ---------- Classement et Guilde ---------- */
@@ -2123,7 +2132,8 @@ function addAcctXp(xp) {
 const lvSave = id => save.levels[id] || { stars: 0 };
 const lvWon = l => lvSave(l.id).stars > 0;
 // un niveau est ouvert si c'est le tout premier, ou si le niveau d'avant est gagné
-const lvOpen = l => { const L = ACTS[l.ai].levels, i = L.indexOf(l); return i > 0 ? lvWon(L[i - 1]) : l.ai === 0 || ACTS[l.ai - 1].levels.every(lvWon); };
+// (acct.test : accès de test à tout l'acte 2, activé par un code dans les Paramètres)
+const lvOpen = l => { if (l.ai === 1 && save.acct.test) return true; const L = ACTS[l.ai].levels, i = L.indexOf(l); return i > 0 ? lvWon(L[i - 1]) : l.ai === 0 || ACTS[l.ai - 1].levels.every(lvWon); };
 const actOpen = A => lvOpen(A.levels[0]);
 const chapOpen = ci => !ACT.chapters[ci].soon && lvOpen(ACT.chapters[ci].levels[0]);
 const chapStars = ci => ACT.chapters[ci].levels.reduce((a, l) => a + lvSave(l.id).stars, 0);
@@ -2199,7 +2209,7 @@ const lvlCap = r => Math.min(50, r.stars * PROG.lvlPerStar);
 // Une pièce d'équipement au hasard : emplacement, rareté, puis ses statistiques
 // Chaque pièce a un type (sa couleur, selon le boss ou les monstres qui l'ont donnée)
 // et une classe : seul un robot de cette classe peut la porter.
-const GEAR_TYPES = ['feu', 'eau', 'plante'];
+const GEAR_TYPES = ['feu', 'eau', 'plante', 'roche', 'vol', 'electrique', 'combat', 'psy', 'tenebres'];
 const GEAR_CLS = ['tireur', 'guerrier', 'tank', 'soigneur'];
 const CLS_LABEL = { tireur: 'Distance', guerrier: 'Corps à corps', tank: 'Tank', soigneur: 'Soigneur' };
 const roleOf = key => (ROBOTS[key] && ROBOTS[key].role) || 'tireur';
@@ -2232,36 +2242,99 @@ function rollItem(o = {}) {
 const GEAR_CACHE = {};
 // armes selon la classe : arme droite et arme gauche
 const GEAR_WEAPON = { armeD: { tireur: 'blaster', guerrier: 'sword', tank: 'hammer', soigneur: 'staff' }, armeG: { tireur: 'blasterL', guerrier: 'dagger', tank: 'shield', soigneur: 'orb' } };
+// couleur du métal selon le type : [ombre, milieu, clair, reflet, lumière]
+const GEAR_PAL = {
+  feu:        ['#3a1014', '#7c2320', '#b5382a', '#ff8260', '#ffb02e'],
+  eau:        ['#0e2148', '#1d4689', '#2f6fc8', '#86c6ff', '#8feaff'],
+  plante:     ['#0f2e18', '#22602c', '#3b9140', '#8ee880', '#d8ff6a'],
+  roche:      ['#2e241a', '#5e4a34', '#8a6e4c', '#cdb288', '#ffe2a8'],
+  vol:        ['#23424e', '#5b96a6', '#8fd0da', '#e8fdff', '#ffffff'],
+  electrique: ['#4c3604', '#a07806', '#dcae08', '#fff07a', '#b48cff'],
+  combat:     ['#4a2008', '#8f4312', '#cf6c1e', '#ffb468', '#fff2d8'],
+  psy: ['#4a1238', '#96286f', '#d64c9e', '#ffa8dc', '#8ff4ff'],
+  tenebres: ['#170f2a', '#33225c', '#54398e', '#9a7ae0', '#ff5c8a'],
+};
+const GEAR_EMB = {
+  feu:        ['  #   ', ' ## # ', ' ####+', ' +##+ ', '  ++  '],
+  eau:        ['  ##  ', ' #### ', ' ####+', ' +##+ ', '  ++  '],
+  plante:     ['   ###', ' ####+', ' ###+ ', ' +++  ', '+     '],
+  roche:      ['      ', '  #   ', ' ### +', '####++', '######'],
+  vol:        ['#    #', '##  ##', ' #### ', '  ++  ', '      '],
+  electrique: ['   ## ', '  ##  ', ' #### ', '  ##  ', ' ++   '],
+  combat:     ['# # # ', '######', '#####+', ' ###+ ', '  ++  '],
+  psy: ['  ##  ', ' #### ', '##++##', ' #### ', '  ##  '],
+  tenebres: ['  ### ', ' ##   ', ' ##   ', ' +##  ', '  +++ '],
+};
 function gearPixels(slot, col, cls) {
   const key = slot + col + (cls || ''); if (GEAR_CACHE[key]) return GEAR_CACHE[key];
   const wp = GEAR_WEAPON[slot] ? (GEAR_WEAPON[slot][cls] || (slot === 'armeD' ? 'blaster' : 'shield')) : null;
   const S = 32, P = new Array(S * S).fill(null);
   const hx = c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
   const mix = (c, k) => { const v = hx(c).map(x => Math.round(k < 0 ? x * (1 + k) : x + (255 - x) * k)); return '#' + v.map(x => x.toString(16).padStart(2, '0')).join(''); };
-  const K = '#0b0814', D = '#1b2236', M = '#2c3650', L = '#43507a', H = '#6a7ba6', A = col, AL = mix(col, 0.5), AD = mix(col, -0.45);
+  const ty = GEAR_TYPES.find(t => tc(t).c === col), C = cls || 'tireur', K = '#0b0814', [D, M, L, H] = ty ? GEAR_PAL[ty] : ['#1b2236', '#2c3650', '#43507a', '#6a7ba6'];
+  const A = ty ? GEAR_PAL[ty][4] : col, AL = mix(A, 0.5), AD = mix(A, -0.45); let EMB = null;
   const r = (x, y, w, h, c) => { for (let j = y; j < y + h; j++) for (let i = x; i < x + w; i++) if (i >= 0 && j >= 0 && i < S && j < S) P[j * S + i] = c; };
   const row = (y0, spans, c) => spans.forEach(([a, b], k) => r(a, y0 + k, b - a + 1, 1, c));
   // volume : côté gauche éclairé, côté droit dans l'ombre, sur une forme déjà posée
   const shade = (x0, x1, y0, y1) => { for (let j = y0; j <= y1; j++) { let a = -1, b = -1; for (let i = x0; i <= x1; i++) if (P[j * S + i] === M) { if (a < 0) a = i; b = i; } if (a >= 0) { if (P[j * S + a] === M) P[j * S + a] = L; if (P[j * S + a + 1] === M) P[j * S + a + 1] = L; if (P[j * S + b] === M) P[j * S + b] = D; if (b - 1 > a + 1 && P[j * S + b - 1] === M) P[j * S + b - 1] = D; } } };
   if (slot === 'casque') {
-    row(3, [[12, 19], [10, 21], [9, 22], [8, 23], [8, 23]], M); r(7, 8, 18, 15, M); row(23, [[8, 23], [9, 22], [10, 21], [12, 19]], M);
-    shade(6, 25, 3, 26); r(10, 4, 3, 1, H); r(9, 5, 2, 3, H);
-    r(15, 3, 2, 8, D); r(15, 3, 1, 8, H);                                    // crête
-    r(8, 11, 16, 7, K); r(9, 12, 14, 5, AD); r(9, 13, 14, 3, A); r(10, 13, 5, 1, AL); r(20, 15, 2, 1, AL); // visière
-    r(9, 19, 3, 4, D); r(20, 19, 3, 4, D); r(10, 20, 1, 2, A); r(21, 20, 1, 2, A); // grilles des joues
-    r(13, 22, 6, 4, D); r(15, 23, 2, 2, A);                                  // menton
+    if (C === 'guerrier') { // casque à cornes et cimier, fente en T
+      for (const [x, s] of [[6, -1], [25, 1]]) { r(x - (s < 0 ? 2 : 1), 10, 4, 4, H); r(x + s * 3, 6, 3, 6, H); r(x + s * 4, 2, 2, 5, L); } // cornes
+      row(6, [[12, 19], [10, 21], [9, 22], [8, 23]], M); r(8, 10, 16, 11, M); row(21, [[9, 22], [10, 21], [12, 19], [13, 18], [14, 17]], M); shade(7, 24, 6, 25);
+      r(14, 1, 4, 9, AD); r(15, 0, 2, 9, A); r(15, 1, 1, 6, AL);             // cimier
+      r(9, 13, 14, 3, K); r(14, 13, 4, 10, K); r(10, 14, 4, 1, A); r(18, 14, 4, 1, A); r(15, 17, 2, 4, AD);
+    } else if (C === 'tank') { // heaume carré et massif
+      r(5, 4, 22, 22, M); shade(5, 26, 4, 25); r(5, 4, 22, 2, H); r(3, 11, 3, 10, L); r(26, 11, 3, 10, D); r(4, 13, 1, 6, A); r(27, 13, 1, 6, A); // oreillettes
+      r(7, 10, 18, 6, K); r(8, 12, 7, 2, A); r(17, 12, 7, 2, A); r(8, 12, 2, 1, AL); r(17, 12, 2, 1, AL); // deux yeux
+      r(8, 18, 16, 8, D); for (const x of [10, 13, 16, 19, 22]) r(x, 19, 1, 6, A); r(6, 26, 20, 2, M); // mâchoire-grille
+    } else if (C === 'soigneur') { // casque rond sous une auréole
+      r(9, 1, 14, 1, AL); r(7, 2, 3, 2, A); r(22, 2, 3, 2, A); r(9, 4, 14, 1, AD); // auréole
+      row(7, [[12, 19], [10, 21], [8, 23], [7, 24]], M); r(6, 11, 20, 11, M); row(22, [[7, 24], [8, 23], [10, 21], [12, 19]], M); shade(6, 25, 7, 25); r(10, 8, 4, 1, H);
+      row(14, [[9, 22], [8, 23], [8, 23], [8, 23], [9, 22], [11, 20]], K); row(15, [[10, 21], [9, 22], [9, 22], [10, 21]], A); r(10, 15, 5, 1, AL); r(11, 16, 2, 1, AL); // grande vitre
+    } else { // Distance : visière et antenne de visée
+      row(3, [[12, 19], [10, 21], [9, 22], [8, 23], [8, 23]], M); r(7, 8, 18, 15, M); row(23, [[8, 23], [9, 22], [10, 21], [12, 19]], M);
+      shade(6, 25, 3, 26); r(10, 4, 3, 1, H); r(9, 5, 2, 3, H);
+      r(24, 10, 4, 7, D); r(25, 12, 2, 3, A); r(26, 3, 1, 7, L); r(26, 2, 1, 2, A); // viseur et antenne
+      r(8, 11, 16, 7, K); r(9, 12, 14, 5, AD); r(9, 13, 14, 3, A); r(10, 13, 5, 1, AL); r(20, 15, 2, 1, AL); // visière
+      r(9, 19, 3, 4, D); r(20, 19, 3, 4, D); r(10, 20, 1, 2, A); r(21, 20, 1, 2, A); r(13, 22, 6, 4, D); r(15, 23, 2, 2, A);
+    }
+    EMB = [13, C === 'guerrier' || C === 'soigneur' ? 8 : 5];
   } else if (slot === 'torse') {
-    for (const [x, s] of [[3, -1], [21, 1]]) { r(x, 6, 8, 8, M); r(x, 6, 8, 1, H); r(x, 11, 8, 1, A); r(x + (s < 0 ? 0 : 7), 7, 1, 7, s < 0 ? L : D); } // épaulières
-    r(9, 5, 14, 22, M); shade(9, 22, 5, 26); r(13, 5, 6, 3, K); r(12, 8, 8, 1, D);   // corps, col
-    r(15, 9, 2, 16, AD); r(15, 10, 1, 14, A);                                // ligne d'énergie
-    r(13, 11, 6, 4, K); r(14, 12, 4, 2, A); r(14, 12, 1, 1, AL);             // cœur
-    for (const y of [16, 20]) { r(10, y, 5, 1, D); r(17, y, 5, 1, D); }       // plaques du ventre
-    r(10, 24, 12, 3, D); r(14, 25, 4, 1, A);                                 // ceinture
+    if (C === 'guerrier') { // plastron en V, épaulières à pointes
+      for (const s of [-1, 1]) { const x = s < 0 ? 2 : 22; r(x, 7, 8, 6, M); r(x, 7, 8, 1, H); r(x, 12, 8, 1, A); for (let k = 0; k < 4; k++) r(s < 0 ? 2 + k : 28 - k, 6 - k, 2, 2, H); }
+      row(6, [[9, 22], [9, 22], [9, 22], [9, 22], [9, 22], [10, 21], [10, 21], [11, 20], [11, 20], [11, 20], [12, 19], [12, 19], [11, 20], [10, 21], [9, 22], [9, 22]], M); shade(9, 22, 6, 21);
+      for (let k = 0; k < 6; k++) { r(10 + k, 8 + k, 2, 1, A); r(20 - k, 8 + k, 2, 1, A); } // V lumineux
+      r(13, 6, 6, 2, K); r(9, 22, 14, 2, D); r(14, 22, 4, 2, A); for (const x of [9, 13, 17, 21]) { r(x, 24, 3, 5, M); r(x, 28, 3, 1, AD); } // jupe de plaques
+      EMB = [13, 15];
+    } else if (C === 'tank') { // caisse blindée, épaules rondes énormes
+      for (const x of [1, 22]) { row(4, [[x + 2, x + 6], [x + 1, x + 7]], M); r(x, 6, 9, 9, M); row(15, [[x + 1, x + 7]], M); shade(x, x + 8, 4, 15); r(x + 2, 5, 4, 1, H); r(x + 2, 12, 5, 2, A); }
+      r(7, 7, 18, 20, M); shade(7, 24, 7, 26); r(7, 7, 18, 2, H); r(11, 4, 10, 3, L); r(12, 5, 8, 2, K);
+      r(10, 11, 12, 9, K); r(11, 12, 10, 7, D); for (const [x, y] of [[8, 10], [23, 10], [8, 23], [23, 23]]) r(x, y, 1, 1, AL); // rivets
+      r(8, 22, 16, 2, D); r(9, 22, 14, 1, A); r(9, 27, 5, 3, M); r(18, 27, 5, 3, M);
+      EMB = [13, 13];
+    } else if (C === 'soigneur') { // robe de soin : épaules fines, pans longs, étole
+      row(5, [[11, 20], [8, 23], [7, 24], [6, 25], [6, 25]], M); r(9, 10, 14, 7, M); for (let y = 17; y < 29; y++) { const w = 7 + Math.floor((y - 17) / 3); r(16 - w, y, w * 2, 1, M); }
+      shade(4, 27, 5, 28); r(13, 5, 6, 3, K); r(11, 6, 2, 22, H); r(19, 6, 2, 22, H); r(11, 24, 2, 3, A); r(19, 24, 2, 3, A); // étole
+      r(9, 17, 14, 2, AD); r(14, 17, 4, 2, A); r(15, 20, 2, 9, D); r(5, 28, 22, 1, A);
+      EMB = [13, 10];
+    } else { // Distance : gilet léger, ligne d'énergie, bandoulière de cellules
+      for (const [x, s] of [[3, -1], [21, 1]]) { r(x, 6, 8, 8, M); r(x, 6, 8, 1, H); r(x, 11, 8, 1, A); r(x + (s < 0 ? 0 : 7), 7, 1, 7, s < 0 ? L : D); }
+      r(9, 5, 14, 22, M); shade(9, 22, 5, 26); r(13, 5, 6, 3, K); r(12, 8, 8, 1, D);
+      for (let k = 0; k < 13; k++) r(9 + k, 12 + k, 3, 2, k % 3 ? D : A);      // bandoulière
+      r(10, 24, 12, 3, D); r(14, 25, 4, 1, A);
+      EMB = [17, 11];
+    }
   } else if (slot === 'bottes') {
-    const boot = (x, y) => { r(x, y, 8, 15, M); r(x, y + 13, 14, 5, M); r(x + 8, y + 12, 3, 2, M); shade(x, x + 13, y, y + 17);
-      r(x, y, 8, 2, D); r(x, y + 2, 8, 1, A); r(x + 1, y, 2, 1, H);           // revers et liseré
-      r(x, y + 17, 14, 1, AD); r(x + 10, y + 14, 4, 2, L); r(x + 2, y + 7, 1, 5, A); }
-    boot(15, 3); r(3, 9, 10, 17, K); r(3, 22, 16, 7, K); r(11, 21, 5, 4, K); boot(4, 10); // la botte de devant, détachée par un trait noir
+    const two = boot => { boot(15, 3); const keep = P.slice(); P.fill(null); boot(4, 10); const front = P.slice(); // la botte de devant, détachée par un trait noir
+      for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { let near = false; for (const [dx, dy] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1]]) if (i + dx >= 0 && i + dx < S && j + dy >= 0 && j + dy < S && front[(j + dy) * S + i + dx]) near = true; P[j * S + i] = front[j * S + i] || (near ? (keep[j * S + i] ? K : null) : keep[j * S + i]); } };
+    if (C === 'guerrier') two((x, y) => { r(x, y + 1, 7, 13, M); r(x, y + 13, 12, 4, M); r(x + 12, y + 14, 2, 3, H); r(x + 14, y + 16, 1, 1, H); shade(x, x + 12, y + 1, y + 16); // bout pointu, pointe au genou
+      r(x + 7, y + 2, 2, 5, H); r(x + 9, y + 1, 2, 3, AL); r(x, y + 1, 7, 2, AD); r(x + 2, y + 6, 4, 1, A); r(x + 2, y + 9, 4, 1, A); r(x, y + 17, 13, 1, D); });
+    else if (C === 'tank') two((x, y) => { r(x - 1, y, 10, 12, M); r(x - 2, y + 11, 16, 7, M); shade(x - 2, x + 13, y, y + 17); // bloc large
+      r(x - 1, y, 10, 2, H); r(x, y + 4, 8, 5, D); r(x + 1, y + 5, 6, 1, A); r(x + 1, y + 7, 6, 1, A); r(x + 8, y + 12, 6, 2, H); r(x - 2, y + 16, 16, 2, AD); for (const k of [0, 5, 10]) r(x - 1 + k, y + 17, 2, 1, K); });
+    else if (C === 'soigneur') two((x, y) => { r(x + 1, y + 4, 6, 10, M); row(y + 13, [[x + 1, x + 9], [x + 1, x + 11], [x + 1, x + 12]], M); shade(x + 1, x + 12, y + 4, y + 15); // botte légère ailée
+      r(x - 2, y + 4, 4, 2, AL); r(x - 3, y + 2, 3, 2, AL); r(x - 1, y + 7, 3, 2, H); r(x + 1, y + 4, 6, 1, A); r(x + 3, y + 8, 3, 1, A); r(x + 4, y + 7, 1, 3, A); r(x + 2, y + 17, 9, 1, A); });
+    else two((x, y) => { r(x, y, 8, 15, M); r(x, y + 13, 14, 5, M); r(x + 8, y + 12, 3, 2, M); shade(x, x + 13, y, y + 17); // Distance : botte haute à liseré
+      r(x, y, 8, 2, D); r(x, y + 2, 8, 1, A); r(x + 1, y, 2, 1, H); r(x, y + 17, 14, 1, AD); r(x + 10, y + 14, 4, 2, L); r(x + 2, y + 7, 1, 5, A); });
   } else if (wp === 'blaster' || wp === 'blasterL') { // pistolet à énergie (à gauche : le même, retourné)
     r(4, 10, 22, 6, M); r(25, 11, 3, 4, L); r(27, 10, 2, 6, H);              // canon et bouche
     r(7, 9, 12, 9, M); shade(4, 28, 9, 17); r(7, 9, 12, 1, H);
@@ -2295,13 +2368,29 @@ function gearPixels(slot, col, cls) {
   } else if (wp === 'orb') { // orbe de soin flottant
     for (let j = 0; j < 32; j++) for (let i = 0; i < 32; i++) { const d = Math.hypot(i - 15.5, j - 15.5); if (d < 11) P[j * 32 + i] = d < 6.5 ? (d < 3 ? AL : A) : d < 8 ? K : (i + j < 30 ? L : i + j > 34 ? D : M); }
     r(12, 11, 2, 2, '#ffffff'); r(14, 2, 4, 3, M); r(14, 27, 4, 3, M); r(2, 14, 3, 4, M); r(27, 14, 3, 4, M); r(15, 3, 2, 1, A); r(15, 28, 2, 1, A);
-  } else { // cape : col montant, pans qui s'évasent, bordure qui brille
-    r(10, 3, 12, 5, M); r(10, 3, 12, 1, H); r(13, 5, 6, 3, K);
-    for (let y = 8; y < 28; y++) { const w = 7 + Math.floor((y - 8) * 0.45); r(16 - w, y, w * 2, 1, M); }
-    shade(2, 29, 3, 27);
-    for (const x of [11, 16, 21]) for (let y = 10; y < 26; y++) P[y * S + x + Math.floor((y - 10) * (x - 16) / 32)] = D; // plis
-    for (let y = 8; y < 28; y++) { const w = 7 + Math.floor((y - 8) * 0.45); P[y * S + 16 - w] = A; P[y * S + 15 + w] = AD; }
-    r(7, 27, 18, 1, A); r(14, 8, 4, 2, A); r(15, 8, 1, 1, AL);               // bordure, fermoir
+  } else { // cape : une coupe par classe
+    const body = (w0, k, y1) => { for (let y = 8; y < y1; y++) { const w = w0 + Math.floor((y - 8) * k); r(16 - w, y, w * 2, 1, M); } shade(1, 30, 8, y1 - 1); };
+    if (C === 'guerrier') { // bas déchiré, une épaule à pointes
+      r(9, 3, 14, 5, M); r(9, 3, 14, 1, H); r(13, 5, 6, 3, K); body(7, 0.35, 23);
+      for (const [x, h] of [[3, 3], [7, 7], [11, 4], [15, 8], [19, 5], [23, 7], [26, 3]]) for (let j = 0; j < h; j++) r(x + (j >> 1), 23 + j, Math.max(1, 3 - (j >> 1)), 1, j === h - 1 ? A : M);
+      for (const x of [11, 20]) r(x, 11, 1, 13, D); r(5, 5, 5, 3, H); r(4, 2, 2, 4, H); r(8, 3, 1, 2, H); r(9, 8, 14, 1, A); EMB = [13, 13];
+    } else if (C === 'tank') { // courte et épaisse, col de fourrure
+      body(10, 0.15, 25); r(4, 25, 24, 2, A); r(4, 24, 24, 1, AD); for (const x of [9, 22]) r(x, 12, 1, 12, D);
+      r(4, 3, 24, 6, H); r(13, 4, 6, 3, K); for (let x = 4; x < 28; x += 3) { r(x, 8, 2, 3, H); r(x + 1, 5, 1, 2, L); } r(7, 9, 3, 2, A); r(22, 9, 3, 2, A); EMB = [13, 15];
+    } else if (C === 'soigneur') { // longue, à capuche, bas arrondi
+      row(1, [[13, 18], [11, 20], [10, 21], [9, 22], [9, 22], [9, 22], [9, 22]], M); shade(9, 22, 1, 7); row(3, [[13, 18], [12, 19], [12, 19], [12, 19], [13, 18]], K); // capuche
+      body(7, 0.3, 27); row(27, [[4, 27], [6, 25], [9, 22]], A); r(15, 9, 2, 18, AD); r(11, 8, 10, 1, A); for (const x of [8, 23]) r(x, 14, 1, 12, H); EMB = [13, 12];
+    } else { // Distance : deux pans fendus au milieu
+      r(10, 3, 12, 5, M); r(10, 3, 12, 1, H); r(13, 5, 6, 3, K); body(7, 0.45, 28);
+      for (let y = 16; y < 28; y++) { const w = Math.floor((y - 14) / 4); for (let x = 16 - w; x < 16 + w; x++) P[y * S + x] = null; P[y * S + 15 - w] = A; P[y * S + 16 + w] = A; }
+      for (const x of [10, 21]) r(x, 11, 1, 15, D); r(13, 8, 6, 1, A); EMB = [13, 9];
+    }
+  }
+  // emblème du type (flamme, goutte, feuille, montagne, aile, éclair) sur les pièces d'armure
+  if (EMB && ty) {
+    const E = GEAR_EMB[ty], [ex, ey] = EMB;
+    r(ex - 1, ey - 1, 8, 7, K);
+    E.forEach((l, j) => [...l].forEach((ch, i) => { if (ch === '#') P[(ey + j) * S + ex + i] = AL; else if (ch === '+') P[(ey + j) * S + ex + i] = A; }));
   }
   if (wp === 'blasterL') for (let j = 0; j < 32; j++) for (let i = 0; i < 16; i++) { const a = j * 32 + i, b = j * 32 + 31 - i, t = P[a]; P[a] = P[b]; P[b] = t; }
   // contour noir tout autour
@@ -2360,7 +2449,9 @@ function grantRewards(win, wavesDone, newStars = 0) {
   for (let i = 0; i < n; i++) {
     if (save.inv.length >= PROG.invMax) { out.full = true; break; }
     const types = LV.kind === 'boss' && BOSS ? BOSS.types : (levelFoes(LV).types.filter(t => GEAR_TYPES.includes(t)));
-    const it = rollItem({ type: pickOne(types.length ? types : GEAR_TYPES), cls: Math.random() < 0.5 ? roleOf(key) : pickOne(GEAR_CLS) });
+    // une fois sur deux : une pièce pour la classe du robot joué. Si aucun acte ne donne encore son type (Combat, Psy, Ténèbres), elle prend aussi son type.
+    const mine = Math.random() < 0.5, rt = ROBOTS[key].type, rare = !ACTS.some(A => A.chapters.some(c => c.levels.some(l => levelFoes(l).types.includes(rt))));
+    const it = rollItem({ type: mine && rare ? rt : pickOne(types.length ? types : GEAR_TYPES), cls: mine ? roleOf(key) : pickOne(GEAR_CLS) });
     save.inv.push(it); out.items.push(it);
   }
   // compte du joueur : même XP que le robot, Scopes et un peu d'énergie en cas de victoire
@@ -7199,6 +7290,12 @@ function showGarageDetail() {
   $('gback').textContent = garageFrom === 'codex' ? '‹ Codex' : '‹ Robots';
   renderGarage();
 }
+// pastille ronde du type (la même que sur les monstres en combat)
+function typeIcon(type) {
+  const c = document.createElement('canvas'), old = ctx; c.width = c.height = 60; c.className = 'tyic'; c.title = typeName(type);
+  ctx = c.getContext('2d'); try { typeBadge(type, 30, 30, 27); } finally { ctx = old; }
+  return c;
+}
 function renderGarageList() {
   const keys = ownedKeys(), box = $('glist'); box.innerHTML = '';
   $('gsave').textContent = 'Sauvegarde : ' + storeMode;
@@ -7209,7 +7306,8 @@ function renderGarageList() {
     const nm = mk('span', 'pk-nm', R.name); nm.style.color = T.c2;
     const cv = document.createElement('canvas'); drawRobotCard(cv, k);
     const st = mk('span', 'stars'); starsInto(st, r.stars);
-    card.append(nm, cv, st);
+    const ro = mk('span', 'pk-role', CLS_LABEL[roleOf(k)]);
+    card.append(typeIcon(R.type), nm, cv, ro, st);
     onTap(card, () => { gKey = k; showGarageDetail(); });
     box.appendChild(card);
   }
@@ -7442,16 +7540,18 @@ function codexTab(tab, box) {
   if (tab === 'gear') {
     codexCard(box, { name: 'Comment ça marche', c: '#8f9cc4', sub: 'Les équipements',
       lines: [
-        `<b>Type</b> : ${GEAR_TYPES.map(t => chip(typeName(t), tc(t).c)).join(' ')} — un boss ne donne que des pièces de ses types, une mission celles de ses monstres.`,
+        `<b>Type</b> : ${GEAR_TYPES.map(t => chip(typeName(t), tc(t).c)).join(' ')} — un boss ne donne que des pièces de ses types, une mission celles de ses monstres. Combat, Psy et Ténèbres : en jouant un robot de ce type.`,
         `<b>Classe</b> : ${GEAR_CLS.map(c => chip(CLS_LABEL[c], '#2e3650')).join(' ')} — un robot ne porte que les pièces de sa classe <b>et</b> de son type.`,
         `<b>Panoplie</b> : 3 pièces du même type = ${PANOPLY[0].txt} ; 6 pièces = ${PANOPLY[1].txt}.`,
       ] });
     codexCard(box, { name: 'Raretés', c: '#ffd400', sub: 'Chance de tomber · bonus',
       lines: RARITY.map(R => `${chip(R.name, R.c)} ${R.w} % · stats ×${R.m} · ${R.n} bonus`) });
     SLOTS.forEach((S, i) => {
-      const icons = GEAR_CLS.map((c, j) => { const w = el('span', 'cx-gi'); w.append(slotIcon(S.key, '#8f9cc4', 0, tc(GEAR_TYPES[(i + j) % 3]).c, c), el('small', '', CLS_LABEL[c])); return w; });
-      codexCard(box, { name: S.name, c: '#8f9cc4', sub: 'Emplacement', img: icons,
-        lines: [`Bonus principal : <b>${STAT[S.main].name}</b>`, `Bonus en plus : ${S.alt.map(k => STAT[k].name).join(', ')}`, (S.key === 'armeD' || S.key === 'armeG') ? 'Sa forme change selon la classe.' : 'La couleur suit le type de la pièce.'] });
+      // un tableau : une ligne par type, une colonne par classe : chaque pièce est unique
+      const G = el('div', 'cx-tab'); G.append(el('span'));
+      for (const c of GEAR_CLS) G.append(el('small', '', { tireur: 'Dist.', guerrier: 'C. à c.', tank: 'Tank', soigneur: 'Soin' }[c]));
+      for (const t of GEAR_TYPES) { G.append(typeIcon(t)); for (const c of GEAR_CLS) { const ic = slotIcon(S.key, tc(t).c, 0, tc(t).c, c); ic.title = `${S.name} ${typeName(t)} ${CLS_LABEL[c]}`; G.append(ic); } }
+      codexCard(box, { name: S.name, c: '#8f9cc4', sub: `${GEAR_TYPES.length * GEAR_CLS.length} modèles : ${GEAR_TYPES.length} types × ${GEAR_CLS.length} classes`, lines: [G, `Bonus principal : <b>${STAT[S.main].name}</b>`, `Bonus en plus : ${S.alt.map(k => STAT[k].name).join(', ')}`] });
     });
   } else if (tab === 'conso') {
     const pix = name => { const c = document.createElement('canvas'); c.width = c.height = 12; drawPixIcon(c.getContext('2d'), name); c.className = 'cx-pix'; return c; };
@@ -9487,7 +9587,6 @@ const ACHIEVEMENTS = [
   { n: 'Sans faute', d: '3 étoiles sur 5 niveaux', ok: () => ALL_LEVELS.filter(l => lvSave(l.id).stars >= 3).length >= 5 },
   { n: 'Acte 1 terminé', d: "Gagner tous les niveaux de l'acte 1", ok: () => ACTS[0].levels.every(lvWon) },
   { n: 'Acte 2 terminé', d: "Gagner tous les niveaux de l'acte 2", ok: () => ACTS[1].levels.every(lvWon) },
-  { n: 'Acte 2 terminé', d: "Gagner tous les niveaux de l'acte 2", ok: () => ACTS[1].levels.every(lvWon) },
   { n: 'Petite équipe', d: 'Avoir 5 robots', ok: () => ownedKeys().length >= 5 },
   { n: 'Collectionneur', d: 'Avoir 15 robots', ok: () => ownedKeys().length >= 15 },
   { n: 'Codex complet', d: `Avoir les ${Object.keys(ROBOTS).length} robots`, ok: () => ownedKeys().length >= Object.keys(ROBOTS).length },
@@ -9567,6 +9666,7 @@ const SET_ROWS = [
   { k: 'btn', l: 'Boutons', d: 'taille des sorts', min: 70, max: 130, step: 5 },
   { k: 'fps', l: 'Afficher FPS', d: 'images par seconde', opts: [[false, 'Non'], [true, 'Oui']], apply: () => $('fpsBox').classList.toggle('on', SET.fps) },
 ];
+const TEST_CODE = 1255374113; // empreinte du code d'accès de test
 function saveSet() { try { localStorage.setItem('olin-settings', JSON.stringify(SET)); } catch (_) {} }
 function renderSettings() {
   const H = $('setHeadT'); if (!H.firstChild) H.appendChild(pxText('PARAMÈTRES', 2.2, '#ffffff'));
@@ -9605,6 +9705,19 @@ function renderSettings() {
     }
     B.appendChild(row);
   }
+  // Code secret : pour l'instant, ouvre ou referme tout l'acte 2 (accès de test)
+  B.appendChild(mk('div', 'setSec', 'Code'));
+  const cr = mk('div', 'setRow setReset'), cl = mk('label', '', 'Code secret'), ci = document.createElement('input'), cb = mk('button', 'pxb vi', 'Valider');
+  cl.appendChild(mk('small', '', save.acct.test ? 'accès de test à l\'acte 2 : activé' : 'si tu en as un'));
+  ci.type = 'text'; ci.id = 'setCode'; ci.maxLength = 14; ci.autocomplete = 'off'; ci.spellcheck = false; ci.placeholder = 'Code'; cb.type = 'button';
+  const okCode = () => {
+    const h = [...ci.value.trim().toUpperCase().normalize('NFD').replace(/[^A-Z0-9]/g, '')].reduce((h, c) => Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0, 2166136261);
+    if (h !== TEST_CODE) { sfx('deny'); toast('Code inconnu'); return; }
+    ci.blur(); save.acct.test = !save.acct.test; persist(); sfx('win'); refreshProgressUI(); renderSettings();
+    toast(save.acct.test ? 'Acte 2 débloqué : va dans la Galaxie' : 'Accès de test retiré', 3500);
+  };
+  onTap(cb, okCode); ci.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') okCode(); });
+  cr.append(cl, ci, cb); B.appendChild(cr);
   // Compte : tout effacer pour repartir de zéro (2 touches pour confirmer)
   B.appendChild(mk('div', 'setSec', 'Compte'));
   const row = mk('div', 'setRow setReset'), lab = mk('label', '', 'Réinitialiser');
