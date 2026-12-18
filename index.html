@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="1422631718">
+<meta name="olin-build" content="3999862664">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -433,7 +433,8 @@ canvas.px{display:block}
 .sitem.pick{cursor:pointer;min-height:64px;justify-content:center}
 .sitem .tys{display:flex;gap:4px}.sitem .tys i{font:900 9px var(--mono);font-style:normal;color:#fff;padding:2px 5px}
 .sbuy{display:flex;align-items:center;gap:5px}.sbuy.poor{opacity:.55}
-.scoin{display:inline-block;width:10px;height:10px;background:#ffd34d;box-shadow:inset -2px -2px 0 #c8902a,0 0 0 1px #6a3cc0;border-radius:50%}
+canvas.coin{image-rendering:auto!important}
+canvas.scoin{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5px}
 .shint{grid-column:1/-1;color:#8f9cc4;font:700 10.5px var(--mono);padding:4px 2px}
 #capSide h4{font:900 12px var(--mono);color:var(--nmg);text-transform:uppercase;letter-spacing:.08em}
 #capPool{display:flex;flex-direction:column;gap:3px;flex:1 1 auto;min-height:36px;overflow-y:auto;scrollbar-width:thin}
@@ -460,6 +461,7 @@ canvas.px{display:block}
 #tbRes{flex:1;display:flex;justify-content:center;gap:8px;margin-right:96px;flex-wrap:wrap}
 .tbr{display:flex;align-items:center;gap:6px;padding:5px 12px 5px 7px;min-height:32px;--g:rgba(41,231,255,.2)}
 .tbr canvas{width:20px;height:20px;image-rendering:pixelated;flex:none}
+.tbr canvas.coin{width:24px;height:24px;margin:-2px 0}
 .tbr b{font:900 13px var(--mono);color:#fff}
 .tbr small{font:700 9px var(--mono);color:#a9b4da;margin-left:2px}
 #tbEn.full{color:#ffe14a}
@@ -1051,8 +1053,8 @@ canvas.px{display:block}
   <div id="topbar">
     <button id="tbProf" class="pxb vi" type="button"><span id="tbLvl">1</span><span id="tbWho"><span id="tbName">Pilote</span><span id="tbXp"><i id="tbXpFill"></i></span><span id="tbXpTxt"></span></span></button>
     <div id="tbRes">
-      <div class="tbr pxp"><canvas data-ic="scope" width="12" height="12"></canvas><b id="tbScopes">0</b></div>
-      <div class="tbr pxp"><canvas data-ic="tavuk" width="12" height="12"></canvas><b id="tbTavuk">0</b></div>
+      <div class="tbr pxp"><canvas class="coin" data-ic="scope" width="96" height="96"></canvas><b id="tbScopes">0</b></div>
+      <div class="tbr pxp"><canvas class="coin" data-ic="tavuk" width="96" height="96"></canvas><b id="tbTavuk">0</b></div>
       <div class="tbr pxp"><canvas data-ic="energy" width="12" height="12"></canvas><b id="tbEn">100/100</b><small id="tbEnT"></small></div>
     </div>
   </div>
@@ -3344,7 +3346,7 @@ function endGame(win) {
     const v = document.createElement('b'); v.textContent = val; const s = document.createElement('small'); s.textContent = lab;
     d.append(icon, v, s); tiles.appendChild(d); return d;
   };
-  const pix = name => { const c = document.createElement('canvas'); c.width = c.height = 12; drawPixIcon(c.getContext('2d'), name); return c; };
+  const pix = name => iconCv(name);
   tile(pix('xp'), `+${rw.xp}`, rw.lvlTo > rw.lvlFrom ? `XP · Niv. ${rw.lvlTo} !` : rw.capped ? 'XP · niv. max' : 'XP', '#3dff8a', rw.lvlTo > rw.lvlFrom ? 'up' : '');
   if (LV.kind === 'boss') tile(pix('frag'), `+${rw.frags}`, 'Fragments', '#c58cff');
   if (rw.scopes) tile(pix('scope'), `+${rw.scopes}`, 'Scopes', '#ffd34d');
@@ -8596,7 +8598,7 @@ function codexTab(tab, box) {
       codexCard(box, { name: S.name, c: '#8f9cc4', sub: `${GEAR_TYPES.length * GEAR_CLS.length} modèles : ${GEAR_TYPES.length} types × ${GEAR_CLS.length} classes`, lines: [G, `Bonus principal : <b>${STAT[S.main].name}</b>`, `Bonus en plus : ${S.alt.map(k => STAT[k].name).join(', ')}`] });
     });
   } else if (tab === 'conso') {
-    const pix = name => { const c = document.createElement('canvas'); c.width = c.height = 12; drawPixIcon(c.getContext('2d'), name); c.className = 'cx-pix'; return c; };
+    const pix = name => iconCv(name, 'cx-pix');
     codexCard(box, { name: 'Scopes', c: '#ffd34d', sub: 'Monnaie', img: pix('scope'), lines: [`Victoire de mission : ${ACCT.scopes.mission} · de boss : ${ACCT.scopes.boss(0)} et plus · nouvelle étoile : ${ACCT.scopes.star}`, 'Coffres d\'étoiles des chapitres.', 'Sert à acheter à la Boutique.'] });
     codexCard(box, { name: 'Énergie', c: '#ffe14a', sub: 'Pour combattre', img: pix('energy'), lines: [`Mission : ${ACCT.cost.mission} · boss : ${ACCT.cost.boss}`, `Se recharge seule : 1 toutes les ${ACCT.enEvery / 60} min, jusqu'à ${ACCT.enMax}.`, `Une victoire rend ${ACCT.winEnergy} énergie.`] });
     codexCard(box, { name: 'Fragments', c: '#c58cff', sub: 'Pour les étoiles des robots', img: pix('frag'), lines: ['Gagnés contre les boss, et avec un robot déjà obtenu en capsule.', 'Servent à monter les étoiles d\'un robot au Garage.'] });
@@ -8704,7 +8706,7 @@ function showTier(ci, t) {
   card.innerHTML = '';
   const tiles = el('div', 'rwtiles');
   const tile = (icon, val, lab, col) => { const d = el('div', 'rwt'); d.style.setProperty('--rc', col); d.append(icon, el('b', '', val), el('small', '', lab)); tiles.appendChild(d); };
-  const pix = name => { const cv = document.createElement('canvas'); cv.width = cv.height = 12; drawPixIcon(cv.getContext('2d'), name); return cv; };
+  const pix = name => iconCv(name);
   const fill = got => {
     tiles.innerHTML = '';
     if (got) for (const k in got) tile(itemCanvas(ITEM[k]), '×' + got[k], ITEM[k].name, ITEM[k].c);
@@ -10598,21 +10600,43 @@ addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 'e' || e.
 })();
 
 // ---------- Barre du haut (accueil) ----------
-// petites icônes en pixels : Scope (pièce ronde dorée, P à reflet violet), Tavuk (pièce carrée argentée, T bleu), énergie (éclair)
+// petites icônes en pixels : énergie (éclair), XP, fragments ; les pièces sont dessinées par drawCoin
 const TB_ICONS = {
-  scope: ['....oooo....', '..oYYYYYYo..', '.oYyyyyyyYo.', '.oYyPPPyyYo.', 'oYyyPyyPyyYo', 'oYyyPPPyyyVo', 'oYyyPyyyyyVo', 'oYyyPyyyyVVo', '.oYyyyyyVVo.', '.oYYyyyVVYo.', '..oYYYYYYo..', '....oooo....'],
-  tavuk: ['oooooooooooo', 'oSSSSSSSSSSo', 'oSssssssssBo', 'oSsTTTTTTsBo', 'oSssssTsssBo', 'oSssssTsssBo', 'oSssssTsssBo', 'oSssssTsssBo', 'oSssssTsssBo', 'oSsssssssBBo', 'oSBBBBBBBBBo', 'oooooooooooo'],
   energy: ['.......oo...', '......oYo...', '.....oYYo...', '....oYYo....', '...oYYYooo..', '..oYYYYYYo..', '..oooYYYo...', '....oYYo....', '...oYYo.....', '...oYo......', '..oYo.......', '..oo........'],
 };
 TB_ICONS.xp = ['....oooo....', '...oGGGGo...', '..oGgggggo..', '.oGgggWgggo.', 'oGgggWWWgggo', 'oGggWWWWWggo', 'oGgWWWWWWWgo', 'oGgggWWWgggo', 'oGgggWWWgggo', '.oGggWWWggo.', '..oGgggggo..', '...oooooo...'];
 TB_ICONS.frag = ['.....oo.....', '....oVVo....', '...oVvvPo...', '...oVvvPo...', '..oVvWvvPo..', '..oVvWvvPo..', '..oVvvvvPo..', '.oVvvvvvvPo.', '.oVvvvvvPPo.', '..oVvvvPPo..', '...oVvPPo...', '....oooo....'];
+// Les monnaies, en grille de 24 × 24 (2 fois plus fine que les icônes) : anneau de métal, cœur de couleur, initiale en relief.
+// Scopes : pièce ronde en or, cœur violet, S, et 4 repères de viseur. Tavuk : pièce d'argent à pans coupés, cœur bleu, T.
+const COINS = {
+  scope: { d: (x, y) => Math.hypot(x, y), rim: ['#fff3a8', '#ffd23a', '#d98a12'], face: ['#5a1fae', '#3a0f7c'], edge: '#1d0742', ink: ['#fff6c2', '#ffc928'], ticks: true,
+    g: ['.######.', '########', '###..###', '###.....', '#######.', '.#######', '.....###', '###..###', '########', '.######.'] },
+  tavuk: { d: (x, y) => Math.max(Math.abs(x), Math.abs(y), (Math.abs(x) + Math.abs(y)) * 0.74), rim: ['#ffffff', '#c3cfe2', '#73809c'], face: ['#1769d8', '#0c3f94'], edge: '#051c48', ink: ['#ffffff', '#a9dcff'],
+    g: ['##########', '##########', '##..##..##', '....##....', '....##....', '....##....', '....##....', '....##....', '...####...', '...####...'] },
+};
+function drawCoin(g, name) {
+  const C = COINS[name], k = g.canvas.width / 24, px = (x, y, c) => { g.fillStyle = c; g.fillRect(x * k, y * k, k, k); };
+  for (let j = 0; j < 24; j++) for (let i = 0; i < 24; i++) {
+    const x = i - 11.5, y = j - 11.5, d = C.d(x, y), l = x + y; // l : lumière en haut à gauche
+    if (d > 11.9) continue;
+    const tick = C.ticks && d > 7.4 && d < 9.6 && Math.min(Math.abs(x), Math.abs(y)) < 1;
+    px(i, j, d > 10.9 ? '#150a26' : tick ? C.edge : d > 8.4 ? C.rim[l < -7 ? 0 : l < 6 ? 1 : 2] : d > 7.4 ? C.edge : C.face[l < 0 ? 0 : 1]);
+  }
+  const w = C.g[0].length, x0 = 12 - w / 2, y0 = 7;
+  C.g.forEach((r, j) => [...r].forEach((c, i) => { if (c === '#') px(x0 + i + 1, y0 + j + 1, C.edge); }));
+  C.g.forEach((r, j) => [...r].forEach((c, i) => { if (c === '#') px(x0 + i, y0 + j, C.ink[j < 5 ? 0 : 1]); }));
+}
+// une icône dans sa propre image (les pièces sont agrandies 4 fois pour rester nettes)
+function iconCv(name, cls) {
+  const c = document.createElement('canvas'); c.width = c.height = COINS[name] ? 96 : 12; c.className = (cls || '') + (COINS[name] ? ' coin' : '');
+  drawPixIcon(c.getContext('2d'), name); return c;
+}
 const TB_COL = { o: '#1a0f24', Y: '#ffe14a', y: '#ffb52e', P: '#7a2bd6', V: '#c58cff', v: '#9a5cf0', S: '#e8eef8', s: '#aab6c8', T: '#1f6fff', B: '#5ab0ff', G: '#8affb8', g: '#22b85a', W: '#ffffff' };
-function drawPixIcon(g, name) { TB_ICONS[name].forEach((row, y) => [...row].forEach((ch, x) => { if (TB_COL[ch]) { g.fillStyle = TB_COL[ch]; g.fillRect(x, y, 1, 1); } })); }
+function drawPixIcon(g, name) { if (COINS[name]) return drawCoin(g, name); TB_ICONS[name].forEach((row, y) => [...row].forEach((ch, x) => { if (TB_COL[ch]) { g.fillStyle = TB_COL[ch]; g.fillRect(x, y, 1, 1); } })); }
 function drawTbIcons() {
   document.querySelectorAll('#topbar canvas[data-ic]').forEach(cv => {
     if (cv.dataset.done) return;
-    const g = cv.getContext('2d'), rows = TB_ICONS[cv.dataset.ic];
-    rows.forEach((row, y) => [...row].forEach((ch, x) => { if (TB_COL[ch]) { g.fillStyle = TB_COL[ch]; g.fillRect(x, y, 1, 1); } }));
+    drawPixIcon(cv.getContext('2d'), cv.dataset.ic);
     cv.dataset.done = 1;
   });
 }
@@ -11231,7 +11255,7 @@ function giveType2(key) { // capsule de type : un 2e type au hasard (différent 
   shopPick = false; renderShop();
 }
 function renderShop() {
-  $('shopScopes').textContent = `${fmtNum(save.acct.scopes)} Scopes`;
+  $('shopScopes').replaceChildren(iconCv('scope', 'scoin'), `${fmtNum(save.acct.scopes)} Scopes`);
   const tabs = $('shopTabs'); tabs.innerHTML = '';
   for (const [k, n] of [['shop', 'Boutique'], ['alli', 'Alliance'], ['mine', 'Mes objets']]) {
     const b = el('button', k === shopTab ? 'on' : '', n); b.type = 'button';
@@ -11263,7 +11287,7 @@ function renderShop() {
       if (it.use) onTap(btn, () => useItem(it)); else btn.disabled = true;
     } else {
       btn = el('button', 'pxb ye sbuy'); btn.type = 'button';
-      const coin = el('i', 'scoin'); btn.append(coin, document.createTextNode(it.soon ? 'Bientôt' : String(it.price)));
+      const coin = iconCv('scope', 'scoin'); btn.append(coin, document.createTextNode(it.soon ? 'Bientôt' : String(it.price)));
       if (!it.soon && save.acct.scopes < it.price) btn.classList.add('poor');
       onTap(btn, () => buyItem(it));
     }
