@@ -13,11 +13,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2779863801">
+<meta name="olin-build" content="3870178036">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+input:not([type=range]){-webkit-user-select:text;user-select:text;touch-action:manipulation} /* sinon l'iPhone n'ouvre pas toujours le clavier */
 html,body{width:100%;height:100%;overflow:hidden;background:#07090f;touch-action:none;overscroll-behavior:none}
 body{font:600 15px/1.3 system-ui,-apple-system,sans-serif;color:#e9f1ff}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
@@ -571,7 +572,7 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 #soDlg,#chatDlg{position:fixed;inset:0;z-index:7;display:none;align-items:center;justify-content:center;background:rgba(6,4,16,.82);padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));font-family:var(--mono)}
 #chatDlg{align-items:flex-start} #soDlg.on,#chatDlg.on{display:flex}
 #soCard,#chCard{width:min(720px,100%);height:100%;max-height:520px;display:flex;flex-direction:column;gap:8px;padding:10px 14px 12px;box-sizing:border-box}
-#chCard{width:min(620px,100%)}
+#chCard{width:min(620px,100%)} #chIn,#soIn{min-height:42px}
 .dlgHd{display:flex;align-items:center;gap:8px;flex:none} .dlgHd>b{font:900 15px var(--mono);color:#fff;text-transform:uppercase;letter-spacing:.06em;flex:1}
 #chCard .dlgHd>b{flex:none} .dlgHd .pxb{min-width:36px;min-height:34px;padding:0 12px;font-size:12px;flex:none} #soX,#chX{padding:0;font-size:14px}
 #soIn,#chIn{flex:1;min-width:0;box-sizing:border-box;font:700 16px var(--mono);color:#fff;background:#0b0818;border:2px solid #9b5cff;border-radius:0;padding:6px 10px;outline:none}
@@ -2971,8 +2972,16 @@ function resetInputs() {
 addEventListener('blur', resetInputs);
 document.addEventListener('visibilitychange', () => { if (document.hidden) resetInputs(); });
 // on bloque le défilement de la page (joystick, zoom), sauf dans les listes qui défilent au doigt
-const TOUCH_SCROLL = '#gleft,#gright,#spellCard .sw-r,#pkGrid,#glist,#rosCards,#bagGrid,#bagInfo,#gplist,#capPool,#lvInfo,#actMap,#shopGrid,#setBody,#rankList,#guildBody';
-document.addEventListener('touchmove', e => { if (!(e.target.closest && e.target.closest(TOUCH_SCROLL))) e.preventDefault(); }, { passive: false });
+const TOUCH_SCROLL = '#gleft,#gright,#spellCard .sw-r,#pkGrid,#glist,#rosCards,#bagGrid,#bagInfo,#gplist,#capPool,#lvInfo,#actMap,#shopGrid,#setBody,#rankList,#guildBody,#chList,.soL';
+// Champs de texte : un seul appui suffit pour ouvrir le clavier, même si le doigt glisse un peu
+const textField = t => t && t.closest ? t.closest('input:not([type=range])') : null;
+let tapField = null;
+document.addEventListener('touchstart', e => { const t = e.touches[0], f = e.touches.length === 1 && textField(e.target); tapField = f ? { f, x: t.clientX, y: t.clientY } : null; }, { passive: true });
+document.addEventListener('touchend', e => {
+  const T = tapField, t = e.changedTouches[0]; tapField = null;
+  if (T && t && Math.hypot(t.clientX - T.x, t.clientY - T.y) < 30 && document.activeElement !== T.f) T.f.focus();
+}, { passive: true });
+document.addEventListener('touchmove', e => { if (textField(e.target)) return; if (!(e.target.closest && e.target.closest(TOUCH_SCROLL))) e.preventDefault(); }, { passive: false });
 document.addEventListener('gesturestart', e => e.preventDefault());
 // Clavier pour tester sur PC : ZQSD / flèches, 1 2 3 (ou J K L) pour les sorts, Espace pour le dash
 const KEYCAST = { '1': 's1', '&': 's1', 'j': 's1', '2': 's2', 'é': 's2', 'k': 's2', '3': 's3', '"': 's3', 'l': 's3', ' ': 'dash' };
@@ -8788,7 +8797,7 @@ function onTap(node, fn) {
 // Après un appui, l'iPhone envoie parfois un « click » en retard à ce qui se trouve maintenant sous le doigt
 // (ex. : un bouton du panneau qui vient de s'ouvrir). On l'ignore.
 let ghostUntil = 0;
-document.addEventListener('click', e => { if (performance.now() < ghostUntil) { e.stopPropagation(); e.preventDefault(); } }, true);
+document.addEventListener('click', e => { if (document.activeElement === textField(e.target)) return; if (performance.now() < ghostUntil) { e.stopPropagation(); e.preventDefault(); } }, true);
 function el(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; }
 // Garage : s'ouvre sur la liste des robots ; un robot précis (ex. depuis l'écran Robots) ouvre directement sa fiche
 let gView = 'list';
