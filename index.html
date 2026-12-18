@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="1867302749">
+<meta name="olin-build" content="2863332764">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1164,7 +1164,13 @@ let ctx = cv.getContext('2d'); // « let » : le Garage dessine aussi le robot a
 const $ = id => document.getElementById(id);
 let W = 0, H = 0, DPR = 1, zoom = 1, time = 0, shake = 0;
 // vue 3/4 : le sol est écrasé en hauteur (K34), les robots et monstres restent debout
-const K34 = 0.72, FX_LIFT = 16;
+let K34 = 0.72; const FX_LIFT = 16;
+// vue isométrique (réglage « Vue des arènes ») : la caméra est plus penchée et l'arène tournée de 45°.
+// Tout le jeu (robots, tirs, boss) reste dans le même repère ; seuls les bords, le sol et les obstacles de l'arène tournent.
+let ISO = false; const C45 = Math.SQRT1_2;
+const a2w = (u, v) => ISO ? [(u - v) * C45, (u + v) * C45] : [u, v]; // repère de l'arène → repère du jeu
+const w2a = (x, y) => ISO ? [(x + y) * C45, (y - x) * C45] : [x, y]; // et l'inverse
+function clampArena(x, y, m) { const hw = ARENA.w / 2 - m, hh = ARENA.h / 2 - m, [u, v] = w2a(x, y); return a2w(Math.max(-hw, Math.min(hw, u)), Math.max(-hh, Math.min(hh, v))); }
 // dessine f() avec l'objet posé à sa place sur le sol écrasé, sans écraser son dessin
 function at34(y, f) { ctx.save(); ctx.translate(0, y * (K34 - 1)); f(); ctx.restore(); }
 
@@ -2031,10 +2037,13 @@ function setAct(ai) { ACT = ACTS[ai] || ACTS[0]; allLevels = ACT.levels; }
 const chapOf = l => ACTS[l.ai].chapters[l.ci];
 let LV = allLevels[0]; // niveau en cours
 
+let isoOn = () => false; // remplacé après la lecture des réglages
 let arenaIdx = 0, CUR = ARENAS[0], WAVES = CUR.waves, BOSS = CUR.boss;
 function selectArena(i) {
   arenaIdx = ARENAS[i] ? i : 0; CUR = ARENAS[arenaIdx];
-  ARENA = { w: CUR.w, h: CUR.h }; pillars = CUR.pillars; WAVES = CUR.waves; BOSS = CUR.boss;
+  ISO = isoOn(); K34 = ISO ? 0.58 : 0.72;
+  if (ISO && !CUR.pillarsIso) CUR.pillarsIso = CUR.pillars.map((p, oi) => { const [x, y] = a2w(p.x, p.y); return { ...p, x, y, oi }; });
+  ARENA = { w: CUR.w, h: CUR.h }; pillars = ISO ? CUR.pillarsIso : CUR.pillars; WAVES = CUR.waves; BOSS = CUR.boss;
 }
 selectArena(0);
 
@@ -2536,9 +2545,10 @@ function refreshProgressUI() {
 
 // ---------- Sons (fabriqués par le navigateur, aucun fichier) ----------
 // ---------- Réglages du joueur (enregistrés sur cet appareil) ----------
-const SET_DEF = { sfx: 80, music: 45, zoom: 100, hzoom: 100, shake: 100, eco: false, scan: true, dmg: true, joy: 100, btn: 100, fps: false };
+const SET_DEF = { sfx: 80, music: 45, zoom: 100, hzoom: 100, shake: 100, eco: false, scan: true, iso: true, dmg: true, joy: 100, btn: 100, fps: false };
 const SET = Object.assign({}, SET_DEF);
 try { Object.assign(SET, JSON.parse(localStorage.getItem('olin-settings') || '{}')); if (localStorage.getItem('olin-sound') === 'off' && !localStorage.getItem('olin-settings')) SET.sfx = SET.music = 0; } catch (_) {}
+isoOn = () => !!SET.iso;
 const devDpr = cap => Math.min(window.devicePixelRatio || 1, SET.eco ? 1.25 : cap);
 let actx = null, soundOn = SET.sfx > 0;
 const sndLast = {};
@@ -2855,9 +2865,10 @@ function input() {
   if (keys['arrowright'] || keys['d']) x += 1;
   if (keys['arrowup'] || keys['z'] || keys['w']) y -= 1;
   if (keys['arrowdown'] || keys['s']) y += 1;
-  const m = Math.hypot(x, y);
+  let m = Math.hypot(x, y);
   if (m < 0.12) return { x: 0, y: 0, m: 0 };
   const s = Math.min(1, m);
+  if (ISO) { y /= K34; m = Math.hypot(x, y); } // caméra penchée : le robot part exactement dans la direction du joystick à l'écran
   return { x: x / m * s, y: y / m * s, m: s };
 }
 
@@ -2904,7 +2915,7 @@ function startLevel(l) {
 
 function spawnPoint() {
   for (let tries = 0; tries < 40; tries++) {
-    const x = (Math.random() - .5) * (ARENA.w - 160), y = (Math.random() - .5) * (ARENA.h - 160);
+    const [x, y] = a2w((Math.random() - .5) * (ARENA.w - 160), (Math.random() - .5) * (ARENA.h - 160));
     if (Math.hypot(x - player.x, y - player.y) < 520) continue;
     if (pillars.some(p => Math.hypot(x - p.x, y - p.y) < p.r + 60)) continue;
     return { x, y };
@@ -4578,7 +4589,7 @@ function castZone(S, manual) {
   if (S.self) { x = player.x; y = player.y; } // posée sous le robot
   else if (t) { x = t.x; y = t.y; }
   else { const a = manual != null ? manual : player.angle; x = player.x + Math.cos(a) * S.dist; y = player.y + Math.sin(a) * S.dist; }
-  x = Math.max(-ARENA.w / 2, Math.min(ARENA.w / 2, x)); y = Math.max(-ARENA.h / 2, Math.min(ARENA.h / 2, y));
+  [x, y] = clampArena(x, y, 0);
   player.angle = Math.atan2(y - player.y, x - player.x); player.lockT = 0.25; player.lockA = player.angle;
   zones.push({ x, y, r: S.r, t: 0, life: S.life, tick: 0.5, type: S.type, dps: S.dps, pull: S.pull, slow: S.slow, burn: S.burn, poison: S.poison, root: S.root, dome: S.dome, heal: S.heal });
   fx.push({ kind: 'ring', x, y, r: S.r, t: 0, life: 0.5, c: tc(S.type).c });
@@ -4921,9 +4932,7 @@ function distToSegment(px, py, ax, ay, bx, by) {
 }
 
 function keepOut(o) {
-  const hw = ARENA.w / 2 - o.r, hh = ARENA.h / 2 - o.r;
-  o.x = Math.max(-hw, Math.min(hw, o.x));
-  o.y = Math.max(-hh, Math.min(hh, o.y));
+  [o.x, o.y] = clampArena(o.x, o.y, o.r);
   for (const p of pillars) {
     const dx = o.x - p.x, dy = o.y - p.y, d = Math.hypot(dx, dy), min = p.r + o.r;
     if (d < min && d > 0) { o.x = p.x + dx / d * min; o.y = p.y + dy / d * min; }
@@ -5358,7 +5367,8 @@ function update(dt) {
       }
     }
     b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt; b.age = (b.age || 0) + dt;
-    let gone = b.life <= 0 || Math.abs(b.x) > ARENA.w / 2 || Math.abs(b.y) > ARENA.h / 2;
+    const [bu, bv] = w2a(b.x, b.y);
+    let gone = b.life <= 0 || Math.abs(bu) > ARENA.w / 2 || Math.abs(bv) > ARENA.h / 2;
     for (const p of pillars) if (!gone && Math.hypot(b.x - p.x, b.y - p.y) < p.r + b.r) gone = true;
     for (const e of enemies) {
       if (gone || !alive(e) || e.dead) continue;
@@ -5555,6 +5565,7 @@ function floorImage() {
 }
 // sol sous un point de l'arène : 'lava', 'water' ou null
 function groundAt(x, y) {
+  [x, y] = w2a(x, y);
   const F = floorImage(), fx = Math.floor((x + ARENA.w / 2) / FLOOR_U), fy = Math.floor((y + ARENA.h / 2) / FLOOR_U);
   if (fx < 0 || fy < 0 || fx >= F.Wd || fy >= F.Hd) return null;
   const i = fy * F.Wd + fx;
@@ -5686,7 +5697,8 @@ function drawLiquids(t) {
 function drawArenaSmoke(t) {
   const F = floorImage(), now = performance.now() / 1000;
   const dt = Math.min(0.05, now - (F.last || now)); F.last = now;
-  for (const f of F.fires) {
+  for (const f0 of F.fires) {
+    const [x0, y0] = a2w(f0.x, f0.y), f = { x: x0, y: y0 };
     if (!game.paused && Math.random() < dt * 5) F.smoke.push({ x: f.x + (Math.random() - .5) * 20, y: f.y - 20, vx: 14 + Math.random() * 12, vy: -(30 + Math.random() * 25), life: 0, max: 2.5 + Math.random() * 1.5 });
     const fl = Math.round(Math.sin(t * 13 + f.x) * 2) * 4;
     ctx.fillStyle = 'rgba(255,59,29,.22)'; ctx.fillRect(f.x - 28, f.y - 8, 56, 16);
@@ -5707,6 +5719,8 @@ function drawArenaSmoke(t) {
 }
 function drawArena(t) {
   const hw = ARENA.w / 2, hh = ARENA.h / 2, FI = floorImage(), C = deco().cliff;
+  if (ISO) drawIsoCliffs();
+  ctx.save(); if (ISO) ctx.rotate(Math.PI / 4);
   const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
   ctx.drawImage(FI.c, -hw, -hh, FI.c.width * FLOOR_U, FI.c.height * FLOOR_U);
   ctx.imageSmoothingEnabled = sm;
@@ -5718,9 +5732,55 @@ function drawArena(t) {
   ctx.fillStyle = C[0];
   for (let x = -hw; x < hw; x += 64) { const n = Math.abs((x * 7919) % 5); ctx.fillRect(x, hh, 32 + n * 8, 8 + n * 4); }
   for (let y = -hh; y < hh; y += 64) { const n = Math.abs((y * 104729) % 5); ctx.fillRect(-hw - 8 - n * 4, y, 8 + n * 4, 32 + n * 6); ctx.fillRect(hw, y + 20, 8 + n * 4, 28 + n * 6); }
+  ctx.restore();
+}
+// ---- vue isométrique : deux murs au fond (en V), deux falaises devant, ombres portées ----
+function isoWalls() { // le mur du fond en 3 éclairages : côté clair, côté sombre, falaise de devant qui se perd dans le noir
+  const F = floorImage(); if (F.iso) return F.iso;
+  const tint = (a0, a1) => { const c = document.createElement('canvas'), w = F.wall; c.width = w.width; c.height = w.height; const g = c.getContext('2d'); g.drawImage(w, 0, 0); g.globalCompositeOperation = 'source-atop'; const G = g.createLinearGradient(0, 0, 0, c.height); G.addColorStop(0, `rgba(5,3,10,${a0})`); G.addColorStop(1, `rgba(5,3,10,${a1})`); g.fillStyle = G; g.fillRect(0, 0, c.width, c.height); return c; };
+  return F.iso = { light: tint(0, 0.25), dark: tint(0.4, 0.62), frontL: tint(0.96, 0.35), frontR: tint(0.98, 0.6) };
+}
+const ISO_WALL = 190, ISO_CLIFF = 230; // hauteur des murs et des falaises
+// une face debout, posée le long d'un bord : part du point (x, y), longueur len, sens dx (1 : vers la droite, -1 : vers la gauche)
+// le bout qui touche un coin de côté descend en pente (marches de roche), pour ne pas finir coupé net
+function isoFace(img, x, y, dx, len, h, down) {
+  ctx.save(); ctx.translate(x, y); ctx.transform(dx * C45, C45, 0, 1, 0, 0); if (down) ctx.scale(1, -1);
+  const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
+  const iw = img.width, ih = img.height, Hh = h / K34, kx = Math.min(iw, len / FLOOR_U) / len, end = 320, st = 16, flat = len - end;
+  const part = (p0, n, k) => { const cut = ih * (1 - k) * (down ? 0 : 1), sh = ih * k; ctx.drawImage(img, p0 * kx, cut, n * kx, sh, p0, -Hh * k, n + 0.6, Hh * k); };
+  part(down ? end : 0, flat, 1);
+  for (let i = 0; i < end; i += st) { const k = Math.max(0.06, 1 - (i + st) / end + ((i / st) % 3) * 0.04); part(down ? end - i - st : flat + i, st, Math.min(1, k)); }
+  ctx.imageSmoothingEnabled = sm; ctx.restore();
+}
+function drawIsoCliffs() { // devant : l'arène est un plateau au-dessus du vide
+  const I = isoWalls(), a = ARENA.w / 2 + 40, b = ARENA.h / 2 + 40, L = a2w(-a, b), R = a2w(a, -b);
+  isoFace(I.frontL, L[0], L[1], 1, a * 2, ISO_CLIFF, true); isoFace(I.frontR, R[0], R[1], -1, b * 2, ISO_CLIFF, true);
+}
+function drawIsoBack() {
+  const I = isoWalls(), a = ARENA.w / 2 + 40, b = ARENA.h / 2 + 40, T = a2w(-a, -b);
+  // ombre du mur sur le sol
+  ctx.save(); ctx.rotate(Math.PI / 4); let G = ctx.createLinearGradient(-a, 0, -a + 190, 0); G.addColorStop(0, 'rgba(5,3,10,.6)'); G.addColorStop(1, 'rgba(5,3,10,0)'); ctx.fillStyle = G; ctx.fillRect(-a, -b, 190, b * 2);
+  G = ctx.createLinearGradient(0, -b, 0, -b + 70); G.addColorStop(0, 'rgba(5,3,10,.5)'); G.addColorStop(1, 'rgba(5,3,10,0)'); ctx.fillStyle = G; ctx.fillRect(-a, -b, a * 2, 70); ctx.restore();
+  isoFace(I.dark, T[0], T[1], -1, b * 2, ISO_WALL); isoFace(I.light, T[0], T[1], 1, a * 2, ISO_WALL);
+}
+// ombres portées : la lumière vient de la gauche, l'ombre de chaque obstacle et robot s'allonge vers la droite
+function drawIsoShadows() {
+  const sm = ctx.imageSmoothingEnabled;
+  for (const p of pillars) {
+    const S = obstacleSprite(p);
+    if (!S.sh) { const c = document.createElement('canvas'); c.width = S.cv.width; c.height = S.cv.height; const g = c.getContext('2d'); g.drawImage(S.cv, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#05030a'; g.fillRect(0, 0, c.width, c.height); S.sh = c; }
+    ctx.save(); ctx.globalAlpha = 0.62; ctx.translate(p.x, p.y); ctx.transform(1, 0, -0.75, 0.42, 0, 0);
+    ctx.drawImage(S.sh, -S.X * OB_U, -S.Y * OB_U, S.cv.width * OB_U, S.cv.height * OB_U); ctx.restore();
+  }
+  ctx.fillStyle = 'rgba(5,3,10,.5)';
+  const cast = (x, y, r, h) => { ctx.save(); ctx.translate(x, y + 8); ctx.rotate(-0.42); ctx.beginPath(); ctx.ellipse(h * 0.42, 0, h * 0.5, r * 0.62, 0, 0, Math.PI * 2); ctx.fill(); ctx.restore(); };
+  if (game.state !== 'lose' && !(player.buf.stealth > 0)) cast(player.x + (player.z || 0) * 0.6, player.y - (player.z || 0) * 0.2, player.r, 92);
+  for (const e of enemies) if (alive(e) && !e.dead) cast(e.x, e.y + (e.kind === 'boss' ? 22 : 0), e.r, e.r * (e.kind === 'boss' ? 2.6 : 2.4));
+  ctx.imageSmoothingEnabled = sm;
 }
 // falaise du fond, debout (dessinée sur le sol écrasé : sa hauteur est donc divisée par K34)
 function drawBackWall(t) {
+  if (ISO) { drawIsoBack(); drawIsoShadows(); return; }
   const hw = ARENA.w / 2, hh = ARENA.h / 2, W = floorImage().wall, Hs = W.height * FLOOR_U;
   const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
   ctx.drawImage(W, -hw - 40, -hh - 40 - Hs + 8 * FLOOR_U, W.width * FLOOR_U, Hs);
@@ -5730,7 +5790,7 @@ function drawBackWall(t) {
 const STONE = ['#24202a', '#46404e', '#6c6474', '#9a92a2'], CHAR = ['#0c0a0a', '#1e1616', '#30241f', '#4a3630'], RUST = ['#2a1610', '#4a2a18', '#7a4424', '#a86a3a'];
 const OB_U = 2.6; // unités de l'arène par pixel du dessin
 function obstacleSprite(p) {
-  const D = deco(), st = p.temp ? 'boulder' : (D.obst[CUR.pillars.indexOf(p) % D.obst.length] || 'boulder'), ck = CUR.key + st + p.r;
+  const D = deco(), st = p.temp ? 'boulder' : (D.obst[(p.oi != null ? p.oi : CUR.pillars.indexOf(p)) % D.obst.length] || 'boulder'), ck = CUR.key + st + p.r;
   if (p._sp && p._sp.k === ck) return p._sp;
   const Rr = p.r / OB_U, W = Math.ceil(Rr * 3.4) + 6, H = Math.ceil(Rr * 3.4) + 6, X = Math.floor(W / 2), Y = H - Math.ceil(Rr * 0.6) - 3;
   const save = { W: BP.W, H: BP.H, X: BP.X, Y: BP.Y, buf: BP.buf };
@@ -5798,10 +5858,14 @@ function obstacleSprite(p) {
 }
 function drawPillar34(p, t) {
   const S = obstacleSprite(p), x = p.x, y = p.y * K34;
-  ctx.fillStyle = 'rgba(0,0,0,.42)'; ctx.beginPath(); ctx.ellipse(x + 10, y + 6, p.r * 1.1, p.r * K34 * 0.8, 0, 0, Math.PI * 2); ctx.fill();
+  // vue isométrique : un obstacle qui cache le robot devient transparent
+  const hid = ISO && player.y < p.y && Math.abs(player.x - x) < S.cv.width * OB_U * 0.42 && y - player.y * K34 < S.Y * OB_U - 20;
+  p.fade = (p.fade == null ? 1 : p.fade) + ((hid ? 0.45 : 1) - (p.fade == null ? 1 : p.fade)) * 0.18;
+  ctx.save(); ctx.globalAlpha = p.fade;
+  ctx.fillStyle = 'rgba(0,0,0,.42)'; ctx.beginPath(); ctx.ellipse(x + (ISO ? 0 : 10), y + (ISO ? 2 : 6), p.r * (ISO ? 0.9 : 1.1), p.r * K34 * (ISO ? 0.6 : 0.8), 0, 0, Math.PI * 2); ctx.fill();
   const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
   ctx.drawImage(S.cv, x - S.X * OB_U, y - S.Y * OB_U, S.cv.width * OB_U, S.cv.height * OB_U);
-  ctx.imageSmoothingEnabled = sm;
+  ctx.imageSmoothingEnabled = sm; ctx.restore();
 }
 
 // Zones d'attaque au sol (dessinées sous tout le monde)
@@ -7405,6 +7469,7 @@ function render(t) {
   const toWorld = (c, lift = 0) => { c.setTransform(1 / PXS, 0, 0, 1 / PXS, 0, 0); c.translate(W / 2 + sx, H / 2 + sy - lift * zoom); c.scale(zoom, zoom * K34); c.translate(-cam.x, -cam.y); };
   // 1. sol, zones rouges, visée : directement sur l'écran (pas de calque en plus)
   ctx = main; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.fillStyle = '#05030a'; ctx.fillRect(0, 0, main.canvas.width, main.canvas.height);
+  if (ISO) { const C = deco().cliff, G = ctx.createLinearGradient(0, 0, 0, main.canvas.height); G.addColorStop(0, '#05030a'); G.addColorStop(1, C[0]); ctx.globalAlpha = 0.7; ctx.fillStyle = G; ctx.fillRect(0, 0, main.canvas.width, main.canvas.height); ctx.globalAlpha = 1; } // brume autour du plateau
   toWorld(ctx);
   drawArena(t);
   drawBackWall(t);
@@ -10023,6 +10088,7 @@ const SET_ROWS = [
   { k: 'shake', l: "Tremblement", d: "de l'écran", min: 0, max: 100, step: 10 },
   { k: 'hzoom', l: 'Zoom caméra', d: 'en menu (vaisseau)', min: 70, max: 140, step: 5, apply: () => hubResize() },
   { k: 'eco', l: 'Graphismes', d: 'Économie : moins de batterie', opts: [[false, 'Haute qualité'], [true, 'Économie']], apply: () => { resize(); hubResize(); } },
+  { k: 'iso', l: 'Vue des arènes', d: 'change au prochain combat', opts: [[true, 'Isométrique'], [false, 'Classique']], apply: () => {} },
   { k: 'scan', l: 'Lignes rétro', d: "effet d'écran ancien", opts: [[true, 'Oui'], [false, 'Non']], apply: () => document.body.classList.toggle('noscan', !SET.scan) },
   { sec: 'Combat' },
   { k: 'dmg', l: 'Chiffres', d: 'de dégâts', opts: [[true, 'Oui'], [false, 'Non']] },
