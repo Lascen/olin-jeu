@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="1043651097">
+<meta name="olin-build" content="716837265">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1787,7 +1787,6 @@ const ARENAS = [
       { blinde: 3, liane: 2 },
       { drone: 5, blinde: 2, liane: 3 },
     ],
-    hpMult: 1, dmgMult: 1,           // force des monstres de cette arène
     xpWin: 50, fragWin: 10,          // récompenses d'une victoire
     boss: {
       // vie : le robot fait ~60 dégâts/s au maximum, donc ~1 min 30 au mieux
@@ -1824,7 +1823,6 @@ const ARENAS = [
       { drone: 5, liane: 3, blinde: 1 },
       { drone: 4, blinde: 3, liane: 4 },
     ],
-    hpMult: 1.25, dmgMult: 1.2,      // plus dur que l'arène 1
     xpWin: 80, fragWin: 15,
     boss: {
       key: 'hydre', name: 'Hydre Racine', le: "l'", Le: "L'", r: 74, hp: 6500, speed: 60, keep: 260,
@@ -1860,7 +1858,6 @@ const ARENAS = [
       { blinde: 3, liane: 3, drone: 2 },
       { drone: 5, blinde: 3, liane: 4 },
     ],
-    hpMult: 1.4, dmgMult: 1.3,       // le plus dur des 3
     xpWin: 110, fragWin: 20,
     boss: {
       key: 'colosse', name: 'Colosse Écorce', le: 'le ', Le: 'Le ', r: 76, hp: 7500, speed: 65, keep: 240,
@@ -1900,7 +1897,6 @@ const ARENAS = [
       { liane: 4, blinde: 2 },
       { drone: 5, blinde: 3, liane: 4 },
     ],
-    hpMult: 1.5, dmgMult: 1.35,
     xpWin: 140, fragWin: 22,
     boss: {
       key: 'leviathan', name: 'Léviathan Vapeur', le: 'le ', Le: 'Le ', r: 74, hp: 8500, speed: 75, keep: 250,
@@ -1939,7 +1935,6 @@ const ARENAS = [
       { drone: 5, liane: 4 },
       { blinde: 4, liane: 4, drone: 4 },
     ],
-    hpMult: 1.6, dmgMult: 1.4,
     xpWin: 170, fragWin: 25,
     boss: {
       key: 'spore', name: 'Mère Spore', le: 'la ', Le: 'La ', r: 78, hp: 9500, speed: 55, keep: 270,
@@ -1976,7 +1971,6 @@ const ARENAS = [
       { blinde: 3, drone: 4, liane: 2 },
       { drone: 6, blinde: 4, liane: 4 },
     ],
-    hpMult: 1.75, dmgMult: 1.5,      // le plus dur de l'acte
     xpWin: 200, fragWin: 30,
     boss: {
       key: 'brasier', name: 'Brasier Sylvestre', le: 'le ', Le: 'Le ', r: 80, hp: 10500, speed: 65, keep: 240,
@@ -2007,7 +2001,7 @@ const ARENAS = [
       { x: 0, y: -600, r: 60 }, { x: 0, y: 600, r: 60 }, { x: -1060, y: 0, r: 52 }, { x: 1060, y: 0, r: 52 },
     ],
     waves: [{ roc: 2, rafale: 4 }, { arc: 3, roc: 2 }, { rafale: 5, roc: 3, arc: 3 }],
-    hpMult: 1.9, dmgMult: 1.55, xpWin: 230, fragWin: 32,
+    xpWin: 230, fragWin: 32,
     boss: {
       key: 'golem', name: 'Golem Faille', le: 'le ', Le: 'Le ', r: 80, hp: 11500, speed: 60, keep: 240,
       types: ['roche', 'vol'], pause: [1.6, 1.2],
@@ -2035,7 +2029,7 @@ const ARENAS = [
       { x: -1040, y: -200, r: 50 }, { x: 1040, y: 200, r: 50 },
     ],
     waves: [{ rafale: 5, arc: 2 }, { rafale: 4, roc: 2, arc: 2 }, { rafale: 6, arc: 3, roc: 3 }],
-    hpMult: 2.05, dmgMult: 1.62, xpWin: 260, fragWin: 35,
+    xpWin: 260, fragWin: 35,
     boss: {
       key: 'harpie', name: 'Harpie Orage', le: "l'", Le: "L'", r: 74, hp: 12500, speed: 90, keep: 260,
       types: ['vol', 'electrique'], pause: [1.5, 1.15],
@@ -2062,7 +2056,7 @@ const ARENAS = [
       { x: 0, y: -580, r: 54 }, { x: 0, y: 580, r: 54 },
     ],
     waves: [{ arc: 4, rafale: 2 }, { roc: 3, arc: 2 }, { arc: 5, roc: 3, rafale: 3 }],
-    hpMult: 2.2, dmgMult: 1.7, xpWin: 290, fragWin: 38,
+    xpWin: 290, fragWin: 38,
     boss: {
       key: 'bobine', name: 'Colosse Bobine', le: 'le ', Le: 'Le ', r: 78, hp: 13500, speed: 55, keep: 250,
       types: ['electrique', 'roche'], pause: [1.55, 1.2],
@@ -2089,7 +2083,7 @@ const ARENAS = [
       { x: 0, y: -620, r: 60 }, { x: 0, y: 620, r: 60 }, { x: -1100, y: 0, r: 50 }, { x: 1100, y: 0, r: 50 },
     ],
     waves: [{ roc: 3, arc: 2 }, { rafale: 5, roc: 2 }, { roc: 4, arc: 4, rafale: 3 }],
-    hpMult: 2.35, dmgMult: 1.78, xpWin: 320, fragWin: 40,
+    xpWin: 320, fragWin: 40,
     boss: {
       key: 'wyverne', name: 'Wyverne Quartz', le: 'la ', Le: 'La ', r: 80, hp: 14500, speed: 80, keep: 260,
       types: ['roche', 'electrique'], pause: [1.5, 1.15],
@@ -2115,7 +2109,7 @@ const ARENAS = [
       { x: -1060, y: -420, r: 52 }, { x: 1060, y: 420, r: 52 }, { x: -1060, y: 420, r: 52 }, { x: 1060, y: -420, r: 52 },
     ],
     waves: [{ arc: 4, rafale: 3 }, { rafale: 6, arc: 2 }, { arc: 5, rafale: 5, roc: 2 }],
-    hpMult: 2.5, dmgMult: 1.85, xpWin: 350, fragWin: 42,
+    xpWin: 350, fragWin: 42,
     boss: {
       key: 'meduse', name: 'Méduse Ion', le: 'la ', Le: 'La ', r: 76, hp: 15500, speed: 70, keep: 270,
       types: ['electrique', 'vol'], pause: [1.45, 1.1],
@@ -2141,7 +2135,7 @@ const ARENAS = [
       { x: 0, y: -640, r: 58 }, { x: 0, y: 640, r: 58 }, { x: -1120, y: 0, r: 54 }, { x: 1120, y: 0, r: 54 },
     ],
     waves: [{ rafale: 6, roc: 2 }, { arc: 4, roc: 3 }, { rafale: 6, roc: 4, arc: 4 }],
-    hpMult: 2.7, dmgMult: 1.95, xpWin: 400, fragWin: 50,
+    xpWin: 400, fragWin: 50,
     boss: {
       key: 'roitempete', name: 'Roi Tempête', le: 'le ', Le: 'Le ', r: 84, hp: 17000, speed: 75, keep: 260,
       types: ['vol', 'roche'], pause: [1.45, 1.1],
@@ -2170,7 +2164,7 @@ const ARENAS = [
       { x: 40, y: -620, r: 52 }, { x: -1040, y: 120, r: 58 }, { x: 1040, y: -60, r: 56 }, { x: 160, y: 600, r: 54 },
     ],
     waves: [{ loup: 5, sentinelle: 1 }, { loup: 4, sentinelle: 2 }, { loup: 6, sentinelle: 2 }],
-    hpMult: 2.85, dmgMult: 2.0, xpWin: 420, fragWin: 52,
+    xpWin: 420, fragWin: 52,
     boss: {
       key: 'mammouth', name: 'Mammouth Givre', le: 'le ', Le: 'Le ', r: 84, hp: 18200, speed: 70, keep: 250,
       types: ['glace', 'acier'], pause: [1.45, 1.1],
@@ -2194,7 +2188,7 @@ const ARENAS = [
       { x: 0, y: 580, r: 54 }, { x: -60, y: -600, r: 56 }, { x: 1040, y: 80, r: 60 }, { x: -1060, y: -40, r: 58 },
     ],
     waves: [{ sentinelle: 2, crapaud: 3 }, { crapaud: 4, sentinelle: 2 }, { sentinelle: 4, crapaud: 4 }],
-    hpMult: 3.0, dmgMult: 2.06, xpWin: 440, fragWin: 54,
+    xpWin: 440, fragWin: 54,
     boss: {
       key: 'scorpion', name: 'Scorpion Rouille', le: 'le ', Le: 'Le ', r: 82, hp: 19400, speed: 85, keep: 240,
       types: ['acier', 'poison'], pause: [1.4, 1.05],
@@ -2218,7 +2212,7 @@ const ARENAS = [
       { x: 0, y: -580, r: 58 }, { x: 0, y: 580, r: 58 }, { x: -1020, y: 0, r: 52 }, { x: 1020, y: 0, r: 52 },
     ],
     waves: [{ crapaud: 4, loup: 3 }, { crapaud: 3, loup: 4, sentinelle: 1 }, { crapaud: 6, loup: 5 }],
-    hpMult: 3.15, dmgMult: 2.12, xpWin: 460, fragWin: 56,
+    xpWin: 460, fragWin: 56,
     boss: {
       key: 'veuve', name: 'Veuve Venin', le: 'la ', Le: 'La ', r: 82, hp: 20600, speed: 95, keep: 270,
       types: ['poison', 'glace'], pause: [1.4, 1.05],
@@ -2242,7 +2236,7 @@ const ARENAS = [
       { x: 0, y: -640, r: 60 }, { x: 60, y: 640, r: 56 }, { x: -1100, y: 40, r: 60 }, { x: 1100, y: 60, r: 60 },
     ],
     waves: [{ loup: 6, crapaud: 2 }, { loup: 5, crapaud: 4 }, { loup: 8, crapaud: 4, sentinelle: 2 }],
-    hpMult: 3.3, dmgMult: 2.18, xpWin: 480, fragWin: 58,
+    xpWin: 480, fragWin: 58,
     boss: {
       key: 'reinegivre', name: 'Reine Givre', le: 'la ', Le: 'La ', r: 80, hp: 21800, speed: 80, keep: 280,
       types: ['glace', 'poison'], pause: [1.4, 1.05],
@@ -2266,7 +2260,7 @@ const ARENAS = [
       { x: 0, y: -600, r: 56 }, { x: 0, y: 600, r: 56 }, { x: -1080, y: 0, r: 58 }, { x: 1080, y: 0, r: 58 },
     ],
     waves: [{ sentinelle: 3, loup: 3 }, { sentinelle: 4, loup: 4 }, { sentinelle: 6, loup: 4, crapaud: 2 }],
-    hpMult: 3.45, dmgMult: 2.24, xpWin: 500, fragWin: 60,
+    xpWin: 500, fragWin: 60,
     boss: {
       key: 'chevalier', name: 'Chevalier Zéro', le: 'le ', Le: 'Le ', r: 82, hp: 23000, speed: 90, keep: 220,
       types: ['acier', 'glace'], pause: [1.35, 1.0],
@@ -2290,7 +2284,7 @@ const ARENAS = [
       { x: 0, y: -640, r: 60 }, { x: 0, y: 640, r: 60 }, { x: -1140, y: 0, r: 56 }, { x: 1140, y: 0, r: 56 },
     ],
     waves: [{ crapaud: 5, loup: 4 }, { sentinelle: 4, crapaud: 4 }, { loup: 6, crapaud: 5, sentinelle: 4 }],
-    hpMult: 3.65, dmgMult: 2.32, xpWin: 560, fragWin: 70,
+    xpWin: 560, fragWin: 70,
     boss: {
       key: 'roipeste', name: 'Roi Peste', le: 'le ', Le: 'Le ', r: 88, hp: 26000, speed: 75, keep: 260,
       types: ['poison', 'acier'], pause: [1.4, 1.05],
@@ -2318,57 +2312,57 @@ const ACTS = [{
   chapters: [
     { n: 1, name: 'La Forge', arena: 0, levels: [
       { id: '1-1', kind: 'mission', name: 'Essaim braise', twist: 'mono', desc: 'Que des drones braise, de plus en plus nombreux.',
-        waves: [{ drone: 5 }, { drone: 7 }, { drone: 9 }], power: 325, par: 70 },
+        waves: [{ drone: 5 }, { drone: 7 }, { drone: 9 }], par: 70 },
       { id: '1-2', kind: 'mission', name: 'Le blindé d\'élite', twist: 'elite', elite: 'blinde', desc: 'Un blindé d\'élite arrive à la dernière vague.',
-        waves: [{ drone: 3, liane: 2 }, { blinde: 2, liane: 2 }, { drone: 3, liane: 1 }], power: 330, par: 100 },
+        waves: [{ drone: 3, liane: 2 }, { blinde: 2, liane: 2 }, { drone: 3, liane: 1 }], par: 100 },
       { id: '1-C', kind: 'mission', opt: true, name: 'La fonte à nous', twist: 'capture', desc: '1 zone à capturer : reste dans le cercle.',
-        capture: { n: 1, t: 25, every: 2.2, max: 7, pool: ['drone', 'drone', 'liane'] }, power: 335, par: 75 },
-      { id: '1-3', kind: 'boss', name: 'Titan Noyau', power: 340, par: 210 },
+        capture: { n: 1, t: 25, every: 2.2, max: 7, pool: ['drone', 'drone', 'liane'] }, par: 75 },
+      { id: '1-3', kind: 'boss', name: 'Titan Noyau', par: 210 },
     ] },
     { n: 2, name: 'Le Bassin', arena: 1, levels: [
       { id: '2-1', kind: 'mission', name: 'Marée montante', twist: 'survive', desc: 'Tiens 60 secondes : les monstres arrivent sans arrêt.',
-        survive: { t: 60, every: 1.9, max: 8, pool: ['drone', 'drone', 'liane', 'liane', 'blinde'] }, power: 350 },
+        survive: { t: 60, every: 1.9, max: 8, pool: ['drone', 'drone', 'liane', 'liane', 'blinde'] } },
       { id: '2-2', kind: 'mission', name: 'Forêt de lianes', twist: 'mono', desc: 'Que des rôdeurs liane.',
-        waves: [{ liane: 4 }, { liane: 6 }, { liane: 8 }], power: 360, par: 100 },
+        waves: [{ liane: 4 }, { liane: 6 }, { liane: 8 }], par: 100 },
       { id: '2-T', kind: 'mission', opt: true, name: 'Livraison humide', twist: 'transport', desc: '2 caisses à porter du point A au point B.',
-        haul: { n: 2, every: 2.1, max: 7, pool: ['drone', 'liane', 'liane'] }, power: 375, par: 80 },
-      { id: '2-3', kind: 'boss', name: 'Hydre Racine', power: 390, par: 240 },
+        haul: { n: 2, every: 2.1, max: 7, pool: ['drone', 'liane', 'liane'] }, par: 80 },
+      { id: '2-3', kind: 'boss', name: 'Hydre Racine', par: 240 },
     ] },
     { n: 3, name: 'La Serre', arena: 2, levels: [
       { id: '3-1', kind: 'mission', name: 'Gardien de la serre', twist: 'elite', elite: 'liane', desc: 'Un rôdeur liane d\'élite garde la serre.',
-        waves: [{ drone: 4, liane: 2 }, { blinde: 2, drone: 3 }, { drone: 3, blinde: 1 }], power: 400, par: 110 },
+        waves: [{ drone: 4, liane: 2 }, { blinde: 2, drone: 3 }, { drone: 3, blinde: 1 }], par: 110 },
       { id: '3-2', kind: 'mission', name: 'Tenir la serre', twist: 'survive', desc: 'Tiens 70 secondes dans la serre envahie.',
-        survive: { t: 70, every: 1.7, max: 9, pool: ['drone', 'drone', 'liane', 'blinde', 'blinde'] }, power: 420 },
+        survive: { t: 70, every: 1.7, max: 9, pool: ['drone', 'drone', 'liane', 'blinde', 'blinde'] } },
       { id: '3-C', kind: 'mission', opt: true, name: 'Deux parterres', twist: 'capture', desc: '2 zones à capturer, dans l\'ordre que tu veux.',
-        capture: { n: 2, t: 15, every: 2.1, max: 7, pool: ['drone', 'drone', 'liane', 'blinde'] }, power: 440, par: 95 },
-      { id: '3-3', kind: 'boss', name: 'Colosse Écorce', power: 460, par: 270 },
+        capture: { n: 2, t: 15, every: 2.1, max: 7, pool: ['drone', 'drone', 'liane', 'blinde'] }, par: 95 },
+      { id: '3-3', kind: 'boss', name: 'Colosse Écorce', par: 270 },
     ] },
     { n: 4, name: 'La Raffinerie', arena: 3, levels: [
       { id: '4-1', kind: 'mission', name: 'Mur de blindés', twist: 'mono', desc: 'Que des blindés hydro : lents, mais ils frappent fort.',
-        waves: [{ blinde: 3 }, { blinde: 4 }, { blinde: 6 }], power: 480, par: 120 },
+        waves: [{ blinde: 3 }, { blinde: 4 }, { blinde: 6 }], par: 120 },
       { id: '4-2', kind: 'mission', name: 'Surpression', twist: 'survive', desc: 'Tiens 75 secondes pendant que la raffinerie déborde.',
-        survive: { t: 75, every: 1.6, max: 9, pool: ['drone', 'blinde', 'blinde', 'liane', 'liane'] }, power: 500 },
+        survive: { t: 75, every: 1.6, max: 9, pool: ['drone', 'blinde', 'blinde', 'liane', 'liane'] } },
       { id: '4-T', kind: 'mission', opt: true, name: 'Barils fragiles', twist: 'transport', desc: '3 caisses à porter du point A au point B.',
-        haul: { n: 3, every: 1.9, max: 8, pool: ['drone', 'liane', 'blinde'] }, power: 515, par: 110 },
-      { id: '4-3', kind: 'boss', name: 'Léviathan Vapeur', power: 530, par: 270 },
+        haul: { n: 3, every: 1.9, max: 8, pool: ['drone', 'liane', 'blinde'] }, par: 110 },
+      { id: '4-3', kind: 'boss', name: 'Léviathan Vapeur', par: 270 },
     ] },
     { n: 5, name: 'Le Marais', arena: 4, levels: [
       { id: '5-1', kind: 'mission', name: 'Le drone d\'élite', twist: 'elite', elite: 'drone', desc: 'Un drone braise d\'élite, très rapide, arrive à la dernière vague.',
-        waves: [{ liane: 3, blinde: 2 }, { drone: 4, liane: 2 }, { liane: 3, blinde: 1 }], power: 550, par: 110 },
+        waves: [{ liane: 3, blinde: 2 }, { drone: 4, liane: 2 }, { liane: 3, blinde: 1 }], par: 110 },
       { id: '5-2', kind: 'mission', name: 'Enlisé', twist: 'survive', desc: 'Tiens 80 secondes au milieu du marais.',
-        survive: { t: 80, every: 1.5, max: 10, pool: ['liane', 'liane', 'blinde', 'drone', 'drone'] }, power: 570 },
+        survive: { t: 80, every: 1.5, max: 10, pool: ['liane', 'liane', 'blinde', 'drone', 'drone'] } },
       { id: '5-C', kind: 'mission', opt: true, name: 'Terre ferme', twist: 'capture', desc: '2 zones à capturer au milieu du marais.',
-        capture: { n: 2, t: 17, every: 1.9, max: 8, pool: ['liane', 'liane', 'drone', 'blinde'] }, power: 585, par: 100 },
-      { id: '5-3', kind: 'boss', name: 'Mère Spore', power: 600, par: 290 },
+        capture: { n: 2, t: 17, every: 1.9, max: 8, pool: ['liane', 'liane', 'drone', 'blinde'] }, par: 100 },
+      { id: '5-3', kind: 'boss', name: 'Mère Spore', par: 290 },
     ] },
     { n: 6, name: 'La Fonderie', arena: 5, levels: [
       { id: '6-1', kind: 'mission', name: 'Le marteau', twist: 'elite', elite: 'blinde', desc: 'Un blindé d\'élite garde la fonderie.',
-        waves: [{ drone: 5, liane: 2 }, { blinde: 2, drone: 4 }, { drone: 4, liane: 2 }], power: 620, par: 120 },
+        waves: [{ drone: 5, liane: 2 }, { blinde: 2, drone: 4 }, { drone: 4, liane: 2 }], par: 120 },
       { id: '6-2', kind: 'mission', name: 'Coulée ardente', twist: 'survive', desc: 'Tiens 90 secondes : la fonderie ne s\'arrête jamais.',
-        survive: { t: 90, every: 1.4, max: 11, pool: ['drone', 'drone', 'drone', 'liane', 'blinde'] }, power: 640 },
+        survive: { t: 90, every: 1.4, max: 11, pool: ['drone', 'drone', 'drone', 'liane', 'blinde'] } },
       { id: '6-T', kind: 'mission', opt: true, name: 'Métal en fusion', twist: 'transport', desc: '3 caisses à porter à travers la fonderie.',
-        haul: { n: 3, every: 1.7, max: 9, pool: ['drone', 'drone', 'liane', 'blinde'] }, power: 660, par: 110 },
-      { id: '6-3', kind: 'boss', name: 'Brasier Sylvestre', power: 680, par: 300 },
+        haul: { n: 3, every: 1.7, max: 9, pool: ['drone', 'drone', 'liane', 'blinde'] }, par: 110 },
+      { id: '6-3', kind: 'boss', name: 'Brasier Sylvestre', par: 300 },
     ] },
   ],
 }, {
@@ -2376,57 +2370,57 @@ const ACTS = [{
   chapters: [
     { n: 7, name: 'Le Canyon', arena: 6, levels: [
       { id: '7-1', kind: 'mission', name: 'Vol de faucons', twist: 'mono', desc: 'Que des faucons rafale, de plus en plus nombreux.',
-        waves: [{ rafale: 5 }, { rafale: 7 }, { rafale: 9 }], power: 720, par: 80 },
+        waves: [{ rafale: 5 }, { rafale: 7 }, { rafale: 9 }], par: 80 },
       { id: '7-2', kind: 'mission', name: 'Le golem d\'élite', twist: 'elite', elite: 'roc', desc: 'Un golem roc d\'élite arrive à la dernière vague.',
-        waves: [{ rafale: 3, arc: 2 }, { roc: 2, arc: 2 }, { rafale: 3, arc: 1 }], power: 740, par: 110 },
+        waves: [{ rafale: 3, arc: 2 }, { roc: 2, arc: 2 }, { rafale: 3, arc: 1 }], par: 110 },
       { id: '7-C', kind: 'mission', opt: true, name: 'Le passage', twist: 'capture', desc: '1 zone à capturer au fond du canyon.',
-        capture: { n: 1, t: 30, every: 2, max: 7, pool: ['rafale', 'arc', 'roc'] }, power: 755, par: 80 },
-      { id: '7-3', kind: 'boss', name: 'Golem Faille', power: 770, par: 270 },
+        capture: { n: 1, t: 30, every: 2, max: 7, pool: ['rafale', 'arc', 'roc'] }, par: 80 },
+      { id: '7-3', kind: 'boss', name: 'Golem Faille', par: 270 },
     ] },
     { n: 8, name: 'Les Pics', arena: 7, levels: [
       { id: '8-1', kind: 'mission', name: 'Vent de face', twist: 'survive', desc: 'Tiens 70 secondes dans les rafales.',
-        survive: { t: 70, every: 1.7, max: 9, pool: ['rafale', 'rafale', 'arc', 'arc', 'roc'] }, power: 790 },
+        survive: { t: 70, every: 1.7, max: 9, pool: ['rafale', 'rafale', 'arc', 'arc', 'roc'] } },
       { id: '8-2', kind: 'mission', name: 'Haute tension', twist: 'mono', desc: 'Que des bobines arc.',
-        waves: [{ arc: 4 }, { arc: 6 }, { arc: 8 }], power: 810, par: 110 },
+        waves: [{ arc: 4 }, { arc: 6 }, { arc: 8 }], par: 110 },
       { id: '8-T', kind: 'mission', opt: true, name: 'Ravitaillement', twist: 'transport', desc: '3 caisses à porter entre les pics.',
-        haul: { n: 3, every: 2, max: 7, pool: ['rafale', 'rafale', 'arc', 'roc'] }, power: 830, par: 115 },
-      { id: '8-3', kind: 'boss', name: 'Harpie Orage', power: 850, par: 280 },
+        haul: { n: 3, every: 2, max: 7, pool: ['rafale', 'rafale', 'arc', 'roc'] }, par: 115 },
+      { id: '8-3', kind: 'boss', name: 'Harpie Orage', par: 280 },
     ] },
     { n: 9, name: 'La Centrale', arena: 8, levels: [
       { id: '9-1', kind: 'mission', name: 'Gardien de la centrale', twist: 'elite', elite: 'arc', desc: 'Une bobine arc d\'élite garde la centrale.',
-        waves: [{ rafale: 4, arc: 2 }, { roc: 2, rafale: 3 }, { rafale: 3, roc: 1 }], power: 870, par: 115 },
+        waves: [{ rafale: 4, arc: 2 }, { roc: 2, rafale: 3 }, { rafale: 3, roc: 1 }], par: 115 },
       { id: '9-2', kind: 'mission', name: 'Court-circuit', twist: 'survive', desc: 'Tiens 75 secondes pendant que la centrale grésille.',
-        survive: { t: 75, every: 1.6, max: 10, pool: ['arc', 'arc', 'rafale', 'roc', 'roc'] }, power: 890 },
+        survive: { t: 75, every: 1.6, max: 10, pool: ['arc', 'arc', 'rafale', 'roc', 'roc'] } },
       { id: '9-C', kind: 'mission', opt: true, name: 'Rétablir le courant', twist: 'capture', desc: '2 zones à capturer dans la centrale.',
-        capture: { n: 2, t: 20, every: 1.9, max: 8, pool: ['arc', 'arc', 'rafale', 'roc'] }, power: 910, par: 105 },
-      { id: '9-3', kind: 'boss', name: 'Colosse Bobine', power: 930, par: 290 },
+        capture: { n: 2, t: 20, every: 1.9, max: 8, pool: ['arc', 'arc', 'rafale', 'roc'] }, par: 105 },
+      { id: '9-3', kind: 'boss', name: 'Colosse Bobine', par: 290 },
     ] },
     { n: 10, name: 'Le Cratère', arena: 9, levels: [
       { id: '10-1', kind: 'mission', name: 'Mur de golems', twist: 'mono', desc: 'Que des golems roc : lents, mais ils écrasent tout.',
-        waves: [{ roc: 3 }, { roc: 4 }, { roc: 6 }], power: 950, par: 125 },
+        waves: [{ roc: 3 }, { roc: 4 }, { roc: 6 }], par: 125 },
       { id: '10-2', kind: 'mission', name: 'Éboulis', twist: 'survive', desc: 'Tiens 80 secondes au fond du cratère.',
-        survive: { t: 80, every: 1.5, max: 10, pool: ['roc', 'roc', 'rafale', 'arc', 'arc'] }, power: 970 },
+        survive: { t: 80, every: 1.5, max: 10, pool: ['roc', 'roc', 'rafale', 'arc', 'arc'] } },
       { id: '10-T', kind: 'mission', opt: true, name: 'Minerai rare', twist: 'transport', desc: '3 caisses à porter à travers le cratère.',
-        haul: { n: 3, every: 1.8, max: 8, pool: ['roc', 'rafale', 'arc'] }, power: 990, par: 120 },
-      { id: '10-3', kind: 'boss', name: 'Wyverne Quartz', power: 1010, par: 300 },
+        haul: { n: 3, every: 1.8, max: 8, pool: ['roc', 'rafale', 'arc'] }, par: 120 },
+      { id: '10-3', kind: 'boss', name: 'Wyverne Quartz', par: 300 },
     ] },
     { n: 11, name: 'L\'Orage', arena: 10, levels: [
       { id: '11-1', kind: 'mission', name: 'Le faucon d\'élite', twist: 'elite', elite: 'rafale', desc: 'Un faucon rafale d\'élite, très rapide, arrive à la dernière vague.',
-        waves: [{ arc: 3, roc: 2 }, { rafale: 4, arc: 2 }, { arc: 3, roc: 1 }], power: 1030, par: 115 },
+        waves: [{ arc: 3, roc: 2 }, { rafale: 4, arc: 2 }, { arc: 3, roc: 1 }], par: 115 },
       { id: '11-2', kind: 'mission', name: 'Œil du cyclone', twist: 'survive', desc: 'Tiens 85 secondes au milieu de l\'orage.',
-        survive: { t: 85, every: 1.45, max: 11, pool: ['rafale', 'rafale', 'arc', 'arc', 'roc'] }, power: 1050 },
+        survive: { t: 85, every: 1.45, max: 11, pool: ['rafale', 'rafale', 'arc', 'arc', 'roc'] } },
       { id: '11-C', kind: 'mission', opt: true, name: 'Paratonnerres', twist: 'capture', desc: '2 zones à capturer sous l\'orage.',
-        capture: { n: 2, t: 20, every: 1.9, max: 8, pool: ['rafale', 'arc', 'arc', 'roc'] }, power: 1070, par: 110 },
-      { id: '11-3', kind: 'boss', name: 'Méduse Ion', power: 1090, par: 310 },
+        capture: { n: 2, t: 20, every: 1.9, max: 8, pool: ['rafale', 'arc', 'arc', 'roc'] }, par: 110 },
+      { id: '11-3', kind: 'boss', name: 'Méduse Ion', par: 310 },
     ] },
     { n: 12, name: 'Le Sommet', arena: 11, levels: [
       { id: '12-1', kind: 'mission', name: 'Le colosse de pierre', twist: 'elite', elite: 'roc', desc: 'Un golem roc d\'élite garde le sommet.',
-        waves: [{ rafale: 5, arc: 2 }, { roc: 2, rafale: 4 }, { rafale: 4, arc: 2 }], power: 1110, par: 125 },
+        waves: [{ rafale: 5, arc: 2 }, { roc: 2, rafale: 4 }, { rafale: 4, arc: 2 }], par: 125 },
       { id: '12-2', kind: 'mission', name: 'Tempête finale', twist: 'survive', desc: 'Tiens 90 secondes : la tempête ne s\'arrête jamais.',
-        survive: { t: 90, every: 1.4, max: 12, pool: ['rafale', 'rafale', 'roc', 'arc', 'arc'] }, power: 1130 },
+        survive: { t: 90, every: 1.4, max: 12, pool: ['rafale', 'rafale', 'roc', 'arc', 'arc'] } },
       { id: '12-T', kind: 'mission', opt: true, name: 'Dernier convoi', twist: 'transport', desc: '4 caisses à porter jusqu\'au sommet.',
-        haul: { n: 4, every: 1.7, max: 9, pool: ['rafale', 'rafale', 'roc', 'arc'] }, power: 1155, par: 150 },
-      { id: '12-3', kind: 'boss', name: 'Roi Tempête', power: 1180, par: 320 },
+        haul: { n: 4, every: 1.7, max: 9, pool: ['rafale', 'rafale', 'roc', 'arc'] }, par: 150 },
+      { id: '12-3', kind: 'boss', name: 'Roi Tempête', par: 320 },
     ] },
   ],
 }, {
@@ -2434,57 +2428,57 @@ const ACTS = [{
   chapters: [
     { n: 13, name: 'La Banquise', arena: 12, levels: [
       { id: '13-1', kind: 'mission', name: 'La meute', twist: 'mono', desc: 'Que des loups givre : ils bondissent sur toi.',
-        waves: [{ loup: 4 }, { loup: 6 }, { loup: 8 }], power: 1200, par: 100 },
+        waves: [{ loup: 4 }, { loup: 6 }, { loup: 8 }], par: 100 },
       { id: '13-2', kind: 'mission', name: 'Garde de fer', twist: 'elite', elite: 'sentinelle', desc: 'Une sentinelle d\'élite arrive à la dernière vague.',
-        waves: [{ loup: 4, sentinelle: 1 }, { loup: 3, sentinelle: 2 }, { loup: 4 }], power: 1220, par: 125 },
+        waves: [{ loup: 4, sentinelle: 1 }, { loup: 3, sentinelle: 2 }, { loup: 4 }], par: 125 },
       { id: '13-C', kind: 'mission', opt: true, name: 'Balises gelées', twist: 'capture', desc: '2 zones à capturer sur la glace.',
-        capture: { n: 2, t: 20, every: 1.9, max: 8, pool: ['loup', 'loup', 'sentinelle'] }, power: 1240, par: 110 },
-      { id: '13-3', kind: 'boss', name: 'Mammouth Givre', power: 1260, par: 310 },
+        capture: { n: 2, t: 20, every: 1.9, max: 8, pool: ['loup', 'loup', 'sentinelle'] }, par: 110 },
+      { id: '13-3', kind: 'boss', name: 'Mammouth Givre', par: 310 },
     ] },
     { n: 14, name: 'La Décharge', arena: 13, levels: [
       { id: '14-1', kind: 'mission', name: 'Pluie acide', twist: 'survive', desc: 'Tiens 75 secondes sous les gouttes d\'acide.',
-        survive: { t: 75, every: 1.6, max: 10, pool: ['crapaud', 'crapaud', 'sentinelle', 'loup'] }, power: 1280 },
+        survive: { t: 75, every: 1.6, max: 10, pool: ['crapaud', 'crapaud', 'sentinelle', 'loup'] } },
       { id: '14-2', kind: 'mission', name: 'Nid de crapauds', twist: 'mono', desc: 'Que des crapauds toxiques : leur acide reste au sol.',
-        waves: [{ crapaud: 4 }, { crapaud: 6 }, { crapaud: 8 }], power: 1300, par: 120 },
+        waves: [{ crapaud: 4 }, { crapaud: 6 }, { crapaud: 8 }], par: 120 },
       { id: '14-T', kind: 'mission', opt: true, name: 'Tri sélectif', twist: 'transport', desc: '3 caisses à porter entre les flaques d\'acide.',
-        haul: { n: 3, every: 1.8, max: 8, pool: ['crapaud', 'sentinelle', 'loup'] }, power: 1320, par: 120 },
-      { id: '14-3', kind: 'boss', name: 'Scorpion Rouille', power: 1340, par: 315 },
+        haul: { n: 3, every: 1.8, max: 8, pool: ['crapaud', 'sentinelle', 'loup'] }, par: 120 },
+      { id: '14-3', kind: 'boss', name: 'Scorpion Rouille', par: 315 },
     ] },
     { n: 15, name: 'Le Laboratoire', arena: 14, levels: [
       { id: '15-1', kind: 'mission', name: 'Sujet numéro 1', twist: 'elite', elite: 'crapaud', desc: 'Un crapaud d\'élite s\'est échappé de sa cuve.',
-        waves: [{ loup: 4, crapaud: 2 }, { crapaud: 3, sentinelle: 2 }, { loup: 4, crapaud: 2 }], power: 1360, par: 125 },
+        waves: [{ loup: 4, crapaud: 2 }, { crapaud: 3, sentinelle: 2 }, { loup: 4, crapaud: 2 }], par: 125 },
       { id: '15-2', kind: 'mission', name: 'Cuves percées', twist: 'survive', desc: 'Tiens 80 secondes au milieu des cuves.',
-        survive: { t: 80, every: 1.5, max: 10, pool: ['crapaud', 'crapaud', 'loup', 'loup', 'sentinelle'] }, power: 1380 },
+        survive: { t: 80, every: 1.5, max: 10, pool: ['crapaud', 'crapaud', 'loup', 'loup', 'sentinelle'] } },
       { id: '15-C', kind: 'mission', opt: true, name: 'Voler la formule', twist: 'capture', desc: '2 zones à capturer dans le laboratoire.',
-        capture: { n: 2, t: 22, every: 1.8, max: 9, pool: ['crapaud', 'loup', 'sentinelle'] }, power: 1400, par: 115 },
-      { id: '15-3', kind: 'boss', name: 'Veuve Venin', power: 1420, par: 320 },
+        capture: { n: 2, t: 22, every: 1.8, max: 9, pool: ['crapaud', 'loup', 'sentinelle'] }, par: 115 },
+      { id: '15-3', kind: 'boss', name: 'Veuve Venin', par: 320 },
     ] },
     { n: 16, name: 'Le Glacier', arena: 15, levels: [
       { id: '16-1', kind: 'mission', name: 'Le loup blanc', twist: 'elite', elite: 'loup', desc: 'Un loup d\'élite, très rapide, arrive à la dernière vague.',
-        waves: [{ loup: 5, crapaud: 2 }, { crapaud: 4, loup: 3 }, { loup: 5, sentinelle: 1 }], power: 1440, par: 125 },
+        waves: [{ loup: 5, crapaud: 2 }, { crapaud: 4, loup: 3 }, { loup: 5, sentinelle: 1 }], par: 125 },
       { id: '16-2', kind: 'mission', name: 'Grand blizzard', twist: 'survive', desc: 'Tiens 85 secondes dans le blizzard.',
-        survive: { t: 85, every: 1.45, max: 11, pool: ['loup', 'loup', 'crapaud', 'sentinelle'] }, power: 1460 },
+        survive: { t: 85, every: 1.45, max: 11, pool: ['loup', 'loup', 'crapaud', 'sentinelle'] } },
       { id: '16-T', kind: 'mission', opt: true, name: 'Cœurs de glace', twist: 'transport', desc: '3 caisses à porter à travers le glacier.',
-        haul: { n: 3, every: 1.7, max: 9, pool: ['loup', 'loup', 'crapaud', 'sentinelle'] }, power: 1480, par: 125 },
-      { id: '16-3', kind: 'boss', name: 'Reine Givre', power: 1500, par: 325 },
+        haul: { n: 3, every: 1.7, max: 9, pool: ['loup', 'loup', 'crapaud', 'sentinelle'] }, par: 125 },
+      { id: '16-3', kind: 'boss', name: 'Reine Givre', par: 325 },
     ] },
     { n: 17, name: 'L\'Aciérie', arena: 16, levels: [
       { id: '17-1', kind: 'mission', name: 'Mur de boucliers', twist: 'mono', desc: 'Que des sentinelles : frappe quand elles baissent leur bouclier.',
-        waves: [{ sentinelle: 3 }, { sentinelle: 4 }, { sentinelle: 6 }], power: 1520, par: 140 },
+        waves: [{ sentinelle: 3 }, { sentinelle: 4 }, { sentinelle: 6 }], par: 140 },
       { id: '17-2', kind: 'mission', name: 'Coulée en cours', twist: 'survive', desc: 'Tiens 85 secondes sous les gouttes de métal.',
-        survive: { t: 85, every: 1.4, max: 11, pool: ['sentinelle', 'sentinelle', 'loup', 'loup', 'crapaud'] }, power: 1540 },
+        survive: { t: 85, every: 1.4, max: 11, pool: ['sentinelle', 'sentinelle', 'loup', 'loup', 'crapaud'] } },
       { id: '17-C', kind: 'mission', opt: true, name: 'Arrêter les fours', twist: 'capture', desc: '2 zones à capturer près des fours.',
-        capture: { n: 2, t: 22, every: 1.7, max: 9, pool: ['sentinelle', 'loup', 'crapaud'] }, power: 1560, par: 120 },
-      { id: '17-3', kind: 'boss', name: 'Chevalier Zéro', power: 1580, par: 330 },
+        capture: { n: 2, t: 22, every: 1.7, max: 9, pool: ['sentinelle', 'loup', 'crapaud'] }, par: 120 },
+      { id: '17-3', kind: 'boss', name: 'Chevalier Zéro', par: 330 },
     ] },
     { n: 18, name: 'Le Réacteur', arena: 17, levels: [
       { id: '18-1', kind: 'mission', name: 'Garde du roi', twist: 'elite', elite: 'sentinelle', desc: 'Une sentinelle d\'élite protège l\'entrée du réacteur.',
-        waves: [{ crapaud: 4, loup: 3 }, { sentinelle: 3, crapaud: 3 }, { loup: 5, crapaud: 3 }], power: 1600, par: 140 },
+        waves: [{ crapaud: 4, loup: 3 }, { sentinelle: 3, crapaud: 3 }, { loup: 5, crapaud: 3 }], par: 140 },
       { id: '18-2', kind: 'mission', name: 'Fuite radioactive', twist: 'survive', desc: 'Tiens 90 secondes : le réacteur fuit de partout.',
-        survive: { t: 90, every: 1.35, max: 12, pool: ['crapaud', 'crapaud', 'loup', 'loup', 'sentinelle'] }, power: 1620 },
+        survive: { t: 90, every: 1.35, max: 12, pool: ['crapaud', 'crapaud', 'loup', 'loup', 'sentinelle'] } },
       { id: '18-T', kind: 'mission', opt: true, name: 'Derniers barils', twist: 'transport', desc: '4 caisses à évacuer du réacteur.',
-        haul: { n: 4, every: 1.6, max: 9, pool: ['crapaud', 'loup', 'sentinelle'] }, power: 1645, par: 155 },
-      { id: '18-3', kind: 'boss', name: 'Roi Peste', power: 1680, par: 340 },
+        haul: { n: 4, every: 1.6, max: 9, pool: ['crapaud', 'loup', 'sentinelle'] }, par: 155 },
+      { id: '18-3', kind: 'boss', name: 'Roi Peste', par: 340 },
     ] },
   ],
 }];
@@ -2492,6 +2486,32 @@ const MISSION_REWARD = { xpWin: 15, fragWin: 0, loot1: 0.25, loot2: 0, killMult:
 const TWIST_LABEL = { mono: 'Un seul type', elite: 'Monstre d\'élite', survive: 'Survie', capture: 'Capture', transport: 'Transport' };
 const TWIST_COL = { mono: '#29e7ff', elite: '#ffd34d', survive: '#3dff8a', capture: '#ff9a3d', transport: '#c58cff' };
 // chaque niveau sait de quel acte (ai), de quel chapitre (ci) il vient ; ACT = l'acte affiché, allLevels = ses niveaux
+// ---------- Difficulté : une ligne par chapitre (facile à régler) ----------
+// hp = vie des monstres, dmg = dégâts reçus en mission, boss = dégâts reçus contre le boss, tempo = vitesse d'attaque des ennemis,
+// p = puissance conseillée au premier niveau et au boss. Réglé en simulant les combats : c'est la difficulté ressentie qui monte à chaque
+// chapitre (quelques chiffres baissent, là où les monstres du chapitre sont déjà plus méchants).
+const DIFF = [
+  { hp: 1,    dmg: 1,    boss: 0.9,  tempo: 1,    p: [325, 345] }, // acte 1
+  { hp: 1.85, dmg: 2,    boss: 1.9,  tempo: 1.03, p: [350, 370] },
+  { hp: 2.1,  dmg: 2.2,  boss: 1.65, tempo: 1.06, p: [375, 410] },
+  { hp: 2.3,  dmg: 2.35, boss: 1.7,  tempo: 1.08, p: [415, 435] },
+  { hp: 2.4,  dmg: 2.4,  boss: 2.1,  tempo: 1.1,  p: [440, 465] },
+  { hp: 2.4,  dmg: 2.2,  boss: 1.75, tempo: 1.12, p: [470, 515] },
+  { hp: 2.5,  dmg: 2.2,  boss: 1.9,  tempo: 1.13, p: [520, 540] }, // acte 2
+  { hp: 2.7,  dmg: 2.3,  boss: 2,    tempo: 1.14, p: [545, 565] },
+  { hp: 2.7,  dmg: 2.15, boss: 2.15, tempo: 1.15, p: [570, 595] },
+  { hp: 3,    dmg: 2.5,  boss: 2.3,  tempo: 1.16, p: [600, 630] },
+  { hp: 3,    dmg: 2.35, boss: 2.45, tempo: 1.17, p: [635, 655] },
+  { hp: 3.3,  dmg: 2.7,  boss: 2.05, tempo: 1.18, p: [660, 700] },
+  { hp: 3.8,  dmg: 3.3,  boss: 2.4,  tempo: 1.19, p: [705, 735] }, // acte 3
+  { hp: 3.4,  dmg: 2.6,  boss: 2.45, tempo: 1.2,  p: [740, 755] },
+  { hp: 3.6,  dmg: 2.75, boss: 2.6,  tempo: 1.21, p: [760, 790] },
+  { hp: 4.3,  dmg: 3.5,  boss: 3.2,  tempo: 1.22, p: [795, 815] },
+  { hp: 4,    dmg: 2.9,  boss: 2.65, tempo: 1.23, p: [820, 835] },
+  { hp: 4.2,  dmg: 3.1,  boss: 2.7,  tempo: 1.25, p: [840, 870] },
+];
+ARENAS.forEach((A, i) => { const D = DIFF[i]; A.hpMult = D.hp; A.dmgMult = D.dmg; A.tempo = D.tempo; });
+ACTS.forEach(A => A.chapters.forEach(c => c.levels.forEach((l, i) => { const [a, b] = DIFF[c.arena].p; l.power = Math.round((a + (b - a) * i / (c.levels.length - 1)) / 5) * 5; })));
 ACTS.forEach((A, ai) => { A.ai = ai; A.levels = A.chapters.flatMap((c, ci) => c.levels.map((l, li) => Object.assign(l, { ai, ci, li }))); });
 const ALL_LEVELS = ACTS.flatMap(A => A.levels);
 let ACT = ACTS[0], allLevels = ACT.levels;
@@ -3790,6 +3810,7 @@ function startLevel(l) {
   LV = l; setAct(l.ai);
   const ch = chapOf(l);
   selectArena(ch.arena);
+  CUR.dmgMult = l.kind === 'boss' ? DIFF[ch.arena].boss : DIFF[ch.arena].dmg;
   WAVES = l.kind === 'boss' ? CUR.waves : (l.waves || [{}]);
   BOSS = l.kind === 'boss' ? CUR.boss : null;
   selectRobot(pickedRobot);
@@ -3811,7 +3832,8 @@ function spawnPoint() {
 const ELITE = { hp: 5, size: 1.6, dmg: 1.5, zone: 1.3 };
 function addEnemy(kind, pos, elite) {
   let M = MONSTERS[kind];
-  const p = pos || spawnPoint();
+  const p = pos || spawnPoint(), tp = CUR.tempo;
+  M = { ...M, wind: M.wind / tp, rest: M.rest / tp, speed: M.speed * (1 + (tp - 1) / 2) };
   if (elite) {
     M = { ...M, name: M.name + ' d\'élite', r: M.r * ELITE.size, dmg: Math.round(M.dmg * ELITE.dmg) };
     if (M.zone) M.zone *= ELITE.zone;
@@ -6514,7 +6536,7 @@ function updateBoss(e, dt) {
   e.flash = Math.max(0, e.flash - dt);
   const dx = player.x - e.x, dy = player.y - e.y, dist = Math.hypot(dx, dy), toP = Math.atan2(dy, dx);
   const over = game.state === 'lose';
-  const ph = e.phase - 1, wm = BOSS.windMult[ph];
+  const ph = e.phase - 1, wm = BOSS.windMult[ph] / CUR.tempo;
   if (e.state === 'spawn') { e.t -= dt; if (e.t <= 0) e.state = 'chase'; return; }
   if (e.trans > 0) { // changement de type : il est intouchable un court instant
     e.trans -= dt; e.vx *= 0.9; e.vy *= 0.9;
@@ -6740,7 +6762,7 @@ function updateBoss(e, dt) {
         }
       }
       e.state = 'chase';
-      e.next = BOSS.pause[ph] / (e.hp / e.max * 100 <= BOSS.rageBelow ? BOSS.rageSpeed : 1);
+      e.next = BOSS.pause[ph] / CUR.tempo / (e.hp / e.max * 100 <= BOSS.rageBelow ? BOSS.rageSpeed : 1);
     }
   }
   if (e.rootT > 0) { e.rootT -= dt; mvx = 0; mvy = 0; }
@@ -6843,6 +6865,7 @@ function drawBurns() {
 }
 
 function updateEnemy(e, dt) {
+  if (e.dead) return; // mort d'une brûlure ou d'un poison à cet instant : il n'attaque plus
   if (e.kind === 'boss') return updateBoss(e, dt);
   const bait = lure(e), P = bait || player, M = e.M, dx = P.x - e.x, dy = P.y - e.y, dist = Math.hypot(dx, dy); // attiré par le double psy
   const toPlayer = Math.atan2(dy, dx);
