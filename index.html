@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="3588464477">
+<meta name="olin-build" content="1043651097">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1709,6 +1709,11 @@ ROBOTS.soudeur = { ...HEALER, name: 'Soudeur-49', type: 'acier', hpMul: 1.05,
     s3: { name: 'Nanorobots', kind: 'nanites', cd: 14, n: 12, life: 8, dmg: 8, every: 0.35, hps: 0.06, reach: 700, rust: 1 },
   } };
 const STARTERS = ['feu', 'plante', 'eau']; // les 3 robots du début ; les autres s'obtiennent en capsule
+// Types en pause : leurs robots sont retirés du jeu (capsules, Codex, Garage…) mais restent dans les sauvegardes.
+// Pour les remettre (acte 4) : vider cette liste.
+const PAUSED_TYPES = ['combat', 'psy', 'tenebres'];
+const robotOn = k => !!ROBOTS[k] && !PAUSED_TYPES.includes(ROBOTS[k].type);
+const playKeys = () => Object.keys(ROBOTS).filter(robotOn);
 let robot = ROBOTS.feu;
 const SPELLS = { dash: { name: 'Propulsion', cd: 4, dist: 240, dur: 0.18 } };
 let robotT2 = null; // 2e type (capsule de type)
@@ -2669,11 +2674,12 @@ function fixSave(s) {
   if (s.items.rev > 0) { s.acct.scopes += 80 * s.items.rev; delete s.items.rev; } // résurrection retirée : remboursée
   if (!s.gifts.shop1) { s.gifts.shop1 = 1; s.acct.scopes += 500; } // pour essayer la boutique
   if (!s.gifts.roles) { s.gifts.roles = 1; for (const k of ['pyrolame', 'recif', 'floreal']) s.robots[k].owned = true; } // pour essayer les autres rôles
+  { const have = Object.keys(ROBOTS).filter(k => s.robots[k].owned); if (have.length && !have.some(robotOn) && !Object.values(s.caps).some(n => n > 0)) s.caps.normal++; } // il n'avait que des robots en pause : une capsule offerte
   return s;
 }
 let save = fixSave(null);
 const itemById = id => save.inv.find(i => i.id === id);
-const owns = k => !!(save.robots[k] && save.robots[k].owned);
+const owns = k => robotOn(k) && !!(save.robots[k] && save.robots[k].owned);
 const ownedKeys = () => Object.keys(ROBOTS).filter(owns);
 const ownerOf = id => Object.keys(save.robots).find(k => Object.values(save.robots[k].gear).includes(id));
 
@@ -2701,6 +2707,7 @@ const lvlCap = r => Math.min(50, r.stars * PROG.lvlPerStar);
 // Chaque pièce a un type (sa couleur, selon le boss ou les monstres qui l'ont donnée)
 // et une classe : seul un robot de cette classe peut la porter.
 const GEAR_TYPES = ['feu', 'eau', 'plante', 'roche', 'vol', 'electrique', 'combat', 'psy', 'tenebres', 'glace', 'poison', 'acier'];
+const gearOn = () => GEAR_TYPES.filter(t => !PAUSED_TYPES.includes(t)); // types que l'on peut gagner en ce moment
 const GEAR_CLS = ['tireur', 'guerrier', 'tank', 'soigneur'];
 const CLS_LABEL = { tireur: 'Distance', guerrier: 'Corps à corps', tank: 'Tank', soigneur: 'Soigneur' };
 const roleOf = key => (ROBOTS[key] && ROBOTS[key].role) || 'tireur';
@@ -2726,7 +2733,7 @@ function rollItem(o = {}) {
   const stats = { [S.main]: val(S.main, 1) };
   const alts = S.alt.slice().sort(() => Math.random() - .5);
   for (let i = 0; i < R.n - 1 && i < alts.length; i++) stats[alts[i]] = val(alts[i], 0.6);
-  return { id: save.nextId++, slot: S.key, rarity: ri, stats, type: o.type || pickOne(GEAR_TYPES), cls: o.cls || pickOne(GEAR_CLS) };
+  return { id: save.nextId++, slot: S.key, rarity: ri, stats, type: o.type || pickOne(gearOn()), cls: o.cls || pickOne(GEAR_CLS) };
 }
 // Icônes des pièces d'équipement en pixel art (32 × 32) : armure de métal sombre, joints et visière qui brillent
 // de la couleur de la rareté, contour noir épais. Dessins originaux.
@@ -2948,7 +2955,7 @@ function grantRewards(win, wavesDone, newStars = 0) {
     const types = LV.kind === 'boss' && BOSS ? BOSS.types : (levelFoes(LV).types.filter(t => GEAR_TYPES.includes(t)));
     // une fois sur deux : une pièce pour la classe du robot joué. Si aucun acte ne donne encore son type (Combat, Psy, Ténèbres), elle prend aussi son type.
     const mine = Math.random() < 0.5, rt = ROBOTS[key].type, rare = !ACTS.some(A => A.chapters.some(c => c.levels.some(l => levelFoes(l).types.includes(rt))));
-    const it = rollItem({ type: mine && rare ? rt : pickOne(types.length ? types : GEAR_TYPES), cls: mine ? roleOf(key) : pickOne(GEAR_CLS) });
+    const it = rollItem({ type: mine && rare ? rt : pickOne(types.length ? types : gearOn()), cls: mine ? roleOf(key) : pickOne(GEAR_CLS) });
     save.inv.push(it); out.items.push(it);
   }
   // compte du joueur : même XP que le robot, Scopes et un peu d'énergie en cas de victoire
@@ -4247,7 +4254,7 @@ function showTitle() {
   $('hcapn').textContent = nc ? `À ouvrir · ${nc}` : 'Nouveaux robots';
   $('hcapdot').textContent = nc; $('hcapdot').classList.toggle('on', nc > 0);
   $('hbagn').textContent = save.inv.length ? `Équipement · ${save.inv.length}` : 'Équipement';
-  $('hrostn').textContent = `Collection · ${ownedKeys().length} / ${Object.keys(ROBOTS).length}`;
+  $('hrostn').textContent = `Collection · ${ownedKeys().length} / ${playKeys().length}`;
   renderHome(); menuBg.classList.remove('on');
   renderTopbar(); hubOn();
   setTimeout(() => lbSync(), 0); // envoie la puissance et les records au classement en ligne (au plus toutes les 20 s)
@@ -4761,7 +4768,7 @@ function levelRoster(l) {
   if (l.elite) list.push({ kind: l.elite, n: 1, elite: true });
   return { list, boss: isBoss ? A.boss : null, A };
 }
-const strongVs = t => Object.keys(TYPE_INFO).filter(a => typeMult(a, t) > 1);
+const strongVs = t => Object.keys(TYPE_INFO).filter(a => typeMult(a, t) > 1 && !PAUSED_TYPES.includes(a));
 function renderLevelWin() {
   const l = LV, ch = chapOf(l), isBoss = l.kind === 'boss', { list, boss, A } = levelRoster(l);
   $('lvWin').classList.toggle('boss', isBoss);
@@ -4852,7 +4859,7 @@ onTap($('lvClose'), closeLevelWin);
 onTap($('chapGarage'), () => { openGarage(); });
 $('onext').addEventListener('click', () => { unlockAudio(); const n = allLevels[allLevels.indexOf(LV) + 1]; if (n) openPick(n); });
 function pickRobot(key) {
-  if (!ROBOTS[key] || !owns(key)) key = 'feu';
+  if (!owns(key)) key = ownedKeys()[0] || 'feu';
   pickedRobot = key; selectRobot(key);
   try { localStorage.setItem('olin-robot', key); } catch (_) {}
   document.querySelectorAll('.rb').forEach(b => b.classList.toggle('on', b.dataset.robot === key));
@@ -10185,7 +10192,7 @@ function codexTab(tab, box) {
   if (tab === 'gear') {
     codexCard(box, { name: 'Comment ça marche', c: '#8f9cc4', sub: 'Les équipements',
       lines: [
-        `<b>Type</b> : ${GEAR_TYPES.map(t => chip(typeName(t), tc(t).c)).join(' ')} — un boss ne donne que des pièces de ses types, une mission celles de ses monstres. Combat, Psy et Ténèbres : en jouant un robot de ce type.`,
+        `<b>Type</b> : ${gearOn().map(t => chip(typeName(t), tc(t).c)).join(' ')} — un boss ne donne que des pièces de ses types, une mission celles de ses monstres.`,
         `<b>Classe</b> : ${GEAR_CLS.map(c => chip(CLS_LABEL[c], '#2e3650')).join(' ')} — un robot ne porte que les pièces de sa classe <b>et</b> de son type.`,
         `<b>Panoplie</b> : 3 pièces du même type = ${PANOPLY[0].txt} ; 6 pièces = ${PANOPLY[1].txt}.`,
       ] });
@@ -10195,8 +10202,8 @@ function codexTab(tab, box) {
       // un tableau : une ligne par type, une colonne par classe : chaque pièce est unique
       const G = el('div', 'cx-tab'); G.append(el('span'));
       for (const c of GEAR_CLS) G.append(el('small', '', { tireur: 'Dist.', guerrier: 'C. à c.', tank: 'Tank', soigneur: 'Soin' }[c]));
-      for (const t of GEAR_TYPES) { G.append(typeIcon(t)); for (const c of GEAR_CLS) { const ic = slotIcon(S.key, tc(t).c, 0, tc(t).c, c); ic.title = `${S.name} ${typeName(t)} ${CLS_LABEL[c]}`; G.append(ic); } }
-      codexCard(box, { name: S.name, c: '#8f9cc4', sub: `${GEAR_TYPES.length * GEAR_CLS.length} modèles : ${GEAR_TYPES.length} types × ${GEAR_CLS.length} classes`, lines: [G, `Bonus principal : <b>${STAT[S.main].name}</b>`, `Bonus en plus : ${S.alt.map(k => STAT[k].name).join(', ')}`] });
+      for (const t of gearOn()) { G.append(typeIcon(t)); for (const c of GEAR_CLS) { const ic = slotIcon(S.key, tc(t).c, 0, tc(t).c, c); ic.title = `${S.name} ${typeName(t)} ${CLS_LABEL[c]}`; G.append(ic); } }
+      codexCard(box, { name: S.name, c: '#8f9cc4', sub: `${gearOn().length * GEAR_CLS.length} modèles : ${gearOn().length} types × ${GEAR_CLS.length} classes`, lines: [G, `Bonus principal : <b>${STAT[S.main].name}</b>`, `Bonus en plus : ${S.alt.map(k => STAT[k].name).join(', ')}`] });
     });
   } else if (tab === 'conso') {
     const pix = name => iconCv(name, 'cx-pix');
@@ -10227,7 +10234,7 @@ function codexTab(tab, box) {
 function showRoster() {
   toMenu(); hideScreens(); $('title').classList.add('off'); $('roster').classList.remove('off');
   menuBgOn(true); fillPx($('roster'));
-  const keys = Object.keys(ROBOTS);
+  const keys = playKeys();
   $('rosCount').textContent = `Robots : ${ownedKeys().length} / ${keys.length} obtenus`;
   // onglets : le Codex est la bibliothèque du jeu
   const tabs = $('rosTabs'); tabs.innerHTML = '';
@@ -10361,7 +10368,7 @@ function showCapsules() {
   renderCapsules(); drawCapsule(0, 0);
 }
 function renderCapsules() {
-  const K = CAPS.find(k => k.key === capKind), n = save.caps[capKind] || 0, keys = Object.keys(ROBOTS);
+  const K = CAPS.find(k => k.key === capKind), n = save.caps[capKind] || 0, keys = playKeys();
   $('capCount').textContent = `${capTotal()} capsule${capTotal() > 1 ? 's' : ''}`;
   // choix de la capsule
   const kb = $('capKinds'); kb.innerHTML = '';
@@ -10568,7 +10575,7 @@ function openCapsule() {
   if (!save.caps[capKind] || capAnim) return;
   unlockAudio();
   const K = CAPS.find(k => k.key === capKind);
-  const keys = Object.keys(ROBOTS), key = keys[Math.floor(Math.random() * keys.length)], stars = rollStars(K);
+  const keys = playKeys(), key = keys[Math.floor(Math.random() * keys.length)], stars = rollStars(K);
   const r = save.robots[key];
   let res;
   if (!r.owned) { const first = !ownedKeys().length; r.owned = true; r.stars = Math.max(r.stars, stars); res = 'new'; if (first) pickRobot(key); }
@@ -12425,7 +12432,7 @@ function introStart() {
   const R = rng(91);
   I.stars = []; for (let i = 0; i < 260; i++) I.stars.push({ x: R() * 2 - 1, y: R() * 2 - 1, z: R(), ph: R() * 6.28 });
   // 4 robots en clin d'œil : 2 sur la grande planète, 1 sur la petite, 1 dans le cockpit du croiseur
-  const keys = Object.keys(ROBOTS), pick = [];
+  const keys = playKeys(), pick = [];
   for (const k of ['feu', 'eau', 'plante']) if (ROBOTS[k]) pick.push(k);
   while (pick.length < 4) { const k = keys[Math.floor(Math.random() * keys.length)]; if (!pick.includes(k)) pick.push(k); }
   pick.sort(() => Math.random() - 0.5);
@@ -12620,7 +12627,7 @@ const ACHIEVEMENTS = [
   { n: 'Acte 2 terminé', d: "Gagner tous les niveaux de l'acte 2", ok: () => ACTS[1].levels.every(lvMust) },
   { n: 'Petite équipe', d: 'Avoir 5 robots', ok: () => ownedKeys().length >= 5 },
   { n: 'Collectionneur', d: 'Avoir 15 robots', ok: () => ownedKeys().length >= 15 },
-  { n: 'Codex complet', d: `Avoir les ${Object.keys(ROBOTS).length} robots`, ok: () => ownedKeys().length >= Object.keys(ROBOTS).length },
+  { n: 'Codex complet', d: `Avoir les ${playKeys().length} robots`, ok: () => ownedKeys().length >= playKeys().length },
   { n: 'Promotion', d: 'Un robot à 3 étoiles', ok: () => ownedKeys().some(k => save.robots[k].stars >= 3) },
   { n: 'Au sommet', d: `Un robot à ${PROG.maxStars} étoiles`, ok: () => ownedKeys().some(k => save.robots[k].stars >= PROG.maxStars) },
   { n: 'Bien équipé', d: "10 pièces d'équipement", ok: () => save.inv.length >= 10 },
@@ -12662,7 +12669,7 @@ function renderProfile() {
   }
   // chiffres du compte
   const S = $('pfStats'); S.innerHTML = '';
-  const nR = Object.keys(ROBOTS).length;
+  const nR = playKeys().length;
   for (const [l, v, c] of [['Puissance totale', '⚡ ' + fmtNum(acctPower()), 'pw'], ['Robots obtenus', `${keys.length} / ${nR}`], ['Étoiles de l\'histoire', `${ALL_LEVELS.reduce((a, l) => a + lvSave(l.id).stars, 0)} / ${ALL_LEVELS.length * 3}`], ['Combats joués', fmtNum(save.games || 0)]]) {
     S.append(mk('span', '', l)); const b = mk('b', c || '', v); S.append(b);
   }
@@ -12972,7 +12979,7 @@ function useItem(it) {
   } else if (it.key === 'typecap') { shopPick = true; renderShop(); }
 }
 function giveType2(key) { // capsule de type : un 2e type au hasard (différent du premier)
-  const R = ROBOTS[key], r = save.robots[key], pool = Object.keys(TYPE_INFO).filter(t => t !== R.type && t !== r.type2);
+  const R = ROBOTS[key], r = save.robots[key], pool = Object.keys(TYPE_INFO).filter(t => t !== R.type && t !== r.type2 && !PAUSED_TYPES.includes(t));
   const t = pool[Math.floor(Math.random() * pool.length)];
   save.items.typecap--; r.type2 = t; persist(); sfx('phase');
   toast(`${R.name} devient ${tc(R.type).label} / ${tc(t).label} !`);
@@ -12988,7 +12995,7 @@ function renderShop() {
   const grid = $('shopGrid'); grid.innerHTML = ''; grid.scrollTop = 0;
   if (shopPick) { // choisir le robot qui reçoit la capsule de type
     const hd = el('div', 'shint', 'Choisis le robot qui reçoit un 2e type (s\'il en a déjà un, il est remplacé) :'); grid.appendChild(hd);
-    for (const k of Object.keys(ROBOTS).filter(owns)) {
+    for (const k of ownedKeys()) {
       const R = ROBOTS[k], t2 = save.robots[k].type2, b = el('button', 'sitem pick'); b.type = 'button';
       b.style.setProperty('--kc', tc(R.type).c);
       const ty = el('span', 'tys'); for (const t of [R.type, t2].filter(Boolean)) { const s = el('i', '', tc(t).label); s.style.background = tc(t).c; ty.appendChild(s); }
@@ -13455,8 +13462,8 @@ function readCard(txt) {
   try {
     const v = JSON.parse(txt), N = (x, max) => Math.max(0, Math.min(max, Math.floor(+x) || 0));
     if (!v || typeof v !== 'object') return null;
-    return { l: Math.max(1, N(v.l, ACCT.maxLvl)), s: N(v.s, ALL_LEVELS.length * 3), g: N(v.g, 1e7), n: N(v.n, Object.keys(ROBOTS).length), a: N(v.a, 2 ** ACHIEVEMENTS.length - 1),
-      r: (Array.isArray(v.r) ? v.r : []).filter(x => Array.isArray(x) && typeof x[0] === 'string' && Object.hasOwn(ROBOTS, x[0])).slice(0, 4).map(x => ({ k: x[0], stars: Math.max(1, N(x[1], PROG.maxStars)), lvl: Math.max(1, N(x[2], 50)), pw: N(x[3], 1e7) })) };
+    return { l: Math.max(1, N(v.l, ACCT.maxLvl)), s: N(v.s, ALL_LEVELS.length * 3), g: N(v.g, 1e7), n: N(v.n, playKeys().length), a: N(v.a, 2 ** ACHIEVEMENTS.length - 1),
+      r: (Array.isArray(v.r) ? v.r : []).filter(x => Array.isArray(x) && typeof x[0] === 'string' && Object.hasOwn(ROBOTS, x[0]) && robotOn(x[0])).slice(0, 4).map(x => ({ k: x[0], stars: Math.max(1, N(x[1], PROG.maxStars)), lvl: Math.max(1, N(x[2], 50)), pw: N(x[3], 1e7) })) };
   } catch (_) { return null; }
 }
 function toP(node, p) { if (p.id || p.me) { node.classList.add('toP'); onTap(node, () => openPlayer(p)); } return node; }
@@ -13489,7 +13496,7 @@ async function openPlayer(p) {
   st('Puissance totale', '⚡ ' + fmtNum(p.power), 'pw');
   if (C) {
     let ok = 0; ACHIEVEMENTS.forEach((A, i) => { if (Math.floor(C.a / 2 ** i) % 2) ok++; });
-    st('Robots obtenus', `${C.n} / ${Object.keys(ROBOTS).length}`); st('Étoiles de l\'histoire', `${C.s} / ${ALL_LEVELS.length * 3}`); st('Combats joués', fmtNum(C.g)); st('Succès', `${ok} / ${ACHIEVEMENTS.length}`);
+    st('Robots obtenus', `${C.n} / ${playKeys().length}`); st('Étoiles de l\'histoire', `${C.s} / ${ALL_LEVELS.length * 3}`); st('Combats joués', fmtNum(C.g)); st('Succès', `${ok} / ${ACHIEVEMENTS.length}`);
     if (C.r.length) {
       const T3 = mk('div'); T3.id = 'ppTop3'; R.append(mk('h5', '', 'Meilleurs robots'));
       for (const r of C.r.slice(0, 3)) { const b = mk('div', 'pfR pxp'); profRobotBox(b, r.k, false, r); T3.append(b); }
