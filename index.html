@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="3264702864">
+<meta name="olin-build" content="2591886533">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -453,6 +453,7 @@ canvas.px{display:block}
 #capKinds button.on{background:var(--kc);color:#16121e}
 #capKinds button.on b{color:#16121e}
 #capKinds button.zero{opacity:.55}
+@media (max-width:760px){#capKinds{gap:3px;flex-wrap:nowrap}#capKinds button{padding:5px 6px}#capKinds button b{font-size:9px}}
 #capOdds{display:flex;flex-wrap:wrap;gap:4px 10px;font:800 11px var(--mono);color:var(--nye);flex:none}
 #capReveal .cr-stars{font:900 20px var(--mono);color:var(--nye);letter-spacing:2px;text-shadow:0 0 8px rgba(255,212,0,.7)}
 #capCv{width:min(100%,50vh);height:auto;aspect-ratio:1}
@@ -461,6 +462,7 @@ canvas.px{display:block}
 #capReveal canvas{width:min(70%,36vh);height:auto}
 #capReveal .cr-new{font:900 13px var(--mono);color:#16121e;background:var(--nye);padding:2px 10px;text-transform:uppercase;letter-spacing:.06em}
 #capReveal .cr-name{font:900 18px var(--mono);text-transform:uppercase;letter-spacing:.05em;text-shadow:2px 2px 0 #05030a}
+#capReveal .cr-miss{font:900 clamp(20px,3.6vw,30px)/1.15 var(--mono);color:#ff3b4e;padding:0 8px;text-shadow:2px 2px 0 #05030a,0 0 16px rgba(255,34,56,.7);animation:missPop .45s cubic-bezier(.2,1.8,.4,1)} @keyframes missPop{from{transform:scale(.2) rotate(-12deg)}}
 #capReveal .cr-sub{font:700 11px var(--mono);color:#cfd8ea;text-transform:uppercase}
 #capSide{width:min(260px,38vw);flex:none;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:11.5px;color:#cfd8ea;overflow-y:auto}
 #shop .stop .pxb{padding:8px 14px;min-height:38px;flex:none;white-space:nowrap}
@@ -2982,7 +2984,7 @@ function lvTag(it, n = upOf(it)) {
 const BASE_STATS = { hp: 500, atk: 100, spd: 300, crit: 5 };
 
 function newRobotSave() { return { lvl: 1, xp: 0, stars: 1, frags: 0, gear: {} }; }
-function newSave() { return { v: 1, robots: {}, inv: [], nextId: 1, bests: {}, cleared: {}, levels: {}, games: 0, capsules: 0, caps: { normal: 0, rare: 0, epique: 0, legendaire: 0 }, gifts: {}, brec: {}, guild: null, daily: { n: 0, last: '' }, acct: newAcct() }; }
+function newSave() { return { v: 1, robots: {}, inv: [], nextId: 1, bests: {}, cleared: {}, levels: {}, games: 0, capsules: 0, caps: { normal: 0, rare: 0, epique: 0, legendaire: 0, patoche: 0 }, gifts: {}, brec: {}, guild: null, daily: { n: 0, last: '' }, acct: newAcct() }; }
 // Un nouveau joueur commence avec rien : juste 1 cristal normal (un robot 1 étoile). Les cadeaux donnés aux anciennes sauvegardes ne s'appliquent pas.
 function freshSave() {
   const s = newSave();
@@ -3056,7 +3058,7 @@ function fixSave(s) {
   if (!Array.isArray(s.inv)) s.inv = [];
   if (!s.daily || typeof s.daily.n !== 'number' || typeof s.daily.last !== 'string') s.daily = { n: 0, last: '' };
   if (!s.gifts || typeof s.gifts !== 'object') s.gifts = {};
-  s.caps = Object.assign({ normal: 0, rare: 0, epique: 0, legendaire: 0 }, s.caps || {});
+  s.caps = Object.assign({ normal: 0, rare: 0, epique: 0, legendaire: 0, patoche: 0 }, s.caps || {});
   if (!s.gifts.welcome) { s.gifts.welcome = 1; s.caps.normal++; } // une capsule offerte pour découvrir
   // arènes déjà gagnées avant le mode histoire : leur chapitre compte comme gagné (1 étoile par niveau)
   ['a1', 'a2', 'a3'].forEach((a, i) => {
@@ -3086,7 +3088,7 @@ function fixSave(s) {
   if (s.items.rev > 0) { s.acct.scopes += 80 * s.items.rev; delete s.items.rev; } // résurrection retirée : remboursée
   if (!s.gifts.shop1) { s.gifts.shop1 = 1; s.acct.scopes += 500; } // pour essayer la boutique
   if (!s.gifts.roles) { s.gifts.roles = 1; for (const k of ['pyrolame', 'recif', 'floreal']) s.robots[k].owned = true; } // pour essayer les autres rôles
-  { const have = Object.keys(ROBOTS).filter(k => s.robots[k].owned); if (have.length && !have.some(robotOn) && !Object.values(s.caps).some(n => n > 0)) s.caps.normal++; } // il n'avait que des robots en pause : une capsule offerte
+  { const have = Object.keys(ROBOTS).filter(k => s.robots[k].owned); if (have.length && !have.some(robotOn) && !Object.entries(s.caps).some(([k, n]) => k !== 'patoche' && n > 0)) s.caps.normal++; } // il n'avait que des robots en pause : une capsule offerte
   return s;
 }
 let save = fixSave(null);
@@ -11195,7 +11197,7 @@ function codexTab(tab, box) {
     codexCard(box, { name: 'Fragments', c: '#c58cff', sub: 'Pour les étoiles des robots', img: pix('frag'), lines: ['Gagnés contre les boss, et avec un robot déjà obtenu en capsule.', 'Servent à monter les étoiles d\'un robot au Garage.'] });
     for (const it of ITEMS.filter(i => !i.soon)) {
       const where = it.cap ? (CAPS.find(k => k.key === it.cap) || {}).how : POT_KEYS.includes(it.key) ? 'Coffres d\'étoiles des chapitres.' : '';
-      const odds = it.cap ? (CAPS.find(k => k.key === it.cap) || { odds: [] }).odds.map(([s, p]) => `${s}★ ${p} %`).join(' · ') : '';
+      const odds = it.cap ? (CAPS.find(k => k.key === it.cap) || { odds: [] }).odds.map(([s, p]) => `${s}★ ${String(p).replace('.', ',')} %`).join(' · ') : '';
       codexCard(box, { name: it.name, c: it.c, sub: it.cap ? 'Capsule robot' : it.ic === 'pot' ? 'Potion de combat' : 'Objet', img: itemCanvas(it),
         lines: [it.desc, odds && 'Chances : ' + odds, `Boutique : <b>${it.price} Scopes</b>`, where].filter(Boolean) });
     }
@@ -11265,6 +11267,7 @@ const CAPS = [
   { key: 'rare',       name: 'Rare',       c: '#1e90ff', c2: '#0e4f99', odds: [[1, 65], [2, 35]],         how: 'Dernier palier d\'étoiles des chapitres.' },
   { key: 'epique',     name: 'Épique',     c: '#b23cff', c2: '#6a1a9e', odds: [[2, 60], [3, 35], [4, 5]], how: 'Terminer un acte à 100 % des étoiles, ou Boutique.' },
   { key: 'legendaire', name: 'Légendaire', c: '#ffd400', c2: '#a88400', odds: [[3, 55], [4, 40], [5, 5]],  how: 'À la Boutique, contre des Scopes.' },
+  { key: 'patoche',    name: 'Patoche',    c: '#ff2238', c2: '#8a0e1c', odds: [[5, 0.1]], miss: 'DANS TON CUL LE 5 ETOILES', how: 'À la Boutique, contre des Scopes.' }, // miss : 99,9 % du temps elle ne donne rien, sauf ce message
 ];
 const CAPSULE = { dupFrags: 15 }; // robot déjà obtenu → 15 fragments par étoile tirée
 // capsule de type : le joueur choisit le robot et son 2e type (gardée dans save.items.typecap)
@@ -11380,7 +11383,7 @@ function renderCapsules() {
   $('capSide').classList.toggle('typ', K === TYPE_CAP);
   if (K === TYPE_CAP) { renderTypeCap(n); return; }
   // chances d'étoiles
-  const h = $('capTitle'); h.textContent = `Capsule ${K.name.toLowerCase()}`; h.style.color = K.c;
+  const h = $('capTitle'); h.textContent = K.miss ? 'CAPSULE PATOCHE' : `Capsule ${K.name.toLowerCase()}`; h.style.color = K.c;
   const od = $('capOdds'); od.innerHTML = '';
   for (const [s, p] of K.odds) od.appendChild(el('span', '', `${'★'.repeat(s)} ${String(p).replace('.', ',')} %`));
   const pool = $('capPool'); pool.innerHTML = '';
@@ -11388,10 +11391,10 @@ function renderCapsules() {
     const R = ROBOTS[k], T = tc(R.type), row = el('div');
     const ty = el('span', 't', T.label); ty.style.background = T.c;
     const nm = el('span', '', R.name); nm.style.color = T.c2;
-    row.append(ty, nm, el('span', 'own', owns(k) ? `· ${save.robots[k].stars}★` : ''), el('span', 'p', Math.round(100 / keys.length) + ' %'));
+    row.append(ty, nm, el('span', 'own', owns(k) ? `· ${save.robots[k].stars}★` : ''), el('span', 'p', K.miss ? '' : Math.round(100 / keys.length) + ' %'));
     pool.appendChild(row);
   }
-  $('capRule').textContent = `Déjà obtenu : s'il sort avec plus d'étoiles, il monte à ce niveau d'étoiles. Sinon il donne ${CAPSULE.dupFrags} fragments et ${ACCT.scopes.dup} Scopes par étoile.`;
+  $('capRule').textContent = K.miss ? 'Un robot 5★ ou rien du tout.' : `Déjà obtenu : s'il sort avec plus d'étoiles, il monte à ce niveau d'étoiles. Sinon il donne ${CAPSULE.dupFrags} fragments et ${ACCT.scopes.dup} Scopes par étoile.`;
   $('capHow').textContent = 'Comment en obtenir : ' + K.how;
   $('capOpen').disabled = !n || !!capAnim;
   $('capOpen').textContent = n ? `Ouvrir (${n})` : 'Aucune capsule';
@@ -11459,7 +11462,7 @@ const CRYS_FACES = [ // facettes : points, teinte (0 = la plus claire)
   [['T', 'LU', 'IU'], 0], [['T', 'IU', 'RU'], 1], [['LU', 'LD', 'ID', 'IU'], 1], [['IU', 'ID', 'RD', 'RU'], 3], [['LD', 'B', 'ID'], 2], [['ID', 'B', 'RD'], 4],
 ];
 const CRYS_OUT = ['T', 'RU', 'RD', 'B', 'LD', 'LU'];
-const capRank = key => key === 'type' ? 3 : Math.max(0, CAPS.findIndex(k => k.key === key));
+const capRank = key => key === 'type' ? 3 : Math.min(3, Math.max(0, CAPS.findIndex(k => k.key === key)));
 function crysPal(hex) {
   const b = hexRgb(hex), W = [255, 255, 255], K = [8, 4, 20];
   return [mixRgb(b, W, 0.55), mixRgb(b, W, 0.2), b, mixRgb(b, K, 0.3), mixRgb(b, K, 0.55)].map(rgbCss).concat([rgbCss(mixRgb(b, W, 0.8))]);
@@ -11477,6 +11480,7 @@ function drawCrystal(g, K, t, st = {}) {
       crysPath(g, names); g.fillStyle = P[tone]; g.fill(); g.strokeStyle = P[5]; g.lineWidth = 1.5; g.stroke();
       g.restore();
     });
+    if (K.key === 'patoche') { g.save(); g.translate(60 * b, -190 * e + 220 * b * b); g.rotate(b * 3); drawXmasHat(g, t); g.restore(); } // le bonnet s'envole
     g.globalAlpha = 1;
     return;
   }
@@ -11518,6 +11522,21 @@ function drawCrystal(g, K, t, st = {}) {
   g.restore();
   // liseré de la couleur de la rareté
   crysPath(g, CRYS_OUT); g.strokeStyle = P[1]; g.globalAlpha = 0.5 + rk * 0.12; g.lineWidth = 1.5; g.stroke(); g.globalAlpha = 1;
+  if (K.key === 'patoche') drawXmasHat(g, t);
+}
+// bonnet de Noël posé sur la pointe de la capsule Patoche
+function drawXmasHat(g, t) {
+  const sw = Math.sin(t * 2.2) * 3, px = 37 + sw, py = -72 + Math.abs(sw) * 0.5;
+  g.save(); g.rotate(-0.06); g.lineJoin = 'round';
+  g.beginPath(); g.moveTo(-25, -60); g.quadraticCurveTo(-20, -104, 6, -109); g.quadraticCurveTo(30, -108, px + 3, py - 3); g.lineTo(px - 5, py); g.quadraticCurveTo(26, -88, 19, -84); g.quadraticCurveTo(24, -72, 25, -60); g.closePath();
+  g.strokeStyle = '#0b0812'; g.lineWidth = 6; g.stroke(); const r = g.createLinearGradient(-25, 0, 30, 0); r.addColorStop(0, '#ff5a66'); r.addColorStop(0.45, '#e0162c'); r.addColorStop(1, '#8a0a1c'); g.fillStyle = r; g.fill();
+  g.strokeStyle = 'rgba(90,0,16,.7)'; g.lineWidth = 2; g.beginPath(); g.moveTo(19, -84); g.quadraticCurveTo(10, -92, 2, -92); g.stroke(); // pli
+  const ball = (x, y, R) => { g.beginPath(); g.arc(x, y, R, 0, 7); g.fill(); };
+  const fur = [[-25, -58, 8], [-13, -55, 9], [0, -54, 9.5], [13, -55, 9], [25, -58, 8]];
+  g.fillStyle = '#0b0812'; for (const [x, y, R] of fur) ball(x, y, R + 3); ball(px, py + 5, 12);
+  g.fillStyle = '#c9d6ea'; for (const [x, y, R] of fur) ball(x, y, R); ball(px, py + 5, 9);
+  g.fillStyle = '#ffffff'; for (const [x, y, R] of fur) ball(x - 1, y - 2, R - 2); ball(px - 1.5, py + 3, 6.5);
+  g.restore();
 }
 // fissures au hasard, à chaque ouverture (des lignes brisées qui partent du centre)
 function makeCracks() {
@@ -11634,17 +11653,18 @@ function openCapsule() {
   if (!save.caps[capKind] || capAnim) return;
   unlockAudio();
   const K = CAPS.find(k => k.key === capKind);
-  const keys = playKeys(), key = keys[Math.floor(Math.random() * keys.length)], stars = rollStars(K);
+  const keys = playKeys(), key = keys[Math.floor(Math.random() * keys.length)], stars = K.miss && Math.random() * 100 >= K.odds[0][1] ? 0 : rollStars(K);
   const r = save.robots[key];
   let res;
-  if (!r.owned) { const first = !ownedKeys().length; r.owned = true; r.stars = Math.max(r.stars, stars); res = 'new'; if (first) pickRobot(key); }
+  if (!stars) res = 'miss'; // capsule Patoche : perdu
+  else if (!r.owned) { const first = !ownedKeys().length; r.owned = true; r.stars = Math.max(r.stars, stars); res = 'new'; if (first) pickRobot(key); }
   else if (stars > r.stars) { r.stars = stars; res = 'up'; }
   else { r.frags += CAPSULE.dupFrags * stars; save.acct.scopes += ACCT.scopes.dup * stars; res = 'dup'; }
   save.caps[capKind]--;
   persist();
   hideReveal();
   // plus de suspense pour 3 étoiles et plus
-  startCapAnim({ key, stars, res, L: stars >= 3 ? 0.7 : 0 });
+  startCapAnim({ key, stars, res, L: stars >= 3 || K.miss ? 0.7 : 0 }); // Patoche : même suspense, gagné ou perdu
 }
 function startCapAnim(o) { // elle tremble, se fissure puis éclate
   capAnim = { ...o, t0: performance.now(), cracks: makeCracks(), ticks: 0,
@@ -11653,6 +11673,7 @@ function startCapAnim(o) { // elle tremble, se fissure puis éclate
   sfx('charge');
 }
 function revealCapsule(key, stars, res) {
+  if (res === 'miss') { sfx('deny'); const b = $('capReveal'); b.innerHTML = ''; b.append(el('div', 'cr-miss', capOf('patoche').miss)); b.classList.add('on'); $('capCv').style.visibility = 'hidden'; return; }
   sfx('win');
   const R = ROBOTS[key], T = tc(R.type), box = $('capReveal'); box.innerHTML = '';
   const cv = document.createElement('canvas'); drawRobotCard(cv, key);
@@ -12859,7 +12880,7 @@ function hubDrawSpot(S, t) {
     // incubateur à cristaux : socle métallique à anneau lumineux, faisceau d'énergie, la pierre de la meilleure capsule
     // qui flotte dans son aura, et de petits cristaux (les 4 raretés) qui tournent autour
     const f = hubBox(470, 150, 524, 184, 18, '#2a2440', '#1c1830', '#141024');
-    let best = null; for (const k of CAPS) if (save.caps[k.key] > 0) best = k;
+    let best = null; for (const k of CAPS) if (save.caps[k.key] > 0 && (!best || !k.miss)) best = k;
     const K = best || CAPS[0], has = !!best, P = crysPal(K.c);
     hubFace(184, () => {
     hubRect(f.x, f.y, f.w, 1, '#4a4068');
@@ -12882,7 +12903,7 @@ function hubDrawSpot(S, t) {
       ag.addColorStop(0, K.c + 'aa'); ag.addColorStop(1, K.c + '00'); g.fillStyle = ag; g.fillRect(cx - ar, fy - ar, ar * 2, ar * 2);
     }
     // petits cristaux des 4 raretés qui tournent autour (derrière puis devant la grande pierre)
-    const spin = t * (near ? 1.6 : 0.5), minis = CAPS.map((k, i) => { const a = spin + i * Math.PI / 2; return { k, a, x: cx + Math.cos(a) * 15, y: fy + 3 + Math.sin(a) * 4, front: Math.sin(a) > 0 }; });
+    const spin = t * (near ? 1.6 : 0.5), minis = CAPS.map((k, i) => { const a = spin + i * Math.PI * 2 / CAPS.length; return { k, a, x: cx + Math.cos(a) * 15, y: fy + 3 + Math.sin(a) * 4, front: Math.sin(a) > 0 }; });
     const mini = m => { g.save(); g.translate(m.x, m.y); g.scale(0.055, 0.055); g.globalAlpha = save.caps[m.k.key] > 0 ? 1 : 0.35; drawCrystal(g, m.k, t + m.a); g.restore(); };
     minis.filter(m => !m.front).forEach(mini);
     g.save(); g.translate(cx, fy); g.scale(0.14, 0.14); if (!has) g.globalAlpha = 0.55; drawCrystal(g, K, t); g.restore();
@@ -14013,6 +14034,7 @@ var ITEMS = [
   { key: 'cap_rare',       tab: 'shop', cap: 'rare',       name: 'Capsule robot rare',        desc: 'Un robot au hasard (1 à 2★)',      price: 600, c: '#1e90ff', ic: 'caps' },
   { key: 'cap_epique',     tab: 'shop', cap: 'epique',     name: 'Capsule robot épique',      desc: 'Un robot au hasard (2 à 4★)',      price: 2500, c: '#b23cff', ic: 'caps' },
   { key: 'cap_legendaire', tab: 'shop', cap: 'legendaire', name: 'Capsule robot légendaire',  desc: 'Un robot au hasard (3 à 5★)',      price: 7500, c: '#ffd400', ic: 'caps' },
+  { key: 'cap_patoche',    tab: 'shop', cap: 'patoche',    name: 'CAPSULE PATOCHE',           desc: '0,1 % de chance : un robot 5★. Sinon, rien', price: 30, c: '#ff2238', ic: 'caps' },
   { key: 'anrj', tab: 'alli', name: "Énergie d'alliance",   desc: "Pour lancer des combats d'alliance",                price: 120, c: '#b06cff', ic: 'cell', soon: true },
   { key: 'apv',  tab: 'alli', name: "PV d'alliance",        desc: "Soigne 40 % des PV, seulement en combat d'alliance", price: 60, c: '#ff4a5e', ic: 'pot', sym: 'cross', soon: true },
   { key: 'adef', tab: 'alli', name: "Défense d'alliance",   desc: "−50 % de dégâts 5 s, seulement en combat d'alliance", price: 75, c: '#3f8cff', ic: 'pot', sym: 'shield', soon: true },
@@ -14064,7 +14086,7 @@ function itemCanvas(it, cls) {
   if (it.ic === 'caps') { // capsule : la pierre de cristal, en finesse
     const K = capOf(it.cap || it.crys), g = c.getContext('2d'); c.width = c.height = 128; c.style.imageRendering = 'auto';
     const ag = g.createRadialGradient(64, 64, 4, 64, 64, 62); ag.addColorStop(0, K.c + '77'); ag.addColorStop(1, K.c + '00'); g.fillStyle = ag; g.fillRect(0, 0, 128, 128);
-    g.translate(64, 64); g.scale(0.62, 0.62); drawCrystal(g, K, 0.6); return c;
+    { const z = K.miss ? 0.53 : 0.62; g.translate(64, K.miss ? 72 : 64); g.scale(z, z); } drawCrystal(g, K, 0.6); return c;
   }
   drawItem(c.getContext('2d'), it); return c;
 }
