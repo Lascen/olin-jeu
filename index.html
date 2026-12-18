@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="778600003">
+<meta name="olin-build" content="3427698701">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -796,6 +796,17 @@ canvas.px{display:block}
 .pk .pk-bar span{position:relative;display:block;font:800 8.5px/12px var(--mono);color:#fff;text-align:center;letter-spacing:.03em}
 .pk .pk-bar.up i{background:var(--nye)} .pk .pk-bar.up span{color:#16121e}
 .pk .pk-gear{font:700 9.5px var(--mono);color:#a9b4da;display:flex;justify-content:space-between}
+/* tuto du premier combat, et phrase du vaisseau pour un nouveau joueur */
+#tuto,#hubTip{position:absolute;left:50%;transform:translateX(-50%);display:none;flex-direction:column;align-items:center;gap:3px;padding:8px 18px 9px;clip-path:var(--ch);background:rgba(10,6,22,.9);box-shadow:inset 0 3px 0 var(--nye);text-align:center;font-family:var(--mono);white-space:nowrap}
+#tuto{top:calc(max(10px,env(safe-area-inset-top)) + 34px)}
+#hubTip{bottom:max(12px,env(safe-area-inset-bottom));z-index:3;pointer-events:none}
+#tuto.on,#hubTip.on{display:flex}
+#tuto b,#hubTip b{font:900 14px/18px var(--mono);color:#fff;letter-spacing:.02em}
+#tuto small,#hubTip small{font:700 11px/14px var(--mono);color:#b9c4e4}
+#tuto.done{box-shadow:inset 0 3px 0 var(--ngr,#3dff8a)} #tuto.done b{color:#3dff8a}
+#tuDots{display:flex;gap:4px} #tuDots i{width:14px;height:4px;background:#3a3356} #tuDots i.ok{background:#3dff8a} #tuDots i.now{background:var(--nye)}
+#tuSkip{pointer-events:auto;border:0;background:none;color:#8f9cc4;font:700 10px/12px var(--mono);text-decoration:underline;padding:6px 14px 2px;margin-bottom:-2px}
+.tu-ty{display:inline-flex;align-items:center;gap:6px} .tu-ty canvas{width:20px;height:20px}
 /* carte du menu « Choisis ton robot » */
 #pkGrid,#glist{grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:9px 8px;padding:7px 8px 8px 2px}
 .pk.pcard{position:relative;isolation:isolate;padding:0 0 6px;gap:2px;align-items:center;text-align:center;transition:transform .12s}
@@ -984,6 +995,7 @@ canvas.px{display:block}
   <div id="wave">Prépare-toi…</div>
   <div id="boss"><div id="bname"><span id="bnm">Titan Noyau</span><span id="btype">FEU</span></div><div id="bbar"><div id="bfill"></div><div class="bmark" style="left:25%"></div><div class="bmark" style="left:50%"></div><div class="bmark" style="left:75%"></div><div id="btxt"></div></div></div>
   <div id="banner"></div>
+  <div id="tuto"><span id="tuDots"></span><b id="tuTxt"></b><small id="tuSub"></small><button id="tuSkip" type="button">Passer le tuto</button></div>
   <button id="pauseBtn" type="button" aria-label="Menu"><i></i><i></i></button>
 </div>
 <div id="pause"><div class="pcard pxp cy dmg">
@@ -1035,6 +1047,7 @@ canvas.px{display:block}
   </div>
   <button id="snd" class="pxb vi" type="button" aria-label="Paramètres" title="Paramètres"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
 </div>
+  <div id="hubTip"></div>
   <div id="topbar">
     <button id="tbProf" class="pxb vi" type="button"><span id="tbLvl">1</span><span id="tbWho"><span id="tbName">Pilote</span><span id="tbXp"><i id="tbXpFill"></i></span><span id="tbXpTxt"></span></span></button>
     <div id="tbRes">
@@ -3127,7 +3140,7 @@ const ATK2 = {
 // ---------- Partie : vagues, victoire, défaite ----------
 function banner(text, color, sub) {
   const b = $('banner');
-  b.textContent = text; b.style.color = color || '#fff'; b.style.opacity = 1;
+  b.textContent = text; b.style.color = color || '#fff'; b.style.opacity = 1; b.style.top = tuto.on ? '66%' : ''; // sous le robot pendant le tuto
   if (sub) { const s = document.createElement('small'); s.textContent = sub; b.appendChild(s); }
   clearTimeout(banner.t); banner.t = setTimeout(() => { b.style.opacity = 0; }, sub ? 2400 : 1600);
 }
@@ -3155,6 +3168,84 @@ function starConds(l) {
   const third = l.survive ? { label: 'PV ≥ 75 %', ok: hp => hp >= 75 } : { label: `< ${Math.floor(l.par / 60)}:${String(l.par % 60).padStart(2, '0')}`, ok: (hp, t) => t <= l.par };
   return [{ label: 'Victoire', ok: () => true }, { label: 'PV ≥ 50 %', ok: hp => hp >= 50 }, third];
 }
+// ---------- Tuto du premier combat (30 s) : chaque étape attend que le joueur fasse le geste ----------
+// Seulement sur la toute première mission, tant qu'elle n'est pas gagnée et que le tuto n'est pas fini (save.gifts.tuto).
+const TUTO_DMG = 0.2; // pendant le tuto, les coups reçus font 5 fois moins mal
+const tuto = { on: false, i: 0, t: 0, ok: 0, steps: [] };
+// vrai débutant : aucune mission gagnée et petit niveau de pilote
+const newbie = () => save.acct.lvl < 5 && !ALL_LEVELS.some(lvWon);
+function tutoSteps() {
+  const pc = matchMedia('(hover:hover) and (pointer:fine)').matches, near = ['guerrier', 'tank'].includes(roleOf(robotKeyOf(robot)));
+  const k = typeMult(robot.type, 'feu'), types = mk('span', 'tu-ty');
+  ['feu', 'plante', 'eau', 'feu'].forEach((t, i) => { if (i) types.append(' bat '); types.append(typeIcon(t)); });
+  return [
+    { id: 'move', txt: pc ? 'Glisse à gauche de l\'écran pour bouger' : 'Glisse ton pouce à gauche pour bouger', sub: 'Le joystick suit ton doigt' },
+    { id: 'auto', txt: near ? 'Colle-toi aux monstres' : 'Approche-toi des monstres', sub: near ? 'Ton robot frappe tout seul' : 'Ton robot tire tout seul', max: 12 },
+    { id: 'cast', txt: 'Touche un de tes 3 sorts', sub: 'Il vise tout seul le monstre le plus proche' },
+    { id: 'aim', txt: 'Maintiens un sort, glisse pour viser, puis lâche', sub: 'Plus précis que la visée automatique', max: 14 },
+    { id: 'dash', txt: 'Touche le Dash pour esquiver', sub: 'Sors des zones rouges : rien ne te touche pendant le Dash' },
+    { id: 'type', txt: types, sub: `Ton robot : ${typeName(robot.type)}, dégâts ${fmtMult(k)} contre ces monstres`, max: 5.5 },
+  ].filter(s => s.id !== 'aim' || ['s1', 's2', 's3'].some(aimable));
+}
+function tutoStart() {
+  tuto.on = LV === ALL_LEVELS[0] && newbie() && !save.gifts.tuto;
+  if (tuto.on) { Object.assign(tuto, { i: 0, t: 0, ok: 0, walk: 0, steps: tutoSteps() }); tutoShow(); }
+}
+function tutoShow() {
+  const S = tuto.steps[tuto.i], dots = $('tuDots'); $('tuTxt').replaceChildren(S.txt); $('tuSub').textContent = S.sub; dots.replaceChildren();
+  tuto.steps.forEach((_, i) => dots.append(mk('i', i < tuto.i ? 'ok' : i === tuto.i ? 'now' : '')));
+  $('tuto').classList.remove('done');
+}
+function tutoEnd(skip) {
+  if (!tuto.on) return;
+  tuto.on = false; save.gifts.tuto = 1; persist();
+  if (!skip && PLAYING[game.state]) banner('À toi de jouer !', '#3dff8a');
+}
+// le geste demandé est fait : petite coche verte, puis l'étape suivante
+function tutoOk(id) {
+  if (!tuto.on || tuto.ok > 0 || tuto.steps[tuto.i].id !== id) return;
+  tuto.ok = 0.7; sfx('win'); $('tuto').classList.add('done');
+}
+function tutoCast(id, manual) {
+  if (id === 'dash') return tutoOk('dash');
+  tutoOk('cast'); if (manual != null) tutoOk('aim');
+}
+function tutoUpdate(dt) {
+  if (!tuto.on) return;
+  if (game.state === 'win') return tutoEnd(true);
+  if (!PLAYING[game.state]) return;
+  const S = tuto.steps[tuto.i]; tuto.t += dt;
+  if (tuto.ok > 0) {
+    tuto.ok -= dt; if (tuto.ok > 0) return;
+    tuto.i++; tuto.t = 0; tuto.ok = 0;
+    if (tuto.i >= tuto.steps.length) return tutoEnd();
+    return tutoShow();
+  }
+  if (S.id === 'move') { // les monstres attendent que le joueur ait bougé
+    game.timer = Math.max(game.timer, 0.8); tuto.walk += Math.hypot(player.vx, player.vy) * dt; if (tuto.walk > 260) tutoOk('move');
+  } else if (S.id === 'auto' && stats.dealt > 0 && tuto.t > 1.5) tutoOk('auto');
+  if (S.max && tuto.t > S.max) tutoOk(S.id);
+}
+// anneaux jaunes autour de ce qu'il faut toucher
+function drawTuto() {
+  const show = tuto.on && !game.paused && !!PLAYING[game.state] && aim.id === null;
+  $('tuto').classList.toggle('on', tuto.on && !game.paused && !!PLAYING[game.state]);
+  if (!show || tuto.ok > 0) return;
+  const id = tuto.steps[tuto.i].id, t = performance.now() / 1000, pu = 0.5 + 0.5 * Math.sin(t * 6);
+  ctx.save(); ctx.strokeStyle = ctx.fillStyle = '#ffe14a'; ctx.lineWidth = 4;
+  if (id === 'move' && joy.id === null) { // un pouce qui glisse sur le joystick
+    const h = joyHome(), k = (t * 0.7) % 1, x = h.x + Math.sin(Math.min(1, k * 1.4) * Math.PI / 2) * joy.R * 0.9;
+    ctx.globalAlpha = 0.5 + 0.5 * pu; octPath(h.x, h.y, joy.R + 8 + pu * 5); ctx.stroke();
+    ctx.globalAlpha = 0.9 * Math.min(1, (1 - k) * 4); ctx.beginPath(); ctx.arc(x, h.y, 17, 0, Math.PI * 2); ctx.fill();
+  }
+  for (const b of buttons()) {
+    if (!(id === 'dash' ? b.id === 'dash' : id === 'cast' ? b.id !== 'dash' : id === 'aim' && b.id !== 'dash' && aimable(b.id)) || cds[b.id] > 0) continue;
+    ctx.globalAlpha = 0.5 + 0.5 * pu; octPath(b.x, b.y, b.r + 8 + pu * 6); ctx.stroke();
+    if (id === 'aim') { const k = (t * 0.7) % 1, d = k * b.r * 1.5; ctx.globalAlpha = 0.9 * Math.min(1, (1 - k) * 4); ctx.beginPath(); ctx.arc(b.x - d * 0.7, b.y - d * 0.7, 11, 0, Math.PI * 2); ctx.fill(); }
+  }
+  ctx.restore();
+}
+
 // Lancer un niveau du mode histoire
 function startLevel(l) {
   LV = l; setAct(l.ai);
@@ -3162,6 +3253,7 @@ function startLevel(l) {
   selectArena(ch.arena);
   WAVES = l.kind === 'boss' ? CUR.waves : (l.waves || [{}]);
   BOSS = l.kind === 'boss' ? CUR.boss : null;
+  selectRobot(pickedRobot);
   hideScreens(); $('title').classList.add('off'); $('hud').style.visibility = '';
   restart();
 }
@@ -3627,7 +3719,6 @@ function showTitle() {
   renderHome(); menuBg.classList.remove('on');
   renderTopbar(); hubOn();
   setTimeout(() => lbSync(), 0); // envoie la puissance et les records au classement en ligne (au plus toutes les 20 s)
-  if (!ownedKeys().length && capTotal()) toast('Bienvenue ! Va à la machine CAPSULE ouvrir ton premier cristal', 4000);
 }
 // « En cours : Acte 1 · Chapitre 2 » = le premier chapitre ouvert qui a encore un niveau à gagner
 function currentText() {
@@ -4286,11 +4377,12 @@ function restart() {
   bullets.length = fx.length = texts.length = queue.length = ghosts.length = 0;
   cam.x = 0; cam.y = 0;
   game.state = 'intro'; game.wave = -1; game.timer = 1.5;
+  tutoStart();
 }
 
 function updateGame(dt) {
   if (game.state === 'title') return;
-  if (game.state !== 'win' && game.state !== 'lose') stats.t += dt;
+  if (game.state !== 'win' && game.state !== 'lose' && !tuto.on) stats.t += dt; // le tuto ne compte pas dans le chrono
   if (game.state === 'intro' || game.state === 'between') {
     game.timer -= dt;
     if (game.timer <= 0) startWave(game.wave + 1);
@@ -4386,7 +4478,7 @@ function cast(id, manual) {
   if (cds[id] > 0) { deny[id] = 0.25; sfx('deny'); return; }
   press[id] = 0.12;
   const S = SPELLS[id];
-  cds[id] = S.cd;
+  cds[id] = S.cd; tutoCast(id, manual);
   if (S.kind === 'nova') sfx('wave');
   else if (S.kind === 'beam') sfx('charge');
   else if (id === 'dash') { sfx('dash'); stats.dashes++; }
@@ -4630,6 +4722,7 @@ function hurt(base, atkType) {
     player.riposte.stored += dmg; player.invT = 0.2; sfx('hit');
     texts.push({ x: player.x, y: player.y - 50, v: 'BLOQUÉ', t: 0, c: '#ffd34d', size: 16 }); return;
   }
+  if (tuto.on) dmg = Math.round(dmg * TUTO_DMG);
   if (robot.role === 'tank') dmg = Math.round(dmg * 0.8); // les tanks encaissent mieux
   if (inDome()) dmg = Math.round(dmg * 0.5); // dans le dôme : moitié moins
   if (player.buf.magnet > 0) { player.absorb += 25; player.absorbT = Math.max(player.absorbT, 3); } // le champ grossit à chaque coup
@@ -5608,7 +5701,7 @@ function update(dt) {
   time += dt;
   for (const k in cds) { cds[k] = Math.max(0, cds[k] - dt * (k !== 'dash' && player.buf.frenzy > 0 ? 1.5 : 1)); // frénésie : recharges plus rapides
  press[k] = Math.max(0, press[k] - dt); deny[k] = Math.max(0, deny[k] - dt); }
-  updateGame(dt);
+  updateGame(dt); tutoUpdate(dt);
   const dead = game.state === 'lose';
 
   const inp = dead ? { x: 0, y: 0, m: 0 } : input();
@@ -8048,6 +8141,7 @@ function render(t) {
   drawOffscreen(); drawObjArrows();
   drawJoystick();
   drawButtons();
+  drawTuto();
 }
 
 let last = performance.now();
@@ -8202,6 +8296,7 @@ function pauseGame() {
 function closePause() { game.paused = false; $('pause').classList.remove('on'); }
 onTap(pauseBtn, () => { unlockAudio(); pauseGame(); });
 onTap($('presume'), closePause);
+onTap($('tuSkip'), () => tutoEnd(true));
 onTap($('psettings'), () => openSettings());
 onTap($('prestart'), () => { if (spendEnergy(LV)) { closePause(); startLevel(LV); } });
 onTap($('pquit'), () => { closePause(); showChapter(LV.ci, LV.li); });
@@ -8892,7 +8987,7 @@ function revealCapsule(key, stars, res) {
   const nm = el('div', 'cr-name', R.name); nm.style.color = T.c2;
   const st = el('div', 'cr-stars', '★'.repeat(stars));
   const head = res === 'new' ? 'Nouveau robot !' : res === 'up' ? `Monte à ${stars}★ !` : 'Déjà obtenu';
-  const sub = res === 'dup' ? `+${CAPSULE.dupFrags * stars} fragments pour ${R.name} · +${ACCT.scopes.dup * stars} Scopes` : `${T.label} · ${ROBOT_ROLE[key] || ''}`;
+  const sub = res === 'dup' ? `+${CAPSULE.dupFrags * stars} fragments pour ${R.name} · +${ACCT.scopes.dup * stars} Scopes` : `${T.label} · ${CLS_LABEL[roleOf(key)]}`;
   box.append(el('div', 'cr-new', head), cv, nm, st, el('div', 'cr-sub', sub));
   box.classList.add('on');
   $('capCv').style.visibility = 'hidden';
@@ -10375,10 +10470,27 @@ function hubRender(t) {
   hubFlush(); hubHiG = null;
   for (const S of HUB_SPOTS) if (S !== hubNear) hubDrawLabel(S, t, g, k);
   if (hubNear) hubDrawLabel(hubNear, t, g, k); // le poste proche par-dessus les autres
+  hubGuide(t, g, k);
   if (hubPtr.drag) {
     g.setTransform(k, 0, 0, k, 0, 0);
     g.strokeStyle = 'rgba(41,231,255,.7)'; g.lineWidth = 3; octPath2(g, hubPtr.sx, hubPtr.sy, 46); g.stroke();
     g.fillStyle = 'rgba(41,231,255,.35)'; octPath2(g, hubPtr.sx + hubPtr.dx * 46, hubPtr.sy + hubPtr.dy * 46, 20); g.fill();
+  }
+}
+// nouveau joueur : une grosse flèche et une phrase vers le cristal, puis vers Aventures (jusqu'à la première victoire)
+function hubGuide(t, g, k) {
+  const step = !ownedKeys().length ? (capTotal() ? 'caps' : '') : newbie() ? 'story' : '', tip = $('hubTip'), S = HUB_SPOTS.find(s => s.key === step);
+  const at = !!S && hubNear === S, key = step + at;
+  if (tip.dataset.s !== key) { // la phrase ne change que quand l'étape change
+    tip.dataset.s = key; tip.classList.toggle('on', !!step);
+    tip.replaceChildren(mk('b', '', step === 'caps' ? 'Ouvre ton premier cristal' : 'Pars en mission'), mk('small', '', at ? 'Appuie sur OUVRIR' : step === 'caps' ? 'Touche CAPSULE : il y a un robot dedans' : 'Touche AVENTURES pour choisir ta première mission'));
+  }
+  if (!S || !S._lab) return;
+  const u = HPX * k, s = 5 * k, x = Math.max(40 * k, Math.min(hubCv.width - 40 * k, ((S._lab[0] + S._lab[2]) / 2 - hubCamX) * u)), top = (S._lab[1] - hubCamY) * u + 4 * k, up = top < 80 * k, // pas la place au-dessus du nom : flèche en dessous, tournée vers le haut
+    y = (up ? (S._lab[3] - hubCamY) * u + 4 * k : top) + Math.sin(t * 6) * 4 * k;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.globalAlpha = 1;
+  for (const [c, o] of [['#08071a', k * 2.5], ['#ffe14a', 0]]) { // flèche en escalier, tournée vers le bas
+    g.fillStyle = c; [[3, 3], [7, 1], [5, 1], [3, 1], [1, 1]].reduce((top, [w, h], i) => { g.fillRect(x - w * s / 2 - o, (up ? y + (7 - top - h) * s : y - 7 * s + top * s) - o, w * s + 2 * o, h * s + 2 * o); return top + h; }, 0);
   }
 }
 function octPath2(g, x, y, r) { g.beginPath(); for (let i = 0; i < 8; i++) { const a = Math.PI / 8 + i * Math.PI / 4; i ? g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r) : g.moveTo(x + Math.cos(a) * r, y + Math.sin(a) * r); } g.closePath(); }
@@ -10810,7 +10922,6 @@ function introFrame(now) {
 function introEnd() {
   const I = intro; if (I.done) return;
   I.done = true; $('welcome').classList.remove('on'); $('wName').blur();
-  if (!ownedKeys().length && capTotal()) setTimeout(() => toast('Bienvenue ! Va à la machine CAPSULE ouvrir ton premier cristal', 4500), 700);
   $('intro').classList.add('out');
   setTimeout(() => { I.on = false; $('intro').style.display = 'none'; removeEventListener('resize', introResize); }, 500);
 }
