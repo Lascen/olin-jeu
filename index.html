@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2528610991">
+<meta name="olin-build" content="2779863801">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1283,7 +1283,7 @@ const TYPE_INFO = {
 const tc = t => TYPE_INFO[t] || TYPE_INFO.feu;
 let pillars = []; // obstacles de l'arène choisie
 const PLAYER_HP = 500;
-const player = { x: 0, y: 0, vx: 0, vy: 0, r: 28, angle: -Math.PI / 2, speed: 300, step: 0, dashT: 0, dvx: 0, dvy: 0, autoT: 0, hp: PLAYER_HP, absorb: 0, absorbMax: 1, absorbT: 0, buf: { frenzy: 0, haste: 0, reduce: 0, reduceK: 0, steal: 0, stealK: 0, regen: 0, regenHps: 0, stealth: 0, magnet: 0, aura: 0, revive: 0 }, link: null, potUsed: {}, channel: null, healAcc: 0, riposte: null, auraS: null, leap: null, spin: null, orbit: null, charge: null, z: 0, swingT: 0, invT: 0, hurtT: 0, lockT: 0, lockA: 0 };
+const player = { x: 0, y: 0, vx: 0, vy: 0, r: 28, angle: -Math.PI / 2, speed: 300, step: 0, dashT: 0, dvx: 0, dvy: 0, autoT: 0, hp: PLAYER_HP, absorb: 0, absorbMax: 1, absorbT: 0, buf: { frenzy: 0, haste: 0, reduce: 0, reduceK: 0, steal: 0, stealK: 0, regen: 0, regenHps: 0, stealth: 0, magnet: 0, aura: 0, revive: 0, rage: 0, blades: 0, storm: 0, wake: 0, mirror: 0, dodge: 0, shatter: 0 }, link: null, potUsed: {}, channel: null, healAcc: 0, riposte: null, auraS: null, leap: null, spin: null, orbit: null, charge: null, z: 0, swingT: 0, invT: 0, hurtT: 0, lockT: 0, lockA: 0 };
 const cam = { x: 0, y: 0 };
 
 // ---------- Les robots et leurs sorts (faciles à changer) ----------
@@ -1309,7 +1309,7 @@ const ROBOTS = {
       // les ronces blessent et immobilisent les ennemis proches (root = secondes)
       s2: { name: 'Ronces',         kind: 'nova',   cd: 7,  dmg: 35, radius: 200, push: 0, root: 2 },
       // charge plus longue que le rayon Feu, mais plus de dégâts
-      s3: { name: 'Rayon solaire',  kind: 'beam',   cd: 12, dmg: 170, length: 800, width: 56, charge: 0.6, spread: 0.05, manual: 0 },
+      s3: { name: 'Colonne de soleil', kind: 'zone', cd: 12, dmg: 40, dist: 240, range: 560, r: 95, life: 4, dps: 42, follow: 125, sun: true },
     },
   },
 };
@@ -1320,8 +1320,8 @@ ROBOTS.eau = {
     // 4 bulles en petit éventail
     s1: { name: 'Bulles',        kind: 'volley', cd: 2,  dmg: 16, shots: 4, gap: 0.07, fan: 0.12, r: 10, range: 600, speed: 760, spread: 0.12, manual: 0.03, slow: 1.5 },
     // grosse vague qui repousse loin et soigne un peu le robot (heal = part des PV max)
-    s2: { name: 'Raz-de-marée',  kind: 'nova',   cd: 8,  dmg: 38, radius: 230, push: 150, heal: 0.08 },
-    s3: { name: 'Hydrocanon',    kind: 'beam',   cd: 12, dmg: 150, length: 820, width: 64, charge: 0.45, spread: 0.06, manual: 0 },
+    s2: { name: 'Raz-de-marée', kind: 'front', look: 'vague', cd: 8, dmg: 45, range: 520, speed: 460, width: 130, carry: true, heal: 0.08 },
+    s3: { name: 'Hydrocanon', kind: 'stream', cd: 12, dur: 2, every: 0.2, dmg: 19, range: 540, width: 46, push: 12 },
   },
 };
 // ---- Robots à obtenir en capsule ----
@@ -1331,8 +1331,8 @@ ROBOTS.brutus = {
   body: '#e0802a', core: '#fff0d0', shoulder: '#5a3014', edge: '#ffc07a',
   spells: {
     s1: { name: 'Pluie de poings', kind: 'volley', cd: 2,  dmg: 22, shots: 4, gap: 0.06, fan: 0, r: 12, range: 330, speed: 900, spread: 0.12, manual: 0.03, bleed: [10, 3] },
-    s2: { name: 'Rage',            kind: 'buff',   cd: 10, buff: { frenzy: 4, reduce: [0.5, 4] } },
-    s3: { name: 'Poing-fusée',     kind: 'beam',   cd: 11, dmg: 210, length: 430, width: 84, charge: 0.35, spread: 0.06, manual: 0 },
+    s2: { name: 'Rage', kind: 'buff', cd: 10, buff: { rage: 6, reduce: [0.4, 6] } },
+    s3: { name: 'Poing-fusée', kind: 'rocket', cd: 11, dmg: 190, range: 640, speed: 620, r: 24, blast: 150, spread: 0.05, manual: 0, stun: 0.6 },
   },
 };
 ROBOTS.kata = {
@@ -1341,16 +1341,16 @@ ROBOTS.kata = {
   spells: {
     s1: { name: 'Shurikens',       kind: 'volley', cd: 1.6, dmg: 22, shots: 3, gap: 0, fan: 0.3, r: 8, range: 600, speed: 950, spread: 0.1, manual: 0.02, pierce: true, bleed: [6, 3] },
     s2: { name: 'Contre',          kind: 'nova',   cd: 7,  dmg: 50, radius: 150, push: 60, shield: 1 },
-    s3: { name: 'Mille coupes',    kind: 'blink',  cd: 12, dmg: 45, hits: 6, range: 560, bleed: [10, 3] },
+    s3: { name: 'Shuriken géant', kind: 'boom', cd: 12, dmg: 60, range: 400, speed: 760, r: 46, hold: 0.8, bleed: [10, 3] },
   },
 };
 ROBOTS.bastion = {
   name: 'Bastion-06', type: 'roche', hp: 500, hpMul: 1.3, spdAdd: -35, deco: 'rock',
   body: '#a8894f', core: '#ffe9a8', shoulder: '#4a3a20', edge: '#e2cc94',
   spells: {
-    s1: { name: 'Éclats de roche', kind: 'volley', cd: 2,  dmg: 28, shots: 3, gap: 0.12, fan: 0, r: 15, range: 560, speed: 620, spread: 0.14, manual: 0.03 },
+    s1: { name: 'Éclats de roche', kind: 'volley', cd: 2,  dmg: 28, shots: 3, gap: 0.12, fan: 0, r: 15, range: 560, speed: 620, spread: 0.14, manual: 0.03, push: 45 },
     s2: { name: 'Carapace',        kind: 'nova',   cd: 9,  dmg: 25, radius: 180, push: 120, buff: { shield: 0.3 } },
-    s3: { name: 'Éboulement',      kind: 'beam',   cd: 13, dmg: 170, length: 700, width: 96, charge: 0.7, spread: 0.05, manual: 0, trail: { r: 70, life: 4, slow: true } },
+    s3: { name: 'Rocher roulant', kind: 'front', look: 'rocher', cd: 13, dmg: 85, range: 1500, speed: 450, width: 58, bounce: true, push: 90, slow: 2 },
   },
 };
 ROBOTS.rafale = {
@@ -1358,8 +1358,8 @@ ROBOTS.rafale = {
   body: '#2fd3e0', core: '#ffffff', shoulder: '#11505a', edge: '#b8f6ff',
   spells: {
     s1: { name: 'Plumes d\'acier', kind: 'volley', cd: 2,  dmg: 11, shots: 6, gap: 0, fan: 0.6, r: 7, range: 560, speed: 1000, spread: 0.1, manual: 0.02 },
-    s2: { name: 'Vent arrière',    kind: 'nova',   cd: 9,  dmg: 20, radius: 200, push: 200, buff: { haste: 4, dash: true } },
-    s3: { name: 'Piqué',           kind: 'beam',   cd: 11, dmg: 135, length: 920, width: 42, charge: 0.25, spread: 0.05, manual: 0 },
+    s2: { name: 'Vent arrière', kind: 'buff', cd: 9, buff: { haste: 4, dash: true, wake: { dur: 4, r: 62, life: 1.4, dps: 26 } } },
+    s3: { name: 'Trois tornades', kind: 'twister', cd: 11, n: 3, fan: 0.8, speed: 230, life: 3.4, r: 85, dps: 40, pull: 170 },
   },
 };
 ROBOTS.mira = {
@@ -1367,8 +1367,8 @@ ROBOTS.mira = {
   body: '#ff4fa8', core: '#ffe6f4', shoulder: '#5a1438', edge: '#ffb3dc',
   spells: {
     s1: { name: 'Orbes psy',       kind: 'volley', cd: 2,  dmg: 18, shots: 3, gap: 0.12, fan: 0, r: 10, range: 650, speed: 560, spread: 0.2, manual: 0.05, homing: 3.5 },
-    s2: { name: 'Onde mentale',    kind: 'nova',   cd: 8,  dmg: 40, radius: 210, push: 0, root: 1.6, mark: 4 },
-    s3: { name: 'Psyrayon',        kind: 'beam',   cd: 12, dmg: 160, length: 800, width: 50, charge: 0.5, spread: 0.05, manual: 0 },
+    s2: { name: 'Collision mentale', kind: 'collide', cd: 9, dmg: 45, per: 16, radius: 350, stun: 0.8, mark: 4 },
+    s3: { name: 'Œil psy', kind: 'eye', cd: 12, life: 5, speed: 100, reach: 330, every: 0.35, dmg: 14 },
   },
 };
 ROBOTS.nox = {
@@ -1377,7 +1377,7 @@ ROBOTS.nox = {
   spells: {
     s1: { name: 'Lames d\'ombre',  kind: 'volley', cd: 2,  dmg: 26, shots: 2, gap: 0.1, fan: 0, r: 10, range: 620, speed: 820, spread: 0.12, manual: 0.03, pierce: true },
     s2: { name: 'Drain',           kind: 'nova',   cd: 8,  dmg: 42, radius: 180, push: 40, heal: 0.06, buff: { lifesteal: [0.25, 6] } },
-    s3: { name: 'Faille',          kind: 'zone',   cd: 12, dmg: 70, dist: 320, range: 620, r: 190, life: 3.5, pull: 260, dps: 30 },
+    s3: { name: 'Nuée nocturne', kind: 'swarm', cd: 12, n: 12, dmg: 17, speed: 440, homing: 6, life: 3, healHit: 0.005 },
   },
 };
 ROBOTS.volta = {
@@ -1398,41 +1398,41 @@ ROBOTS.pyrolame = { ...WAR, name: 'Pyrolame-11', type: 'feu', weapon: 'sword',
   spells: {
     s1: { name: 'Taille enflammée',   kind: 'arc',   cd: 1.5, dmg: 45, range: 150, width: 1.0, burn: [10, 3] },
     s2: { name: 'Bond brûlant',       kind: 'leap',  cd: 7,   dmg: 60, range: 420, radius: 140, trail: { r: 110, life: 3, dps: 24, burn: [8, 3] } },
-    s3: { name: 'Tornade de flammes', kind: 'spin',  cd: 12,  dmg: 22, dur: 2.5, radius: 160, every: 0.25, pull: 140, burn: [10, 3] },
+    s3: { name: 'Souffle du dragon', kind: 'stream', cone: 0.5, cd: 12, dur: 2.2, every: 0.2, dmg: 17, range: 260, burn: [10, 3] },
   } };
 ROBOTS.trident = { ...WAR, name: 'Trident-12', type: 'eau', weapon: 'trident',
   body: '#1f6fd6', core: '#e6f4ff', shoulder: '#0e2a52', edge: '#8fd0ff',
   spells: {
     s1: { name: 'Estoc',      kind: 'arc',    cd: 1.5, dmg: 50, range: 210, width: 0.35, slow: 1.5 },
     s2: { name: 'Déferlante', kind: 'charge', cd: 7,   dmg: 50, dist: 360, dur: 0.3, push: 160, width: 30, slow: 2 },
-    s3: { name: 'Maelström',  kind: 'zone',   cd: 12,  dmg: 50, dist: 260, range: 520, r: 200, life: 4, pull: 200, dps: 26, slow: true },
+    s3: { name: 'Requin', kind: 'beast', cd: 12, life: 4.5, speed: 600, dmg: 28, r: 34, slow: 1.5 },
   } };
 ROBOTS.faucheuse = { ...WAR, name: 'Faucheuse-13', type: 'plante', weapon: 'scythe',
   body: '#2f9a3c', core: '#e6ff8a', shoulder: '#173d1c', edge: '#b4f06a',
   spells: {
     s1: { name: 'Fauche',             kind: 'arc',     cd: 1.8, dmg: 38, range: 170, width: 1.6, poison: [5, 4] },
     s2: { name: 'Liane-grappin',      kind: 'grapple', cd: 6,   dmg: 40, range: 520, root: 1.2 },
-    s3: { name: 'Floraison épineuse', kind: 'spin',    cd: 12,  dmg: 18, dur: 4, radius: 150, every: 0.4, poison: [5, 4] },
+    s3: { name: 'Moisson', kind: 'harvest', cd: 12, dmg: 45, per: 30, radius: 280, heal: 0.03 },
   } };
 ROBOTS.ronin = { ...WAR, name: 'Rōnin-14', type: 'combat', weapon: 'katana', deco: 'band',
   body: '#b85c14', core: '#fff0d0', shoulder: '#3a1e0c', edge: '#ffc07a',
   spells: {
     s1: { name: 'Combo',           kind: 'arc',   cd: 1.6, dmg: 26, range: 150, width: 0.9, hits: 3, gap: 0.14, finisher: true, bleed: [12, 3] },
-    s2: { name: 'Frénésie',        kind: 'buff',  cd: 10,  buff: { frenzy: 5 } },
+    s2: { name: 'Vent tranchant', kind: 'front', look: 'lame', cd: 7, dmg: 75, range: 640, speed: 900, width: 75, bleed: [8, 3] },
     s3: { name: 'Danse des lames', kind: 'blink', cd: 12,  dmg: 55, hits: 5, range: 560, bleed: [12, 3] },
   } };
 ROBOTS.marteau = { ...WAR, name: 'Marteau-15', type: 'roche', weapon: 'hammer', deco: 'rock', hpMul: 1.35, spdAdd: 0,
   body: '#8a6f3e', core: '#ffe9a8', shoulder: '#3a2e18', edge: '#e2cc94',
   spells: {
     s1: { name: 'Coup de masse', kind: 'arc',  cd: 2,  dmg: 70, range: 150, width: 0.8, stun: 0.5 },
-    s2: { name: 'Fissure',       kind: 'beam', cd: 7,  dmg: 80, length: 520, width: 60, charge: 0.25, spread: 0.08, manual: 0, slow: 1.5 },
+    s2: { name: 'Fissure', kind: 'crackline', cd: 7, n: 6, step: 90, gap: 0.09, r: 62, dmg: 80, slow: 1.5 },
     s3: { name: 'Météore',       kind: 'leap', cd: 13, dmg: 180, range: 520, radius: 220, stun: 1, big: true, dur: 0.7 },
   } };
 ROBOTS.zephyr = { ...WAR, name: 'Zéphyr-16', type: 'vol', weapon: 'daggers', deco: 'wings', hpMul: 1.05, spdAdd: 60,
   body: '#1fb8c4', core: '#ffffff', shoulder: '#0c4048', edge: '#b8f6ff',
   spells: {
     s1: { name: 'Estocades', kind: 'arc',    cd: 1.2, dmg: 28, range: 140, width: 0.7, hits: 2, gap: 0.1 },
-    s2: { name: 'Plongeon',  kind: 'charge', cd: 6,   dmg: 55, dist: 380, dur: 0.22, push: 60, width: 24, reset: true },
+    s2: { name: 'Lames de vent', kind: 'buff', cd: 10, buff: { blades: { dur: 5, dmg: 18, range: 420, speed: 820, width: 34 } } },
     s3: { name: 'Cyclone',   kind: 'spin',   cd: 12,  dmg: 20, dur: 3, radius: 170, every: 0.2, buff: { haste: 3 } },
   } };
 ROBOTS.psylame = { ...WAR, name: 'Psylame-17', type: 'psy', weapon: 'psyblade', deco: 'halo',
@@ -1453,7 +1453,7 @@ ROBOTS.ampere = { ...WAR, name: 'Ampère-19', type: 'electrique', weapon: 'gaunt
   body: '#e6b800', core: '#ffffff', shoulder: '#3a2e00', edge: '#fff3a0',
   spells: {
     s1: { name: 'Poing chargé', kind: 'arc',  cd: 1.4, dmg: 40, range: 130, width: 0.8, chain: 1 },
-    s2: { name: 'Survoltage',   kind: 'buff', cd: 10,  buff: { haste: 5, frenzy: 5 } },
+    s2: { name: 'Orage portable', kind: 'buff', cd: 10, buff: { haste: 3, storm: { dur: 6, dmg: 17, range: 320, every: 0.5 } } },
     s3: { name: 'Foudre',       kind: 'nova', cd: 11,  dmg: 120, radius: 200, push: 40, stun: 1.2, sky: true },
   } };
 // ---- Tanks : encaissent et contrôlent (PV ×1,6, plus lents, −20 % de dégâts reçus, coup court qui repousse) ----
@@ -1462,16 +1462,16 @@ Object.assign(ROBOTS.bastion, TANK); // bouclier et masse, canon sur l'épaule
 ROBOTS.fournaise = { ...TANK, name: 'Fournaise-20', type: 'feu',
   body: '#b8321f', core: '#ffd34d', shoulder: '#3a120c', edge: '#ff8a3d',
   spells: {
-    s1: { name: "Coup d'épaule",     kind: 'arc',  cd: 1.8, dmg: 40, range: 130, width: 0.9, push: 90, burn: [8, 3] },
+    s1: { name: "Coup d'épaule", kind: 'arc', cd: 1.8, dmg: 34, range: 130, width: 0.9, push: 90, puddle: { r: 60, life: 2, dps: 14, burn: [6, 2] } },
     s2: { name: 'Armure de magma',   kind: 'buff', cd: 11,  buff: { shield: 0.25, aura: { dur: 6, r: 120, dps: 30, burn: [8, 3] } } },
-    s3: { name: 'Éruption',          kind: 'zone', cd: 13,  dmg: 60, self: true, r: 230, life: 5, dps: 34, burn: [10, 3] },
+    s3: { name: 'Éruption', kind: 'rain', cd: 13, n: 12, gap: 0.2, area: 260, r: 76, dmg: 28, puddle: { r: 60, life: 3, dps: 12, burn: [6, 3] } },
   } };
 ROBOTS.recif = { ...TANK, name: 'Récif-21', type: 'eau',
   body: '#2a7fbf', core: '#e6f4ff', shoulder: '#0e2a52', edge: '#8fd0ff',
   spells: {
     s1: { name: 'Coup de bouclier',   kind: 'arc',  cd: 1.8, dmg: 38, range: 130, width: 0.9, push: 70, slow: 2 },
     s2: { name: 'Bulle protectrice',  kind: 'zone', cd: 12,  dmg: 0, self: true, r: 170, life: 6, dome: true },
-    s3: { name: 'Geyser',             kind: 'nova', cd: 12,  dmg: 90, radius: 230, push: 220, stun: 1.2 },
+    s3: { name: 'Geyser', kind: 'erupt', cd: 12, n: 6, reach: 380, delay: 0.55, r: 85, dmg: 95, stun: 1.2 },
   } };
 ROBOTS.chene = { ...TANK, name: 'Chêne-22', type: 'plante',
   body: '#6a4a2a', core: '#e6ff8a', shoulder: '#2a1c10', edge: '#86e57a',
@@ -1483,42 +1483,42 @@ ROBOTS.chene = { ...TANK, name: 'Chêne-22', type: 'plante',
 ROBOTS.rempart = { ...TANK, name: 'Rempart-23', type: 'combat',
   body: '#a85a1c', core: '#fff0d0', shoulder: '#3a1e0c', edge: '#ffc07a',
   spells: {
-    s1: { name: 'Uppercut',    kind: 'arc',     cd: 1.8, dmg: 48, range: 125, width: 0.7, stun: 0.4 },
+    s1: { name: 'Coup de garde', kind: 'arc', cd: 1.8, dmg: 46, range: 125, width: 0.7, guard: 0.04 },
     s2: { name: 'Provocation', kind: 'nova',    cd: 9,   dmg: 15, radius: 420, push: -260, buff: { reduce: [0.4, 4] } },
     s3: { name: 'Riposte',     kind: 'riposte', cd: 12,  dur: 2, dmg: 40, mult: 2, radius: 230 },
   } };
 ROBOTS.monolithe = { ...TANK, name: 'Monolithe-24', type: 'roche', deco: 'rock', hpMul: 1.75, spdAdd: -50,
   body: '#7a6a4a', core: '#ffe9a8', shoulder: '#3a2e18', edge: '#e2cc94',
   spells: {
-    s1: { name: 'Écrasement',    kind: 'arc',     cd: 2.2, dmg: 75, range: 140, width: 1.1 },
+    s1: { name: 'Écrasement',    kind: 'arc',     cd: 2.2, dmg: 70, range: 140, width: 1.1, crush: 0.7 },
     s2: { name: 'Mur de pierre', kind: 'wall',    cd: 9,   dist: 120, r: 46, life: 7 },
-    s3: { name: 'Forteresse',    kind: 'riposte', cd: 14,  dur: 3, dmg: 150, mult: 0.5, radius: 260, stun: 1, word: 'FORTERESSE' },
+    s3: { name: 'Séisme', kind: 'quake', cd: 14, n: 3, gap: 0.45, dmg: 55, radius: 300, stun: 0.7 },
   } };
 ROBOTS.egide = { ...TANK, name: 'Égide-25', type: 'vol', deco: 'wings', spdAdd: -20,
   body: '#2fb8c8', core: '#ffffff', shoulder: '#0c4048', edge: '#b8f6ff',
   spells: {
-    s1: { name: 'Rafale de bouclier', kind: 'arc',   cd: 1.8, dmg: 34, range: 140, width: 1.0, push: 200 },
-    s2: { name: 'Bouclier tournant',  kind: 'orbit', cd: 11,  dmg: 22, dur: 6, n: 2, radius: 80, speed: 4, buff: { reduce: [0.3, 6] } },
+    s1: { name: 'Lancer de bouclier', kind: 'toss', cd: 1.8, dmg: 30, range: 420, speed: 820, r: 18, jumps: 3 },
+    s2: { name: 'Miroir de vent', kind: 'buff', cd: 11, buff: { mirror: 5, reduce: [0.3, 5] } },
     s3: { name: 'Ouragan',            kind: 'nova',  cd: 12,  dmg: 70, radius: 280, push: 320, slow: 2.5 },
   } };
 ROBOTS.prisme = { ...TANK, name: 'Prisme-26', type: 'psy', deco: 'halo',
   body: '#d0408f', core: '#ffe6f4', shoulder: '#4a1030', edge: '#ffb3dc',
   spells: {
-    s1: { name: 'Coup psy', kind: 'arc',  cd: 1.8, dmg: 38, range: 130, width: 0.9, mark: 3 },
-    s2: { name: 'Barrière', kind: 'zone', cd: 12,  dmg: 0, self: true, r: 170, life: 6, dome: true },
+    s1: { name: 'Éclat prismatique', kind: 'arc', cd: 1.8, dmg: 30, range: 130, width: 0.9, prism: 3 },
+    s2: { name: 'Double psy', kind: 'clone', cd: 12, life: 5, dmg: 70, radius: 170 },
     s3: { name: 'Stase',    kind: 'nova', cd: 13,  dmg: 50, radius: 240, push: 0, stun: 2.5 },
   } };
 ROBOTS.abysse = { ...TANK, name: 'Abysse-27', type: 'tenebres', deco: 'horns',
   body: '#5a2ea8', core: '#f0e6ff', shoulder: '#1e0e3a', edge: '#cfb0ff',
   spells: {
-    s1: { name: 'Griffe sombre', kind: 'arc',  cd: 1.8, dmg: 40, range: 130, width: 0.9, steal: 0.25 },
+    s1: { name: 'Griffe sombre', kind: 'arc', cd: 1.8, dmg: 40, range: 150, width: 0.9, push: -110 },
     s2: { name: 'Pacte',         kind: 'buff', cd: 10,  buff: { pact: 0.1, shield: 0.3 } },
     s3: { name: 'Trou noir',     kind: 'zone', cd: 13,  dmg: 50, dist: 280, range: 560, r: 300, life: 3.5, pull: 340, dps: 22 },
   } };
 ROBOTS.dynamo = { ...TANK, name: 'Dynamo-28', type: 'electrique', deco: 'volt',
   body: '#d4a800', core: '#ffffff', shoulder: '#3a2e00', edge: '#fff3a0',
   spells: {
-    s1: { name: 'Choc',              kind: 'arc',  cd: 1.6, dmg: 36, range: 130, width: 0.9, stun: 0.3 },
+    s1: { name: 'Décharge', kind: 'arc', cd: 1.6, dmg: 34, range: 135, width: 3.14, stun: 0.3 },
     s2: { name: 'Champ magnétique',  kind: 'buff', cd: 11,  buff: { shield: 0.15, magnet: 6 } },
     s3: { name: 'Surcharge',         kind: 'nova', cd: 12,  dmg: 60, radius: 230, push: 120, overload: 1.5, stun: 0.6 },
   } };
@@ -1528,7 +1528,7 @@ const VOL = (name, o) => ({ name, kind: 'volley', cd: 2, dmg: 14, shots: 3, gap:
 ROBOTS.phenix = { ...HEALER, name: 'Phénix-29', type: 'feu',
   body: '#ff6a3d', core: '#fff3a0', shoulder: '#5b2018', edge: '#ffd34d',
   spells: {
-    s1: VOL('Étincelles', { burn: [6, 3] }),
+    s1: VOL('Braises', { dmg: 11, burn: [6, 3], blast: 70 }),
     s2: { name: 'Feu sacré',   kind: 'nova', cd: 9,  dmg: 40, radius: 190, push: 60, heal: 0.15, burn: [8, 3] },
     s3: { name: 'Renaissance', kind: 'buff', cd: 20, buff: { revive: 8, regen: [0.1, 8] } },
   } };
@@ -1542,50 +1542,50 @@ ROBOTS.source = { ...HEALER, name: 'Source-30', type: 'eau',
 ROBOTS.floreal = { ...HEALER, name: 'Floréal-31', type: 'plante',
   body: '#6ad86a', core: '#ffe6f4', shoulder: '#1d4a24', edge: '#f4ffb0',
   spells: {
-    s1: VOL('Pollen', { shots: 5, gap: 0, fan: 0.4, r: 7, dmg: 9, poison: [3, 4] }),
+    s1: VOL('Spores', { shots: 2, gap: 0.2, r: 12, dmg: 10, speed: 520, look: 'spore', puddle: { r: 62, life: 3, dps: 8, poison: [3, 4] } }),
     s2: { name: 'Graine de vie', kind: 'buff', cd: 10, buff: { regen: [0.25, 6] } },
-    s3: { name: 'Jardin',        kind: 'zone', cd: 14, dmg: 30, self: true, r: 230, life: 6, heal: 0.04, poison: [5, 4] },
+    s3: { name: 'Fleurs explosives', kind: 'mines', cd: 14, n: 7, area: 170, r: 95, dmg: 48, life: 9, heal: 0.04, poison: [4, 4] },
   } };
 ROBOTS.moine = { ...HEALER, name: 'Moine-32', type: 'combat', deco: 'band', hpMul: 1.05,
   body: '#e09a4a', core: '#fff0d0', shoulder: '#5a3014', edge: '#ffd9a0',
   spells: {
     s1: { name: 'Paume',      kind: 'arc',     cd: 1.5, dmg: 42, range: 130, width: 0.8, push: 80 },
     s2: { name: 'Méditation', kind: 'channel', cd: 12,  dur: 1.5, heal: 0.3 },
-    s3: { name: 'Chi',        kind: 'buff',    cd: 14,  buff: { lifesteal: [0.2, 8], frenzy: 4 } },
+    s3: { name: 'Paume géante', kind: 'front', look: 'paume', cd: 14, dmg: 90, range: 460, speed: 540, width: 92, push: 140, healHit: 0.05 },
   } };
 ROBOTS.geode = { ...HEALER, name: 'Géode-33', type: 'roche', deco: 'rock', hpMul: 1.05,
   body: '#c4a66a', core: '#e6f4ff', shoulder: '#4a3a20', edge: '#fff4d6',
   spells: {
-    s1: VOL('Cristaux', { shots: 3, gap: 0.12, r: 12, dmg: 18, speed: 640 }),
+    s1: VOL('Cristaux', { shots: 2, gap: 0.14, r: 12, dmg: 18, speed: 640, split: 3 }),
     s2: { name: 'Cristal de soin', kind: 'crystal', cd: 12, life: 8, healR: 200, hps: 0.05 },
-    s3: { name: 'Quartz',          kind: 'buff',    cd: 13, buff: { shield: 0.4 } },
+    s3: { name: 'Armure de quartz', kind: 'buff', cd: 13, buff: { shield: 0.35, shatter: { dur: 5, dmg: 42 } } },
   } };
 ROBOTS.brise = { ...HEALER, name: 'Brise-34', type: 'vol', deco: 'wings', spdAdd: 40,
   body: '#7af0f8', core: '#ffffff', shoulder: '#11505a', edge: '#ffffff',
   spells: {
-    s1: VOL('Plumes douces', { shots: 5, gap: 0, fan: 0.5, r: 7, dmg: 10, speed: 950 }),
-    s2: { name: 'Vent apaisant', kind: 'buff', cd: 10, buff: { heal: 0.12, haste: 3 } },
+    s1: VOL('Plumes fidèles', { shots: 4, gap: 0, fan: 0.5, r: 8, dmg: 9, speed: 800, range: 420, pierce: true, look: 'plume', back: 0.004 }),
+    s2: { name: 'Voile de vent', kind: 'buff', cd: 10, buff: { heal: 0.08, dodge: 3 } },
     s3: { name: 'Envol',         kind: 'leap', cd: 12, dmg: 30, range: 420, radius: 150, dur: 1.2, away: true, heal: 0.2 },
   } };
 ROBOTS.aura = { ...HEALER, name: 'Aura-35', type: 'psy', deco: 'halo',
   body: '#ff8cc8', core: '#ffffff', shoulder: '#5a1438', edge: '#ffe6f4',
   spells: {
-    s1: VOL('Orbes psy', { gap: 0.12, r: 10, dmg: 15, speed: 560, spread: 0.2, homing: 3.5 }),
+    s1: VOL('Bulle psy', { shots: 1, gap: 0, r: 12, dmg: 36, speed: 380, pierce: true, grow: 46, look: 'bulle' }),
     s2: { name: 'Lien vital', kind: 'link', cd: 9,  dur: 4, range: 480, dmg: 12, steal: 1 },
-    s3: { name: 'Sanctuaire', kind: 'zone', cd: 15, dmg: 0, self: true, r: 200, life: 6, heal: 0.05, dome: true },
+    s3: { name: 'Esprits gardiens', kind: 'summon', cd: 15, n: 2, life: 8, every: 0.7, dmg: 14, reach: 420, heal: 0.012 },
   } };
 ROBOTS.lune = { ...HEALER, name: 'Lune-36', type: 'tenebres', deco: 'horns',
   body: '#b08cf5', core: '#ffffff', shoulder: '#2a1450', edge: '#f0e6ff',
   spells: {
-    s1: VOL("Éclats d'ombre", { shots: 2, gap: 0.12, dmg: 20, pierce: true }),
+    s1: VOL('Croissants de lune', { shots: 2, gap: 0, fan: 0.05, r: 12, dmg: 20, speed: 620, pierce: true, wavy: true, look: 'lune' }),
     s2: { name: 'Sangsue', kind: 'curse', cd: 8,  range: 560, leech: 6, mark: 6 },
     s3: { name: 'Éclipse', kind: 'nova',  cd: 14, dmg: 40, radius: 260, push: 0, blind: 3, heal: 0.2 },
   } };
 ROBOTS.recharge = { ...HEALER, name: 'Recharge-37', type: 'electrique', deco: 'volt',
   body: '#fff07a', core: '#ffffff', shoulder: '#4a3a00', edge: '#ffffff',
   spells: {
-    s1: VOL('Étincelles', { shots: 3, dmg: 14, speed: 900, stun: 0.15 }),
-    s2: { name: 'Batterie',        kind: 'buff', cd: 11, buff: { regen: [0.2, 6], frenzy: 6 } },
+    s1: VOL('Électrodes', { shots: 2, gap: 0.16, dmg: 9, speed: 820, stick: 0.9, boomR: 85 }),
+    s2: { name: 'Batterie', kind: 'buff', cd: 11, buff: { heal: 0.15, cdr: 6 } },
     s3: { name: 'Défibrillateur',  kind: 'nova', cd: 15, dmg: 60, radius: 220, push: 100, heal: 0.4, stun: 1.2 },
   } };
 const STARTERS = ['feu', 'plante', 'eau']; // les 3 robots du début ; les autres s'obtiennent en capsule
@@ -2176,7 +2176,7 @@ selectArena(0);
 
 // Visée manuelle : maintenir le bouton 1 ou 3 et glisser le doigt ; lâcher = tirer
 const AIMABLE = { s1: true, s3: true };
-const aimable = id => AIMABLE[id] && !['blink', 'turret', 'buff', 'spin', 'orbit', 'grapple', 'riposte', 'wall', 'link', 'curse', 'channel', 'crystal'].includes(SPELLS[id].kind) && !SPELLS[id].self; // ces sorts ne se visent pas
+const aimable = id => AIMABLE[id] && !['blink', 'turret', 'buff', 'spin', 'orbit', 'grapple', 'riposte', 'wall', 'link', 'curse', 'channel', 'crystal', 'swarm', 'beast', 'harvest', 'collide', 'clone', 'summon', 'mines', 'quake', 'erupt', 'rain'].includes(SPELLS[id].kind) && !SPELLS[id].self; // ces sorts ne se visent pas
 const aim = { id: null, spell: null, sx: 0, sy: 0, x: 0, y: 0, dragged: false, cancel: false, angle: 0 };
 const AIM_DEAD = 16; // pixels : en dessous, c'est un simple appui (visée auto)
 
@@ -3124,6 +3124,10 @@ function updateShots(dt) {
     const s = eshots[i]; s.t += dt; if (s.t < 0) continue;
     if (s.home && s.t < s.life * 0.8) { let d = Math.atan2(player.y - s.y, player.x - s.x) - s.a; d = Math.atan2(Math.sin(d), Math.cos(d)); s.a += Math.max(-s.home * dt, Math.min(s.home * dt, d)); }
     s.x += Math.cos(s.a) * s.speed * dt; s.y += Math.sin(s.a) * s.speed * dt;
+    if (player.buf.mirror > 0 && Math.hypot(player.x - s.x, player.y - s.y) < s.r + 70) { // miroir de vent : le tir repart vers les ennemis
+      const n = nearestTo(s.x, s.y, 900), a = n ? Math.atan2(n.y - s.y, n.x - s.x) : s.a + Math.PI; bullets.push({ h: TIR_H, x: s.x, y: s.y, vx: Math.cos(a) * 760, vy: Math.sin(a) * 760, r: 12, dmg: 40, life: 1.2, big: true, type: robot.type, st: { type: robot.type }, look: 'eclat' });
+      burst(s.x, s.y, 8, '#ffffff', 200, 4); sfx('zap'); eshots.splice(i, 1); continue;
+    }
     const touch = player.dashT <= 0 && Math.hypot(player.x - s.x, player.y - s.y) < s.r + player.r * 0.6;
     if (touch) hurt(s.dmg, s.type);
     if (touch || s.t >= s.life || pillars.some(p => Math.hypot(p.x - s.x, p.y - s.y) < p.r + s.r * 0.4)) { burst(s.x, s.y, s.look === 'orbe' ? 10 : 4, tc(s.type).c2, 160, 5); eshots.splice(i, 1); }
@@ -4435,7 +4439,7 @@ function restart() {
   for (const k in player.buf) player.buf[k] = 0;
   player.leap = player.spin = player.orbit = player.charge = player.riposte = player.link = player.channel = null; player.z = 0; player.swingT = 0;
   pillars = pillars.filter(p => !p.temp);
-  zones.length = 0; turrets.length = 0;
+  zones.length = 0; turrets.length = 0; acts.length = 0; player.shat = null;
   for (const k in cds) cds[k] = 0;
   enemies = []; spawns = []; boss = null; hazards.length = 0; burns.length = 0; twisters.length = 0; eshots.length = 0; weatherReset(); setupObj();
   $('boss').style.display = 'none'; $('wave').style.display = '';
@@ -4624,6 +4628,8 @@ function cast(id, manual) {
   } else if (S.kind === 'crystal') {
     const u = { x: player.x + Math.cos(player.angle) * 60, y: player.y + Math.sin(player.angle) * 60, r: 16, t: 0, life: S.life, cd: 0, S };
     keepOut(u); turrets.push(u); sfx('charge'); burst(u.x, u.y, 14, T.c2, 180, 4);
+  } else if (NK[S.kind]) {
+    NK[S.kind].cast(S, manual);
   } else if (id === 'dash') {
     const inp = input();
     const a = inp.m > 0 ? Math.atan2(inp.y, inp.x) : player.angle;
@@ -4669,7 +4675,7 @@ function fireBall(manual) {
   const n = S.gap > 0 ? 1 : S.shots; // éventail : plusieurs projectiles d'un coup
   for (let i = 0; i < n; i++) {
     const b = (n > 1 ? a + (i / (n - 1) - 0.5) * S.fan : a) + da;
-    bullets.push({ h: m.h, x: m.ox ? m.x : player.x + Math.cos(b) * 30, y: m.ox ? m.y : player.y + Math.sin(b) * 30, vx: Math.cos(b) * S.speed, vy: Math.sin(b) * S.speed, r: S.r, dmg: S.dmg, life: S.range / S.speed, big: true, type: S.type, needle: n > 1, pierce: S.pierce, homing: S.homing, st: S, hitSet: S.pierce ? new Set() : null });
+    bullets.push({ h: m.h, x: m.ox ? m.x : player.x + Math.cos(b) * 30, y: m.ox ? m.y : player.y + Math.sin(b) * 30, vx: Math.cos(b) * S.speed, vy: Math.sin(b) * S.speed, r: S.r, dmg: S.dmg, life: S.range / S.speed, big: true, type: S.type, needle: n > 1, pierce: S.pierce, homing: S.homing, st: S, hitSet: S.pierce ? new Set() : null, look: S.look, side: i % 2 ? 1 : -1 });
   }
 }
 function fireBeam(a, S) {
@@ -4727,7 +4733,7 @@ function hit(e, base, atkType, big, dotCol) { // dotCol : dégâts sur la durée
   const mark = e.st && e.st.mark > 0 ? 1.25 : 1; // ennemi marqué : +25 % de dégâts
   const sneak = !dotCol && player.buf.stealth > 0 ? 2 : 1; // sortir de l'invisibilité : coup ×2
   if (sneak > 1) { player.buf.stealth = 0; texts.push({ x: e.x, y: e.y - e.r - 40, v: 'EMBUSCADE', c: '#cfb0ff', t: 0, size: 16 }); }
-  const mult = atkType === robot.type && robotT2 ? Math.max(typeMult(atkType, e.type), typeMult(robotT2, e.type)) : typeMult(atkType, e.type), dmg = base * mult * mark * sneak * curStats.atk / 100 * (crit ? 1.5 : 1);
+  const mult = atkType === robot.type && robotT2 ? Math.max(typeMult(atkType, e.type), typeMult(robotT2, e.type)) : typeMult(atkType, e.type), dmg = base * mult * mark * sneak * (!dotCol && player.buf.rage > 0 ? 1.2 + 0.8 * (1 - player.hp / curStats.hp) : 1) * curStats.atk / 100 * (crit ? 1.5 : 1);
   stats.dealt += Math.min(dmg, Math.max(0, e.hp));
   e.hp -= dmg;
   if (dotCol) texts.push({ x: e.x + (Math.random() - .5) * 30, y: e.y - e.r - 4, v: Math.round(dmg), t: 0, c: dotCol, size: 14 });
@@ -4786,6 +4792,10 @@ function hurt(base, atkType) {
   if (player.riposte) { // en garde : il bloque tout et garde les dégâts pour la riposte
     player.riposte.stored += dmg; player.invT = 0.2; sfx('hit');
     texts.push({ x: player.x, y: player.y - 50, v: 'BLOQUÉ', t: 0, c: '#ffd34d', size: 16 }); return;
+  }
+  if (player.buf.dodge > 0 && player.dodgeN > 0) { // voile de vent : le coup passe à côté
+    player.invT = 0.5; if (--player.dodgeN <= 0) player.buf.dodge = 0; sfx('dash'); burst(player.x, player.y, 10, '#ffffff', 220, 4);
+    texts.push({ x: player.x, y: player.y - 50, v: 'ESQUIVÉ', t: 0, c: '#b8f6ff', size: 16 }); return;
   }
   if (tuto.on) dmg = Math.round(dmg * TUTO_DMG);
   if (robot.role === 'tank') dmg = Math.round(dmg * 0.8); // les tanks encaissent mieux
@@ -4896,7 +4906,7 @@ function heal(v, quiet) {
   if (!quiet) texts.push({ x: player.x, y: player.y - 50, v: '+' + Math.round(h), c: '#8fffc0', t: 0, size: 22 });
   else { player.healAcc = (player.healAcc || 0) + h; if (player.healAcc >= 10) { texts.push({ x: player.x + (Math.random() - .5) * 30, y: player.y - 50, v: '+' + Math.round(player.healAcc), c: '#8fffc0', t: 0, size: 14 }); player.healAcc = 0; } } // petits soins regroupés
 }
-const BUFF_TXT = { revive: 'RENAISSANCE', heal: 'SOIN', magnet: 'CHAMP MAGNÉTIQUE', aura: 'MAGMA', stealth: 'INVISIBLE', frenzy: 'FRÉNÉSIE', haste: 'HÂTE', reduce: 'ARMURE', lifesteal: 'VOL DE VIE', shield: 'BOUCLIER', regen: 'RÉGÉNÉRATION' };
+const BUFF_TXT = { rage: 'RAGE', blades: 'LAMES DE VENT', storm: 'ORAGE', wake: 'SILLAGE', mirror: 'MIROIR', dodge: 'ESQUIVE', shatter: 'QUARTZ', cdr: 'RECHARGÉ', revive: 'RENAISSANCE', heal: 'SOIN', magnet: 'CHAMP MAGNÉTIQUE', aura: 'MAGMA', stealth: 'INVISIBLE', frenzy: 'FRÉNÉSIE', haste: 'HÂTE', reduce: 'ARMURE', lifesteal: 'VOL DE VIE', shield: 'BOUCLIER', regen: 'RÉGÉNÉRATION' };
 function applyBuff(B, type) {
   const b = player.buf, T = tc(type);
   if (B.frenzy) b.frenzy = Math.max(b.frenzy, B.frenzy);
@@ -4909,6 +4919,12 @@ function applyBuff(B, type) {
   if (B.stealth) b.stealth = B.stealth;
   if (B.magnet) b.magnet = B.magnet;
   if (B.revive) b.revive = B.revive;
+  if (B.rage) b.rage = B.rage;
+  if (B.mirror) b.mirror = B.mirror;
+  if (B.dodge) { b.dodge = 8; player.dodgeN = B.dodge; }
+  if (B.shatter) { b.shatter = B.shatter.dur; player.shat = { ...B.shatter, type }; }
+  if (B.cdr) for (const k of ['s1', 's3', 'dash']) cds[k] = Math.max(0, cds[k] - B.cdr);
+  for (const k of ['blades', 'storm', 'wake']) if (B[k]) { b[k] = B[k].dur; player[k + 'S'] = { ...B[k], type }; }
   if (B.heal) heal(curStats.hp * B.heal);
   if (B.aura) { b.aura = B.aura.dur; player.auraS = { ...B.aura, type }; player.auraTick = 0; }
   if (B.pact) { const l = Math.round(curStats.hp * B.pact); player.hp = Math.max(1, player.hp - l); texts.push({ x: player.x, y: player.y - 40, v: '-' + l, t: 0, c: '#cfb0ff', size: 18 }); } // pacte : un peu de vie contre un gros bouclier
@@ -4919,7 +4935,7 @@ function applyBuff(B, type) {
 }
 function tickBuffs(dt) {
   const b = player.buf;
-  for (const k of ['frenzy', 'haste', 'reduce', 'steal', 'regen', 'stealth', 'magnet', 'aura', 'revive']) if (b[k] > 0) b[k] = Math.max(0, b[k] - dt);
+  for (const k of ['frenzy', 'haste', 'reduce', 'steal', 'regen', 'stealth', 'magnet', 'aura', 'revive', 'rage', 'blades', 'storm', 'wake', 'mirror', 'dodge', 'shatter']) if (b[k] > 0) b[k] = Math.max(0, b[k] - dt);
   if (b.regen > 0) heal(b.regenHps * dt, true);
   if (robot.role === 'soigneur') heal(curStats.hp * HEAL_REGEN * dt, true); // soin continu des soigneurs
   if (player.absorbT > 0) { player.absorbT -= dt; if (player.absorbT <= 0) player.absorb = 0; }
@@ -4935,6 +4951,10 @@ function drawBuffs34(p) {
   if (b.frenzy > 0) { ctx.strokeStyle = `rgba(255,90,60,${.55 + .35 * Math.sin(time * 25)})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(p.x, p.y + 6, p.r + 22, (p.r + 22) * K34, 0, 0, Math.PI * 2); ctx.stroke(); }
   if (b.reduce > 0) { ctx.strokeStyle = 'rgba(255,211,77,.8)'; ctx.lineWidth = 3; ctx.setLineDash([8, 6]); ctx.lineDashOffset = -time * 40; ctx.beginPath(); ctx.ellipse(p.x, p.y + 6, p.r + 30, (p.r + 30) * K34, 0, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); }
   if (b.aura > 0) { ctx.strokeStyle = `rgba(255,138,61,${.5 + .3 * Math.sin(time * 9)})`; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(p.x, p.y + 6, 120, 120 * K34, 0, 0, Math.PI * 2); ctx.stroke(); }
+  if (b.rage > 0) { ctx.strokeStyle = `rgba(255,60,50,${.55 + .35 * Math.sin(time * 18)})`; ctx.lineWidth = 5; ctx.beginPath(); ctx.ellipse(p.x, p.y + 6, p.r + 20, (p.r + 20) * K34, 0, 0, Math.PI * 2); ctx.stroke(); if (Math.random() < 0.2) fx.push({ kind: 'spark', x: p.x + (Math.random() - .5) * 50, y: p.y, vx: 0, vy: -140, t: 0, life: 0.5, c: '#ff5a3c', s: 5 }); }
+  if (b.mirror > 0) { ctx.save(); ctx.strokeStyle = '#b8f6ff'; ctx.lineWidth = 4; for (let i = 0; i < 3; i++) { const a = time * 5 + i * 2.1; ctx.beginPath(); ctx.ellipse(p.x, p.y - 30, 56, 62, 0, a, a + 1.3); ctx.stroke(); } ctx.restore(); }
+  if (b.dodge > 0) for (let i = 0; i < player.dodgeN; i++) { const a = time * 3 + i * Math.PI * 2 / player.dodgeN, x = p.x + Math.cos(a) * 46, y = p.y - 30 + Math.sin(a) * 18; shape([[x - 13, y + 5], [x + 2, y - 6], [x + 14, y - 5], [x + 3, y + 5]], '#ffffff'); shape([[x - 13, y + 5], [x + 14, y - 5], [x + 3, y + 5]], '#7ae4ee'); }
+  if (b.storm > 0) { const y = p.y - 122 + Math.sin(time * 3) * 3; for (const [dx, dy, r, c] of [[-20, 3, 13, '#4a4a66'], [20, 3, 13, '#4a4a66'], [0, -3, 18, '#6a6a8a'], [-9, -7, 9, '#9a9ab8']]) disc(p.x + dx, y + dy, r, r * 0.75, c); if (Math.sin(time * 16) > 0.2) shape([[p.x - 3, y + 8], [p.x + 5, y + 8], [p.x + 1, y + 16], [p.x + 6, y + 16], [p.x - 4, y + 29], [p.x - 1, y + 19], [p.x - 6, y + 19]], '#ffe14a'); }
   if (player.riposte) { // en garde : bulle dorée
     ctx.save(); ctx.globalAlpha = 0.25 + 0.15 * Math.sin(time * 16); ctx.fillStyle = '#ffd34d';
     ctx.beginPath(); ctx.ellipse(p.x, p.y - 34, 50, 60, 0, 0, Math.PI * 2); ctx.fill();
@@ -5011,7 +5031,7 @@ function castZone(S, manual) {
   else { const a = manual != null ? manual : player.angle; x = player.x + Math.cos(a) * S.dist; y = player.y + Math.sin(a) * S.dist; }
   [x, y] = clampArena(x, y, 0);
   player.angle = Math.atan2(y - player.y, x - player.x); player.lockT = 0.25; player.lockA = player.angle;
-  zones.push({ x, y, r: S.r, t: 0, life: S.life, tick: 0.5, type: S.type, dps: S.dps, pull: S.pull, slow: S.slow, burn: S.burn, poison: S.poison, root: S.root, dome: S.dome, heal: S.heal });
+  zones.push({ x, y, r: S.r, t: 0, life: S.life, tick: 0.5, type: S.type, dps: S.dps, pull: S.pull, slow: S.slow, burn: S.burn, poison: S.poison, root: S.root, dome: S.dome, heal: S.heal, follow: S.follow, sun: S.sun });
   fx.push({ kind: 'ring', x, y, r: S.r, t: 0, life: 0.5, c: tc(S.type).c });
   if (S.dmg) for (const e of enemies) if (alive(e) && !e.dead && Math.hypot(e.x - x, e.y - y) < S.r + e.r) { hit(e, S.dmg, S.type, true); applyStatus(e, S); }
   sfx('wave'); shake = Math.max(shake, 6);
@@ -5019,6 +5039,7 @@ function castZone(S, manual) {
 function updateZones(dt) {
   for (let i = zones.length - 1; i >= 0; i--) {
     const z = zones[i]; z.t += dt; z.tick -= dt;
+    if (z.follow) { const e = nearestTo(z.x, z.y, 700); if (e) { const dx = e.x - z.x, dy = e.y - z.y, d = Math.hypot(dx, dy), k = d > 4 ? Math.min(d, z.follow * dt) / d : 0; z.x += dx * k; z.y += dy * k; } }
     const tick = z.tick <= 0; if (tick) z.tick += 0.5;
     for (const e of enemies) {
       if (!alive(e) || e.dead) continue;
@@ -5037,6 +5058,7 @@ function updateZones(dt) {
   }
 }
 function drawZones() {
+  for (const o of acts) if (NK[o.k].floor) NK[o.k].floor(o);
   for (const u of turrets) if (u.S.healR) { ctx.save(); ctx.globalAlpha = 0.5; ctx.strokeStyle = '#8fffc0'; ctx.lineWidth = 3; ctx.setLineDash([10, 10]); ctx.lineDashOffset = -time * 20; ctx.beginPath(); ctx.arc(u.x, u.y, u.S.healR, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); } // portée du cristal
   for (const z of zones) {
     const T = tc(z.type), a = Math.min(1, z.t * 4) * Math.min(1, (z.life - z.t) * 3);
@@ -5114,6 +5136,7 @@ function swing(a, range, width, type, big) {
 function meleeAuto(t) {
   const a = Math.atan2(t.y - player.y, t.x - player.x);
   swing(a, MELEE.range, MELEE.width, robot.type);
+  if (player.buf.blades > 0) { const B = { ...player.bladesS, look: 'lame' }; newAct('front', B, { x: player.x + Math.cos(a) * 34, y: player.y + Math.sin(a) * 34, a, vx: Math.cos(a) * B.speed, vy: Math.sin(a) * B.speed, life: B.range / B.speed, done: new Set(), roll: 0 }); }
   swingCone(a, MELEE.range, MELEE.width, e => hit(e, MELEE.dmg, robot.type));
 }
 // Coup en arc devant le robot (un ou plusieurs coups de suite)
@@ -5123,14 +5146,18 @@ function castArc(S, manual) {
     if (game.state === 'lose') return;
     const last = j === n - 1;
     swing(a, S.range, S.width, S.type, last && n > 1);
+    if (S.prism) for (let i = 0; i < S.prism; i++) { const q = a + (i - (S.prism - 1) / 2) * 0.35; bullets.push({ h: TIR_H, x: player.x + Math.cos(q) * 40, y: player.y + Math.sin(q) * 40, vx: Math.cos(q) * 760, vy: Math.sin(q) * 760, r: 9, dmg: S.dmg * 0.45, life: 0.5, big: true, type: S.type, st: { type: S.type }, look: 'eclat' }); } // éclats de lumière
+    if (S.puddle) puddleAt(player.x + Math.cos(a) * S.range * 0.75, player.y + Math.sin(a) * S.range * 0.75, S);
     let first = null;
     swingCone(a, S.range, S.width, e => {
       let d = S.dmg * (S.finisher && last ? 1.6 : 1);
+      if (S.crush && e.hp / e.max > S.crush) { d *= 1.6; texts.push({ x: e.x, y: e.y - e.r - 40, v: 'ÉCRASÉ', c: '#e2cc94', t: 0, size: 16 }); }
       if (S.execute && e.hp / e.max < S.execute) { d *= 3; texts.push({ x: e.x, y: e.y - e.r - 40, v: 'EXÉCUTION', c: '#ff3b5c', t: 0, size: 18 }); }
       const dealt = hit(e, d, S.type, !!S.big || (last && n > 1));
       if (!S.finisher || last) applyStatus(e, S);
       if (S.steal && dealt) heal(dealt * S.steal, true);
-      if (S.push && e.kind !== 'boss') { e.x += Math.cos(a) * S.push; e.y += Math.sin(a) * S.push; }
+      if (S.push && e.kind !== 'boss') { const dd = Math.hypot(e.x - player.x, e.y - player.y), p = S.push < 0 ? -Math.max(0, Math.min(-S.push, dd - e.r - player.r - 10)) : S.push, b = S.push < 0 ? Math.atan2(e.y - player.y, e.x - player.x) : a; e.x += Math.cos(b) * p; e.y += Math.sin(b) * p; }
+      if (S.guard) { player.absorb = Math.min(curStats.hp * 0.25, player.absorb + curStats.hp * S.guard); player.absorbMax = Math.max(player.absorb, 1); player.absorbT = Math.max(player.absorbT, 5); }
       if (!first) first = e;
     });
     if (S.chain && first) { // l'éclair saute sur un ennemi proche
@@ -5295,6 +5322,324 @@ function updateAura(dt) {
   const A = player.auraS;
   for (const e of enemies) if (alive(e) && !e.dead && Math.hypot(e.x - player.x, e.y - player.y) < A.r + e.r) { hit(e, A.dps * 0.5, A.type, false, tc(A.type).c2); applyStatus(e, A); }
 }
+// ---------- Sorts uniques : chaque forme a son objet actif (acts), avec up (mise à jour), draw (debout), floor (au sol), top (par-dessus) ----------
+const acts = [];
+const near = (x, y, r, fn) => { for (const e of [...enemies]) if (alive(e) && !e.dead && Math.hypot(e.x - x, e.y - y) < r + e.r) fn(e); };
+const strike = (e, S, d = S.dmg, big) => { const v = hit(e, d, S.type, big); applyStatus(e, S); return v; };
+function shove(e, a, d) { if (e.kind === 'boss' || e.dead) return; const k = e.beh === 'blinde' ? d * 0.5 : d; e.x += Math.cos(a) * k; e.y += Math.sin(a) * k; keepOut(e); }
+const face = (a, t = 0.3) => { player.angle = a; player.lockT = t; player.lockA = a; };
+const aimAt = (S, manual, r) => { const a = manual != null ? manual : aimAngle(r); face(a); return a; };
+const newAct = (k, S, o) => { const q = { k, S, t: 0, life: S.life || 1, ...o }; acts.push(q); return q; };
+const inArena = (x, y, m = 0) => { const [u, v] = w2a(x, y); return Math.abs(u) < ARENA.w / 2 - m && Math.abs(v) < ARENA.h / 2 - m; };
+const nearestTo = (x, y, r, skip) => { let best = null, bd = r; for (const e of enemies) { if (!alive(e) || e.dead || (skip && skip.has(e))) continue; const d = Math.hypot(e.x - x, e.y - y); if (d < bd) { bd = d; best = e; } } return best; };
+function boomAt(x, y, S, r, d = S.dmg, done) { // explosion à un endroit
+  fx.push({ kind: 'slam', x, y, r, t: 0, life: 0.35, c: tc(S.type).c2 }); burst(x, y, 12, tc(S.type).c2, 240, 5);
+  near(x, y, r, e => { if (done) { if (done.has(e)) return; done.add(e); } strike(e, S, d, true); });
+  sfx('slam'); shake = Math.max(shake, 5);
+}
+const puddleAt = (x, y, S) => zones.push({ x, y, t: 0, tick: 0.5, type: S.type, trail: true, ...S.puddle });
+const lure = e => { let b = null, bd = 520; for (const o of acts) if (o.k === 'clone') { const d = Math.hypot(o.x - e.x, o.y - e.y); if (d < bd) { bd = d; b = o; } } return b; }; // le double attire les monstres
+const stand = (x, y, f) => { ctx.save(); ctx.translate(x, y); ctx.scale(1, 1 / K34); f(); ctx.restore(); }; // dessin debout sur le calque des sorts
+const disc = (x, y, rx, ry, c, a = 0) => { ctx.fillStyle = c; ctx.beginPath(); ctx.ellipse(x, y, rx, ry, a, 0, Math.PI * 2); ctx.fill(); };
+const shape = (pts, c) => { ctx.fillStyle = c; ctx.beginPath(); pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.closePath(); ctx.fill(); };
+
+const NK = {
+  // vague, lame de vent, paume ou rocher qui avance et frappe sur son passage
+  front: {
+    cast(S, manual) {
+      const a = aimAt(S, manual, (S.range || 500) + 60); player.swingT = 0.22;
+      newAct('front', S, { x: player.x + Math.cos(a) * 34, y: player.y + Math.sin(a) * 34, a, vx: Math.cos(a) * S.speed, vy: Math.sin(a) * S.speed, life: S.range / S.speed, done: new Set(), roll: 0 });
+      if (S.heal) heal(curStats.hp * S.heal);
+      sfx(S.look === 'lame' ? 'swish' : 'wave');
+    },
+    up(o, dt) {
+      const S = o.S, c = Math.cos(o.a), s = Math.sin(o.a), thick = S.look === 'rocher' ? S.width : 30;
+      o.x += o.vx * dt; o.y += o.vy * dt; o.roll += S.speed * dt / S.width;
+      for (const e of enemies) {
+        if (!alive(e) || e.dead) continue;
+        const dx = e.x - o.x, dy = e.y - o.y, f = dx * c + dy * s, w = -dx * s + dy * c;
+        if (Math.abs(f) > thick + e.r * 0.7 || Math.abs(w) > S.width + e.r * 0.6) continue;
+        if (!o.done.has(e)) { o.done.add(e); strike(e, S, S.dmg, true); if (S.push) shove(e, S.bounce ? Math.atan2(dy, dx) : o.a, S.push); }
+        if (S.carry && e.kind !== 'boss' && !e.dead) { e.x += o.vx * dt * 0.92; e.y += o.vy * dt * 0.92; keepOut(e); } // emporté par la vague
+      }
+      if (S.bounce) { // le rocher rebondit sur les bords de l'arène
+        const [u, v] = w2a(o.x, o.y); let [vu, vv] = w2a(o.vx, o.vy); const hw = ARENA.w / 2 - S.width, hh = ARENA.h / 2 - S.width;
+        const fu = Math.abs(u) > hw && u * vu > 0, fv = Math.abs(v) > hh && v * vv > 0;
+        if (fu || fv) { if (fu) vu = -vu; if (fv) vv = -vv; [o.vx, o.vy] = a2w(vu, vv); o.a = Math.atan2(o.vy, o.vx); o.done.clear(); sfx('slam'); shake = Math.max(shake, 7); burst(o.x, o.y, 12, tc(S.type).c2, 220, 5); }
+        if (Math.random() < dt * 20) fx.push({ kind: 'spark', x: o.x, y: o.y, vx: -o.vx * 0.2, vy: -o.vy * 0.2, t: 0, life: 0.5, c: tc(S.type).c2, s: 7 });
+      } else if (!inArena(o.x, o.y, -40)) o.t = o.life;
+    },
+    draw(o) {
+      if (o.S.look !== 'rocher') return;
+      const T = tc(o.S.type), r = o.S.width, x = o.x, y = o.y - r * 0.8, sd = Math.cos(o.a) < 0 ? -1 : 1;
+      disc(x, o.y + 4, r * 1.05, r * 0.5, 'rgba(0,0,0,.45)');
+      ctx.save(); ctx.translate(x, y); ctx.rotate(o.roll * sd);
+      const P = []; for (let i = 0; i < 10; i++) { const a = i / 10 * Math.PI * 2, R = r * (0.92 + 0.1 * Math.sin(i * 4.1)); P.push([Math.cos(a) * R, Math.sin(a) * R]); }
+      shape(P, '#6b5630'); for (let i = 0; i < 10; i++) shape([[0, 0], P[i], P[(i + 1) % 10]], i % 3 === 0 ? T.c2 : i % 3 === 1 ? T.c : '#7d6538');
+      ctx.strokeStyle = '#3a2e18'; ctx.lineWidth = 3; for (const i of [1, 4, 8]) { ctx.beginPath(); ctx.moveTo(P[i][0], P[i][1]); ctx.lineTo(P[i][0] * 0.3 + 6, P[i][1] * 0.3 - 4); ctx.stroke(); }
+      ctx.restore();
+    },
+    top(o) {
+      const S = o.S, T = tc(S.type), k = Math.min(1, o.t * 8) * Math.min(1, (o.life - o.t) * 6), c = Math.cos(o.a), s = Math.sin(o.a);
+      if (S.look === 'vague') {
+        const L = []; for (let i = -6; i <= 6; i++) L.push([o.x - s * i * S.width / 6 - c * Math.abs(i) * 5, o.y + c * i * S.width / 6 - s * Math.abs(i) * 5, i]);
+        L.sort((a, b) => a[1] - b[1]);
+        for (const [x, y, i] of L) stand(x, y, () => {
+          const h = (84 - Math.abs(i) * 5 + Math.sin(time * 12 + i) * 8) * k, w = S.width / 6 * 0.9 + 12, d = c < 0 ? -1 : 1; ctx.globalAlpha = k;
+          shape([[-w * 1.5 * d, 0], [-w * 0.9 * d, -h * 0.6], [0, -h], [w * 0.95 * d, -h * 0.92], [w * 0.5 * d, -h * 0.6], [w * 0.55 * d, 0]], i % 2 ? T.c : '#2478ea'); shape([[0, -h * 0.94], [w * 0.8 * d, -h * 0.86], [w * 0.35 * d, -h * 0.55], [w * 0.35 * d, -4], [w * 0.05 * d, -4]], T.c2); disc(w * 0.75 * d, -h * 0.95, w * 0.36, 5, '#ffffff'); disc(w * 1.1 * d + Math.sin(time * 15 + i * 2) * 4, -h * 0.84, 4, 4, '#ffffff'); disc(w * 0.5 * d, -2, w * 0.4, 4, '#ffffff');
+        });
+      } else if (S.look === 'lame') {
+        ctx.save(); ctx.translate(o.x, o.y - 18 / K34); ctx.rotate(o.a); ctx.globalAlpha = k;
+        for (const [w, q, col] of [[1, 34, T.c], [0.92, 24, T.c2], [0.8, 12, '#ffffff']]) { const W2 = S.width * w; ctx.fillStyle = col; ctx.beginPath(); ctx.moveTo(-26, -W2); ctx.quadraticCurveTo(34, 0, -26, W2); ctx.quadraticCurveTo(34 - q * 1.6, 0, -26, -W2); ctx.fill(); }
+        ctx.restore();
+      } else if (S.look === 'paume') stand(o.x, o.y, () => { // grande main dorée, doigts vers le haut
+        const q = S.width / 70 * (0.6 + 0.4 * k); ctx.globalAlpha = 0.88 * k; ctx.scale((c < 0 ? -1 : 1) * q, q);
+        for (const [cc, m] of [['#8a4a10', 3], [T.c, 0], ['#ffe0a0', -4]]) { ctx.fillStyle = cc; const R = (x, y, w, h) => { ctx.beginPath(); ctx.ellipse(x, y, Math.max(1, w / 2 + m), Math.max(1, h / 2 + m), 0, 0, Math.PI * 2); ctx.fill(); }; R(0, -32, 56, 52); for (let i = 0; i < 4; i++) R(-21 + i * 14, -74 + Math.abs(i - 1.4) * 6, 12, 50); ctx.save(); ctx.translate(30, -34); ctx.rotate(0.7); R(0, -12, 13, 42); ctx.restore(); }
+        disc(0, -32, 9, 9, '#ffffff');
+      });
+      ctx.globalAlpha = 1;
+    },
+  },
+  // jet continu (eau) ou souffle en cône (feu) : il suit l'ennemi le plus proche
+  stream: {
+    cast(S, manual) { const a = aimAt(S, manual, S.range + 80); newAct('stream', S, { x: player.x, y: player.y, a, free: manual == null, tick: 0, life: S.dur }); sfx('beam'); },
+    up(o, dt) {
+      const S = o.S; o.x = player.x; o.y = player.y; if (game.state === 'lose') { o.t = o.life; return; }
+      if (o.free) { if (!o.tgt || o.tgt.dead || Math.hypot(o.tgt.x - o.x, o.tgt.y - o.y) > S.range + 60) o.tgt = nearestTarget(S.range + 120); const t = o.tgt; if (t) { let d = Math.atan2(t.y - o.y, t.x - o.x) - o.a; d = Math.atan2(Math.sin(d), Math.cos(d)); o.a += Math.max(-3.5 * dt, Math.min(3.5 * dt, d)); } }
+      face(o.a, 0.12); o.tick -= dt; if (o.tick > 0) return; o.tick += S.every; sfx('ball');
+      for (const e of [...enemies]) {
+        if (!alive(e) || e.dead) continue;
+        const dx = e.x - o.x, dy = e.y - o.y, d = Math.hypot(dx, dy); if (d > S.range + e.r) continue;
+        let da = Math.atan2(dy, dx) - o.a; da = Math.atan2(Math.sin(da), Math.cos(da));
+        if (S.cone ? Math.abs(da) > S.cone + Math.atan2(e.r, d) : Math.abs(da) > 1.4 || Math.abs(Math.sin(da) * d) > S.width / 2 + e.r) continue;
+        strike(e, S); if (S.push) shove(e, o.a, S.push);
+      }
+    },
+    top(o) {
+      const S = o.S, T = tc(S.type), m = muzzle(o.a), x0 = m.x, y0 = m.y - (m.h || 14) / K34, c = Math.cos(o.a), s = Math.sin(o.a), k = Math.min(1, o.t * 6, (o.life - o.t) * 6);
+      if (S.cone) for (let i = 0; i < 34; i++) { // flammes qui sortent de l'arme, du blanc au rouge
+        const u = (i / 34 + time * 2.1) % 1, j = Math.sin(i * 78.2) * S.cone * 0.85, d = u * S.range * k;
+        ctx.globalAlpha = (1 - u) * 0.75 + 0.1; disc(x0 + Math.cos(o.a + j * u) * d, y0 + Math.sin(o.a + j * u) * d + u * 14, 7 + u * 30, 7 + u * 30, u < 0.25 ? '#fff3c0' : u < 0.5 ? '#ffd34d' : u < 0.75 ? '#ff8a3d' : '#e8402a');
+      } else {
+        const ex = player.x + c * S.range, ey = player.y + s * S.range - TIR_H / K34; ctx.lineCap = 'round';
+        for (const [w, col, al] of [[1.25, T.c, 0.45], [0.9, T.c, 1], [0.6, T.c2, 1], [0.25, '#ffffff', 1]]) { ctx.globalAlpha = al * k; ctx.strokeStyle = col; ctx.lineWidth = S.width * w * (0.94 + 0.06 * Math.sin(time * 40)); ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(ex, ey); ctx.stroke(); }
+        ctx.lineCap = 'butt';
+        for (let i = 0; i < 14; i++) { const u = (i / 14 + time * 2.6) % 1, q = Math.sin(i * 9.1 + time * 6) * S.width * 0.7; ctx.globalAlpha = k; disc(x0 + (ex - x0) * u - s * q, y0 + (ey - y0) * u + c * q, 4, 4, i % 2 ? '#ffffff' : T.c2); }
+        for (let i = 0; i < 6; i++) { const a = time * 5 + i; disc(ex + Math.cos(a) * 26, ey + Math.sin(a) * 26, 10, 10, i % 2 ? '#ffffff' : T.c2); }
+      }
+      ctx.globalAlpha = 1;
+    },
+  },
+  // petites tornades qui avancent et emportent les monstres
+  twister: {
+    cast(S, manual) { const a = aimAt(S, manual, 600); for (let i = 0; i < S.n; i++) { const b = a + (i / (S.n - 1) - 0.5) * S.fan; newAct('twister', S, { x: player.x + Math.cos(b) * 40, y: player.y + Math.sin(b) * 40, a: b, tick: 0.2, sd: i }); } sfx('dash'); },
+    up(o, dt) {
+      const S = o.S, q = o.a + Math.sin(o.t * 3 + o.sd * 2) * 0.5; o.x += Math.cos(q) * S.speed * dt; o.y += Math.sin(q) * S.speed * dt; [o.x, o.y] = clampArena(o.x, o.y, 30);
+      o.tick -= dt; const tick = o.tick <= 0; if (tick) o.tick += 0.5;
+      near(o.x, o.y, S.r, e => { if (e.kind !== 'boss') { const dx = o.x - e.x, dy = o.y - e.y, d = Math.hypot(dx, dy) || 1, k = Math.min(d, S.pull * dt) / d; e.x += dx * k; e.y += dy * k; } if (tick) hit(e, S.dps * 0.5, S.type, false, tc(S.type).c2); });
+    },
+    draw(o) {
+      const T = tc(o.S.type), k = Math.min(1, o.t * 5, (o.life - o.t) * 4); disc(o.x, o.y + 2, 24 * k, 10 * k, 'rgba(0,0,0,.4)');
+      for (let i = 0; i < 9; i++) { const w = (8 + i * 5) * k, x = o.x + Math.sin(time * 9 + i * 0.7 + o.sd) * (3 + i), y = o.y - 4 - i * 11 * k; disc(x, y, w, w * 0.34, i % 2 ? T.c : T.c2); disc(x + Math.cos(time * 14 + i) * w * 0.5, y - 1, w * 0.4, w * 0.13, '#ffffff'); }
+    },
+  },
+  // shuriken géant : part, tourne sur place, revient
+  boom: {
+    cast(S, manual) { const a = aimAt(S, manual, S.range + 60); player.swingT = 0.22; newAct('boom', S, { x: player.x, y: player.y, a, go: 0, d: 0, w: S.hold, life: 6, cd: new Map() }); sfx('dash'); },
+    up(o, dt) {
+      const S = o.S, st = S.speed * dt;
+      if (o.go === 0) { o.x += Math.cos(o.a) * st; o.y += Math.sin(o.a) * st; o.d += st; if (o.d >= S.range || !inArena(o.x, o.y, 30)) o.go = 1; }
+      else if (o.go === 1) { o.w -= dt; if (o.w <= 0) o.go = 2; }
+      else { const a = Math.atan2(player.y - o.y, player.x - o.x); o.x += Math.cos(a) * st * 1.15; o.y += Math.sin(a) * st * 1.15; if (Math.hypot(player.x - o.x, player.y - o.y) < 36) { o.t = o.life; cds.s1 = 0; } }
+      near(o.x, o.y, S.r, e => { if (o.cd.get(e) > time) return; o.cd.set(e, time + 0.35); strike(e, S, S.dmg, true); });
+    },
+    draw(o) {
+      const T = tc(o.S.type), r = o.S.r; disc(o.x, o.y + 4, r * 0.9, r * 0.45, 'rgba(0,0,0,.4)'); ctx.save(); ctx.translate(o.x, o.y - 26); ctx.scale(1, 0.75); ctx.rotate(time * 17);
+      for (let i = 0; i < 4; i++) { ctx.rotate(Math.PI / 2); shape([[0, -r * 0.3], [r * 0.4, -r * 0.34], [r * 1.15, 0], [r * 0.3, r * 0.3], [0, r * 0.3]], '#5c6577'); shape([[0, -r * 0.3], [r * 0.4, -r * 0.34], [r * 1.15, 0]], '#eef3fb'); shape([[r * 0.45, -r * 0.2], [r * 1.0, -r * 0.02], [r * 0.45, -r * 0.05]], T.c); }
+      disc(0, 0, r * 0.3, r * 0.3, '#2a2f3d'); disc(0, 0, r * 0.14, r * 0.14, T.c2); ctx.restore();
+    },
+  },
+  // œil psy : il avance lentement et tire sur ceux qui passent
+  eye: {
+    cast(S, manual) { const a = aimAt(S, manual, 600); newAct('eye', S, { x: player.x + Math.cos(a) * 50, y: player.y + Math.sin(a) * 50, a, look: a, tick: 0.2 }); sfx('charge'); },
+    up(o, dt) {
+      const S = o.S, nx = o.x + Math.cos(o.a) * S.speed * dt, ny = o.y + Math.sin(o.a) * S.speed * dt; if (inArena(nx, ny, 40)) { o.x = nx; o.y = ny; }
+      const e = nearestTo(o.x, o.y, S.reach); if (e) o.look = Math.atan2(e.y - o.y, e.x - o.x);
+      o.tick -= dt; if (o.tick > 0 || !e) return; o.tick = S.every;
+      fx.push({ kind: 'beam', x: o.x, y: o.y, h: 46, ex: e.x, ey: e.y, w: 9, t: 0, life: 0.16, c: S.type }); strike(e, S); sfx('auto');
+    },
+    draw(o) {
+      const T = tc(o.S.type), y = o.y - 50 + Math.sin(time * 4) * 5, k = Math.min(1, o.t * 5, (o.life - o.t) * 4); disc(o.x, o.y + 2, 20 * k, 9 * k, 'rgba(0,0,0,.4)');
+      disc(o.x, y, 30 * k, 30 * k, T.c); disc(o.x, y, 24 * k, 18 * k, '#ffffff'); const lx = o.x + Math.cos(o.look) * 8 * k, ly = y + Math.sin(o.look) * 5 * k; disc(lx, ly, 11 * k, 11 * k, '#7a1c9a'); disc(lx, ly, 5 * k, 8 * k, '#12041a'); disc(lx - 3, ly - 4, 3 * k, 3 * k, '#ffffff');
+      for (let i = 0; i < 3; i++) { const a = time * 2 + i * 2.1; disc(o.x + Math.cos(a) * 40 * k, y + Math.sin(a) * 14 * k, 4, 4, T.c2); }
+    },
+  },
+  // nuée de chauves-souris : elles partent de partout et foncent sur les ennemis
+  swarm: {
+    cast(S) { for (let i = 0; i < S.n; i++) queue.push({ t: i * 0.07, fn: () => { if (game.state === 'lose') return; const a = i * 2.4; bullets.push({ h: TIR_H + 14, x: player.x + Math.cos(a) * 34, y: player.y + Math.sin(a) * 34, vx: Math.cos(a) * S.speed, vy: Math.sin(a) * S.speed, r: 12, dmg: S.dmg, life: S.life, big: true, type: S.type, homing: S.homing, st: S, look: 'bat' }); if (i % 3 === 0) sfx('swish'); } }); },
+  },
+  // requin d'eau : il nage d'un ennemi à l'autre et mord
+  beast: {
+    cast(S) { const a = aimAt(S, null, 700); newAct('beast', S, { x: player.x, y: player.y, a, cd: 0, done: new Set() }); sfx('wave'); },
+    up(o, dt) {
+      const S = o.S; o.cd -= dt; let e = nearestTo(o.x, o.y, 900, o.done); if (!e && o.done.size) { o.done.clear(); e = nearestTo(o.x, o.y, 900); }
+      const tx = e ? e.x : player.x + Math.cos(time * 2) * 120, ty = e ? e.y : player.y + Math.sin(time * 2) * 120; let d = Math.atan2(ty - o.y, tx - o.x) - o.a; d = Math.atan2(Math.sin(d), Math.cos(d));
+      o.a += Math.max(-10 * dt, Math.min(10 * dt, d)); o.x += Math.cos(o.a) * S.speed * dt; o.y += Math.sin(o.a) * S.speed * dt; [o.x, o.y] = clampArena(o.x, o.y, 20);
+      if (Math.random() < dt * 30) fx.push({ kind: 'spark', x: o.x, y: o.y, vx: (Math.random() - .5) * 120, vy: -60, t: 0, life: 0.4, c: tc(S.type).c2, s: 5 });
+      if (e && o.cd <= 0 && Math.hypot(e.x - o.x, e.y - o.y) < S.r + e.r) { o.cd = 0.5; o.done.add(e); strike(e, S, S.dmg, true); burst(e.x, e.y, 10, '#ffffff', 200, 5); sfx('swish'); }
+    },
+    floor(o) { ctx.globalAlpha = 0.5; disc(o.x, o.y, 44, 44, tc(o.S.type).c); ctx.globalAlpha = 0.8; ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(o.x, o.y, 34 + Math.sin(time * 10) * 5, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; },
+    draw(o) {
+      const T = tc(o.S.type), j = Math.abs(Math.sin(time * 6)) * 10; ctx.save(); ctx.translate(o.x, o.y - 12 - j); if (Math.cos(o.a) < 0) ctx.scale(-1, 1); ctx.rotate(Math.cos(time * 6) * 0.15);
+      shape([[-34, 0], [-56, -18], [-48, 0], [-56, 14]], T.c); disc(0, 0, 42, 15, T.c); disc(6, 6, 32, 8, '#e6f4ff'); shape([[-8, -12], [2, -38], [14, -11]], T.c); shape([[2, -38], [14, -11], [6, -12]], '#14509e');
+      shape([[18, 4], [42, 1], [38, 10], [24, 11]], '#7a1020'); for (let i = 0; i < 4; i++) shape([[21 + i * 5, 4], [25 + i * 5, 3], [23 + i * 5, 8]], '#ffffff'); disc(24, -5, 2.6, 2.6, '#05030a'); ctx.restore();
+    },
+  },
+  // moisson : fait éclater tout le poison accumulé
+  harvest: {
+    cast(S) {
+      fx.push({ kind: 'swing', h: handH(), x: player.x, y: player.y, r: S.radius, a: 0, w: 3.1, t: 0, life: 0.35, c: S.type, big: true }, { kind: 'ring', x: player.x, y: player.y, r: S.radius, t: 0, life: 0.45, c: tc(S.type).c }); player.swingT = 0.22;
+      near(player.x, player.y, S.radius, e => { const p = e.st && e.st.poison, n = p && p.t > 0 ? p.n : 0; if (n) { p.t = 0; texts.push({ x: e.x, y: e.y - e.r - 40, v: `MOISSON ×${n}`, c: '#7dff5a', t: 0, size: 16 }); heal(curStats.hp * S.heal, true); } hit(e, S.dmg + S.per * n, S.type, true); burst(e.x, e.y, 6 + n * 4, '#7dff5a', 240, 5); });
+      sfx('slam'); shake = Math.max(shake, 8);
+    },
+  },
+  // fissure : des pics de pierre sortent du sol l'un après l'autre
+  crackline: {
+    cast(S, manual) {
+      const a = aimAt(S, manual, S.n * S.step), x = player.x, y = player.y, done = new Set(); player.swingT = 0.22;
+      for (let i = 1; i <= S.n; i++) queue.push({ t: i * S.gap, fn: () => { const X = x + Math.cos(a) * S.step * i, Y = y + Math.sin(a) * S.step * i; if (!inArena(X, Y)) return; boomAt(X, Y, S, S.r, S.dmg, done); newAct('spike', S, { x: X, y: Y, life: 0.8 }); } });
+    },
+  },
+  spike: {
+    draw(o) { const T = tc(o.S.type), k = Math.min(1, o.t * 10, (o.life - o.t) * 4); for (const [dx, dy, h, w] of [[-16, -4, 34, 9], [14, -6, 40, 10], [0, 4, 58, 13]]) { const x = o.x + dx, y = o.y + dy; shape([[x - w, y], [x + dx * 0.2, y - h * k], [x + w, y]], '#5f4c28'); shape([[x - w, y], [x + dx * 0.2, y - h * k], [x + 1, y]], T.c2); } },
+  },
+  // poing-fusée : gros projectile qui explose
+  rocket: {
+    cast(S, manual) { const a = shotAngle(S, manual, S.range), m = muzzle(a); face(a); bullets.push({ h: m.h, x: m.x, y: m.y, vx: Math.cos(a) * S.speed, vy: Math.sin(a) * S.speed, r: S.r, dmg: S.dmg, life: S.range / S.speed, big: true, type: S.type, st: S, look: 'poing' }); sfx('beam'); shake = Math.max(shake, 5); },
+  },
+  // collision mentale : les ennemis sont projetés les uns contre les autres
+  collide: {
+    cast(S) {
+      const L = []; near(player.x, player.y, S.radius, e => L.push(e)); fx.push({ kind: 'ring', x: player.x, y: player.y, r: S.radius, t: 0, life: 0.35, c: tc(S.type).c }); sfx('charge'); if (!L.length) return;
+      const b = L.find(e => e.kind === 'boss'), x = b ? b.x : L.reduce((s, e) => s + e.x, 0) / L.length, y = b ? b.y : L.reduce((s, e) => s + e.y, 0) / L.length; newAct('collide', S, { x, y, L, life: 0.3 });
+    },
+    up(o, dt) {
+      const L = o.L.filter(e => !e.dead); for (const e of L) if (e.kind !== 'boss') { const k = Math.min(1, dt * 12); e.x += (o.x - e.x) * k; e.y += (o.y - e.y) * k; }
+      if (o.t < o.life) return;
+      for (const e of L) strike(e, o.S, o.S.dmg + o.S.per * Math.min(5, L.length - 1), true);
+      fx.push({ kind: 'slam', x: o.x, y: o.y, r: 110, t: 0, life: 0.35, c: tc(o.S.type).c2 }); burst(o.x, o.y, 26, tc(o.S.type).c2, 320, 6); sfx('slam'); shake = Math.max(shake, 9);
+    },
+    top(o) { ctx.strokeStyle = tc(o.S.type).c2; ctx.lineWidth = 5; ctx.globalAlpha = 0.8; for (const e of o.L) { ctx.beginPath(); ctx.moveTo(e.x, e.y); ctx.lineTo(o.x, o.y); ctx.stroke(); } ctx.globalAlpha = 1; },
+  },
+  // double psy : les monstres l'attaquent à ta place, puis il explose
+  clone: {
+    cast(S) { newAct('clone', S, { x: player.x, y: player.y, a: player.angle }); burst(player.x, player.y, 18, tc(S.type).c2, 220, 5); sfx('charge'); },
+    up(o) { if (o.t >= o.life) boomAt(o.x, o.y, o.S, o.S.radius); },
+    floor(o) { ctx.strokeStyle = tc(o.S.type).c2; ctx.lineWidth = 4; ctx.globalAlpha = 0.7; ctx.setLineDash([10, 8]); ctx.lineDashOffset = -time * 40; ctx.beginPath(); ctx.arc(o.x, o.y, 44 + (o.t / o.life) * 20, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1; },
+    draw(o) {
+      const f = { ...facing34(o.a), ...diagOpts(o.a) }; blitRobot34(o.x, o.y + 8, robot, { t: time, diag: f.diag, aim: f.aim, back: f.back, lean: f.lean, white: o.life - o.t < 0.8 && Math.sin(time * 30) > 0, cacheKey: 'clone' + f.back + (f.lean < -0.15) }, 0.75);
+      ctx.strokeStyle = tc(o.S.type).c2; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(o.x, o.y - 96, 14, 5, 0, 0, Math.PI * 2); ctx.stroke();
+    },
+  },
+  // esprits gardiens : ils suivent le robot, tirent et soignent
+  summon: {
+    cast(S) { for (const o of acts) if (o.k === 'summon') o.t = o.life; for (let i = 0; i < S.n; i++) newAct('summon', S, { x: player.x, y: player.y, i, tick: 0.3 + i * 0.35 }); sfx('charge'); },
+    up(o, dt) {
+      const S = o.S, a = time * 1.7 + o.i * Math.PI * 2 / S.n; o.x = player.x + Math.cos(a) * 66; o.y = player.y + Math.sin(a) * 66; o.tick -= dt; if (o.tick > 0) return;
+      const e = nearestTo(o.x, o.y, S.reach); if (!e) return; o.tick = S.every; fx.push({ kind: 'beam', x: o.x, y: o.y, h: 52, ex: e.x, ey: e.y, w: 7, t: 0, life: 0.18, c: S.type }); strike(e, S); heal(curStats.hp * S.heal, true); sfx('auto');
+    },
+    draw(o) { const T = tc(o.S.type), y = o.y - 52 + Math.sin(time * 5 + o.i * 2) * 5, w = Math.sin(time * 12) * 5; disc(o.x, o.y, 12, 5, 'rgba(0,0,0,.35)'); shape([[o.x - 8, y], [o.x - 27, y - 14 - w], [o.x - 20, y + 7]], T.c2); shape([[o.x + 8, y], [o.x + 27, y - 14 - w], [o.x + 20, y + 7]], T.c2); disc(o.x, y, 12, 13, '#ffffff'); disc(o.x, y + 2, 9, 9, T.c2); ctx.fillStyle = '#5a1438'; ctx.fillRect(o.x - 5, y - 2, 3, 5); ctx.fillRect(o.x + 2, y - 2, 3, 5); ctx.strokeStyle = '#ffd34d'; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(o.x, y - 18, 10, 4, 0, 0, Math.PI * 2); ctx.stroke(); },
+  },
+  // fleurs explosives posées autour du robot
+  mines: { cast(S) { for (let i = 0; i < S.n; i++) { const a = i / S.n * Math.PI * 2, r = S.area * (i % 2 ? 1 : 0.6), [x, y] = clampArena(player.x + Math.cos(a) * r, player.y + Math.sin(a) * r, 20); newAct('mine', S, { x, y }); } sfx('wave'); } },
+  mine: {
+    up(o) { if (o.t > 0.4 && nearestTo(o.x, o.y, 64)) { boomAt(o.x, o.y, o.S, o.S.r); heal(curStats.hp * o.S.heal, true); o.t = o.life; } },
+    draw(o) { const k = Math.min(1, o.t * 4, (o.life - o.t) * 3), y = o.y - 30 * k + Math.sin(time * 3 + o.x) * 2; disc(o.x, o.y, 13, 6, 'rgba(0,0,0,.35)'); ctx.strokeStyle = '#2a8a34'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.lineTo(o.x, y); ctx.stroke(); shape([[o.x, o.y - 6], [o.x + 16, o.y - 18], [o.x + 5, o.y - 4]], '#6ad86a'); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + time * 0.6; disc(o.x + Math.cos(a) * 11 * k, y + Math.sin(a) * 9 * k, 8 * k, 7 * k, i % 2 ? '#ff8ac8' : '#ffb8e0'); } disc(o.x, y, 7 * k, 6 * k, '#ffd34d'); },
+  },
+  // séisme : trois ondes de plus en plus larges
+  quake: {
+    cast(S) {
+      player.swingT = 0.22;
+      for (let i = 0; i < S.n; i++) queue.push({ t: i * S.gap, fn: () => { if (game.state === 'lose') return; const r = S.radius * (i + 1.4) / (S.n + 0.4); fx.push({ kind: 'ring', x: player.x, y: player.y, r, t: 0, life: 0.45, c: tc(S.type).c2 }); for (let j = 0; j < 6 + i * 2; j++) { const a = j / (6 + i * 2) * Math.PI * 2 + i, X = player.x + Math.cos(a) * r * 0.8, Y = player.y + Math.sin(a) * r * 0.8; if (inArena(X, Y)) newAct('spike', S, { x: X, y: Y, life: 0.6 }); } near(player.x, player.y, r, e => strike(e, S, S.dmg, true)); sfx('slam'); shake = Math.max(shake, 10 + i * 3); } });
+    },
+  },
+  // geysers sous les pieds des ennemis
+  erupt: {
+    cast(S) { const L = []; near(player.x, player.y, S.reach, e => L.push(e)); L.sort((a, b) => Math.hypot(a.x - player.x, a.y - player.y) - Math.hypot(b.x - player.x, b.y - player.y)); const done = new Set(); for (let i = 0; i < S.n; i++) { const a = i * 2.4 + time, e = L[i]; const [x, y] = e ? [e.x, e.y] : clampArena(player.x + Math.cos(a) * 190, player.y + Math.sin(a) * 190, 30); newAct('geyser', S, { x, y, done, life: S.delay + 0.55 }); } sfx('warn'); },
+  },
+  geyser: {
+    up(o) { if (!o.out && o.t >= o.S.delay) { o.out = true; boomAt(o.x, o.y, o.S, o.S.r, o.S.dmg, o.done); } },
+    floor(o) { if (o.out) return; const u = o.t / o.S.delay; ctx.globalAlpha = 0.45; disc(o.x, o.y, o.S.r * u, o.S.r * u, tc(o.S.type).c); ctx.globalAlpha = 0.9; ctx.strokeStyle = tc(o.S.type).c2; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(o.x, o.y, o.S.r, 0, Math.PI * 2); ctx.stroke(); ctx.globalAlpha = 1; },
+    top(o) { if (!o.out) return; const T = tc(o.S.type), q = (o.t - o.S.delay) / 0.55, h = 170 * Math.sin(Math.min(1, q * 1.2) * Math.PI * 0.8); stand(o.x, o.y, () => { ctx.globalAlpha = 1 - q * q; for (const [w, c] of [[30, T.c], [20, T.c2], [9, '#ffffff']]) shape([[-w, 0], [-w * 0.7, -h * 0.7], [-w * 1.3, -h], [w * 1.3, -h], [w * 0.7, -h * 0.7], [w, 0]], c); for (let i = 0; i < 8; i++) disc(Math.sin(i * 5) * 46, -h * (0.75 + 0.35 * Math.cos(i * 3)), 7, 7, i % 2 ? '#ffffff' : T.c2); }); ctx.globalAlpha = 1; },
+  },
+  // éruption : le robot crache des bombes de lave tout autour
+  rain: {
+    cast(S) { for (let i = 0; i < S.n; i++) queue.push({ t: i * S.gap, fn: () => { if (game.state === 'lose') return; const L = []; near(player.x, player.y, S.area * 1.5, e => L.push(e)); const e = i % 3 && L.length ? L[Math.floor(Math.random() * L.length)] : null, a = Math.random() * 7, r = S.area * (0.35 + Math.random() * 0.65); const [x, y] = e ? [e.x + (Math.random() - .5) * 50, e.y + (Math.random() - .5) * 50] : clampArena(player.x + Math.cos(a) * r, player.y + Math.sin(a) * r, 20); newAct('lava', S, { x, y, x0: player.x, y0: player.y, life: 0.6 }); sfx('ball'); } }); },
+  },
+  lava: {
+    up(o) { if (o.t >= o.life) { boomAt(o.x, o.y, o.S, o.S.r); puddleAt(o.x, o.y, o.S); } },
+    floor(o) { ctx.globalAlpha = 0.35 * o.t / o.life; disc(o.x, o.y, o.S.r, o.S.r, '#ff8a3d'); ctx.globalAlpha = 1; },
+    top(o) { const u = Math.min(1, o.t / o.life), p = q => stand(o.x0 + (o.x - o.x0) * q, o.y0 + (o.y - o.y0) * q, () => { const h = -70 * (1 - q) - Math.sin(q * Math.PI) * 190, r = q === u ? 15 : 9; disc(0, h, r, r, q === u ? '#e8402a' : '#ff8a3d'); if (q === u) { disc(-2, h - 2, 9, 9, '#ffd34d'); disc(-3, h - 3, 4, 4, '#ffffff'); } }); ctx.globalAlpha = 0.5; p(Math.max(0, u - 0.1)); p(Math.max(0, u - 0.05)); ctx.globalAlpha = 1; p(u); },
+  },
+  // lancer de bouclier : il ricoche d'un ennemi à l'autre
+  toss: {
+    cast(S, manual) { const a = manual != null ? manual : aimAngle(S.range + 100); face(a); player.swingT = 0.22; bullets.push({ h: TIR_H, x: player.x + Math.cos(a) * 30, y: player.y + Math.sin(a) * 30, vx: Math.cos(a) * S.speed, vy: Math.sin(a) * S.speed, r: S.r, dmg: S.dmg, life: S.range / S.speed, big: true, type: S.type, st: S, look: 'bouclier', jumps: S.jumps, seen: new Set() }); sfx('swish'); },
+  },
+  // électrode collée à un ennemi : elle explose un peu après
+  stick: {
+    up(o) { if (!o.e.dead) { o.x = o.e.x; o.y = o.e.y; } else o.t = o.life; if (o.t >= o.life) { boomAt(o.x, o.y, { ...o.S, stun: 0.25 }, o.S.boomR); } },
+    top(o) { stand(o.x, o.y, () => { const q = Math.sin(o.t * 30) > 0; disc(0, -44, 9, 9, '#2a2f3d'); disc(0, -44, 6, 6, q ? '#ffffff' : tc(o.S.type).c); ctx.strokeStyle = tc(o.S.type).c2; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(0, -44, 12 + o.t * 12, 0, Math.PI * 2); ctx.stroke(); }); },
+  },
+};
+function updateActs(dt) {
+  for (const o of [...acts]) { o.t += dt; const K = NK[o.k]; if (K.up) K.up(o, dt); }
+  for (let i = acts.length - 1; i >= 0; i--) if (acts[i].t >= acts[i].life) acts.splice(i, 1);
+  const b = player.buf; if (game.state === 'lose') return;
+  if (b.storm > 0) { // orage : la foudre tombe toute seule sur un ennemi proche
+    const S = player.stormS; player.stormT = (player.stormT || 0) - dt;
+    if (player.stormT <= 0) { player.stormT = S.every; const L = []; near(player.x, player.y, S.range, e => L.push(e)); const e = L[Math.floor(Math.random() * L.length)]; if (e) { fx.push({ kind: 'bolt', pts: [{ x: e.x + 24, y: e.y - 420 }, { x: e.x, y: e.y }], t: 0, life: 0.25, c: S.type }); hit(e, S.dmg, S.type); burst(e.x, e.y, 5, tc(S.type).c2, 160, 4); sfx('zap'); } }
+  }
+  if (b.wake > 0 && Math.hypot(player.vx, player.vy) > 60) { player.wakeT = (player.wakeT || 0) - dt; if (player.wakeT <= 0) { const S = player.wakeS; player.wakeT = 0.2; zones.push({ x: player.x, y: player.y, t: 0, tick: 0.2, type: S.type, trail: true, r: S.r, life: S.life, dps: S.dps, slow: true }); } }
+  if (player.shat && (player.absorb <= 0 || b.shatter <= 0)) { // l'armure de quartz vole en éclats
+    const S = player.shat; player.shat = null; player.absorb = 0; b.shatter = 0;
+    for (let i = 0; i < 12; i++) { const a = i / 12 * Math.PI * 2; bullets.push({ h: TIR_H, x: player.x, y: player.y, vx: Math.cos(a) * 620, vy: Math.sin(a) * 620, r: 12, dmg: S.dmg, life: 0.5, big: true, type: S.type, st: { type: S.type }, look: 'eclat', hitSet: new Set() }); }
+    fx.push({ kind: 'ring', x: player.x, y: player.y, r: 150, t: 0, life: 0.4, c: tc(S.type).c2 }); sfx('slam'); shake = Math.max(shake, 8);
+  }
+}
+// ---- tirs spéciaux : ricochet, explosion, éclats, flaque, retour, ondulation ----
+function bulletMove(b, dt) {
+  const S = b.st; if (!S) return;
+  if (S.grow) b.r = Math.min(S.grow, b.r + dt * 42);
+  if (S.wavy) { const a = Math.atan2(b.vy, b.vx), q = Math.cos((b.age || 0) * 9) * b.side * 190 * dt; b.x -= Math.sin(a) * q; b.y += Math.cos(a) * q; }
+  if (S.back) {
+    if (!b.ret && b.life < 0.06) { b.ret = true; b.life = 2; if (b.hitSet) b.hitSet.clear(); }
+    if (b.ret) { const a = Math.atan2(player.y - b.y, player.x - b.x); b.vx = Math.cos(a) * S.speed; b.vy = Math.sin(a) * S.speed; if (Math.hypot(player.x - b.x, player.y - b.y) < 34) { heal(curStats.hp * S.back, true); b.life = 0; } }
+  }
+}
+function bulletHit(b, e) { // vrai : le tir continue
+  const S = b.st; b.hitE = e; if (!S) return false;
+  if (S.push) shove(e, Math.atan2(b.vy, b.vx), S.push);
+  if (b.jumps > 0) { b.seen.add(e); const n = nearestTo(b.x, b.y, 330, b.seen); if (n) { b.jumps--; const a = Math.atan2(n.y - b.y, n.x - b.x); b.vx = Math.cos(a) * S.speed; b.vy = Math.sin(a) * S.speed; b.life = 0.7; return true; } }
+  return false;
+}
+function bulletEnd(b) {
+  const S = b.st; if (!S || b.mini) return;
+  if (S.blast) { fx.push({ kind: 'slam', x: b.x, y: b.y, r: S.blast, t: 0, life: 0.3, c: tc(S.type).c2 }); near(b.x, b.y, S.blast, e => { if (e !== b.hitE) strike(e, S, S.dmg * 0.7); }); if (S.blast > 100) { burst(b.x, b.y, 30, tc(S.type).c2, 340, 7); shake = Math.max(shake, 12); } sfx('slam'); }
+  if (S.split && b.hitE) { const a = Math.atan2(b.vy, b.vx); for (let i = 0; i < S.split; i++) { const q = a + (i - (S.split - 1) / 2) * 0.6; bullets.push({ h: TIR_H, x: b.x, y: b.y, vx: Math.cos(q) * 560, vy: Math.sin(q) * 560, r: 8, dmg: S.dmg * 0.5, life: 0.4, big: true, type: S.type, st: { type: S.type }, look: 'eclat', mini: true, seen: new Set([b.hitE]) }); } }
+  if (S.puddle) puddleAt(b.x, b.y, S);
+  if (S.stick && b.hitE) newAct('stick', S, { e: b.hitE, x: b.x, y: b.y, life: S.stick });
+}
+// dessins des tirs spéciaux (déjà placés et tournés dans le sens du tir)
+const LOOKS = {
+  bat(b, T) { if (Math.cos(b.ang) < 0) ctx.scale(1, -1); const w = Math.sin(time * 26 + b.x * 0.05) * 11; shape([[0, -4], [-8, -18 - w], [4, -26 - w], [8, -6]], T.c); shape([[0, 4], [-8, 18 + w], [4, 26 + w], [8, 6]], T.c); disc(2, 0, 11, 6, '#2a1450'); disc(9, -2.5, 2, 2, '#ff5a7a'); disc(9, 2.5, 2, 2, '#ff5a7a'); },
+  poing(b, T) { for (let i = 0; i < 5; i++) { ctx.globalAlpha = 0.8 - i * 0.14; disc(-34 - i * 13 + Math.sin(time * 40 + i) * 3, 0, 16 - i * 2, 13 - i * 2, i < 2 ? '#ffd34d' : '#ff7a2a'); } ctx.globalAlpha = 1; shape([[-30, -13], [-8, -18], [-8, 18], [-30, 13]], '#4a5266'); shape([[-12, -23], [14, -23], [24, -14], [24, 14], [14, 23], [-12, 23]], T.c); for (let i = 0; i < 4; i++) { ctx.fillStyle = T.c2; ctx.fillRect(13, -21 + i * 11, 15, 9); } ctx.fillStyle = '#fff0d0'; ctx.fillRect(-10, -20, 20, 5); },
+  bouclier(b, T) { ctx.rotate(time * 20); for (const [r, c] of [[21, '#e8eef8'], [17, T.c], [11, '#e8eef8'], [7, T.c]]) disc(0, 0, r, r, c); shape([[0, -6], [4, 0], [0, 6], [-4, 0]], '#ffffff'); },
+  eclat(b, T) { const r = b.r * 1.5; shape([[r, 0], [0, -r * 0.5], [-r, 0], [0, r * 0.5]], T.c); shape([[r, 0], [0, -r * 0.5], [-r, 0]], '#ffffff'); },
+  lune(b, T) { for (const [w, q, c] of [[19, 26, T.c], [15, 18, T.c2], [10, 8, '#ffffff']]) { ctx.fillStyle = c; ctx.beginPath(); ctx.moveTo(-10, -w); ctx.quadraticCurveTo(24, 0, -10, w); ctx.quadraticCurveTo(24 - q, 0, -10, -w); ctx.fill(); } },
+  spore(b, T) { const r = b.r * (1 + 0.12 * Math.sin(time * 12)); disc(0, 0, r, r, T.c); disc(0, 0, r * 0.6, r * 0.6, '#f4ffb0'); for (let i = 0; i < 7; i++) { const a = i * 0.9 + time * 4; disc(Math.cos(a) * r * 1.2, Math.sin(a) * r * 1.2, 3, 3, '#ffe14a'); } },
+  plume(b, T) { shape([[20, 0], [2, -7], [-16, -3], [-16, 3], [2, 7]], T.c2); shape([[20, 0], [2, -7], [-16, -3], [-16, 0]], '#ffffff'); ctx.fillStyle = T.c; ctx.fillRect(-20, -1, 34, 2); },
+  bulle(b, T) { const r = b.r; ctx.globalAlpha = 0.45; disc(0, 0, r, r, T.c); ctx.globalAlpha = 1; ctx.strokeStyle = T.c2; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(0, 0, r, 0, Math.PI * 2); ctx.stroke(); ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(0, 0, r, r * 0.35, time * 3, 0, Math.PI * 2); ctx.stroke(); disc(r * 0.3, -r * 0.4, r * 0.18, r * 0.12, '#ffffff'); },
+};
 // ---------- Soigneurs ----------
 const HEAL_REGEN = 0.005; // soigneurs : 0,5 % des PV max par seconde (1 % toutes les 2 s)
 // Lien vital : vole la vie d'un ennemi pendant quelques secondes
@@ -5678,7 +6023,7 @@ function drawBurns() {
 
 function updateEnemy(e, dt) {
   if (e.kind === 'boss') return updateBoss(e, dt);
-  const M = e.M, dx = player.x - e.x, dy = player.y - e.y, dist = Math.hypot(dx, dy);
+  const bait = lure(e), P = bait || player, M = e.M, dx = P.x - e.x, dy = P.y - e.y, dist = Math.hypot(dx, dy); // attiré par le double psy
   const toPlayer = Math.atan2(dy, dx);
   const over = game.state === 'lose';
   e.t -= dt; e.flash = Math.max(0, e.flash - dt);
@@ -5692,7 +6037,7 @@ function updateEnemy(e, dt) {
 
   if (e.state === 'chase') {
     e.angle = toPlayer;
-    const hid = player.buf.stealth > 0; // robot invisible : les monstres le perdent de vue
+    const hid = player.buf.stealth > 0 && !bait; // robot invisible : les monstres le perdent de vue
     const K2 = M.atk && ATK2[M.atk];
     if (!over && !hid) [mvx, mvy] = K2 && K2.chase ? K2.chase(e, M, toPlayer, dist) : [Math.cos(toPlayer) * M.speed, Math.sin(toPlayer) * M.speed];
     if (!over && !hid && !(e.st && e.st.blind > 0) && dist < M.reach + player.r) { e.state = 'wind'; e.t = e.t0 = M.wind; e.dir = toPlayer; if (K2) K2.start(e, M, toPlayer, dist); }
@@ -5723,7 +6068,7 @@ function updateEnemy(e, dt) {
     }
   } else if (e.state === 'lunge') {
     mvx = Math.cos(e.dir) * M.lunge; mvy = Math.sin(e.dir) * M.lunge;
-    if (!e.hitDone && dist < e.r + player.r) { e.hitDone = true; hurt(M.dmg, M.type); }
+    if (!e.hitDone && !bait && dist < e.r + player.r) { e.hitDone = true; hurt(M.dmg, M.type); }
     if (e.t <= 0) { e.state = 'rest'; e.t = M.rest; }
   } else if (e.state === 'rest') {
     e.angle = toPlayer;
@@ -5809,7 +6154,7 @@ function update(dt) {
   // tir automatique sur l'ennemi le plus proche
   player.autoT -= dt * (player.buf.frenzy > 0 ? 1.6 : 1); // frénésie : tir de base plus rapide
   if (!dead && player.autoT <= 0 && player.dashT <= 0 && !player.leap) {
-    if (robot.role === 'guerrier') { const t = nearestTarget(MELEE.range + 20); if (t) { meleeAuto(t); player.autoT = MELEE.every; } } // coup au corps à corps
+    if (robot.role === 'guerrier') { const t = nearestTarget(player.buf.blades > 0 ? player.bladesS.range : MELEE.range + 20); if (t) { meleeAuto(t); player.autoT = MELEE.every; } } // coup au corps à corps
     else if (robot.role === 'tank') { const t = nearestTarget(TANK_HIT.range + 20); if (t) { tankAuto(t); player.autoT = TANK_HIT.every; } }
     else { const t = nearestTarget(AUTO.range); if (t) { autoShot(t); player.autoT = AUTO.every; } }
   }
@@ -5818,7 +6163,7 @@ function update(dt) {
 
   updateMoves(dt); updateLink(dt); updateRiposte(dt); updateWalls(dt); updateAura(dt);
   for (const e of enemies) { tickStatus(e, dt); updateEnemy(e, dt); }
-  updateZones(dt); updateTurrets(dt);
+  updateZones(dt); updateTurrets(dt); updateActs(dt);
   updateHazards(dt); updateShots(dt);
   separate();
   for (const e of enemies) keepOut(e);
@@ -5836,6 +6181,7 @@ function update(dt) {
         b.vx = Math.cos(na) * sp; b.vy = Math.sin(na) * sp;
       }
     }
+    bulletMove(b, dt);
     b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt; b.age = (b.age || 0) + dt;
     const [bu, bv] = w2a(b.x, b.y);
     let gone = b.life <= 0 || Math.abs(bu) > ARENA.w / 2 || Math.abs(bv) > ARENA.h / 2;
@@ -5844,10 +6190,11 @@ function update(dt) {
       if (gone || !alive(e) || e.dead) continue;
       if (Math.hypot(b.x - e.x, b.y - e.y) < e.r + b.r) {
         if (b.hitSet) { if (!b.hitSet.has(e)) { b.hitSet.add(e); hit(e, b.dmg, b.type || null); applyStatus(e, b.st); } } // traverse : chaque ennemi une seule fois
-        else { hit(e, b.dmg, b.type || null); applyStatus(e, b.st); gone = true; }
+        else if (!b.seen || !b.seen.has(e)) { hit(e, b.dmg, b.type || null); applyStatus(e, b.st); gone = !bulletHit(b, e); }
       }
     }
-    if (gone) { burst(b.x, b.y, b.big ? 6 : 3, b.type ? tc(b.type).c2 : FIRE2, 120, b.big ? 5 : 3); bullets.splice(i, 1); }
+    if (gone && b.st && b.st.back && !b.ret) { gone = false; b.ret = true; b.life = 2; if (b.hitSet) b.hitSet.clear(); } // la plume revient toujours
+    if (gone) { bulletEnd(b); burst(b.x, b.y, b.big ? 6 : 3, b.type ? tc(b.type).c2 : FIRE2, 120, b.big ? 5 : 3); bullets.splice(i, 1); }
   }
   enemies = enemies.filter(e => !e.dead);
 
@@ -7639,10 +7986,15 @@ function drawEffects() {
     }
   }
   drawOrbit();
+  for (const z of zones) if (z.sun) stand(z.x, z.y, () => { // colonne de lumière
+    const k = Math.min(1, z.t * 4) * Math.min(1, (z.life - z.t) * 3); for (const [w, c, al] of [[1, '#ffe14a', 0.22], [0.7, '#fff08a', 0.35], [0.3, '#ffffff', 0.7]]) { const q = z.r * w * (0.96 + 0.04 * Math.sin(time * 20)); ctx.globalAlpha = al * k; shape([[-q * 0.8, -900], [q * 0.8, -900], [q, 0], [-q, 0]], c); disc(0, 0, q, q * K34, c); } ctx.globalAlpha = 1;
+  });
+  for (const o of acts) if (NK[o.k].top) NK[o.k].top(o);
   for (const b0 of bullets) {
     // part à hauteur du canon, puis descend (ou monte) vers la hauteur des ennemis en 240 unités
     const u = b0.h ? Math.min(1, (b0.age || 0) * Math.hypot(b0.vx, b0.vy) / 240) : 1, hh = b0.h ? b0.h + (TIR_H - b0.h) * u : 0;
     const b = b0.h ? { ...b0, y: b0.y - hh / K34, dz: u < 1 ? (TIR_H - b0.h) * Math.hypot(b0.vx, b0.vy) / 240 : 0 } : b0;
+    if (LOOKS[b.look]) { const a = Math.atan2(b.vy * K34 - (b.dz || 0), b.vx); ctx.save(); ctx.translate(b.x, b.y); ctx.scale(1, 1 / K34); ctx.rotate(a); LOOKS[b.look]({ ...b, ang: a }, tc(b.type)); ctx.restore(); ctx.globalAlpha = 1; continue; }
     if (!b.needle) { // tirs futuristes : dessinés dans le sens du tir (on annule l'écrasement 3/4)
       const T = tc(b.type), a = Math.atan2(b.vy * K34 - (b.dz || 0), b.vx), sp = Math.hypot(b.vx, b.vy) / 850;
       ctx.save(); ctx.translate(b.x, b.y); ctx.scale(1, 1 / K34); ctx.rotate(a);
@@ -7786,18 +8138,18 @@ const ART_PAL = {
 };
 // motif de chaque sort : [sort 1, sort 2, sort 3] ; chaque motif est dessiné dans paintSpell
 const SPELL_ART = {
-  feu: ['shots:3', 'core', 'beam'], plante: ['fan:5', 'brambles', 'sunbeam'], eau: ['bubbles', 'wave', 'beam'],
-  brutus: ['punches', 'rage', 'rocket'], kata: ['shuriken', 'parry', 'slashes:6'], bastion: ['shots:3', 'stoneshield', 'rockslide'],
-  rafale: ['fan:6', 'tailwind', 'dive'], mira: ['orbs', 'mind', 'beam'], nox: ['crescents', 'drain', 'rift'], volta: ['chain', 'tesla', 'rail'],
-  pyrolame: ['cut:sword', 'impact', 'tornado'], trident: ['thrust', 'surge', 'whirl'], faucheuse: ['cut:scythe', 'hook', 'spikes'],
-  ronin: ['cut:katana:3', 'rage:blade', 'slashes:5'], marteau: ['smash', 'crack', 'meteor'], zephyr: ['daggers', 'dive', 'tornado'],
-  psylame: ['cut:psy', 'teleport', 'orbit:blade'], faucheur: ['cut:scythe', 'hood', 'skull'], ampere: ['fist', 'battery:up', 'thunder'],
+  feu: ['shots:3', 'core', 'beam'], plante: ['fan:5', 'brambles', 'sunpillar'], eau: ['bubbles', 'wave', 'beam'],
+  brutus: ['punches', 'rage', 'rocket'], kata: ['shuriken', 'parry', 'bigstar'], bastion: ['shots:3', 'stoneshield', 'boulder'],
+  rafale: ['fan:6', 'tailwind', 'twisters'], mira: ['orbs', 'collide', 'eye'], nox: ['crescents', 'drain', 'bats'], volta: ['chain', 'tesla', 'rail'],
+  pyrolame: ['cut:sword', 'impact', 'dragon'], trident: ['thrust', 'surge', 'shark'], faucheuse: ['cut:scythe', 'hook', 'harvest'],
+  ronin: ['cut:katana:3', 'bladewave', 'slashes:5'], marteau: ['smash', 'crack', 'meteor'], zephyr: ['daggers', 'blades', 'tornado'],
+  psylame: ['cut:psy', 'teleport', 'orbit:blade'], faucheur: ['cut:scythe', 'hood', 'skull'], ampere: ['fist', 'storm', 'thunder'],
   fournaise: ['bash', 'armor', 'volcano'], recif: ['bash', 'dome', 'geyser'], chene: ['fist', 'armor', 'forest'],
-  rempart: ['uppercut', 'taunt', 'reflect'], monolithe: ['smash:2', 'wall', 'tower'], egide: ['bash', 'orbit:shield', 'tornado:2'],
-  prisme: ['fist', 'dome', 'stasis'], abysse: ['claws', 'pact', 'rift:2'], dynamo: ['bash', 'magnet', 'blast'],
-  phenix: ['sparks', 'healfire', 'phoenix'], source: ['shots:4', 'rain', 'heart'], floreal: ['pollen', 'sprout', 'garden'],
-  moine: ['palm', 'lotus', 'chi'], geode: ['crystals', 'healcrystal', 'quartz'], brise: ['fan:4', 'breeze', 'wings'],
-  aura: ['orbs:2', 'link', 'sanctuary'], lune: ['shards', 'leech', 'eclipse'], recharge: ['sparks', 'battery', 'defib'],
+  rempart: ['bash', 'taunt', 'reflect'], monolithe: ['smash:2', 'wall', 'quake'], egide: ['toss', 'reflect', 'tornado:2'],
+  prisme: ['prismshot', 'clone', 'stasis'], abysse: ['claws', 'pact', 'rift:2'], dynamo: ['pulse', 'magnet', 'blast'],
+  phenix: ['sparks', 'healfire', 'phoenix'], source: ['shots:4', 'rain', 'heart'], floreal: ['pollen', 'sprout', 'flowermines'],
+  moine: ['palm', 'lotus', 'giantpalm'], geode: ['crystals', 'healcrystal', 'shatter'], brise: ['fan:4', 'veil', 'wings'],
+  aura: ['growth', 'link', 'spirits'], lune: ['shards', 'leech', 'eclipse'], recharge: ['electrodes', 'battery', 'defib'],
 };
 const spellArtCache = {};
 function spellArt(key, id) { // → image 128 × 128 (gardée en mémoire)
@@ -8080,6 +8432,32 @@ function paintSpell(g, type, spec) {
     leech() { smoke(0, 0, 54, '#000000', 0.4); const pts = []; for (let i = 0; i <= 26; i++) { const u = i / 26; pts.push([-46 + u * 80, 34 - u * 44 + Math.sin(u * 7) * 14]); } for (let i = 0; i < 26; i++) { const r = 6 + Math.sin(i / 26 * PI) * 9, [x, y] = pts[i]; circ(x, y, r, rad(x - r * 0.3, y - r * 0.5, r * 1.6, '#cfa8ff', '#7a3ad0', '#34106a', '#0a0316')); } const [hx, hy] = pts[25]; circ(hx + 3, hy - 1, 13, '#5a24a8'); circ(hx + 6, hy - 1, 10, '#1a0208'); for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; poly([[hx + 6 + Math.cos(a - 0.2) * 10, hy - 1 + Math.sin(a - 0.2) * 10], [hx + 6 + Math.cos(a) * 4, hy - 1 + Math.sin(a) * 4], [hx + 6 + Math.cos(a + 0.2) * 10, hy - 1 + Math.sin(a + 0.2) * 10]], '#ffffff'); } for (const [x, y, r] of [[46, 22, 6], [34, 40, 4], [52, -34, 4]]) drop(x, y, r, PI / 2, BLOOD); cross(-38, -32, 10); embers(14); },
     eclipse() { rays(0, 0, 30, 24, 78, L, 0.7); glow(0, 0, 64, C, 0.9); ring(0, 0, 33, 33, 6); circ(0, 0, 31, rad(-10, -10, 44, '#2a1848', '#0c041a', '#030006')); for (const [x, y, r] of [[-8, -6, 5], [8, 8, 7], [10, -12, 3], [-12, 12, 4]]) circ(x, y, r, 'rgba(120,90,170,.18)'); glow(22, -22, 22, '#ffffff', 1); circ(22, -22, 4, '#ffffff'); smoke(-30, 44, 30, '#000000', 0.5); smoke(34, 46, 30, '#000000', 0.5); embers(20, W); },
     defib() { rays(0, 0, 16, 10, 66, L, 0.5); heart(0, 8, 27, '#ff9ab8', '#e0284a', '#4a0818'); const z = [[-60, 8], [-24, 8], [-15, -14], [-4, 30], [7, -6], [14, 8], [60, 8]]; add(() => line(z, 8, rgba(C, 0.5))); line(z, 3.4, '#ffffff'); for (const s of [-1, 1]) { at(s * 38, -30, s * 0.5, () => { plate(-13, -5, 26, 14, '#c0c8d8', '#2b3140', 4); plate(-5, -24, 10, 20, '#e83a2a', '#5a0a06', 4); }); bolt(s * 32, -18, s * 10, 0, 3, 6); } embers(16, W); },
+    // ---- sorts uniques ----
+    sunpillar() { ground(34); add(() => poly([[-16, -64], [16, -64], [30, 42], [-30, 42]], lin(0, -64, 0, 44, rgba('#fff6a0', 0.9), rgba('#ffe040', 0.65)))); poly([[-7, -64], [7, -64], [13, 42], [-13, 42]], 'rgba(255,255,255,.88)'); rays(0, 40, 16, 4, 54, '#fff08a', 0.8); oval(0, 42, 34, 11, 'rgba(255,250,200,.9)'); for (let i = 0; i < 9; i++) leaf(-50 + i * 12.5, 54 + (i % 2) * 5, 22, -PI / 2 + rr(-0.6, 0.6)); embers(26, '#fff08a'); },
+    bigstar() { rays(0, 0, 14, 10, 66, L, 0.35); sweep(0, 0, 56, 0.2, 2.4, 10); sweep(0, 0, 56, 3.3, 5.5, 10); at(0, 0, 0.35, () => { for (let i = 0; i < 4; i++) at(0, 0, i * PI / 2, () => { shadow(() => poly([[0, -15], [18, -17], [54, 0], [14, 15], [0, 15]], '#555f72')); poly([[0, -15], [18, -17], [54, 0], [6, 0]], lin(0, -17, 50, 0, '#ffffff', '#aeb8c8')); poly([[6, 0], [54, 0], [14, 15], [0, 15]], lin(0, 0, 40, 15, '#6f7a8e', '#2a3040')); line([[18, -2], [44, -1]], 2.4, C); }); }); circ(0, 0, 13, rad(-3, -3, 16, '#8a93a8', '#1a1f2c')); circ(0, 0, 5.5, W); glow(0, 0, 18, L, 0.8); },
+    boulder() { poly([[-64, 10], [64, 50], [64, 64], [-64, 64]], lin(0, 10, 0, 64, '#6a5030', '#2a1c0e')); smoke(-34, 22, 34, '#d8b888', 0.45); for (let i = 0; i < 4; i++) streak(-18 - i * 4, -34 + i * 16, 0.3, 46, 4, L, 0.5); rock(10, -6, 40); for (const [x, y, r] of [[-38, 14, 7], [-22, 30, 5], [-50, -2, 4], [52, 40, 6]]) rock(x, y, r); line([[-4, -34], [6, -14], [-6, 2], [8, 20]], 3, rgba(N, 0.8)); },
+    twisters() { ground(36); windLines(5, 0); for (const [x, y, s] of [[-38, 26, 0.62], [38, 22, 0.66], [0, 48, 1]]) at(x, y, 0, () => { glow(0, -44, 40, C, 0.4); for (let i = 0; i < 11; i++) { const w = 6 + i * 3.1, X = Math.sin(i * 0.8) * (2 + i * 0.5), Y = -i * 8.4; oval(X, Y, w, w * 0.34, lin(X - w, Y, X + w, Y, W, L, C, D)); oval(X, Y - 1.5, w * 0.78, w * 0.2, rgba(D, 0.55)); } }, s); embers(16, W); },
+    collide() { rays(0, 0, 18, 6, 64, L, 0.7); for (const s of [-1, 1]) { streak(s * 24, 0, s > 0 ? PI : 0, 46, 13, C, 0.7); fig(s * 27, 8, 1.15, s > 0 ? '#8a93a8' : '#b8c0d0', '#232836'); } ring(0, 0, 16, 44, 4); glow(0, 0, 30, W, 0.9); embers(22); },
+    eye() { rays(0, 0, 20, 26, 68, C, 0.5); for (let i = 0; i < 9; i++) { const a = -PI * (0.1 + i * 0.1); line([[Math.cos(a) * 46, Math.sin(a) * 24], [Math.cos(a) * 60, Math.sin(a) * 38]], 3, L); } const pa = k => { g.beginPath(); g.moveTo(-54 * k, 0); g.quadraticCurveTo(0, -50 * k, 54 * k, 0); g.quadraticCurveTo(0, 50 * k, -54 * k, 0); }; shadow(() => { pa(1); g.fillStyle = D; g.fill(); }); pa(0.92); g.fillStyle = rad(0, 0, 50, '#ffffff', '#ffe6f4', L); g.fill(); ball(0, 0, 21); oval(0, 0, 7, 15, '#12041a'); circ(-7, -8, 4.5, '#ffffff'); ring(0, 0, 54, 24, 1.6, 0.7); },
+    bats() { glow(18, -18, 60, C, 0.7); circ(18, -18, 34, rad(8, -30, 50, W, L, C)); circ(28, -10, 5, rgba(C, 0.5)); circ(8, -26, 7, rgba(C, 0.4)); const bat = (x, y, s, a) => at(x, y, a, () => { for (const k of [-1, 1]) { const q = [[0, -3], [k * 10, -14], [k * 30, -16], [k * 25, -5], [k * 19, -7], [k * 15, 2], [k * 9, -1], [0, 9]]; shadow(() => poly(q, '#0a0316')); line([[k * 4, -4], [k * 29, -15]], 1.2, C); } oval(0, 0, 5, 9, '#1a0a30'); poly([[-5, -6], [-5, -15], [0, -8], [5, -15], [5, -6]], '#1a0a30'); circ(-2, -4, 1.3, '#ff5a7a'); circ(2, -4, 1.3, '#ff5a7a'); }, s); bat(4, 2, 1.5, -0.1); bat(-36, -28, 0.9, 0.25); bat(-34, 32, 1, -0.25); bat(40, 34, 0.85, 0.2); bat(38, -44, 0.55, -0.1); },
+    dragon() { for (const [x, y, w, h, a] of [[10, 6, 30, 78, 1.05], [10, 6, 30, 84, 1.45], [10, 8, 28, 76, 1.9], [10, 6, 22, 72, 1.25], [10, 7, 22, 70, 1.7]]) at(x, y, a, () => flame(0, 0, w, h)); glow(8, 4, 34, '#fff3a0', 0.9); shadow(() => poly([[-64, -40], [-34, -42], [-22, -30], [10, -24], [22, -8], [4, -6], [-18, -2], [-30, 6], [-64, 10]], '#7a1c10')); poly([[-64, -40], [-34, -42], [-22, -30], [10, -24], [22, -8], [4, -12], [-30, -14], [-64, -18]], lin(0, -42, 0, -8, L, C, D)); shadow(() => poly([[-64, 14], [-30, 10], [-10, 18], [12, 20], [0, 32], [-24, 36], [-64, 44]], D)); poly([[-38, -40], [-62, -58], [-50, -36]], '#ffe0a0'); for (const x of [-12, -2, 8]) poly([[x, -8], [x + 7, -8], [x + 3, 4]], '#ffffff'); for (const x of [-14, -4]) poly([[x, 18], [x + 7, 19], [x + 4, 8]], '#ffffff'); poly([[-30, -26], [-14, -22], [-26, -17]], '#fff3a0'); circ(-23, -22, 2, '#1a0404'); embers(20); },
+    shark() { ground(30); shadow(() => { g.beginPath(); g.moveTo(-60, 44); g.quadraticCurveTo(-30, -22, 34, -34); g.quadraticCurveTo(56, -30, 52, -16); g.quadraticCurveTo(22, 6, 8, 46); g.closePath(); g.fillStyle = lin(-20, -34, 20, 40, L, C, D); g.fill(); }); poly([[-18, -8], [-26, -50], [12, -26]], lin(-20, -50, 0, -10, L, C, D)); poly([[14, -8], [52, -16], [30, 6], [16, 24], [10, 12]], '#6a0c20'); for (let i = 0; i < 5; i++) poly([[16 + i * 7.4, -8 - i * 1.6], [23 + i * 7.4, -10 - i * 1.6], [20 + i * 7, 0 - i * 2]], '#ffffff'); for (let i = 0; i < 4; i++) poly([[14 + i * 8, 19 - i * 7], [20 + i * 8, 13 - i * 7], [13 + i * 7, 9 - i * 6]], '#ffffff'); circ(16, -21, 4, '#05030a'); circ(17, -22, 1.3, '#ffffff'); for (const y of [0, 6, 12]) line([[-10 + y * 0.3, y - 6], [-16 + y * 0.3, y + 6]], 1.6, rgba(D, 0.8)); for (let i = 0; i < 22; i++) circ(rr(-60, 54), rr(38, 54), rr(2, 6), 'rgba(255,255,255,.9)'); for (let i = 0; i < 7; i++) drop(rr(-50, 50), rr(-10, 34), rr(2, 4), -PI / 2); },
+    harvest() { sweep(0, 4, 50, 2.4, 6.6, 20); at(16, 30, 0.3, () => WP.scythe(), 1.05); for (const [x, y, r] of [[-34, 26, 13], [-10, 42, 10], [-48, 2, 8], [38, -30, 9]]) { rays(x, y, 8, 3, r * 2.4, '#b4f06a', 0.8); ball(x, y, r, ['#123a08', '#2f8a1c', '#7dff5a', '#d8ffb0', '#ffffff']); } embers(26, '#7dff5a'); },
+    bladewave() { windLines(6, dir); streak(6, -6, dir, 80, 40, C, 0.45); moon(-16, 16, 44, dir); at(-30, 46, 0.6, () => WP.katana(), 0.6); embers(20, W); },
+    blades() { windLines(7, dir); for (const [x, y, r] of [[-34, 10, 20], [-8, -14, 26], [10, 26, 22], [34, -34, 18]]) { streak(x, y, dir, 46, r * 0.7, L, 0.4); moon(x, y, r, dir); } embers(12, W); },
+    storm() { ground(44); fig(0, 30, 1.15, L, D); ring(0, 54, 40, 10, 3); smoke(0, -44, 44, '#4a4a66', 0.9); smoke(-26, -46, 32, '#8a8aa8', 0.7); smoke(26, -48, 32, '#33334e', 0.9); smoke(0, -50, 30, '#b8b8d0', 0.5); bolt(-34, -34, -42, 46, 4.6, 9); bolt(34, -34, 44, 46, 4.6, 9); bolt(-12, -32, -20, 6, 2.2, 6, false); glow(-42, 46, 20, W, 0.9); glow(44, 46, 20, W, 0.9); },
+    quake() { ground(-10); for (const [x, y, w] of [[62, 34, 3], [42, 23, 4.5], [22, 12, 6]]) ring(0, 18, x, y, w); cracks(0, 18, 10, 66, 0.6); for (let i = 0; i < 9; i++) { const a = PI + i / 8 * PI, x = Math.cos(a) * 46, y = 20 + Math.sin(a) * 22, h = 16 + (i % 3) * 8; shadow(() => poly([[x - 6, y + 4], [x + Math.cos(a) * 5, y - h], [x + 6, y + 4]], D)); poly([[x - 6, y + 4], [x + Math.cos(a) * 5, y - h], [x, y + 4]], L); } at(0, 4, PI / 2, () => fist(0, 0, 1.1, 0)); debris(8, 0, 0, 56); smoke(0, 40, 40, '#d8b888', 0.3); },
+    toss() { for (const [a, b, c, d] of [[-60, 40, -34, -30], [-34, -30, 12, 20], [12, 20, 34, -22]]) add(() => { line([[a, b], [c, d]], 9, rgba(C, 0.35)); line([[a, b], [c, d]], 3, rgba(W, 0.9)); }); rays(-34, -30, 9, 2, 22, W, 0.9); rays(12, 22, 9, 2, 22, W, 0.9); at(30, -18, 0.35, () => { for (const [r, c] of [[30, '#e8eef8'], [25, D], [24, C], [17, '#f4f8ff'], [11, C]]) { shadow(() => circ(0, 0, r, c), 4, 2); } circ(0, 0, 30, lin(-20, -24, 20, 24, 'rgba(255,255,255,.45)', 'rgba(0,0,0,.25)')); poly([[0, -8], [6, 0], [0, 8], [-6, 0]], '#ffffff'); }); embers(12, W); },
+    prismshot() { for (const [y, c] of [[-44, '#ff6a9a'], [-18, '#ffe14a'], [10, '#5ae4ee'], [38, '#a679f0']]) add(() => { line([[-4, 0], [66, y]], 11, rgba(c, 0.35)); line([[-4, 0], [66, y]], 4.5, rgba(c, 0.95)); line([[-4, 0], [66, y]], 1.4, '#ffffff'); }); add(() => line([[-64, 26], [-16, 4]], 7, rgba(W, 0.8))); gem(-14, 0, 42, 23, 0.15); glow(-8, 0, 30, W, 0.7); embers(14, W); },
+    clone() { rays(0, 0, 16, 20, 66, C, 0.4); fig(22, 14, 1.6, L, D, 0.4); fig(0, 14, 1.75, L, D, 0.6); fig(-22, 14, 1.9, W, C, 1); ring(0, 54, 50, 10, 3); ring(-22, -48, 17, 5, 2.4); embers(18); },
+    giantpalm() { for (let i = 0; i < 5; i++) streak(-30, -44 + i * 22, 0, 40, 6, L, 0.5); at(8, 2, 0, () => A.palm(), 1.35); ring(8, 0, 58, 58, 4); },
+    flowermines() { ground(20); for (const [x, y, r] of [[-38, 4, 13], [36, 0, 14], [-18, 38, 16], [26, 40, 17], [0, -10, 22]]) { line([[x, y], [x * 0.9, y + 24]], 3, '#2a6a1c'); rays(x, y, 10, 4, r * 2.1, '#ffd34d', 0.6); flower(x, y, r); glow(x, y, r, '#ff6a3a', 0.6); } embers(24, '#ffd34d'); },
+    shatter() { rays(0, 0, 20, 10, 70, W, 0.6); const q = ['#3a2c44', '#8a78a8', '#c8b8e0', '#efe6ff', '#ffffff']; for (let i = 0; i < 10; i++) { const a = i / 10 * TAU + 0.2; gem(Math.cos(a) * (44 + (i % 2) * 8), Math.sin(a) * (44 + (i % 2) * 8), 15, 6, a + PI / 2, q); } shield(0, 0, 0.72, '#ffffff', '#c8b8e0', '#5a4a78'); line([[-4, -26], [4, -10], [-6, 2], [6, 14], [0, 28]], 2.6, '#2a1c3a'); line([[4, -10], [18, -14]], 2, '#2a1c3a'); line([[-6, 2], [-20, 6]], 2, '#2a1c3a'); embers(20, W); },
+    veil() { windLines(6, -0.1); fig(0, 12, 1.5, W, C, 0.85); for (const [y, rx, a] of [[-18, 40, 0.15], [8, 48, -0.12], [34, 42, 0.1]]) at(0, y, a, () => { add(() => { g.beginPath(); g.ellipse(0, 0, rx, 11, 0, -0.5, PI + 0.5); g.lineWidth = 9; g.strokeStyle = rgba(L, 0.45); g.stroke(); g.lineWidth = 3; g.strokeStyle = rgba(W, 0.95); g.stroke(); }); }); for (const [x, y, a] of [[-44, -34, -0.8], [42, -38, 0.6], [46, 28, 1]]) feather(x, y, 32, a); embers(14, W); },
+    growth() { for (const [x, y, r] of [[-42, 42, 8], [-20, 20, 16], [20, -18, 34]]) { streak(x, y, dir, r * 2.4, r * 0.8); glow(x, y, r * 1.6, C, 0.6); bubble(x, y, r); ring(x, y, r * 1.15, r * 0.4, 1.8); } ball(20, -18, 11); embers(18); },
+    spirits() { rays(0, 0, 16, 10, 64, L, 0.4); for (const [x, y, s] of [[-27, 8, 1], [27, -4, 1.1]]) at(x, y, 0, () => { for (const k of [-1, 1]) for (let i = 0; i < 4; i++) { const a = -0.5 - i * 0.28; oval(k * (14 + i), -4 - i * 4, 15 - i, 4.5, i % 2 ? L : W, k * a); } shadow(() => oval(0, 0, 14, 17, W)); oval(0, 0, 14, 17, rad(-4, -6, 22, '#ffffff', W, L, C)); oval(-5, -2, 2.2, 4, '#5a1438'); oval(5, -2, 2.2, 4, '#5a1438'); add(() => { g.beginPath(); g.ellipse(0, -25, 12, 4, 0, 0, TAU); g.lineWidth = 3; g.strokeStyle = '#ffd34d'; g.stroke(); }); }, s); cross(0, 42, 12); embers(18, W); },
+    electrodes() { for (const [x, y, s] of [[-30, 26, 0.8], [22, -18, 1.3]]) at(x, y, dir, () => { streak(-10, 0, 0, 50, 8); plate(-16, -9, 28, 18, '#9aa4b8', '#262c3a', 5); for (let i = 0; i < 3; i++) { g.fillStyle = C; g.fillRect(-11 + i * 8, -9, 4, 18); } line([[12, -5], [24, -5]], 3, '#e8eef8'); line([[12, 5], [24, 5]], 3, '#e8eef8'); glow(24, 0, 18, W, 0.9); }, s); bolt(40, -44, 58, -10, 2.6, 5); bolt(36, -40, 4, -58, 2.6, 5); bolt(42, -36, 60, -56, 2.6, 5); bolt(-14, 10, 2, 34, 2, 4); embers(14); },
+    pulse() { for (const [r, w] of [[56, 3], [40, 4.5], [24, 6]]) ring(0, 0, r, r, w); for (let i = 0; i < 8; i++) { const a = i / 8 * TAU + 0.2; bolt(Math.cos(a) * 18, Math.sin(a) * 18, Math.cos(a) * 58, Math.sin(a) * 58, 3, 6, false); } glow(0, 0, 40, W, 0.7); fist(2, 0, 0.95, -PI / 2); embers(14, W); },
     dash() { windLines(7, 0); add(() => poly([[-62, -4], [18, -36], [18, 34], [-62, 6]], lin(-60, 0, 20, 0, rgba(L, 0), rgba(L, 0.35)))); for (const [x, a] of [[-40, 0.2], [-22, 0.4], [-4, 0.65]]) at(x, 2, 0.28, () => fig(0, 0, 1.15, C, D, a)); at(20, 2, 0.28, () => fig(0, 0, 1.3, '#ffffff', '#4a6a88')); embers(14, W); },
   };
   (A[m] || A.shots)();
@@ -8174,6 +8552,7 @@ function render(t) {
   for (const e of enemies) items.push({ y: e.y, d: () => at34(e.y, () => e.kind === 'boss' ? drawBoss34(e) : drawEnemy(e)) }); // le boss est trié avec les autres (il peut passer derrière un pilier)
   for (const g of ghosts) items.push({ y: g.y, d: () => drawGhost34(g) });
   for (const u of turrets) items.push({ y: u.y, d: () => at34(u.y, () => drawTurret(u)) });
+  for (const o of acts) if (NK[o.k].draw) items.push({ y: o.y, d: () => at34(o.y, () => NK[o.k].draw(o)) });
   items.push(...objItems());
   items.push({ y: player.y, d: () => at34(player.y, () => { drawPlayer(); if (obj && obj.held) drawCrate(player.x, player.y - 78 - Math.round(Math.abs(Math.sin(time * 6)) * 3), 0.85); }) });
   items.sort((a, b) => a.y - b.y).forEach(i => i.d());
@@ -8224,41 +8603,41 @@ function frame(now) {
 // =====================================================================
 const SPELL_DESC = {
   feu:    { s1: '3 boules de feu, brûlent', s2: 'Frénésie 5 s : tire et recharge plus vite', s3: 'Laser qui laisse le sol en feu' },
-  plante: { s1: '5 épines, poison qui se cumule', s2: 'Blesse et immobilise', s3: 'Gros rayon, charge longue' },
-  eau:    { s1: '4 bulles qui ralentissent', s2: 'Repousse loin, soigne 8 %', s3: 'Puissant jet d\'eau' },
-  brutus:  { s1: '4 coups de poing, saignement', s2: 'Frénésie et −50 % de dégâts 4 s', s3: 'Énorme coup court et large' },
-  kata:    { s1: '3 shurikens qui traversent, saignement', s2: 'Invincible 1 s et frappe', s3: 'Se téléporte de cible en cible : 6 coups' },
-  bastion: { s1: '3 gros éclats lents', s2: 'Repousse, bouclier de 30 % des PV', s3: 'Bande très large, éboulis qui ralentissent' },
-  rafale:  { s1: '6 plumes en large éventail', s2: 'Repousse, hâte 4 s, dash rechargé', s3: 'Rayon très long et rapide' },
-  mira:    { s1: '3 orbes qui suivent la cible', s2: 'Immobilise et marque (+25 % de dégâts)', s3: 'Rayon psychique' },
-  nox:     { s1: '2 lames qui traversent', s2: 'Blesse, soigne 6 %, vol de vie 6 s', s3: 'Faille qui aspire les ennemis' },
-  pyrolame:  { s1: 'Taille en arc qui brûle', s2: 'Bond : le sol prend feu', s3: 'Tornade de flammes qui attire' },
-  trident:   { s1: 'Coup long qui ralentit', s2: 'Charge qui repousse', s3: 'Tourbillon d\'eau qui aspire' },
-  faucheuse: { s1: 'Grand arc, poison', s2: 'Attire un ennemi et l\'immobilise', s3: 'Épines autour de soi 4 s' },
-  ronin:     { s1: '3 coups, le dernier fait saigner', s2: 'Frénésie 5 s', s3: '5 coups en se téléportant' },
-  marteau:   { s1: 'Coup de masse qui paralyse', s2: 'Fissure en ligne, ralentit', s3: 'Énorme saut, paralyse' },
-  zephyr:    { s1: '2 coups rapides', s2: 'Plongeon, rechargé s\'il tue', s3: 'Cyclone 3 s' },
+  plante: { s1: '5 épines, poison qui se cumule', s2: 'Blesse et immobilise', s3: 'Colonne de lumière qui suit les ennemis 4 s' },
+  eau:    { s1: '4 bulles qui ralentissent', s2: 'Vague qui emporte les ennemis, soigne 8 %', s3: 'Jet d\'eau continu 2 s, suit la cible et repousse' },
+  brutus:  { s1: '4 coups de poing, saignement', s2: 'Plus il est blessé, plus il tape fort ; −40 % de dégâts reçus', s3: 'Son poing s\'envole et explose, paralyse' },
+  kata:    { s1: '3 shurikens qui traversent, saignement', s2: 'Invincible 1 s et frappe', s3: 'Part, tourne sur place et revient ; recharge les shurikens' },
+  bastion: { s1: '3 gros éclats lents qui repoussent', s2: 'Repousse, bouclier de 30 % des PV', s3: 'Roule, écrase et rebondit sur les bords' },
+  rafale:  { s1: '6 plumes en large éventail', s2: 'Hâte 4 s, dash rechargé, sillage qui blesse', s3: '3 tornades avancent et attirent les ennemis' },
+  mira:    { s1: '3 orbes qui suivent la cible', s2: 'Jette les ennemis les uns contre les autres et les marque', s3: 'Un œil avance et tire tout seul 5 s' },
+  nox:     { s1: '2 lames qui traversent', s2: 'Blesse, soigne 6 %, vol de vie 6 s', s3: '12 chauves-souris qui mordent et soignent' },
+  pyrolame:  { s1: 'Taille en arc qui brûle', s2: 'Bond : le sol prend feu', s3: 'Crache des flammes devant lui 2,2 s' },
+  trident:   { s1: 'Coup long qui ralentit', s2: 'Charge qui repousse', s3: 'Un requin d\'eau mord les ennemis un par un' },
+  faucheuse: { s1: 'Grand arc, poison', s2: 'Attire un ennemi et l\'immobilise', s3: 'Fait éclater le poison des ennemis et soigne' },
+  ronin:     { s1: '3 coups, le dernier fait saigner', s2: 'Grande lame de vent qui traverse tout', s3: '5 coups en se téléportant' },
+  marteau:   { s1: 'Coup de masse qui paralyse', s2: 'Des pics sortent du sol en ligne, ralentissent', s3: 'Énorme saut, paralyse' },
+  zephyr:    { s1: '2 coups rapides', s2: '5 s : chaque coup lance une lame de vent', s3: 'Cyclone 3 s' },
   psylame:   { s1: 'Arc qui marque (+25 % dégâts)', s2: 'Téléport derrière la cible', s3: '4 lames tournent autour 6 s' },
   faucheur:  { s1: 'Coup qui vole 30 % de vie', s2: 'Invisible : prochain coup ×2', s3: '×3 sous 30 % de vie' },
-  ampere:    { s1: 'Coup de poing, l\'éclair saute', s2: 'Hâte et frénésie 5 s', s3: 'La foudre tombe, paralyse' },
-  fournaise: { s1: 'Coup d\'épaule qui repousse et brûle', s2: 'Bouclier + brûle ceux qui approchent', s3: 'Le sol brûle autour de soi 5 s' },
-  recif:     { s1: 'Coup de bouclier qui ralentit', s2: 'Dôme : −50 % de dégâts dedans', s3: 'Geyser : projette et paralyse' },
+  ampere:    { s1: 'Coup de poing, l\'éclair saute', s2: 'La foudre frappe seule autour de lui 6 s', s3: 'La foudre tombe, paralyse' },
+  fournaise: { s1: 'Repousse et laisse une flaque de lave', s2: 'Bouclier + brûle ceux qui approchent', s3: '12 bombes de lave retombent autour de lui' },
+  recif:     { s1: 'Coup de bouclier qui ralentit', s2: 'Dôme : −50 % de dégâts dedans', s3: 'Un geyser jaillit sous chaque ennemi, paralyse' },
   chene:     { s1: 'Poing qui immobilise', s2: 'Bouclier + régénération', s3: 'Forêt qui immobilise en boucle' },
-  rempart:   { s1: 'Uppercut qui paralyse', s2: 'Attire les ennemis, −40 % de dégâts', s3: 'Bloque 2 s puis renvoie les dégâts ×2' },
-  monolithe: { s1: 'Gros coup large', s2: 'Mur de pierre 7 s', s3: 'Invincible 3 s puis onde de choc' },
-  egide:     { s1: 'Repousse très loin', s2: '2 boucliers tournent, −30 % de dégâts', s3: 'Ouragan qui repousse et ralentit' },
-  prisme:    { s1: 'Coup qui marque', s2: 'Dôme : −50 % de dégâts dedans', s3: 'Fige les ennemis autour 2,5 s' },
-  abysse:    { s1: 'Griffe qui vole de la vie', s2: '−10 % de PV, bouclier de 30 %', s3: 'Trou noir qui aspire tout' },
-  dynamo:    { s1: 'Choc qui paralyse', s2: 'Bouclier qui grossit à chaque coup', s3: 'Le bouclier explose : plus il est gros, plus ça fait mal' },
-  phenix:    { s1: '3 étincelles qui brûlent', s2: 'Soin 15 % et brûle autour', s3: '8 s : si tu tombes, tu reviens à 40 %' },
+  rempart:   { s1: 'Chaque ennemi touché donne du bouclier', s2: 'Attire les ennemis, −40 % de dégâts', s3: 'Bloque 2 s puis renvoie les dégâts ×2' },
+  monolithe: { s1: '×1,6 sur un ennemi au-dessus de 70 % de vie', s2: 'Mur de pierre 7 s', s3: '3 ondes de plus en plus larges, paralysent' },
+  egide:     { s1: 'Le bouclier ricoche sur 4 ennemis', s2: '5 s : renvoie les tirs, −30 % de dégâts', s3: 'Ouragan qui repousse et ralentit' },
+  prisme:    { s1: 'Coup qui lance 3 éclats de lumière', s2: 'Un double attire les monstres puis explose', s3: 'Fige les ennemis autour 2,5 s' },
+  abysse:    { s1: 'Griffe qui ramène les ennemis vers lui', s2: '−10 % de PV, bouclier de 30 %', s3: 'Trou noir qui aspire tout' },
+  dynamo:    { s1: 'Frappe tout autour de lui, paralyse', s2: 'Bouclier qui grossit à chaque coup', s3: 'Le bouclier explose : plus il est gros, plus ça fait mal' },
+  phenix:    { s1: '3 braises qui explosent et brûlent', s2: 'Soin 15 % et brûle autour', s3: '8 s : si tu tombes, tu reviens à 40 %' },
   source:    { s1: '4 gouttes : chaque touche soigne 1 %', s2: 'Pluie : zone qui soigne 5 s', s3: 'Soin de 35 %' },
-  floreal:   { s1: '5 grains de pollen, poison', s2: 'Régénération 25 % en 6 s', s3: 'Jardin : soigne et empoisonne' },
-  moine:     { s1: 'Paume qui repousse', s2: 'Immobile 1,5 s puis soin 30 %', s3: 'Vol de vie 20 % et frénésie' },
-  geode:     { s1: '3 gros cristaux', s2: 'Cristal posé qui soigne autour', s3: 'Bouclier de 40 %' },
-  brise:     { s1: '5 plumes en éventail', s2: 'Soin 12 % et hâte', s3: 'S\'envole loin, soin à l\'atterrissage' },
-  aura:      { s1: '3 orbes qui suivent la cible', s2: 'Lien : vole la vie d\'un ennemi 4 s', s3: 'Sanctuaire : soin + dôme' },
-  lune:      { s1: '2 éclats qui traversent', s2: 'Sangsue : tes coups sur lui te soignent', s3: 'Aveugle les ennemis 3 s, soin 20 %' },
-  recharge:  { s1: '3 étincelles qui paralysent', s2: 'Régénération et frénésie', s3: 'Soin de 40 %, paralyse autour' },
+  floreal:   { s1: '2 spores qui laissent un nuage de poison', s2: 'Régénération 25 % en 6 s', s3: '7 fleurs piégées : elles explosent et soignent' },
+  moine:     { s1: 'Paume qui repousse', s2: 'Immobile 1,5 s puis soin 30 %', s3: 'Main géante qui repousse ; soigne par ennemi touché' },
+  geode:     { s1: '2 cristaux qui se brisent en 3 éclats', s2: 'Cristal posé qui soigne autour', s3: 'Bouclier de 35 % qui finit en 12 éclats' },
+  brise:     { s1: '4 plumes qui reviennent et soignent', s2: 'Soin 8 %, esquive les 3 prochains coups', s3: 'S\'envole loin, soin à l\'atterrissage' },
+  aura:      { s1: 'Bulle qui grossit et traverse tout', s2: 'Lien : vole la vie d\'un ennemi 4 s', s3: '2 esprits te suivent, tirent et soignent 8 s' },
+  lune:      { s1: '2 croissants qui ondulent et traversent', s2: 'Sangsue : tes coups sur lui te soignent', s3: 'Aveugle les ennemis 3 s, soin 20 %' },
+  recharge:  { s1: '2 électrodes collées, puis elles explosent', s2: 'Soin 15 %, avance tes autres recharges de 6 s', s3: 'Soin de 40 %, paralyse autour' },
   volta:   { s1: 'Éclair qui rebondit sur 4 ennemis', s2: 'Tourelle tesla pendant 6 s', s3: 'Railgun qui paralyse' },
 };
 let gKey = 'feu';
@@ -8266,19 +8645,19 @@ let gKey = 'feu';
 const SPELL_IDS = ['s1', 's2', 's3', 'dash'];
 const spellPic = (key, id) => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; cv.className = 'spic'; cv.getContext('2d').drawImage(spellArt(key, id), 0, 0); return cv; };
 const spellInfo = (key, id) => id === 'dash' ? { name: 'Propulsion', desc: 'Bond rapide, invincible pendant le bond' } : { name: ROBOTS[key].spells[id].name, desc: SPELL_DESC[key][id].replace(/(\d) (s|%|ennemis|PV)/g, "$1\u00a0$2") };
-const KIND_TXT = { volley: 'Tir', nova: 'Onde autour de soi', beam: 'Rayon', buff: 'Bonus', chain: 'Éclair', turret: 'Tourelle', blink: 'Téléportation', zone: 'Zone au sol', arc: 'Corps à corps', leap: 'Saut', charge: 'Charge', spin: 'Tourbillon', orbit: 'Orbite', grapple: 'Grappin', riposte: 'Garde', wall: 'Mur', link: 'Lien', curse: 'Malédiction', channel: 'Méditation', crystal: 'Cristal' };
-const fr1 = n => String(Math.round(n * 100) / 100).replace('.', ','), pct = n => Math.round(n * 100) + ' %', secs = n => fr1(n) + ' s';
+const KIND_TXT = { front: 'Traverse tout', stream: 'Jet continu', twister: 'Tornades', boom: 'Aller-retour', eye: 'Invocation', swarm: 'Nuée', beast: 'Invocation', harvest: 'Moisson', crackline: 'Fissure', rocket: 'Fusée', collide: 'Télékinésie', clone: 'Leurre', summon: 'Invocation', mines: 'Pièges', quake: 'Séisme', erupt: 'Geysers', rain: 'Pluie de lave', toss: 'Ricochet', volley: 'Tir', nova: 'Onde autour de soi', beam: 'Rayon', buff: 'Bonus', chain: 'Éclair', turret: 'Tourelle', blink: 'Téléportation', zone: 'Zone au sol', arc: 'Corps à corps', leap: 'Saut', charge: 'Charge', spin: 'Tourbillon', orbit: 'Orbite', grapple: 'Grappin', riposte: 'Garde', wall: 'Mur', link: 'Lien', curse: 'Malédiction', channel: 'Méditation', crystal: 'Cristal' };
+const fr1 = n => String(Math.round(n * 100) / 100).replace('.', ','), pct = n => (n < 0.02 ? fr1(n * 100) : Math.round(n * 100)) + ' %', secs = n => fr1(n) + ' s';
 // tout est calculé à partir des vraies valeurs du sort et de l'attaque actuelle du robot
 function spellSheet(key, id) {
   const st = robotStats(key), tiles = [], fx = [];
   if (id === 'dash') { const S = SPELLS.dash; return { kind: 'Déplacement', tiles: [['Recharge', secs(S.cd)], ['Durée', secs(S.dur)]], fx: [['Invincible', 'aucun dégât pendant le bond'], ['Direction', 'il part du côté du joystick, sinon droit devant']] }; }
   const S = ROBOTS[key].spells[id], B = S.buff || {}, D = n => Math.round(n * st.atk / 100), hp = k => `${pct(k)} de la vie (${Math.round(st.hp * k)} PV)`;
   // ---- chiffres ----
-  const hits = S.shots || S.hits || 1;
-  if (S.dmg) tiles.push(['Dégâts', S.kind === 'spin' || S.kind === 'turret' || S.kind === 'link' ? `${D(S.dmg / (S.every || 0.25))} / s` : (hits > 1 ? hits + ' × ' : '') + D(S.dmg)]);
+  const hits = S.shots || S.hits || (['swarm', 'rain', 'quake'].includes(S.kind) ? S.n : 1);
+  if (S.dmg) tiles.push(['Dégâts', ['spin', 'turret', 'link', 'stream', 'eye'].includes(S.kind) ? `${D(S.dmg / (S.every || 0.25))} / s` : (hits > 1 ? hits + ' × ' : '') + D(S.dmg)]);
   tiles.push(['Recharge', secs(S.cd)]);
-  const far = S.length || S.range || (S.kind === 'charge' && S.dist) || 0; if (far) tiles.push(['Portée', far <= 220 ? 'Courte' : far <= 480 ? 'Moyenne' : 'Longue']);
-  const rad = S.radius || S.healR || (S.kind === 'zone' && S.r) || 0; if (rad) tiles.push(['Zone', rad <= 160 ? 'Petite' : rad <= 220 ? 'Moyenne' : 'Grande']);
+  const far = S.length || S.range || S.reach || (S.kind === 'charge' && S.dist) || 0; if (far) tiles.push(['Portée', far <= 220 ? 'Courte' : far <= 480 ? 'Moyenne' : 'Longue']);
+  const rad = S.radius || S.healR || (['zone', 'erupt', 'rain', 'mines'].includes(S.kind) && S.r) || S.blast || 0; if (rad) tiles.push(['Zone', rad <= 160 ? 'Petite' : rad <= 220 ? 'Moyenne' : 'Grande']);
   const dur = S.life || S.dur; if (dur && !['charge', 'leap'].includes(S.kind)) tiles.push(['Durée', secs(dur)]);
   // ---- comment il marche ----
   if (S.kind === 'volley') fx.push(['Tir', S.gap > 0 ? `${S.shots} tirs l'un après l'autre` : `${S.shots} tirs en même temps, en éventail`]);
@@ -8286,9 +8665,27 @@ function spellSheet(key, id) {
   if (S.kind === 'orbit') fx.push(['Orbite', `${S.n} ${S.n > 2 ? 'lames tournent' : 'boucliers tournent'} autour de toi et touchent ceux qui approchent`]);
   if (S.kind === 'turret') fx.push(['Tourelle', 'posée au sol, elle vise seule l\'ennemi le plus proche']);
   if (S.kind === 'blink') fx.push(['Téléportation', S.hits > 1 ? 'saute d\'un ennemi à l\'autre en frappant, invincible pendant ce temps' : 'arrive derrière l\'ennemi le plus proche et le frappe']);
+  const NT = { front: ['Avance', S.look === 'vague' ? 'une grande vague traverse l\'arène et emporte les ennemis' : S.look === 'rocher' ? 'le rocher roule, rebondit sur les bords et peut retoucher les mêmes ennemis' : 'traverse tous les ennemis sur son passage'],
+    stream: ['Continu', S.cone ? 'les flammes sortent devant toi, tu peux marcher en même temps' : 'le jet suit sa cible, tu peux marcher en même temps'], twister: ['Tornades', 'avancent seules et attirent les ennemis'],
+    boom: ['Aller-retour', 'tourne un moment au bout puis revient ; rattrape-le et ton sort 1 est rechargé'], eye: ['Œil', 'avance lentement et tire sur l\'ennemi le plus proche'], swarm: ['Nuée', 'chaque chauve-souris fonce sur l\'ennemi le plus proche'],
+    beast: ['Requin', 'mord une fois chaque ennemi, puis recommence'], harvest: ['Moisson', `+${D(S.per)} dégâts par dose de poison sur l'ennemi (5 au maximum)`], crackline: ['Pics', 'sortent du sol l\'un après l\'autre, droit devant'], rocket: ['Explosion', 'touche tous les ennemis autour de l\'impact'],
+    collide: ['Collision', `+${D(S.per)} dégâts par autre ennemi attrapé (5 au maximum)`], clone: ['Leurre', 'les monstres attaquent le double (pas les boss), puis il explose'], summon: ['Esprits', 'tournent autour de toi et tirent tout seuls'], mines: ['Pièges', `${S.n} fleurs : chacune explose quand un ennemi approche`],
+    quake: ['Ondes', 'chaque onde est plus large que la précédente'], erupt: ['Geysers', `sous ${S.n} ennemis au maximum, après un court instant`], rain: ['Bombes', 'retombent surtout sur les ennemis proches'], toss: ['Ricochet', `saute sur ${S.jumps} autres ennemis`] }[S.kind];
+  if (NT) fx.push(NT);
+  if (S.sun) fx.push(['Suit', 'la colonne avance vers l\'ennemi le plus proche']);
+  if (S.blast && S.kind === 'volley') fx.push(['Explosion', 'blesse aussi les ennemis autour']);
+  if (S.split) fx.push(['Éclats', `se brise en ${S.split} morceaux quand il touche`]);
+  if (S.back) fx.push(['Retour', `les plumes reviennent : ${pct(S.back)} de vie par plume rattrapée`]);
+  if (S.grow) fx.push(['Grossit', 'plus elle va loin, plus elle est grande']);
+  if (S.wavy) fx.push(['Ondule', 'les deux tirs se croisent en avançant']);
+  if (S.stick) fx.push(['Collant', `reste sur l'ennemi puis explose après ${secs(S.stick)}`]);
+  if (S.prism) fx.push(['Éclats', `lance aussi ${S.prism} éclats de lumière (${D(S.dmg * 0.45)} dégâts)`]);
+  if (S.guard) fx.push(['Garde', `+${pct(S.guard)} de la vie en bouclier par ennemi touché (25 % au maximum)`]);
+  if (S.puddle) fx.push([S.puddle.poison ? 'Nuage' : 'Flaque', `${D(S.puddle.dps)} dégâts par seconde pendant ${secs(S.puddle.life)}`]);
   // ---- dégâts et contrôle ----
   if (S.finisher) fx.push(['Enchaînement', 'le dernier coup fait 60 % de dégâts en plus']);
   if (S.execute) fx.push(['Exécution', `dégâts ×3 sur un ennemi sous ${pct(S.execute)} de vie`]);
+  if (S.crush) fx.push(['Écrase', `dégâts ×1,6 sur un ennemi au-dessus de ${pct(S.crush)} de vie`]);
   if (S.overload) fx.push(['Surcharge', `le bouclier explose : +${pct(S.overload)} de sa valeur en dégâts`]);
   if (S.homing) fx.push(['Guidé', 'les tirs suivent leur cible']);
   if (S.pierce) fx.push(['Transperce', 'traverse tous les ennemis']);
@@ -8323,14 +8720,22 @@ function spellSheet(key, id) {
   if (B.aura) fx.push(['Aura brûlante', `${D(B.aura.dps)} dégâts par seconde aux ennemis proches pendant ${secs(B.aura.dur)}`]);
   if (B.frenzy) fx.push(['Frénésie', `tire 60 % plus vite et recharge 50 % plus vite pendant ${secs(B.frenzy)}`]);
   if (B.haste) fx.push(['Hâte', `se déplace 40 % plus vite pendant ${secs(B.haste)}`]);
+  if (B.rage) fx.push(['Rage', `de +20 % à +100 % de dégâts pendant ${secs(B.rage)} : plus tu es blessé, plus c'est fort`]);
+  if (B.blades) fx.push(['Lames de vent', `chaque coup de base lance une lame (${D(B.blades.dmg)} dégâts) pendant ${secs(B.blades.dur)}`]);
+  if (B.storm) fx.push(['Orage', `un éclair (${D(B.storm.dmg)} dégâts) toutes les ${secs(B.storm.every)} pendant ${secs(B.storm.dur)}`]);
+  if (B.wake) fx.push(['Sillage', `tu laisses un vent qui ralentit : ${D(B.wake.dps)} dégâts par seconde`]);
+  if (B.mirror) fx.push(['Miroir', `les tirs des ennemis repartent vers eux pendant ${secs(B.mirror)}`]);
+  if (B.dodge) fx.push(['Esquive', `les ${B.dodge} prochains coups te ratent (8 s au maximum)`]);
+  if (B.shatter) fx.push(['Éclats', `quand le bouclier casse ou après ${secs(B.shatter.dur)} : 12 éclats (${D(B.shatter.dmg)} dégâts chacun)`]);
+  if (B.cdr) fx.push(['Recharge', `tes autres sorts et la Propulsion avancent de ${secs(B.cdr)}`]);
   if (B.dash) fx.push(['Propulsion', 'rechargée tout de suite']);
   if (B.stealth) fx.push(['Invisible', `les monstres te perdent de vue pendant ${secs(B.stealth)}`], ['Embuscade', 'le premier coup fait ×2 dégâts']);
   if (B.revive) fx.push(['Renaissance', `si tu tombes dans les ${secs(B.revive)}, tu reviens à 40 % de vie`]);
   if (B.lifesteal) fx.push(['Vol de vie', `${pct(B.lifesteal[0])} des dégâts te soignent pendant ${secs(B.lifesteal[1])}`]);
   if (S.steal) fx.push(['Vol de vie', `${pct(S.steal)} des dégâts de ce sort te soignent`]);
   if (S.leech) fx.push(['Sangsue', `30 % des dégâts faits à la cible te soignent pendant ${secs(S.leech)}`]);
-  if (S.healHit) fx.push(['Soin', `${pct(S.healHit)} de la vie par tir qui touche`]);
-  const heal = S.heal || B.heal; if (heal) fx.push(['Soin', S.kind === 'zone' ? `${hp(heal)} par seconde dans la zone` : `rend ${hp(heal)}`]);
+  if (S.healHit) fx.push(['Soin', `${pct(S.healHit)} de la vie par ${S.kind === 'front' ? 'ennemi touché' : 'tir qui touche'}`]);
+  const heal = S.heal || B.heal; if (heal) fx.push(['Soin', S.kind === 'zone' ? `${hp(heal)} par seconde dans la zone` : `rend ${hp(heal)}${S.kind === 'harvest' ? ' par ennemi empoisonné' : S.kind === 'mines' ? ' par fleur' : S.kind === 'summon' ? ' par tir' : ''}`]);
   if (B.regen) fx.push(['Régénération', `rend ${hp(B.regen[0])} en ${secs(B.regen[1])}`]);
   if (S.hps) fx.push(['Soin', `${hp(S.hps)} par seconde près du cristal`]);
   return { kind: KIND_TXT[S.kind] || 'Sort', tiles, fx };
@@ -11953,7 +12358,7 @@ function usePot(k) {
   fx.push({ kind: 'ring', x: player.x, y: player.y, r: 110, t: 0, life: 0.4, c: it.c });
   sfx('charge');
 }
-window.__olin = { FB, LB, chatTest: l => { chatMsgs = l; $('hubChat').classList.add('on'); chatDraw(); }, get obj() { return obj; }, eshots, hubP, ACTS, ALL_LEVELS, setAct, weather, strikes, twisters, hazards, showRank, showGuild, ITEMS, usePot, showShop, buyItem, giveType2,  ROBOTS, drawRobot34, player, joy, cds, cast, buttons, game, get enemies() { return enemies; }, restart, MONSTERS, get WAVES() { return WAVES; }, typeMult, get BOSS() { return BOSS; }, ARENAS, ACT, allLevels, startLevel, showActs, showChapter, get LV() { return LV; }, get CUR() { return CUR; }, hit, get boss() { return boss; }, hazards, zones, turrets, applyStatus, step: dt => update(dt), stats, showTitle, endGame, pickRobot, get robot() { return robot; }, SPELLS, get save() { return save; }, robotStats, powerOf, rollItem, openGarage, showBag, showRoster, showCapsules, openCapsule, CAPS, rollStars, get curStats() { return curStats; }, get boss34cv() { return BP.cv; }, bossDraw, hub: { hbuf, hubP, hubFx, get HPX() { return HPX; }, get cam() { return [hubCamX, hubCamY]; } } };
+window.__olin = { acts, bullets, NK, spellArt, spellSheet, spellInfo, SPELL_ART, SPELL_DESC, FB, LB, chatTest: l => { chatMsgs = l; $('hubChat').classList.add('on'); chatDraw(); }, get obj() { return obj; }, eshots, hubP, ACTS, ALL_LEVELS, setAct, weather, strikes, twisters, hazards, showRank, showGuild, ITEMS, usePot, showShop, buyItem, giveType2,  ROBOTS, drawRobot34, player, joy, cds, cast, buttons, game, get enemies() { return enemies; }, restart, MONSTERS, get WAVES() { return WAVES; }, typeMult, get BOSS() { return BOSS; }, ARENAS, ACT, allLevels, startLevel, showActs, showChapter, get LV() { return LV; }, get CUR() { return CUR; }, hit, get boss() { return boss; }, hazards, zones, turrets, applyStatus, step: dt => update(dt), stats, showTitle, endGame, pickRobot, get robot() { return robot; }, SPELLS, get save() { return save; }, robotStats, powerOf, rollItem, openGarage, showBag, showRoster, showCapsules, openCapsule, CAPS, rollStars, get curStats() { return curStats; }, get boss34cv() { return BP.cv; }, bossDraw, hub: { hbuf, hubP, hubFx, get HPX() { return HPX; }, get cam() { return [hubCamX, hubCamY]; } } };
 }
 </script>
 </body>
