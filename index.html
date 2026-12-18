@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="761276661">
+<meta name="olin-build" content="1694714599">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -10324,8 +10324,8 @@ function showRoster() {
 const CAPS = [
   { key: 'normal',     name: 'Normale',    c: '#a9b1bd', c2: '#5a6070', odds: [[1, 100]],                 how: 'Paliers d\'étoiles des chapitres, cadeaux.' },
   { key: 'rare',       name: 'Rare',       c: '#1e90ff', c2: '#0e4f99', odds: [[1, 65], [2, 35]],         how: 'Dernier palier d\'étoiles des chapitres.' },
-  { key: 'epique',     name: 'Épique',     c: '#b23cff', c2: '#6a1a9e', odds: [[1, 50], [2, 25], [3, 25]], how: 'Terminer un acte à 100 % des étoiles.' },
-  { key: 'legendaire', name: 'Légendaire', c: '#ffd400', c2: '#a88400', odds: [[3, 90], [4, 9], [5, 1]],   how: 'Pas encore disponible.' },
+  { key: 'epique',     name: 'Épique',     c: '#b23cff', c2: '#6a1a9e', odds: [[2, 60], [3, 35], [4, 5]], how: 'Terminer un acte à 100 % des étoiles, ou Boutique.' },
+  { key: 'legendaire', name: 'Légendaire', c: '#ffd400', c2: '#a88400', odds: [[3, 55], [4, 40], [5, 5]],  how: 'À la Boutique, contre des Scopes.' },
 ];
 const CAPSULE = { dupFrags: 15 }; // robot déjà obtenu → 15 fragments par étoile tirée
 const capTotal = () => CAPS.reduce((a, k) => a + (save.caps[k.key] || 0), 0);
@@ -12968,7 +12968,7 @@ var ITEMS = [
   { key: 'typecap', tab: 'shop', name: 'Capsule de type',   desc: 'Donne un 2e type au hasard à un de tes robots : il devient double type', price: 2000, c: '#3dff8a', ic: 'cube', use: true },
   { key: 'cap_normal',     tab: 'shop', cap: 'normal',     name: 'Capsule robot normale',     desc: 'Un robot au hasard (1★)',          price: 250,  c: '#a9b1bd', ic: 'caps' },
   { key: 'cap_rare',       tab: 'shop', cap: 'rare',       name: 'Capsule robot rare',        desc: 'Un robot au hasard (1 à 2★)',      price: 600, c: '#1e90ff', ic: 'caps' },
-  { key: 'cap_epique',     tab: 'shop', cap: 'epique',     name: 'Capsule robot épique',      desc: 'Un robot au hasard (1 à 3★)',      price: 1500, c: '#b23cff', ic: 'caps' },
+  { key: 'cap_epique',     tab: 'shop', cap: 'epique',     name: 'Capsule robot épique',      desc: 'Un robot au hasard (2 à 4★)',      price: 1500, c: '#b23cff', ic: 'caps' },
   { key: 'cap_legendaire', tab: 'shop', cap: 'legendaire', name: 'Capsule robot légendaire',  desc: 'Un robot au hasard (3 à 5★)',      price: 4000, c: '#ffd400', ic: 'caps' },
   { key: 'anrj', tab: 'alli', name: "Énergie d'alliance",   desc: "Pour lancer des combats d'alliance",                price: 120, c: '#b06cff', ic: 'cell', soon: true },
   { key: 'apv',  tab: 'alli', name: "PV d'alliance",        desc: "Soigne 40 % des PV, seulement en combat d'alliance", price: 60, c: '#ff4a5e', ic: 'pot', sym: 'cross', soon: true },
