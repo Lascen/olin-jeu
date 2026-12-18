@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="3870178036">
+<meta name="olin-build" content="1503073764">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -538,16 +538,16 @@ canvas.scoin{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5
 #pfXp{height:5px;background:#1a1430;margin:5px 8px 0;overflow:hidden}
 #pfXp i{display:block;height:100%;background:linear-gradient(90deg,#29e7ff,#ff2bd6)}
 #pfAch{flex:1;min-height:0;display:flex;flex-direction:column}
-#pfAch h5,#pfRight h5{margin:0 0 6px;font:900 11px var(--mono);color:#fff;text-transform:uppercase;letter-spacing:.08em;display:flex;justify-content:space-between}
+#pfAch h5,#pfRight h5,#ppRight h5{margin:0 0 6px;font:900 11px var(--mono);color:#fff;text-transform:uppercase;letter-spacing:.08em;display:flex;justify-content:space-between}
 #pfAch h5 b{color:#ffe14a}
 #pfAchList{overflow:auto;min-height:0;display:flex;flex-direction:column;gap:4px}
 .ach{display:flex;gap:7px;align-items:center;font:700 10px var(--mono);color:#6a6488;padding:4px 5px;background:rgba(255,255,255,.03)}
 .ach i{font-style:normal;width:16px;height:16px;flex:none;display:flex;align-items:center;justify-content:center;font-size:11px;background:#1a1430;color:#4a4468}
 .ach b{display:block;font-size:10.5px;color:#8a84a8}
 .ach.ok{color:#a9b4da}.ach.ok b{color:#fff}.ach.ok i{background:#ffe14a;color:#16121e}
-#pfStats{display:grid;grid-template-columns:1fr auto;gap:3px 12px;font:700 11px var(--mono);color:#a9b4da;text-transform:uppercase;letter-spacing:.04em;padding:2px 2px 6px;border-bottom:1px solid #2a2240}
-#pfStats b{color:#fff;text-align:right;font-weight:900}
-#pfStats b.pw{color:#ffe14a}
+:is(#pfStats,#ppStats){display:grid;grid-template-columns:1fr auto;gap:3px 12px;font:700 11px var(--mono);color:#a9b4da;text-transform:uppercase;letter-spacing:.04em;padding:2px 2px 6px;border-bottom:1px solid #2a2240}
+:is(#pfStats,#ppStats) b{color:#fff;text-align:right;font-weight:900}
+:is(#pfStats,#ppStats) b.pw{color:#ffe14a}
 #pfBest{display:flex;gap:10px;align-items:center;padding:6px 10px}
 #pfBest{padding:4px 10px}
 #pfBest canvas{width:118px;height:98px;flex:none;margin:-8px -4px -10px -8px}
@@ -556,15 +556,41 @@ canvas.scoin{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5
 .pfR .pw{font:900 13px var(--mono);color:#ffe14a}
 .pfR .ln{font:700 10px var(--mono);color:#a9b4da;text-transform:uppercase;letter-spacing:.05em;margin-top:2px}
 .pfR .ln b{color:#fff}
-#pfTop3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
-#pfTop3 .pfR{padding:5px 6px 6px 2px;display:flex;align-items:center;gap:2px;min-width:0}
-#pfTop3 .pfInf{min-width:0}
-#pfTop3 canvas{width:66px;height:55px;flex:none;display:block;margin:-6px -2px -8px -4px}
-#pfTop3 .stars{font-size:10px;letter-spacing:0}
-#pfTop3 .nm{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#pfTop3 .pw{font-size:11px}
-#pfTop3 .ln{font-size:9px}
+:is(#pfTop3,#ppTop3){display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+:is(#pfTop3,#ppTop3) .pfR{padding:5px 6px 6px 2px;display:flex;align-items:center;gap:2px;min-width:0}
+:is(#pfTop3,#ppTop3) .pfInf{min-width:0}
+:is(#pfTop3,#ppTop3) canvas{width:66px;height:55px;flex:none;display:block;margin:-6px -2px -8px -4px}
+:is(#pfTop3,#ppTop3) .stars{font-size:10px;letter-spacing:0}
+:is(#pfTop3,#ppTop3) .nm{font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+:is(#pfTop3,#ppTop3) .pw{font-size:11px}
+:is(#pfTop3,#ppTop3) .ln{font-size:9px}
 .pfNone{font:700 11px var(--mono);color:#6a6488;text-align:center;padding:12px}
+/* ---------- Profil d'un autre joueur ---------- */
+#pfRight,#pfAchList,#ppRight,#avCard{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.toP{cursor:pointer}
+#ppDlg,#calDlg{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:rgba(6,4,16,.85);padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));font-family:var(--mono)}
+#ppDlg.on,#calDlg.on{display:flex}
+#ppCard{width:min(720px,100%);height:100%;max-height:420px;display:flex;flex-direction:column;gap:8px;padding:10px 14px 12px;box-sizing:border-box}
+#ppBody{display:flex;gap:12px;flex:1;min-height:0}
+#ppLeft{width:32%;flex:none;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;overflow:auto}
+#ppLeft canvas.avS{width:72px;height:72px;margin-bottom:3px}
+#ppName{font:900 16px/19px var(--mono);color:#fff;overflow-wrap:anywhere} #ppTitle{font:900 11px var(--mono);letter-spacing:.08em;text-transform:uppercase} #ppSub{font:700 11px/15px var(--mono);color:#a9b4da;margin-bottom:5px}
+#ppLeft .pxb{width:100%;flex:none;min-height:36px;padding:0 6px;font-size:11px;margin-top:4px}
+#ppTop3 .ln{white-space:nowrap;letter-spacing:0} #ppRight{flex:1;min-width:0;padding-right:10px;overflow:auto;display:flex;flex-direction:column;gap:7px} #ppRight>*{flex:none} #ppRight h5{margin:4px 0 0}
+#ppBoss,#ppAch{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.ppB{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 8px;background:rgba(155,92,255,.1);font:800 11px var(--mono);color:#fff} .ppB small{display:block;font:700 9px var(--mono);color:#a9b4da} .ppB b{color:#ffe14a;white-space:nowrap}
+/* ---------- Calendrier de récompenses ---------- */
+#title #hubCal{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 44px);right:max(14px,env(safe-area-inset-right));z-index:2;padding:0!important;margin:0;min-width:40px;min-height:36px!important;display:flex;align-items:center;justify-content:center}
+#hubCal svg{width:20px;height:20px;display:block} #hubCal i{position:absolute;right:5px;top:5px;width:8px;height:8px;background:#ff3b5c;display:none} #hubCal.new i{display:block}
+#calCard{width:min(680px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:10px 14px 14px;box-sizing:border-box}
+#calP{margin:0;font:700 12px/16px var(--mono);color:#cfd8ea}
+#calGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.calD{--c:#9b5cff;position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:4px;padding:6px 2px 7px;background:#140c28;box-shadow:inset 0 0 0 2px #35264f;text-align:center;font:800 10px/12px var(--mono);color:#cfd8ea}
+.calD>b{font:900 10px var(--mono);color:#a9b4da;text-transform:uppercase} .calD canvas{width:44px;height:44px;display:block}
+.calD>span{min-height:24px;display:flex;align-items:center}
+.calD.big{--c:#ffe14a;box-shadow:inset 0 0 0 2px #8a7420} .calD.now{box-shadow:inset 0 0 0 3px #3dff8a;background:#12301f} .calD.now>b{color:#3dff8a}
+.calD.ok canvas,.calD.ok>span{opacity:.3} .calD.ok::after{content:'✓';position:absolute;left:0;right:0;top:50%;margin-top:-18px;font:900 30px/32px var(--mono);color:#3dff8a}
+#calGo{min-height:42px;font-size:13px}
 /* ---------- Social et tchat ---------- */
 #pfSoc{position:absolute;left:0;top:50%;transform:translateY(-50%);min-height:32px;padding:0 14px;font-size:12px}
 canvas.avS{width:34px;height:34px;flex:none;display:block;image-rendering:auto;clip-path:polygon(14% 0,86% 0,100% 14%,100% 86%,86% 100%,14% 100%,0 86%,0 14%)}
@@ -583,7 +609,7 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 .soL .rknm{text-transform:none}
 .soRow{display:flex;align-items:center;gap:8px;padding:5px 8px;flex:none;background:rgba(155,92,255,.1);clip-path:var(--ch)} .soRow .pxb{flex:none;min-width:34px;min-height:30px;padding:0 9px;font-size:10px}
 .chRow{display:flex;gap:9px;padding:6px 8px;flex:none;background:rgba(155,92,255,.08);cursor:pointer} .chRow.me{background:rgba(41,231,255,.1)}
-.chW{flex:1;min-width:0} .chH{display:flex;gap:8px;align-items:baseline} .chH b{font:900 12px var(--mono);color:#c9a8ff} .chRow.me .chH b{color:#29e7ff} .chH small{font:700 9px var(--mono);color:#7d88ac}
+.chW{flex:1;min-width:0} .chH{display:flex;gap:8px;align-items:baseline} .chH b{font:900 12px var(--mono);color:#c9a8ff} .chH b{padding:5px 8px 5px 0;margin:-5px 0} .chRow.me .chH b{color:#29e7ff} .chH small{font:700 9px var(--mono);color:#7d88ac}
 .chW p{margin:2px 0 0;font:700 13px/17px var(--mono);color:#eef2fb;overflow-wrap:anywhere} .chA{display:flex;gap:8px;margin-top:6px} .chA .pxb{min-height:30px;padding:0 10px;font-size:10px}
 #hubChat{position:fixed;left:max(12px,env(safe-area-inset-left));top:calc(max(8px,env(safe-area-inset-top)) + 54px);z-index:2;display:none;width:clamp(140px,calc(50vw - 190px),260px);box-sizing:border-box;padding:5px 8px 6px;border:0;text-align:left;background:rgba(10,6,22,.72);box-shadow:inset 3px 0 0 #9b5cff;font-family:var(--mono);cursor:pointer}
 #hubChat.on{display:block} #hubChat span{display:block;font:900 10px/12px var(--mono);color:#c9a8ff;text-transform:uppercase;letter-spacing:.06em}
@@ -1102,6 +1128,7 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
   </div>
   <button id="snd" class="pxb vi" type="button" aria-label="Paramètres" title="Paramètres"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
 </div>
+  <button id="hubCal" class="pxb vi" type="button" aria-label="Récompenses de la semaine" title="Récompenses"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 1h2v2h6V1h2v2h3v15H2V3h3zM4 8v8h12V8zM6 10h2v2H6zm3 0h2v2H9zm3 0h2v2h-2zM6 13h2v2H6zm3 0h2v2H9z"/></svg><i></i></button>
   <div id="hubTip"></div>
   <button id="hubChat" type="button"><span>Tchat</span><div id="hcMsgs"></div></button>
   <div id="topbar">
@@ -1153,6 +1180,10 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 </div></div>
 <!-- Choix de l'image de profil -->
 <div id="avDlg"><div id="avCard" class="pxp cy"><div id="avHead"><b>Ton image de profil</b><button id="avX" class="pxb vi" type="button">✕</button></div><div id="avGrid"></div></div></div>
+<!-- Profil d'un autre joueur (appui sur son nom) -->
+<div id="ppDlg"><div id="ppCard" class="pxp cy"><div class="dlgHd"><b>Profil du joueur</b><button id="ppX" class="pxb vi" type="button">✕</button></div><div id="ppBody"><div id="ppLeft"></div><div id="ppRight"></div></div></div></div>
+<!-- Calendrier de récompenses -->
+<div id="calDlg"><div id="calCard" class="pxp cy"><div class="dlgHd"><b>Récompenses de la semaine</b><button id="calX" class="pxb vi" type="button">✕</button></div><p id="calP"></p><div id="calGrid"></div><button id="calGo" class="pxb gr" type="button"></button></div></div>
 <!-- Social : chercher un joueur, liste d'amis -->
 <div id="soDlg"><div id="soCard" class="pxp cy"><div class="dlgHd"><b>Social</b><button id="soX" class="pxb vi" type="button">✕</button></div>
   <div id="soBody"><div class="soCol"><h5><span>Ajouter un joueur</span></h5><div class="soF"><input id="soIn" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Son pseudo"><button id="soGo" class="pxb" type="button">Chercher</button></div><div id="soRes" class="soL"></div></div>
@@ -2236,7 +2267,7 @@ const SLOTS = [
 const BASE_STATS = { hp: 500, atk: 100, spd: 300, crit: 5 };
 
 function newRobotSave() { return { lvl: 1, xp: 0, stars: 1, frags: 0, gear: {} }; }
-function newSave() { return { v: 1, robots: {}, inv: [], nextId: 1, bests: {}, cleared: {}, levels: {}, games: 0, capsules: 0, caps: { normal: 0, rare: 0, epique: 0, legendaire: 0 }, gifts: {}, brec: {}, guild: null, acct: newAcct() }; }
+function newSave() { return { v: 1, robots: {}, inv: [], nextId: 1, bests: {}, cleared: {}, levels: {}, games: 0, capsules: 0, caps: { normal: 0, rare: 0, epique: 0, legendaire: 0 }, gifts: {}, brec: {}, guild: null, daily: { n: 0, last: '' }, acct: newAcct() }; }
 // Un nouveau joueur commence avec rien : juste 1 cristal normal (un robot 1 étoile). Les cadeaux donnés aux anciennes sauvegardes ne s'appliquent pas.
 function freshSave() {
   const s = newSave();
@@ -2308,6 +2339,7 @@ function fixSave(s) {
   const d = newSave();
   for (const k in d) if (s[k] === undefined) s[k] = d[k];
   if (!Array.isArray(s.inv)) s.inv = [];
+  if (!s.daily || typeof s.daily.n !== 'number' || typeof s.daily.last !== 'string') s.daily = { n: 0, last: '' };
   if (!s.gifts || typeof s.gifts !== 'object') s.gifts = {};
   s.caps = Object.assign({ normal: 0, rare: 0, epique: 0, legendaire: 0 }, s.caps || {});
   if (!s.gifts.welcome) { s.gifts.welcome = 1; s.caps.normal++; } // une capsule offerte pour découvrir
@@ -2972,7 +3004,7 @@ function resetInputs() {
 addEventListener('blur', resetInputs);
 document.addEventListener('visibilitychange', () => { if (document.hidden) resetInputs(); });
 // on bloque le défilement de la page (joystick, zoom), sauf dans les listes qui défilent au doigt
-const TOUCH_SCROLL = '#gleft,#gright,#spellCard .sw-r,#pkGrid,#glist,#rosCards,#bagGrid,#bagInfo,#gplist,#capPool,#lvInfo,#actMap,#shopGrid,#setBody,#rankList,#guildBody,#chList,.soL';
+const TOUCH_SCROLL = '#gleft,#gright,#spellCard .sw-r,#pkGrid,#glist,#rosCards,#bagGrid,#bagInfo,#gplist,#capPool,#lvInfo,#actMap,#shopGrid,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
 // Champs de texte : un seul appui suffit pour ouvrir le clavier, même si le doigt glisse un peu
 const textField = t => t && t.closest ? t.closest('input:not([type=range])') : null;
 let tapField = null;
@@ -11489,13 +11521,13 @@ const ACHIEVEMENTS = [
   { n: 'Pilote confirmé', d: 'Pilote niveau 10', ok: () => save.acct.lvl >= 10 },
   { n: 'Puissance 5 000', d: 'Puissance totale du compte', ok: () => acctPower() >= 5000 },
 ];
-function profRobotBox(box, k, big) {
-  const R = ROBOTS[k], r = save.robots[k], T = tc(R.type);
+function profRobotBox(box, k, big, d) { // d : robot d'un autre joueur { stars, lvl, pw }
+  const R = ROBOTS[k], r = d || save.robots[k], T = tc(R.type);
   box.innerHTML = '';
   const cv = document.createElement('canvas'); drawRobotCard(cv, k);
   const inf = mk('div', 'pfInf'), st = mk('div', 'stars'); starsInto(st, r.stars);
   const nm = mk('div', 'nm', R.name); nm.style.color = T.c2;
-  const pw = mk('div', 'pw', '⚡ ' + fmtNum(powerOf(robotStats(k))));
+  const pw = mk('div', 'pw', '⚡ ' + fmtNum(d ? d.pw : powerOf(robotStats(k))));
   const ln = mk('div', 'ln'); ln.append(document.createTextNode('Niveau '), mk('b', '', `${r.lvl}`), document.createTextNode(` / ${lvlCap(r)}`));
   if (big) { const ty = mk('div', 'ln', T.label + (ROBOT_ROLE[k] ? ' · ' + ROBOT_ROLE[k] : '')); ty.style.color = T.c; inf.append(st, nm, pw, ty, ln); }
   else inf.append(st, nm, pw, ln);
@@ -11898,7 +11930,7 @@ const LB_LOCAL = { // la version sur l'appareil (sans réseau)
 };
 // ---------- En ligne : Firebase (projet « olin-jeu ») ----------
 // Chaque appareil reçoit un joueur anonyme (aucun compte à créer). La base garde :
-//   players/{joueur}            nom, puissance, guilde, image
+//   players/{joueur}            nom, puissance, guilde, image, fiche (voir myCard)
 //   chat/{message}              tchat général : joueur, nom, image, texte, heure (chatlast/{joueur} : son dernier envoi, contre le spam)
 //   bosses/{boss}/runs/{joueur} meilleur temps contre ce boss et robot utilisé
 //   guilds/{id}                 nom, couleur, chef, membres { joueur: { name, power } }
@@ -11944,15 +11976,16 @@ async function lbSyncNow() {
   if (!await fbOk()) { FB.syncT = 0; return; }
   const F = FB.f, name = save.acct.name.slice(0, 16) || 'Pilote', power = Math.round(acctPower()), G = save.guild, av = myAv();
   const jobs = [];
-  const me = JSON.stringify([name, power, G && G.id, av]);
-  // anciennes règles de la base (sans image) : on renvoie la ligne sans l'image, pour garder sa place au classement
-  const put = () => F.setDoc(fbDoc('players', FB.uid), { name, power, guild: G ? G.id : null, gname: G ? G.name : '', t: F.serverTimestamp(), ...(FB.noAv ? {} : { av }) });
-  if (FB.sent.me !== me) jobs.push(put().catch(e => { if (FB.noAv || !e || e.code !== 'permission-denied') throw e; FB.noAv = true; return put(); }).then(() => { FB.sent.me = me; }));
+  const card = myCard(), me = JSON.stringify([name, power, G && G.id, av, card]), gme = name + power;
+  // anciennes règles de la base : on renvoie la ligne sans la fiche, puis sans l'image, pour garder sa place au classement
+  const put = () => F.setDoc(fbDoc('players', FB.uid), { name, power, guild: G ? G.id : null, gname: G ? G.name : '', t: F.serverTimestamp(), ...(FB.noAv ? {} : { av }), ...(FB.noCard ? {} : { card }) });
+  const tryPut = () => put().catch(e => { if (FB.noAv || !e || e.code !== 'permission-denied') throw e; if (FB.noCard) FB.noAv = true; else FB.noCard = true; return tryPut(); });
+  if (FB.sent.me !== me) jobs.push(tryPut().then(() => { FB.sent.me = me; }));
   for (const k in save.brec) {
     const r = save.brec[k], s = name + r.t;
     if (FB.sent['b' + k] !== s) jobs.push(F.setDoc(fbDoc('bosses', k, 'runs', FB.uid), { name, robot: r.robot, t: Math.round(r.t * 10) / 10 }).then(() => { FB.sent['b' + k] = s; }));
   }
-  if (G && FB.sent.g !== me) jobs.push(F.updateDoc(fbDoc('guilds', G.id), { ['members.' + FB.uid]: { name, power } }).then(() => { FB.sent.g = me; })
+  if (G && FB.sent.g !== gme) jobs.push(F.updateDoc(fbDoc('guilds', G.id), { ['members.' + FB.uid]: { name, power } }).then(() => { FB.sent.g = gme; })
     .catch(e => { if (e && e.code === 'not-found') { save.guild = null; persist(); } })); // guilde disparue
   for (const r of await Promise.allSettled(jobs)) if (r.status === 'rejected') console.warn('Olin en ligne (envoi) :', r.reason && (r.reason.code || r.reason.message));
 }
@@ -11978,6 +12011,14 @@ const LB = {
     const r = await fbTimeout(Promise.all(ids.map(id => FB.f.getDoc(fbDoc('players', id)))), 10000);
     return r.map(d => d.exists() ? { ...fbPlayer(d), gone: false } : { id: d.id, gone: true });
   },
+  // la page de profil d'un joueur : sa ligne, et ses temps contre les boss
+  async profile(id) {
+    if (!await fbOk()) throw new Error('hors ligne');
+    const bs = rankBosses(), [d, ...rs] = await fbTimeout(Promise.all([FB.f.getDoc(fbDoc('players', id)), ...bs.map(x => FB.f.getDoc(fbDoc('bosses', x.B.key, 'runs', id)).catch(() => null))]), 10000);
+    if (!d.exists()) return { gone: true };
+    const rec = {}; rs.forEach((r, i) => { if (r && r.exists()) rec[bs[i].B.key] = r.data(); });
+    return { ...fbPlayer(d), card: readCard(d.data().card), rec };
+  },
   async chatAdd(txt) {
     if (!await fbOk()) throw new Error('hors ligne');
     const F = FB.f, ref = F.doc(F.collection(FB.db, 'chat')), b = F.writeBatch(FB.db), t = F.serverTimestamp();
@@ -11995,7 +12036,7 @@ const LB = {
     if (!await fbOk()) return LB_LOCAL.bossTimes(key);
     await lbSync();
     const F = FB.f, s = await fbTimeout(F.getDocs(F.query(F.collection(FB.db, 'bosses', key, 'runs'), F.orderBy('t'), F.limit(50))), 10000), avs = await fbAvs();
-    return s.docs.map(d => { const v = d.data(); return { name: v.name, robot: v.robot, t: v.t, av: avs[d.id] || '', me: d.id === FB.uid }; });
+    return s.docs.map(d => { const v = d.data(); return { id: d.id, name: v.name, robot: v.robot, t: v.t, av: avs[d.id] || '', me: d.id === FB.uid }; });
   },
   async guilds() {
     if (!await fbOk()) return LB_LOCAL.guilds();
@@ -12066,14 +12107,14 @@ function rankFill(box, items, small) {
         const nm = el('span', 'rkpn', it.name); if (it.col) nm.style.color = it.col;
         col.append(nm);
         if (it.sub) col.append(el('small', '', it.sub));
-        col.append(el('span', 'rkpv', it.val));
+        col.append(el('span', 'rkpv', it.val)); if (it.p) toP(col, it.p);
       }
       col.append(el('div', 'rkpb', String(i + 1)));
       pod.appendChild(col);
     }
     box.appendChild(pod);
   }
-  items.slice(3).forEach((it, i) => box.appendChild(rankRow(i + 4, it.name, it.sub, it.val, it.me, it.col, it.av)));
+  items.slice(3).forEach((it, i) => { const r = rankRow(i + 4, it.name, it.sub, it.val, it.me, it.col, it.av); if (it.p) toP(r, it.p); box.appendChild(r); });
 }
 // ---------- Écran Classement : Puissance, Record, Guilde ----------
 var rankTab = 'power', rankOpen = null, rankTapT = 0, rankSeq = 0;
@@ -12099,7 +12140,7 @@ async function renderRank() {
     L.appendChild(el('div', 'rkhead', 'Puissance totale des pilotes (tous leurs robots)'));
     const w = lbWait(L), r = await lbGet(() => LB.players(), () => LB_LOCAL.players());
     if (my !== rankSeq) return; w.remove(); err = r.err;
-    rankFill(L, r.list.sort((a, b) => b.power - a.power).map(p => ({ name: p.name + (p.me ? ' (toi)' : ''), sub: p.guild ? 'Guilde ' + p.guild : '', val: '⚡ ' + fmtNum(p.power), me: p.me, av: p.av || '' })));
+    rankFill(L, r.list.sort((a, b) => b.power - a.power).map(p => ({ name: p.name + (p.me ? ' (toi)' : ''), sub: p.guild ? 'Guilde ' + p.guild : '', val: '⚡ ' + fmtNum(p.power), me: p.me, av: p.av || '', p })));
   } else if (tab === 'record') {
     L.appendChild(el('div', 'rkhead', 'Meilleurs temps pour vaincre chaque boss : touche un boss pour voir son classement'));
     for (const { B, ch } of rankBosses()) {
@@ -12117,7 +12158,7 @@ async function renderRank() {
         const r = await lbGet(() => LB.bossTimes(B.key), () => LB_LOCAL.bossTimes(B.key));
         if (my !== rankSeq) return; w.remove(); err = r.err;
         if (!r.list.length) dd.appendChild(el('div', 'rkempty', 'Aucun record pour l\'instant : bats ce boss pour inscrire ton temps.'));
-        rankFill(dd, r.list.sort((a, b) => a.t - b.t).map(p => ({ name: p.name + (p.me ? ' (toi)' : ''), sub: ROBOTS[p.robot] ? ROBOTS[p.robot].name : '', val: fmtTime(p.t), me: p.me, av: p.av || '' })), true);
+        rankFill(dd, r.list.sort((a, b) => a.t - b.t).map(p => ({ name: p.name + (p.me ? ' (toi)' : ''), sub: ROBOTS[p.robot] ? ROBOTS[p.robot].name : '', val: fmtTime(p.t), me: p.me, av: p.av || '', p })), true);
       }
     }
     L.scrollTop = y0;
@@ -12175,7 +12216,7 @@ async function renderGuild() {
     if (g) info.textContent = `${G.chief ? 'Chef' : 'Membre'} · ${g.members} membre${g.members > 1 ? 's' : ''} · ⚡ ${fmtNum(g.power)}`;
     if (g && g.list) { // les membres, avec leur image
       const avs = await fbAvs(), M = el('div', 'gdmem'); if (my !== guildSeq) return;
-      g.list.sort((a, b) => b.power - a.power).forEach((p, i) => M.append(rankRow(i + 1, p.name + (p.me ? ' (toi)' : ''), '', '⚡ ' + fmtNum(p.power), p.me, null, avs[p.id] || '')));
+      g.list.sort((a, b) => b.power - a.power).forEach((p, i) => M.append(toP(rankRow(i + 1, p.name + (p.me ? ' (toi)' : ''), '', '⚡ ' + fmtNum(p.power), p.me, null, avs[p.id] || ''), { ...p, av: avs[p.id] || '' })));
       B.appendChild(M);
     }
     return;
@@ -12251,7 +12292,7 @@ function addFriend(p) {
 function soRow(p, btn) {
   const r = mk('div', 'soRow'), w = mk('div', 'rkwho');
   w.append(mk('span', 'rknm', p.name), mk('small', '', p.gone ? 'Ce compte n\'existe plus' : p.sub || `⚡ ${fmtNum(+p.power || 0)}${p.guild ? ' · ' + p.guild : ''}`));
-  r.append(avCv(p.av, p.name), w); if (btn) r.append(btn); return r;
+  const a = avCv(p.av, p.name); if (!p.gone) { toP(a, p); toP(w, p); } r.append(a, w); if (btn) r.append(btn); return r;
 }
 const soBtn = (txt, cls, fn) => { const b = mk('button', 'pxb ' + cls, txt); b.type = 'button'; onTap(b, () => fn(b)); return b; };
 let soSeq = 0;
@@ -12265,7 +12306,7 @@ function soFriends() {
   })));
   const M = Object.entries(save.mute || {}); // joueurs masqués dans le tchat
   if (M.length) L.append(mk('h5', '', 'Masqués dans le tchat'));
-  for (const [id, name] of M) L.append(soRow({ name, sub: 'Tu ne vois pas ses messages' }, soBtn('Réafficher', 'vi', () => { delete save.mute[id]; persist(); soFriends(); chatDraw(); })));
+  for (const [id, name] of M) L.append(soRow({ id, name, sub: 'Tu ne vois pas ses messages' }, soBtn('Réafficher', 'vi', () => { delete save.mute[id]; persist(); soFriends(); chatDraw(); })));
 }
 async function soSearch() {
   const v = flat($('soIn').value), R = $('soRes'), my = ++soSeq;
@@ -12294,6 +12335,117 @@ onTap($('pfSoc'), openSocial);
 onTap($('soX'), () => $('soDlg').classList.remove('on'));
 onTap($('soGo'), soSearch);
 $('soIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') soSearch(); });
+
+// ---------- Page de profil d'un joueur : ouverte en touchant son nom (tchat, classements, guilde, Social) ----------
+// sa « fiche » est un petit texte envoyé avec sa puissance : niveau, étoiles, combats, robots, succès (1 bit chacun), 4 meilleurs robots
+function myCard() {
+  const ks = ownedKeys().sort((x, y) => powerOf(robotStats(y)) - powerOf(robotStats(x)));
+  return JSON.stringify({ l: save.acct.lvl, s: ALL_LEVELS.reduce((a, l) => a + lvSave(l.id).stars, 0), g: save.games || 0, n: ks.length,
+    a: ACHIEVEMENTS.reduce((a, A, i) => a + (A.ok() ? 2 ** i : 0), 0), r: ks.slice(0, 4).map(k => [k, save.robots[k].stars, save.robots[k].lvl, Math.round(powerOf(robotStats(k)))]) });
+}
+// la fiche vient d'un autre appareil : tout est vérifié avant d'être affiché
+function readCard(txt) {
+  try {
+    const v = JSON.parse(txt), N = (x, max) => Math.max(0, Math.min(max, Math.floor(+x) || 0));
+    if (!v || typeof v !== 'object') return null;
+    return { l: Math.max(1, N(v.l, ACCT.maxLvl)), s: N(v.s, ALL_LEVELS.length * 3), g: N(v.g, 1e7), n: N(v.n, Object.keys(ROBOTS).length), a: N(v.a, 2 ** ACHIEVEMENTS.length - 1),
+      r: (Array.isArray(v.r) ? v.r : []).filter(x => Array.isArray(x) && typeof x[0] === 'string' && Object.hasOwn(ROBOTS, x[0])).slice(0, 4).map(x => ({ k: x[0], stars: Math.max(1, N(x[1], PROG.maxStars)), lvl: Math.max(1, N(x[2], 50)), pw: N(x[3], 1e7) })) };
+  } catch (_) { return null; }
+}
+function toP(node, p) { if (p.id || p.me) { node.classList.add('toP'); onTap(node, () => openPlayer(p)); } return node; }
+let ppSeq = 0;
+function ppLeft(p) {
+  const L = $('ppLeft'), T = p.card && pilotTitle(p.card.l), t = mk('div', '', T ? T[1] : ''); t.id = 'ppTitle'; if (T) t.style.color = T[2];
+  const n = mk('div', '', p.name); n.id = 'ppName';
+  const s = mk('div', '', [p.card && `Pilote niveau ${p.card.l}`, p.guild && `Guilde ${p.guild}`].filter(Boolean).join(' · ')); s.id = 'ppSub';
+  L.replaceChildren(avCv(p.av, p.name), n, t, s);
+  if (p.me) { L.append(mk('small', 'rksoon', 'C\'est toi : voilà ce que voient les autres')); return; }
+  if (p.gone) return;
+  const redo = () => { ppLeft(p); if ($('soDlg').classList.contains('on')) soFriends(); chatDraw(); }, mute = save.mute && save.mute[p.id];
+  L.append(isFriend(p.id) ? mk('div', 'rksoon', 'Dans tes amis') : soBtn('Ajouter en ami', 'gr', () => { addFriend(p); redo(); }),
+    soBtn(mute ? 'Réafficher au tchat' : 'Masquer au tchat', 'vi', () => { if (mute) delete save.mute[p.id]; else (save.mute || (save.mute = {}))[p.id] = p.name; persist(); redo(); }));
+}
+async function openPlayer(p) {
+  const R = $('ppRight'), my = ++ppSeq; sfx('auto');
+  p = { ...p, name: String(p.name || '?').replace(/ \(toi\)$/, '') };
+  if (p.me) p = { me: true, name: save.acct.name, av: myAv(), power: Math.round(acctPower()), guild: save.guild ? save.guild.name : '', card: readCard(myCard()), rec: save.brec };
+  ppLeft(p); $('ppDlg').classList.add('on');
+  if (!p.me) {
+    R.replaceChildren(mk('div', 'rksoon', 'Chargement…'));
+    let n = null; try { n = await LB.profile(p.id); } catch (e) { console.warn('Olin en ligne :', e && (e.code || e.message)); }
+    if (my !== ppSeq) return;
+    if (!n || n.gone) { if (n) ppLeft({ ...p, gone: true }); R.replaceChildren(mk('div', 'rkempty', n ? 'Ce compte n\'existe plus.' : 'Pas de connexion : réessaie dans un moment.')); return; }
+    p = n; ppLeft(p);
+  }
+  const C = p.card, S = mk('div'); S.id = 'ppStats'; R.replaceChildren(S); R.scrollTop = 0;
+  const st = (l, v, c) => S.append(mk('span', '', l), mk('b', c || '', v));
+  st('Puissance totale', '⚡ ' + fmtNum(p.power), 'pw');
+  if (C) {
+    let ok = 0; ACHIEVEMENTS.forEach((A, i) => { if (Math.floor(C.a / 2 ** i) % 2) ok++; });
+    st('Robots obtenus', `${C.n} / ${Object.keys(ROBOTS).length}`); st('Étoiles de l\'histoire', `${C.s} / ${ALL_LEVELS.length * 3}`); st('Combats joués', fmtNum(C.g)); st('Succès', `${ok} / ${ACHIEVEMENTS.length}`);
+    if (C.r.length) {
+      const T3 = mk('div'); T3.id = 'ppTop3'; R.append(mk('h5', '', 'Meilleurs robots'));
+      for (const r of C.r.slice(0, 3)) { const b = mk('div', 'pfR pxp'); profRobotBox(b, r.k, false, r); T3.append(b); }
+      R.append(T3);
+    }
+  } else R.append(mk('div', 'rkempty', 'Ses robots et ses succès s\'afficheront quand ce joueur aura rouvert le jeu.'));
+  const bs = rankBosses().filter(x => p.rec && p.rec[x.B.key] && p.rec[x.B.key].t > 0);
+  if (bs.length) {
+    const G = mk('div'); G.id = 'ppBoss'; R.append(mk('h5', '', 'Records contre les boss'), G);
+    for (const { B } of bs) { const r = p.rec[B.key], b = mk('div', 'ppB'), w = mk('div', '', B.name); if (Object.hasOwn(ROBOTS, r.robot)) w.append(mk('small', '', 'avec ' + ROBOTS[r.robot].name)); b.append(w, mk('b', '', fmtTime(+r.t))); G.append(b); }
+  }
+  if (C && C.a) {
+    const G = mk('div'); G.id = 'ppAch'; R.append(mk('h5', '', 'Succès débloqués'), G);
+    ACHIEVEMENTS.forEach((A, i) => { if (Math.floor(C.a / 2 ** i) % 2 === 0) return; const r = mk('div', 'ach ok'), t = mk('div'); t.append(mk('b', '', A.n), A.d); r.append(mk('i', '', '★'), t); G.append(r); });
+  }
+}
+function closePlayer() { ppSeq++; $('ppDlg').classList.remove('on'); }
+onTap($('ppX'), closePlayer);
+$('ppDlg').addEventListener('pointerdown', e => { if (e.target === $('ppDlg')) closePlayer(); });
+
+// ---------- Calendrier : 7 cases, une par jour de connexion ; un jour manqué ne fait rien perdre, puis on recommence ----------
+const DAILY = [
+  { scopes: 100 }, { it: 'pv', q: 2 }, { it: 'nrj', q: 1 }, { it: 'cap_normal', q: 1 }, { scopes: 200 }, { it: 'def', q: 2 }, { it: 'cap_rare', q: 1 },
+];
+const dailyName = D => D.scopes ? `${D.scopes} Scopes` : (D.q > 1 ? D.q + ' × ' : '') + ITEM[D.it].name.replace('Capsule robot', 'Capsule');
+const dayKey = (add = 0) => { const d = new Date(); d.setDate(d.getDate() + add); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function dailyReady() {
+  const D = save.daily, now = dayKey();
+  if (D.last > dayKey(1)) D.last = now; // l'horloge du téléphone était en avance : on repart d'aujourd'hui
+  return D.last < now;
+}
+function calDraw() {
+  const D = save.daily, ok = dailyReady(), done = ok ? D.n % 7 : D.n ? (D.n - 1) % 7 + 1 : 0, G = $('calGrid'); G.replaceChildren();
+  DAILY.forEach((R, i) => {
+    const d = mk('div', 'calD' + (i < done ? ' ok' : ok && i === done ? ' now' : '') + (i === 6 ? ' big' : ''));
+    d.append(mk('b', '', ok && i === done ? 'Aujourd\'hui' : 'Jour ' + (i + 1)), R.scopes ? iconCv('scope') : itemCanvas(ITEM[R.it]), mk('span', '', dailyName(R))); G.append(d);
+  });
+  $('calP').textContent = 'Connecte-toi chaque jour pour ouvrir la case suivante. Si tu rates un jour, tu ne perds rien.';
+  $('calGo').textContent = ok ? 'Récupérer' : 'Reviens demain'; $('calGo').className = 'pxb ' + (ok ? 'gr' : 'gy');
+  $('hubCal').classList.toggle('new', ok);
+}
+function dailyClaim() {
+  if (!dailyReady()) { $('calDlg').classList.remove('on'); return; }
+  const D = save.daily, R = DAILY[D.n % 7], it = R.it && ITEM[R.it];
+  D.n++; D.last = dayKey();
+  if (R.scopes) save.acct.scopes += R.scopes; else if (it.cap) save.caps[it.cap] = (save.caps[it.cap] || 0) + R.q; else save.items[R.it] = itemN(R.it) + R.q;
+  persist(); sfx('win'); toast(`Tu gagnes : ${dailyName(R)}`, 2400); calDraw(); renderTopbar();
+}
+function openCal() { calDraw(); $('calDlg').classList.add('on'); }
+// s'ouvre tout seul une fois par jour, dans le vaisseau, si une récompense attend (pas pendant les premiers pas d'un nouveau joueur)
+let calSeen = '';
+function calAuto() {
+  const ok = dailyReady(); $('hubCal').classList.toggle('new', ok);
+  if (!ok || calSeen === dayKey() || document.hidden || newbie() || !ownedKeys().length || $('title').classList.contains('off') || $('intro').style.display !== 'none') return;
+  if (['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'nameDlg', 'ppDlg', 'calDlg'].some(d => $(d).classList.contains('on'))) return;
+  calSeen = dayKey(); openCal();
+}
+setInterval(calAuto, 1000);
+onTap($('hubCal'), openCal);
+onTap($('calX'), () => $('calDlg').classList.remove('on'));
+onTap($('calGo'), dailyClaim);
+$('calDlg').addEventListener('pointerdown', e => { if (e.target === $('calDlg')) $('calDlg').classList.remove('on'); });
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('ppDlg').classList.contains('on')) { e.stopPropagation(); closePlayer(); } else if ($('calDlg').classList.contains('on')) { e.stopPropagation(); $('calDlg').classList.remove('on'); } }, true);
 
 // ---------- Tchat général ----------
 const CHAT = { max: 120, n: 40, wait: 4000 }; // longueur d'un message, messages affichés, attente entre 2 messages
@@ -12324,7 +12476,8 @@ function chatDraw() {
   if (!l.length) L.append(mk('div', 'rkempty', 'Aucun message pour l\'instant. Écris le premier !'));
   for (const m of l) {
     const r = mk('div', 'chRow' + (m.me ? ' me' : '')), w = mk('div', 'chW'), h = mk('div', 'chH');
-    h.append(mk('b', '', m.name), mk('small', '', chatTime(m.t))); w.append(h, mk('p', '', m.txt));
+    const P = { id: m.uid, name: m.name, av: m.av, me: m.me };
+    h.append(toP(mk('b', '', m.name), P), mk('small', '', chatTime(m.t))); w.append(h, mk('p', '', m.txt));
     if (chatOpen === m.id) { // toucher un message : ses actions
       const A = mk('div', 'chA');
       if (m.me) A.append(soBtn('Supprimer', 'rd', () => { LB.chatDel(m.id).catch(() => toast('Impossible pour l\'instant, réessaie')); }));
@@ -12332,8 +12485,8 @@ function chatDraw() {
         soBtn('Masquer ce joueur', 'vi', () => { (save.mute || (save.mute = {}))[m.uid] = m.name; persist(); chatOpen = null; toast(`${m.name} est masqué. Tu peux le réafficher dans Social.`, 2600); chatDraw(); }));
       w.append(A);
     }
-    r.append(avCv(m.av, m.name), w); L.append(r);
-    onTap(r, e => { if (e.target.closest && e.target.closest('.chA')) return; chatOpen = chatOpen === m.id ? null : m.id; chatDraw(); });
+    r.append(toP(avCv(m.av, m.name), P), w); L.append(r);
+    onTap(r, e => { if (e.target.closest && e.target.closest('.chA,.toP')) return; chatOpen = chatOpen === m.id ? null : m.id; chatDraw(); });
   }
 }
 async function chatSend() {
