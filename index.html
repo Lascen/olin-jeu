@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="3999862664">
+<meta name="olin-build" content="2110094334">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -452,6 +452,9 @@ canvas.scoin{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5
 #topbar>*{pointer-events:auto}
 #tbProf{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;text-align:left;text-transform:none;letter-spacing:0;min-width:178px}
 #tbLvl{width:34px;height:34px;flex:none;display:flex;align-items:center;justify-content:center;font:900 15px var(--mono);color:#16121e;background:linear-gradient(180deg,#ffb03d,#ff7a1a);clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);box-shadow:inset 0 0 0 2px #ffe14a}
+#tbPic{position:relative;flex:none;display:block} #tbAv{display:none}
+#tbPic.pic #tbAv{display:block;width:36px;height:36px;clip-path:polygon(12% 0,88% 0,100% 12%,100% 88%,88% 100%,12% 100%,0 88%,0 12%)}
+#tbPic.pic #tbLvl{position:absolute;right:-6px;bottom:-4px;width:20px;height:20px;font-size:10px}
 #tbWho{display:block;flex:1;min-width:0}
 #tbName{display:block;font:900 13px var(--mono);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
 #tbName::after{content:' ✎';color:#9b8cff;font-size:10px}
@@ -501,7 +504,22 @@ canvas.scoin{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5
 #pfRight{flex:1;display:flex;flex-direction:column;gap:6px;min-width:0;overflow:auto}
 .pfBox{padding:9px 10px;box-sizing:border-box}
 #pfId{text-align:center}
-#pfAv{width:86px;height:72px;display:block;margin:-6px auto -4px}
+#pfPic{position:relative;display:block;margin:-4px auto 4px;padding:0;border:0;background:none;cursor:pointer}
+#pfAv{width:86px;height:72px;display:block;margin:-2px auto -4px}
+#pfPic.pic #pfAv{width:66px;height:66px;margin:0 auto;clip-path:polygon(12% 0,88% 0,100% 12%,100% 88%,88% 100%,12% 100%,0 88%,0 12%)}
+#pfPic i{position:absolute;right:-9px;bottom:-3px;width:20px;height:20px;display:flex;align-items:center;justify-content:center;font:900 11px var(--mono);color:#16121e;background:#29e7ff;clip-path:polygon(25% 0,75% 0,100% 25%,100% 75%,75% 100%,25% 100%,0 75%,0 25%)}
+#avDlg{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:rgba(6,4,16,.85);padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
+#avDlg.on{display:flex}
+#avCard{padding:12px 16px 16px;max-height:100%;box-sizing:border-box;overflow:auto;font-family:var(--mono)}
+#avHead{display:flex;align-items:center;justify-content:space-between;gap:20px;margin-bottom:10px}
+#avHead b{font:900 15px var(--mono);color:#fff;text-transform:uppercase;letter-spacing:.05em}
+#avX{min-width:36px;min-height:32px;padding:0;font-size:14px}
+#avGrid{display:grid;grid-template-columns:repeat(4,112px);gap:8px}
+.avT{display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 4px 6px;border:0;background:#140c28;box-shadow:inset 0 0 0 2px #35264f;cursor:pointer;font:900 10px var(--mono);color:#cfd8ea;text-transform:uppercase}
+.avT canvas{width:72px;height:72px;display:block;clip-path:polygon(12% 0,88% 0,100% 12%,100% 88%,88% 100%,12% 100%,0 88%,0 12%)}
+.avT canvas.rb0{width:86px;clip-path:none}
+.avT.on{box-shadow:inset 0 0 0 3px var(--c);color:#fff;background:#22143f}
+@media(max-height:330px){.avT canvas{width:58px;height:58px}.avT canvas.rb0{width:70px}}
 #pfNameRow{display:flex;align-items:center;justify-content:center;gap:6px}
 #pfName{font:900 15px var(--mono);color:#fff;letter-spacing:.04em}
 #pfEdit{min-width:28px;min-height:26px;padding:0;font-size:12px}
@@ -1051,7 +1069,7 @@ canvas.scoin{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5
 </div>
   <div id="hubTip"></div>
   <div id="topbar">
-    <button id="tbProf" class="pxb vi" type="button"><span id="tbLvl">1</span><span id="tbWho"><span id="tbName">Pilote</span><span id="tbXp"><i id="tbXpFill"></i></span><span id="tbXpTxt"></span></span></button>
+    <button id="tbProf" class="pxb vi" type="button"><span id="tbPic"><canvas id="tbAv"></canvas><span id="tbLvl">1</span></span><span id="tbWho"><span id="tbName">Pilote</span><span id="tbXp"><i id="tbXpFill"></i></span><span id="tbXpTxt"></span></span></button>
     <div id="tbRes">
       <div class="tbr pxp"><canvas class="coin" data-ic="scope" width="96" height="96"></canvas><b id="tbScopes">0</b></div>
       <div class="tbr pxp"><canvas class="coin" data-ic="tavuk" width="96" height="96"></canvas><b id="tbTavuk">0</b></div>
@@ -1082,7 +1100,7 @@ canvas.scoin{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5
   <div id="pfHead"><span id="pfHeadT"></span><button id="pfX" class="pxb vi" type="button">✕</button></div>
   <div id="pfBody">
     <div id="pfLeft">
-      <div id="pfId" class="pfBox pxp"><canvas id="pfAv"></canvas>
+      <div id="pfId" class="pfBox pxp"><button id="pfPic" type="button" title="Changer d'image"><canvas id="pfAv"></canvas><i>✎</i></button>
         <div id="pfNameRow"><span id="pfName"></span><button id="pfEdit" class="pxb vi" type="button" title="Changer de pseudo">✎</button></div>
         <div id="pfTitle"></div><div id="pfLvl"></div><div id="pfXp"><i></i></div>
       </div>
@@ -1096,6 +1114,8 @@ canvas.scoin{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5
     </div>
   </div>
 </div></div>
+<!-- Choix de l'image de profil -->
+<div id="avDlg"><div id="avCard" class="pxp cy"><div id="avHead"><b>Ton image de profil</b><button id="avX" class="pxb vi" type="button">✕</button></div><div id="avGrid"></div></div></div>
 <!-- Paramètres -->
 <div id="setDlg"><div id="setCard" class="pxp cy">
   <div id="setHead"><span id="setHeadT"></span><button id="setX" class="pxb vi" type="button">✕</button></div>
@@ -10645,6 +10665,8 @@ function renderTopbar() {
   regenEnergy();
   const a = save.acct, max = a.lvl >= ACCT.maxLvl;
   $('tbLvl').textContent = a.lvl;
+  const ak = avKey(), tp = $('tbPic'); // l'image n'est redessinée que si elle change
+  if (tp.dataset.k !== ak) { tp.dataset.k = ak; tp.classList.toggle('pic', !!ak); if (ak) drawAvatar($('tbAv'), ak); }
   $('tbName').textContent = a.name;
   $('tbXpFill').style.width = max ? '100%' : `${Math.min(100, 100 * a.xp / ACCT.xpNeed(a.lvl))}%`;
   $('tbXpTxt').textContent = max ? 'Niveau max' : `XP ${fmtNum(a.xp)} / ${fmtNum(ACCT.xpNeed(a.lvl))}`;
@@ -11009,9 +11031,9 @@ function renderProfile() {
   const a = save.acct, T = pilotTitle(a.lvl), max = a.lvl >= ACCT.maxLvl;
   const H = $('pfHeadT'); if (!H.firstChild) H.appendChild(pxText('PROFIL DU PILOTE', 2.2, '#ffffff'));
   const keys = ownedKeys().sort((x, y) => powerOf(robotStats(y)) - powerOf(robotStats(x)));
-  // avatar : le meilleur robot
-  const av = $('pfAv');
-  if (keys[0]) drawRobotCard(av, keys[0]); else { av.width = av.height = 1; }
+  // image de profil : celle choisie, sinon le meilleur robot
+  const av = $('pfAv'), ak = avKey(); $('pfPic').classList.toggle('pic', !!ak);
+  if (ak) drawAvatar(av, ak); else if (keys[0]) drawRobotCard(av, keys[0]); else { av.width = av.height = 1; }
   $('pfName').textContent = a.name;
   $('pfTitle').textContent = T[1]; $('pfTitle').style.color = T[2];
   $('pfLvl').textContent = `Pilote niveau ${a.lvl}` + (max ? ' · max' : ` · XP ${fmtNum(a.xp)} / ${fmtNum(ACCT.xpNeed(a.lvl))}`);
@@ -11036,12 +11058,100 @@ function renderProfile() {
   if (keys[0]) { best.style.display = ''; profRobotBox(best, keys[0], true); } else { best.style.display = 'none'; top3.appendChild(mk('div', 'pfNone', 'Pas encore de robot')); }
   for (const k of keys.slice(1, 4)) { const b = mk('div', 'pfR pxp'); profRobotBox(b, k, false); top3.appendChild(b); }
 }
+// ---------- Images de profil : 7 dessins en grille de 32 × 32, calculés point par point ----------
+// f(x, y) donne la couleur du point (x et y de -15,5 à 15,5), ou rien pour laisser le ciel.
+const AV_IN = (x, y, rx, ry) => (x / rx) * (x / rx) + (y / ry) * (y / ry) < 1;
+const AVATARS = {
+  planete: { n: 'Planète', c: '#ff7ad9', sky: ['#2b1160', '#120735'], f: (x, y) => {
+    const u = x * 0.94 - y * 0.34, v = x * 0.34 + y * 0.94, e = Math.hypot(u / 14.8, v / 4.6), d = Math.hypot(x, y);
+    const ring = e > 0.7 && e < 1 ? (e > 0.8 && e < 0.86 ? '#5a2a8a' : e > 0.86 ? '#ffe9a8' : '#ffb84a') : null;
+    if (ring && v > 0) return ring;
+    if (d < 9) { const l = x + y, b = Math.sin(v * 0.95 + 0.6); return d > 8 && l > 3 ? '#5a1680' : l < -6 ? (b > 0.2 ? '#ffc2ee' : '#ff8fdc') : l < 5 ? (b > 0.2 ? '#ff6fce' : '#d93fb4') : b > 0.2 ? '#b02f9c' : '#85218a'; }
+    return ring;
+  } },
+  vaisseau: { n: 'Vaisseau', c: '#29e7ff', sky: ['#07405c', '#04182e'], f: (x, y) => {
+    const a = Math.abs(x), w = y < -3 ? Math.sqrt(Math.max(0, (y + 13.5) / 10.5)) * 4.9 : y < 6 ? 4.9 : 0;
+    if (AV_IN(x, y + 3, 2.6, 2.6)) return x + y < -4 ? '#d8fbff' : '#29e7ff';
+    if (AV_IN(x, y + 3, 3.6, 3.6)) return '#3a2a6a';
+    if (y > -14 && a < w) return y < -8 ? (x < 0 ? '#ff6fce' : '#d02a9a') : y > 3.4 && y < 4.6 ? '#ff2bd6' : x < -2 ? '#ffffff' : x < 2 ? '#dfe7f5' : '#94a2c4';
+    if (y > -1 && y < 8 && a >= 4.9 && a < 5.4 + (y + 1) * 0.6 && y < 9 - (a - 5) * 0.1) return x < 0 ? '#ff5cc8' : '#b0248a';
+    if (y >= 6 && y < 8 && a < 3.6) return '#4a5478';
+    if (y >= 8 && a < 3.4 - (y - 8) * 0.45) return a < 1.6 - (y - 8) * 0.25 ? '#fff6c2' : y < 12 ? '#ffc928' : '#ff6a2a';
+  } },
+  etoile: { n: 'Étoile filante', c: '#ffe14a', sky: ['#16246e', '#080d36'], f: (x, y) => {
+    const X = x + 4.5, Y = y - 4.5, r = Math.hypot(X, Y), k = Math.PI * 2 / 5, a = Math.abs((((Math.atan2(X, -Y) + 0.25) % k + k * 1.5) % k) - k / 2), p = a / (k / 2);
+    // bord de l'étoile : droite entre une pointe (rayon 9,5) et un creux (rayon 4,4)
+    const A = 9.5, B = 4.4, h = k / 2, edge = A * B * Math.sin(h) / (A * Math.sin(a) + B * Math.sin(h - a));
+    if (r < edge) return r < 3 ? '#fffbe0' : X + Y < -1 ? '#ffee7a' : p < 0.5 ? '#ffc928' : '#f09a1a';
+    const t = (X - Y) / 1.414, s = Math.abs(X + Y) / 1.414, w = 5.6 - t * 0.2;
+    if (t > 0 && s < w) return s < w * 0.35 ? (t < 12 ? '#ffffff' : '#9fe9ff') : s < w * 0.7 ? '#29c8ff' : '#5a5cf0';
+  } },
+  galaxie: { n: 'Galaxie', c: '#b88cff', sky: ['#1a0a3c', '#0a0420'], f: (x, y) => {
+    const u = x * 0.9 + y * 0.44, v = (y * 0.9 - x * 0.44) / 0.62, r = Math.hypot(u, v);
+    if (r < 2.6) return '#ffffff'; if (r < 4.2) return '#ffe9a8'; if (r > 15.5) return null;
+    const arm = Math.cos(2 * Math.atan2(v, u) - r * 0.52), b = arm - r * 0.035;
+    return b > 0.55 ? (r < 8 ? '#ffb8f0' : '#8fe4ff') : b > 0.1 ? (r < 8 ? '#e05cf0' : '#4a8cff') : b > -0.35 ? (r < 9 ? '#7a2bd6' : '#3a2a9c') : r < 7 ? '#4a1890' : null;
+  } },
+  astronaute: { n: 'Astronaute', c: '#ff9a3c', sky: ['#5c2410', '#260c1c'], f: (x, y) => {
+    const Y = y + 2.5;
+    if (AV_IN(x, Y - 0.5, 7.6, 5.8)) return (x < -2 && Y < -1 && x - Y > -5.5 && x - Y < -0.5) || AV_IN(x - 3.6, Y - 2.6, 1.3, 1.3) ? '#e6fdff' : x + Y < -3 ? '#3fd0f0' : x + Y < 4 ? '#1c7fc0' : '#123f7e';
+    if (AV_IN(x, Y - 0.5, 9, 7.2)) return '#ff9a3c';
+    if (AV_IN(x, Y, 11, 11)) return x + Y < -7 ? '#ffffff' : x + Y < 6 ? '#dfe7f5' : '#98a5c6';
+    if (Math.abs(x) < 13 && Math.abs(x) > 10 && Math.abs(Y) < 3.5) return '#5a6488';
+    if (y > 8 && AV_IN(x, y - 17, 13.5, 10)) return Math.abs(x) < 2 ? '#ff9a3c' : Math.abs(Math.abs(x) - 7) < 1 ? '#5a6488' : x < 3 ? '#e8eef8' : '#a4b0d0';
+  } },
+  trou: { n: 'Trou noir', c: '#ff6a2a', sky: ['#24103c', '#08030f'], f: (x, y) => {
+    const u = x * 0.97 + y * 0.24, v = y * 0.97 - x * 0.24, d = Math.hypot(x, y), e = Math.hypot(u / 15.4, v / 3.4);
+    const hot = k => k < 0.62 ? '#fff6c2' : k < 0.78 ? '#ffc928' : k < 0.9 ? '#ff7a2a' : '#b02a6a';
+    if (e < 1 && e > 0.42 && v > 0) return hot(e);
+    if (d < 6.6) return '#050208';
+    if (d < 7.7) return '#fff6c2'; if (d < 9) return '#ff9a2a'; if (d < 10.2) return '#a8285a';
+    if (e < 1 && e > 0.42) return hot(e);
+  } },
+};
+AVATARS.soucoupe = { n: 'Soucoupe', c: '#3dff8a', sky: ['#0c4a3c', '#051c20'], f: (x, y) => {
+  const a = Math.abs(x), r = Math.hypot(x / 14, (y - 0.5) / 4.6);
+  if (r < 1) return y < -1.2 ? (x < 2 ? '#ffffff' : '#c3cfe2') : y < 1.6 ? ([0, 5, 10].some(p => Math.abs(a - p) < 1.2) ? (a < 2 || a > 8 ? '#ffe14a' : '#ff5cc8') : '#7a86ac') : '#4a5478';
+  if (y < 0 && AV_IN(x, y + 3, 7.2, 7.6)) { // petit pilote vert sous la bulle
+    if (AV_IN(a - 1.9, y + 5, 1.1, 1.7)) return '#06121c';
+    if (AV_IN(x, y + 4.4, 4.2, 4)) return x < 1 ? '#6dffa6' : '#22b85a';
+    return x + y < -8 ? '#e6fdff' : '#2a90b8';
+  }
+  if (y > 4 && a < 3.5 + (y - 4) * 0.6) return a < 1.5 + (y - 4) * 0.3 ? '#b6ffd2' : (Math.floor(y) % 3 ? '#3dff8a' : '#22c86a'); // rayon
+} };
+const avKey = () => AVATARS[save.acct.avatar] ? save.acct.avatar : ''; // rien de choisi : le meilleur robot
+function drawAvatar(cv, key) {
+  const A = AVATARS[key], k = 5, N = 32, g = cv.getContext('2d'); cv.width = cv.height = N * k;
+  const px = (i, j, c) => { g.fillStyle = c; g.fillRect(i * k, j * k, k, k); };
+  for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) {
+    const x = i - 15.5, y = j - 15.5, h = Math.floor((Math.abs(Math.sin(i * 12.9898 + j * 78.233) * 43758.5453) % 1) * 60);
+    px(i, j, A.f(x, y) || (h === 5 ? '#ffffff' : h === 41 ? A.c : Math.hypot(x, y) < 12 ? A.sky[0] : A.sky[1]));
+  }
+}
+// fenêtre pour choisir son image
+function openAvatars() {
+  const G = $('avGrid'), cur = avKey(); G.replaceChildren();
+  const best = ownedKeys().sort((x, y) => powerOf(robotStats(y)) - powerOf(robotStats(x)))[0];
+  for (const k of ['', ...Object.keys(AVATARS)]) {
+    if (!k && !best) continue;
+    const b = mk('button', 'avT' + (k === cur ? ' on' : '')), cv = mk('canvas'); b.type = 'button'; b.style.setProperty('--c', k ? AVATARS[k].c : '#a9b4da');
+    if (k) drawAvatar(cv, k); else { drawRobotCard(cv, best); cv.className = 'rb0'; }
+    b.append(cv, mk('span', '', k ? AVATARS[k].n : 'Mon robot'));
+    onTap(b, () => { save.acct.avatar = k; persist(); $('avDlg').classList.remove('on'); renderProfile(); renderTopbar(); });
+    G.append(b);
+  }
+  $('avDlg').classList.add('on');
+}
+onTap($('pfPic'), openAvatars);
+onTap($('avX'), () => $('avDlg').classList.remove('on'));
+$('avDlg').addEventListener('pointerdown', e => { if (e.target === $('avDlg')) $('avDlg').classList.remove('on'); });
+
 function openProfile() { renderProfile(); $('profDlg').classList.add('on'); }
 function closeProfile() { $('profDlg').classList.remove('on'); }
 onTap($('pfX'), closeProfile);
 onTap($('pfEdit'), () => openNameDlg());
 $('profDlg').addEventListener('pointerdown', e => { if (e.target === $('profDlg')) closeProfile(); });
-addEventListener('keydown', e => { if (e.key === 'Escape' && $('profDlg').classList.contains('on') && !$('nameDlg').classList.contains('on')) closeProfile(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('profDlg').classList.contains('on') && !$('nameDlg').classList.contains('on')) { if ($('avDlg').classList.contains('on')) $('avDlg').classList.remove('on'); else closeProfile(); } });
 
 // =====================================================================
 // ---------- Paramètres : son, musique, caméra, confort, affichage ----------
