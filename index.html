@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2757955869">
+<meta name="olin-build" content="1726181929">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -437,6 +437,16 @@ canvas.px{display:block}
 canvas.coin{image-rendering:auto!important}
 canvas.scoin{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5px}
 .shint{grid-column:1/-1;color:#8f9cc4;font:700 10.5px var(--mono);padding:4px 2px}
+#capSide .tcb{display:flex;align-items:center;gap:6px;flex:none;min-height:34px;padding:4px 8px;border:0;clip-path:var(--ch);background:rgba(255,255,255,.07);color:#fff;font:800 10.5px var(--mono);text-transform:uppercase;text-align:left}
+#capSide .tcb span:not(.t){flex:1}
+#capPool .tcg{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:3px}
+.tcg button{display:flex;align-items:center;gap:6px;min-height:34px;padding:3px 7px;border:0;clip-path:var(--ch);background:color-mix(in srgb,var(--kc) 28%,#0d0a1c);color:#fff;font:800 9.5px var(--mono);text-transform:uppercase}
+.tcg button.on{background:var(--kc);color:#08071a}
+.tcg button canvas{width:18px;height:18px;flex:none}
+#capReveal .cr-ty{display:flex;gap:8px} #capReveal .cr-ty span{display:flex;align-items:center;gap:5px;padding:3px 9px;background:var(--kc);color:#08071a;font:900 12px var(--mono);text-transform:uppercase;clip-path:var(--ch)}
+#capReveal .cr-ty canvas{width:18px;height:18px}
+#capSide.typ #capHow{display:none}
+@media (max-height:340px){#capSide.typ:not(.warn) #capRule{display:none}#capSide.typ{padding:8px 10px;gap:4px}#capSide .tcb,.tcg button{min-height:31px}}
 #capSide h4{font:900 12px var(--mono);color:var(--nmg);text-transform:uppercase;letter-spacing:.08em}
 #capPool{display:flex;flex-direction:column;gap:3px;flex:1 1 auto;min-height:36px;overflow-y:auto;scrollbar-width:thin}
 #capSide{overflow:hidden!important}
@@ -4292,7 +4302,7 @@ function showTitle() {
   $('title').classList.remove('off');
   $('hstars').textContent = currentText();
   checkActRewards();
-  const nc = capTotal();
+  const nc = capAll();
   $('hcapn').textContent = nc ? `À ouvrir · ${nc}` : 'Nouveaux robots';
   $('hcapdot').textContent = nc; $('hcapdot').classList.toggle('on', nc > 0);
   $('hbagn').textContent = save.inv.length ? `Équipement · ${save.inv.length}` : 'Équipement';
@@ -10328,6 +10338,12 @@ const CAPS = [
   { key: 'legendaire', name: 'Légendaire', c: '#ffd400', c2: '#a88400', odds: [[3, 55], [4, 40], [5, 5]],  how: 'À la Boutique, contre des Scopes.' },
 ];
 const CAPSULE = { dupFrags: 15 }; // robot déjà obtenu → 15 fragments par étoile tirée
+// capsule de type : le joueur choisit le robot et son 2e type (gardée dans save.items.typecap)
+const TYPE_CAP = { key: 'type', name: 'Type', c: '#3dff8a', c2: '#1f6a35', odds: [], how: 'À la Boutique, contre des Scopes.' };
+const CAP_LIST = [...CAPS, TYPE_CAP];
+const capOf = key => CAP_LIST.find(k => k.key === key) || CAPS[0];
+const capN = key => key === 'type' ? (save.items.typecap || 0) : save.caps[key] || 0;
+const capAll = () => capTotal() + capN('type'); // toutes les capsules ; capTotal : celles qui donnent un robot
 const capTotal = () => CAPS.reduce((a, k) => a + (save.caps[k.key] || 0), 0);
 // récompense d'acte : une capsule épique à 100 % des étoiles (une seule fois)
 function checkActRewards() {
@@ -10410,27 +10426,30 @@ function renderTierGoals(force) {
   }
   document.querySelectorAll('.chDot').forEach(d => d.classList.toggle('rdy', [1, 2, 3].some(t => tierReady(+d.dataset.ci, t))));
 }
-let capAnim = null, capKind = 'normal';
+let capAnim = null, capKind = 'normal', capBot = null, capType = null; // capBot, capType : choix pour la capsule de type
 function showCapsules() {
   toMenu(); hideScreens(); $('title').classList.add('off'); $('caps').classList.remove('off');
   menuBgOn(true); fillPx($('caps'));
-  if (!save.caps[capKind]) { const k = CAPS.find(k => save.caps[k.key] > 0); if (k) capKind = k.key; }
+  if (!capN(capKind)) { const k = CAP_LIST.find(k => capN(k.key) > 0); if (k) capKind = k.key; }
+  capBot = capType = null;
   $('capReveal').classList.remove('on'); $('capCv').style.visibility = ''; capAnim = null;
   renderCapsules(); drawCapsule(0, 0);
 }
 function renderCapsules() {
-  const K = CAPS.find(k => k.key === capKind), n = save.caps[capKind] || 0, keys = playKeys();
-  $('capCount').textContent = `${capTotal()} capsule${capTotal() > 1 ? 's' : ''}`;
+  const K = capOf(capKind), n = capN(capKind), keys = playKeys(), all = capAll();
+  $('capCount').textContent = `${all} capsule${all > 1 ? 's' : ''}`;
   // choix de la capsule
   const kb = $('capKinds'); kb.innerHTML = '';
-  for (const k of CAPS) {
+  for (const k of CAP_LIST) {
     const b = el('button', k.key === capKind ? 'on' : ''); b.type = 'button';
     b.style.setProperty('--kc', k.c);
-    b.append(el('b', '', k.name), el('span', '', '×' + (save.caps[k.key] || 0)));
-    if (!save.caps[k.key]) b.classList.add('zero');
-    onTap(b, () => { if (capAnim) return; capKind = k.key; hideReveal(); renderCapsules(); drawCapsule(0, 0); });
+    b.append(el('b', '', k.name), el('span', '', '×' + capN(k.key)));
+    if (!capN(k.key)) b.classList.add('zero');
+    onTap(b, () => { if (capAnim) return; capKind = k.key; capBot = capType = null; hideReveal(); renderCapsules(); drawCapsule(0, 0); });
     kb.appendChild(b);
   }
+  $('capSide').classList.toggle('typ', K === TYPE_CAP);
+  if (K === TYPE_CAP) { renderTypeCap(n); return; }
   // chances d'étoiles
   const h = $('capTitle'); h.textContent = `Capsule ${K.name.toLowerCase()}`; h.style.color = K.c;
   const od = $('capOdds'); od.innerHTML = '';
@@ -10448,6 +10467,58 @@ function renderCapsules() {
   $('capOpen').disabled = !n || !!capAnim;
   $('capOpen').textContent = n ? `Ouvrir (${n})` : 'Aucune capsule';
 }
+// panneau de la capsule de type : 1. le robot, 2. son 2e type, 3. ouvrir
+function renderTypeCap(n) {
+  const h = $('capTitle'), od = $('capOdds'), pool = $('capPool'), go = $('capOpen'), r = capBot && save.robots[capBot], R = capBot && ROBOTS[capBot];
+  const tag = t => { const s = el('span', 't', tc(t).label); s.style.background = tc(t).c; return s; };
+  h.textContent = 'Capsule de type'; h.style.color = TYPE_CAP.c;
+  pool.innerHTML = ''; od.innerHTML = ''; pool.scrollTop = 0;
+  if (!n || capAnim) { // rien à ouvrir : on explique seulement
+    od.append(el('span', '', 'Tu choisis le 2e type'));
+    for (const t of Object.keys(TYPE_INFO).filter(t => !PAUSED_TYPES.includes(t))) { const d = el('div'); d.append(tag(t)); pool.append(d); }
+  } else if (!capBot) {
+    od.append(el('span', '', '1. Choisis le robot'));
+    for (const k of ownedKeys()) {
+      const b = el('button', 'tcb'), nm = el('span', '', ROBOTS[k].name); b.type = 'button'; nm.style.color = tc(ROBOTS[k].type).c2;
+      b.append(nm, tag(ROBOTS[k].type)); if (save.robots[k].type2) b.append(tag(save.robots[k].type2));
+      onTap(b, () => { capBot = k; capType = null; renderCapsules(); }); pool.append(b);
+    }
+  } else {
+    od.append(el('span', '', '2. Choisis son 2e type'));
+    const back = el('button', 'tcb'); back.append(el('span', '', `‹ ${R.name}`)); back.type = 'button'; back.append(tag(R.type)); if (r.type2) back.append(tag(r.type2));
+    onTap(back, () => { capBot = capType = null; renderCapsules(); }); pool.append(back);
+    const G = el('div', 'tcg');
+    for (const t of Object.keys(TYPE_INFO).filter(t => t !== R.type && t !== r.type2 && !PAUSED_TYPES.includes(t))) {
+      const b = el('button', t === capType ? 'on' : ''); b.type = 'button'; b.style.setProperty('--kc', tc(t).c); b.append(typeIcon(t), tc(t).label);
+      onTap(b, () => { capType = t; renderCapsules(); }); G.append(b);
+    }
+    pool.append(G);
+  }
+  $('capRule').textContent = r && r.type2 ? `${typeName(r.type2)} sera remplacé : ses pièces retournent dans ton sac.` : 'Le robot garde son type et en gagne un autre : il peut porter les pièces des deux types.';
+  $('capHow').textContent = 'Comment en obtenir : ' + TYPE_CAP.how;
+  $('capSide').classList.toggle('warn', !!(r && r.type2));
+  go.disabled = !n || !!capAnim || !capBot || !capType;
+  go.textContent = !n ? 'Aucune capsule' : `Ouvrir (${n})`;
+}
+function openTypeCap() {
+  if (!capN('type') || !owns(capBot) || !capType || capAnim) return;
+  unlockAudio();
+  const key = capBot, t2 = capType, r = save.robots[key];
+  save.items.typecap--; r.type2 = t2;
+  for (const s in r.gear) { const it = itemById(r.gear[s]); if (it && !canWear(it, key)) delete r.gear[s]; } // pièces de l'ancien 2e type : retour au sac
+  if (key === pickedRobot) selectRobot(key);
+  capBot = capType = null;
+  persist(); hideReveal();
+  startCapAnim({ key, t2, L: 0.7 });
+}
+function revealType(key, t2) {
+  sfx('win');
+  const R = ROBOTS[key], box = $('capReveal'), cv = document.createElement('canvas'); box.innerHTML = ''; drawRobotCard(cv, key);
+  const nm = el('div', 'cr-name', R.name), ty = el('div', 'cr-ty'); nm.style.color = tc(R.type).c2;
+  for (const t of [R.type, t2]) { const s = el('span', '', tc(t).label); s.prepend(typeIcon(t)); s.style.setProperty('--kc', tc(t).c); ty.append(s); }
+  box.append(el('div', 'cr-new', 'Double type !'), cv, nm, ty);
+  box.classList.add('on'); $('capCv').style.visibility = 'hidden';
+}
 // ---------- La capsule : une pierre de cristal, couleur et aura selon la rareté ----------
 // Dessinée en pleine finesse (pas en pixels). Idle : elle flotte au-dessus de son socle, entourée de son aura.
 // Ouverture : elle tremble, se fissure petit à petit (la lumière passe par les fissures), puis éclate et révèle le robot.
@@ -10456,7 +10527,7 @@ const CRYS_FACES = [ // facettes : points, teinte (0 = la plus claire)
   [['T', 'LU', 'IU'], 0], [['T', 'IU', 'RU'], 1], [['LU', 'LD', 'ID', 'IU'], 1], [['IU', 'ID', 'RD', 'RU'], 3], [['LD', 'B', 'ID'], 2], [['ID', 'B', 'RD'], 4],
 ];
 const CRYS_OUT = ['T', 'RU', 'RD', 'B', 'LD', 'LU'];
-const capRank = key => Math.max(0, CAPS.findIndex(k => k.key === key));
+const capRank = key => key === 'type' ? 3 : Math.max(0, CAPS.findIndex(k => k.key === key));
 function crysPal(hex) {
   const b = hexRgb(hex), W = [255, 255, 255], K = [8, 4, 20];
   return [mixRgb(b, W, 0.55), mixRgb(b, W, 0.2), b, mixRgb(b, K, 0.3), mixRgb(b, K, 0.55)].map(rgbCss).concat([rgbCss(mixRgb(b, W, 0.8))]);
@@ -10540,10 +10611,10 @@ function makeCracks() {
 function capDraw(now) {
   const c = $('capCv'); if (!c || c.style.visibility === 'hidden') return;
   const css = c.clientWidth || 260, dpr = Math.min(window.devicePixelRatio || 1, 2.5), px = Math.round(css * dpr);
-  if (c.width !== px) { c.width = px; c.height = px; }
+  if (c.width !== px || c.height !== px) { c.width = px; c.height = px; } // la hauteur aussi : sinon pierre coupée quand px vaut 300 (largeur par défaut)
   const g = c.getContext('2d'), U = px / 260, t = now / 1000;
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, px, px); g.setTransform(U, 0, 0, U, 0, 0);
-  const K = CAPS.find(k => k.key === capKind), rk = capRank(K.key), A = capAnim;
+  const A = capAnim, K = A && A.t2 ? { ...TYPE_CAP, c: tc(A.t2).c } : capOf(capKind), rk = capRank(K.key); // capsule de type : elle prend la couleur du type choisi
   let crack = 0, glow = 0, burst = 0, shakeK = 0, flash = 0;
   if (A) {
     const s = (now - A.t0) / 1000, L = A.L;
@@ -10592,6 +10663,10 @@ function capDraw(now) {
   g.save(); g.translate(cx, cy); g.rotate(A ? 0 : Math.sin(t * 0.9) * 0.05); g.scale(0.95, 0.95);
   drawCrystal(g, K, t, { crack, cracks: A && A.cracks, glow, burst, shards: A && A.shards });
   g.restore();
+  if (K.key === 'type' && !burst) gearOn().forEach((ty, i, L) => { // les types tournent autour de la pierre
+    const a = t * (0.7 + glow * 3) + i * Math.PI * 2 / L.length, z = Math.sin(a), q = 1 - glow * 0.5;
+    g.globalAlpha = z < 0 ? 0.35 : 1; g.fillStyle = tc(ty).c; g.beginPath(); g.arc(cx + Math.cos(a) * 78 * q, cy + z * 20 * q, 5 + z * 1.5, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
+  });
   // éclair blanc au moment où elle éclate
   if (flash > 0) {
     const fg = g.createRadialGradient(cx, cy, 0, cx, cy, 50 + burst * 70);
@@ -10610,7 +10685,7 @@ function capLoop(now) {
     const nc = Math.floor(Math.min(1, Math.max(0, (s - 0.25) / (1.45 + A.L))) * A.cracks.length);
     if (nc > A.ticks) { A.ticks = nc; sfx('hit'); if (nc === A.cracks.length) sfx('charge'); }
     if (!A.boom && s > 1.8 + A.L) { A.boom = true; sfx('kill'); }
-    if (s > 2.25 + A.L) { capAnim = null; revealCapsule(A.key, A.stars, A.res); renderCapsules(); }
+    if (s > 2.25 + A.L) { capAnim = null; if (A.t2) revealType(A.key, A.t2); else revealCapsule(A.key, A.stars, A.res); renderCapsules(); }
   }
   requestAnimationFrame(capLoop);
 }
@@ -10623,6 +10698,7 @@ function rollStars(K) {
 }
 function hideReveal() { $('capReveal').classList.remove('on'); $('capCv').style.visibility = ''; }
 function openCapsule() {
+  if (capKind === 'type') return openTypeCap();
   if (!save.caps[capKind] || capAnim) return;
   unlockAudio();
   const K = CAPS.find(k => k.key === capKind);
@@ -10636,7 +10712,10 @@ function openCapsule() {
   persist();
   hideReveal();
   // plus de suspense pour 3 étoiles et plus
-  capAnim = { key, stars, res, t0: performance.now(), L: stars >= 3 ? 0.7 : 0, cracks: makeCracks(), ticks: 0,
+  startCapAnim({ key, stars, res, L: stars >= 3 ? 0.7 : 0 });
+}
+function startCapAnim(o) { // elle tremble, se fissure puis éclate
+  capAnim = { ...o, t0: performance.now(), cracks: makeCracks(), ticks: 0,
     shards: CRYS_FACES.map(([names]) => { const cx = names.reduce((a, n) => a + CRYS[n][0], 0) / names.length, cy = names.reduce((a, n) => a + CRYS[n][1], 0) / names.length, d = Math.hypot(cx, cy) || 1; return { vx: cx / d * (110 + Math.random() * 80), vy: cy / d * (90 + Math.random() * 70) - 30, r: (Math.random() - 0.5) * 4 }; }) };
   renderCapsules(); drawCapsule();
   sfx('charge');
@@ -11975,7 +12054,7 @@ function hubDrawLabel(S, t, g, k) {
   const L = hubLabel(S.name, S.soon ? '#6a6f88' : near ? '#ffffff' : S.c);
   let sub = null;
   if (near && S.soon) sub = hubLabel('BIENTÔT', '#6a6f88');
-  else if (S.key === 'caps' && capTotal()) sub = hubLabel(`${capTotal()} À OUVRIR`, '#ffe14a');
+  else if (S.key === 'caps' && capAll()) sub = hubLabel(`${capAll()} À OUVRIR`, '#ffe14a');
   const sx = Math.round(x * u), sy = Math.round(y * u) - (near ? Math.round((2 + Math.sin(t * 6) * 1.5) * u) : 0);
   const w = L.lw * fp, h = L.lh * fp, lx = sx - Math.round(w / 2), ly = sy - h;
   g.imageSmoothingEnabled = true;
@@ -12965,7 +13044,7 @@ var ITEMS = [
   { key: 'def', tab: 'shop', name: 'Potion de défense',     desc: 'En combat : −50 % de dégâts pendant 5 s (1 par combat)',           price: 75,  c: '#3f8cff', ic: 'pot', sym: 'shield' },
   { key: 'vit', tab: 'shop', name: 'Potion de vitesse',     desc: 'En combat : +40 % de vitesse pendant 5 s (1 par combat)',          price: 75,  c: '#ffd34d', ic: 'pot', sym: 'bolt' },
   { key: 'nrj', tab: 'shop', name: "Potion d'énergie",      desc: '+50 énergie pour lancer des combats (peut dépasser 100)', price: 120, c: '#29e7ff', ic: 'cell', use: true },
-  { key: 'typecap', tab: 'shop', name: 'Capsule de type',   desc: 'Donne un 2e type au hasard à un de tes robots : il devient double type', price: 50000, c: '#3dff8a', ic: 'cube', use: true },
+  { key: 'typecap', tab: 'shop', name: 'Capsule de type',   desc: 'Donne à un de tes robots le 2e type de ton choix', price: 50000, c: '#3dff8a', ic: 'caps', crys: 'type', use: true },
   { key: 'cap_normal',     tab: 'shop', cap: 'normal',     name: 'Capsule robot normale',     desc: 'Un robot au hasard (1★)',          price: 250,  c: '#a9b1bd', ic: 'caps' },
   { key: 'cap_rare',       tab: 'shop', cap: 'rare',       name: 'Capsule robot rare',        desc: 'Un robot au hasard (1 à 2★)',      price: 600, c: '#1e90ff', ic: 'caps' },
   { key: 'cap_epique',     tab: 'shop', cap: 'epique',     name: 'Capsule robot épique',      desc: 'Un robot au hasard (2 à 4★)',      price: 2500, c: '#b23cff', ic: 'caps' },
@@ -13019,7 +13098,7 @@ function drawItem(g, it) {
 function itemCanvas(it, cls) {
   const c = document.createElement('canvas'); c.width = 32; c.height = 32; if (cls) c.className = cls;
   if (it.ic === 'caps') { // capsule : la pierre de cristal, en finesse
-    const K = CAPS.find(k => k.key === it.cap) || CAPS[0], g = c.getContext('2d'); c.width = c.height = 128; c.style.imageRendering = 'auto';
+    const K = capOf(it.cap || it.crys), g = c.getContext('2d'); c.width = c.height = 128; c.style.imageRendering = 'auto';
     const ag = g.createRadialGradient(64, 64, 4, 64, 64, 62); ag.addColorStop(0, K.c + '77'); ag.addColorStop(1, K.c + '00'); g.fillStyle = ag; g.fillRect(0, 0, 128, 128);
     g.translate(64, 64); g.scale(0.62, 0.62); drawCrystal(g, K, 0.6); return c;
   }
@@ -13027,51 +13106,34 @@ function itemCanvas(it, cls) {
 }
 
 // ---------- Écran boutique ----------
-var shopTab = 'shop', shopPick = false;
+var shopTab = 'shop';
+const goTypeCap = () => { capKind = 'type'; showCapsules(); }; // au menu Capsule, sur la capsule de type
 function showShop() {
   toMenu(); hideScreens(); $('title').classList.add('off'); $('shop').classList.remove('off');
-  menuBgOn(true); fillPx($('shop')); shopPick = false; renderShop();
+  menuBgOn(true); fillPx($('shop')); renderShop();
 }
 function buyItem(it) {
   if (it.soon) { sfx('deny'); toast("Les combats d'alliance arrivent bientôt"); return; }
   if (save.acct.scopes < it.price) { sfx('deny'); toast('Pas assez de Scopes'); return; }
   save.acct.scopes -= it.price;
   if (it.cap) save.caps[it.cap] = (save.caps[it.cap] || 0) + 1; else save.items[it.key] = itemN(it.key) + 1;
-  persist(); sfx('charge'); toast(`${it.name} achetée`); renderTopbar(); renderShop();
+  persist(); sfx('charge'); toast(`${it.name} achetée`); renderTopbar();
+  if (it.key === 'typecap') goTypeCap(); else renderShop(); // elle s'ouvre au menu Capsule
 }
 function useItem(it) {
   if (!itemN(it.key)) return;
   if (it.key === 'nrj') {
     save.items.nrj--; save.acct.en += 50; persist(); sfx('wave'); toast('+50 énergie'); renderTopbar(); renderShop();
-  } else if (it.key === 'typecap') { shopPick = true; renderShop(); }
-}
-function giveType2(key) { // capsule de type : un 2e type au hasard (différent du premier)
-  const R = ROBOTS[key], r = save.robots[key], pool = Object.keys(TYPE_INFO).filter(t => t !== R.type && t !== r.type2 && !PAUSED_TYPES.includes(t));
-  const t = pool[Math.floor(Math.random() * pool.length)];
-  save.items.typecap--; r.type2 = t; persist(); sfx('phase');
-  toast(`${R.name} devient ${tc(R.type).label} / ${tc(t).label} !`);
-  shopPick = false; renderShop();
+  } else if (it.key === 'typecap') goTypeCap();
 }
 function renderShop() {
   $('shopScopes').replaceChildren(iconCv('scope', 'scoin'), `${fmtNum(save.acct.scopes)} Scopes`);
   const tabs = $('shopTabs'); tabs.innerHTML = '';
   for (const [k, n] of [['shop', 'Boutique'], ['alli', 'Alliance'], ['mine', 'Mes objets']]) {
     const b = el('button', k === shopTab ? 'on' : '', n); b.type = 'button';
-    onTap(b, () => { shopTab = k; shopPick = false; renderShop(); }); tabs.appendChild(b);
+    onTap(b, () => { shopTab = k; renderShop(); }); tabs.appendChild(b);
   }
   const grid = $('shopGrid'); grid.innerHTML = ''; grid.scrollTop = 0;
-  if (shopPick) { // choisir le robot qui reçoit la capsule de type
-    const hd = el('div', 'shint', 'Choisis le robot qui reçoit un 2e type (s\'il en a déjà un, il est remplacé) :'); grid.appendChild(hd);
-    for (const k of ownedKeys()) {
-      const R = ROBOTS[k], t2 = save.robots[k].type2, b = el('button', 'sitem pick'); b.type = 'button';
-      b.style.setProperty('--kc', tc(R.type).c);
-      const ty = el('span', 'tys'); for (const t of [R.type, t2].filter(Boolean)) { const s = el('i', '', tc(t).label); s.style.background = tc(t).c; ty.appendChild(s); }
-      b.append(el('b', '', R.name), ty);
-      onTap(b, () => giveType2(k)); grid.appendChild(b);
-    }
-    const back = el('button', 'pxb vi', 'Annuler'); back.type = 'button'; onTap(back, () => { shopPick = false; renderShop(); }); grid.appendChild(back);
-    return;
-  }
   if (shopTab === 'alli') grid.appendChild(el('div', 'shint', "Objets pour les combats d'alliance : ils seront en vente quand les alliances arriveront."));
   const list = shopTab === 'mine' ? ITEMS.filter(i => !i.cap && itemN(i.key) > 0) : ITEMS.filter(i => i.tab === shopTab);
   if (shopTab === 'mine' && !list.length) grid.appendChild(el('div', 'shint', 'Tu n\'as encore aucun objet. Achète-les dans l\'onglet Boutique.'));
@@ -13701,7 +13763,7 @@ function usePot(k) {
   fx.push({ kind: 'ring', x: player.x, y: player.y, r: 110, t: 0, life: 0.4, c: it.c });
   sfx('charge');
 }
-window.__olin = { acts, bullets, NK, spellArt, spellSheet, spellInfo, SPELL_ART, SPELL_DESC, FB, LB, chatTest: l => { chatMsgs = l; $('hubChat').classList.add('on'); chatDraw(); }, get obj() { return obj; }, eshots, hubP, ACTS, ALL_LEVELS, setAct, weather, strikes, twisters, hazards, showRank, showGuild, ITEMS, usePot, showShop, buyItem, giveType2,  ROBOTS, drawRobot34, player, joy, cds, cast, buttons, game, get enemies() { return enemies; }, restart, MONSTERS, get WAVES() { return WAVES; }, typeMult, get BOSS() { return BOSS; }, ARENAS, ACT, allLevels, startLevel, showActs, showChapter, get LV() { return LV; }, get CUR() { return CUR; }, hit, get boss() { return boss; }, hazards, zones, turrets, applyStatus, step: dt => update(dt), stats, showTitle, endGame, pickRobot, get robot() { return robot; }, SPELLS, get save() { return save; }, robotStats, powerOf, rollItem, openGarage, showBag, showRoster, showCapsules, openCapsule, CAPS, rollStars, get curStats() { return curStats; }, get boss34cv() { return BP.cv; }, bossDraw, hub: { hbuf, hubP, hubFx, get HPX() { return HPX; }, get cam() { return [hubCamX, hubCamY]; } } };
+window.__olin = { acts, bullets, NK, spellArt, spellSheet, spellInfo, SPELL_ART, SPELL_DESC, FB, LB, chatTest: l => { chatMsgs = l; $('hubChat').classList.add('on'); chatDraw(); }, get obj() { return obj; }, eshots, hubP, ACTS, ALL_LEVELS, setAct, weather, strikes, twisters, hazards, showRank, showGuild, ITEMS, usePot, showShop, buyItem, ROBOTS, drawRobot34, player, joy, cds, cast, buttons, game, get enemies() { return enemies; }, restart, MONSTERS, get WAVES() { return WAVES; }, typeMult, get BOSS() { return BOSS; }, ARENAS, ACT, allLevels, startLevel, showActs, showChapter, get LV() { return LV; }, get CUR() { return CUR; }, hit, get boss() { return boss; }, hazards, zones, turrets, applyStatus, step: dt => update(dt), stats, showTitle, endGame, pickRobot, get robot() { return robot; }, SPELLS, get save() { return save; }, robotStats, powerOf, rollItem, openGarage, showBag, showRoster, showCapsules, openCapsule, CAPS, rollStars, get curStats() { return curStats; }, get boss34cv() { return BP.cv; }, bossDraw, hub: { hbuf, hubP, hubFx, get HPX() { return HPX; }, get cam() { return [hubCamX, hubCamY]; } } };
 }
 </script>
 </body>
