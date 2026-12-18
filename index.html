@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="443969998">
+<meta name="olin-build" content="734943467">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -351,6 +351,21 @@ canvas.px{display:block}
 #bagFilters{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px;flex:none}
 #bagFilters button{font:800 10.5px var(--mono);text-transform:uppercase;color:#cfd8ea;background:rgba(20,14,34,.9);border:0;clip-path:var(--ch);padding:7px 10px;min-height:32px;display:flex;align-items:center;gap:5px}
 #bagFilters button.on{background:#3a4560;color:#ffffff}
+/* barre de filtres commune (type, classe, rareté, tri) : glisse de côté si elle est trop longue */
+.fbar{display:flex;align-items:center;gap:5px;flex:none;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:2px 1px}
+.fbar::-webkit-scrollbar{display:none} .fbar.off{display:none!important}
+.fbar.more{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 26px),transparent)}
+.fbar button{--k:#cfd8ea;flex:none;display:flex;align-items:center;justify-content:center;gap:5px;min-width:34px;height:32px;padding:0 6px;border:0;clip-path:var(--ch);background:color-mix(in srgb,var(--k) 16%,rgba(12,8,26,.92));color:#dfe7f5;font:800 10px var(--mono);text-transform:uppercase;white-space:nowrap;cursor:pointer}
+.fbar button.on{background:var(--k);color:#08071a}
+.fbar .fb-all,.fbar .fb-sort{padding:0 10px} .fbar .fb-sort{color:#ffe14a}
+.fbar .tyic{width:22px;height:22px} .fbar .clsic{width:18px;height:18px;image-rendering:pixelated} .fbar button.on .clsic{filter:brightness(0)}
+.fbar .fb-rar{width:13px;height:13px;transform:rotate(45deg);background:var(--k);box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)} .fbar button.on .fb-rar{box-shadow:inset 0 0 0 2px #08071a}
+.fbar .fb-sep{flex:none;width:2px;height:18px;margin:0 2px;background:rgba(207,216,234,.25)}
+.fb-empty{grid-column:1/-1;padding:16px 6px;color:#93a4c7;font:700 12px/1.5 var(--mono);text-transform:uppercase}
+.fbar.tight{gap:3px} .fbar.tight button{min-width:30px;padding:0 4px} .fbar.tight .fb-all,.fbar.tight .fb-sort{padding:0 7px;font-size:9px} .fbar.tight .fb-sep{margin:0}
+#garage:not(.list) #glFlt{display:none}
+#rosRow{display:flex;align-items:center;gap:10px;flex:none;min-width:0} #rosRow #rosTabs{flex:none;max-width:64%} #rosRow .fbar{flex:1}
+#bagFlt{margin:0 0 5px} #fgFlt button{height:30px}
 #bagFilters button .sicon{width:18px;height:18px}
 #bagBody{flex:1;min-height:0;display:flex;gap:10px}
 #bagGrid{flex:1;min-width:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;align-content:start;padding:2px 4px 8px 2px}
@@ -1143,6 +1158,7 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 <div id="over"><div id="card" class="pxp mg dmg"><h1 id="otitle">Défaite</h1><p id="otext"></p><div id="ostars"></div><div id="ocols"><div id="stats"></div><div id="rewards"></div></div><button id="again" class="pxb mg" type="button">Rejouer</button><button id="onext" class="pxb" type="button">Suivant ›</button><button id="ogarage" class="btn2 pxb vi" type="button">Garage</button><button id="menu" class="btn2 pxb vi" type="button">Carte</button></div></div>
 <div id="garage" class="off">
   <div id="gtop"><button id="gback" class="btn2 pxb vi" type="button">‹ Retour</button><div id="gtitle"><span class="pxl glx" data-t="GARAGE" data-s="3" data-c="cy"></span></div><span id="gcount"></span><div id="gsave"></div></div>
+  <div id="glFlt" class="fbar"></div>
   <div id="glist"></div>
   <div id="gbody">
     <div id="gleft">
@@ -1165,7 +1181,7 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
       <button id="gpromo" class="pxb ye" type="button">Promouvoir</button>
     </div>
   </div>
-  <div id="gpanel" class="off"><div id="gpcard" class="pxp cy"><div id="gphead"><span id="gptitle"></span><button id="gpclose" class="btn2 pxb vi" type="button">Fermer</button></div><div id="gplist"></div></div></div>
+  <div id="gpanel" class="off"><div id="gpcard" class="pxp cy"><div id="gphead"><span id="gptitle"></span><button id="gpclose" class="btn2 pxb vi" type="button">Fermer</button></div><div id="gpFlt" class="fbar"></div><div id="gplist"></div></div></div>
 </div>
 <canvas id="menuBg"></canvas>
 <div id="title"><canvas id="hub"></canvas><button id="hubAct" class="pxb" type="button"><i class="hzs"></i><span class="ha-txt"><b id="hubActT">Ouvrir</b><small id="hubActS"></small></span><em class="ha-go">›</em></button><div id="tbox">
@@ -1197,6 +1213,7 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 <div id="pickScr" class="off">
   <div id="pkHead"><button id="pkBack" class="btn2 pxb vi" type="button">‹ Retour</button><div><h3 id="pkTitle">Choisis ton robot</h3><small id="pkLevel"></small></div><div id="pkTabs"><button id="pkTabF" type="button">Ennemis</button><button id="pkTabB" type="button">Robots</button></div></div>
   <div id="pkFoes" class="off"></div>
+  <div id="pkFlt" class="fbar"></div>
   <div id="pkGrid"></div>
   <div id="pkFoot"><div id="pkInfo" class="pxp"></div><button id="pkSwap" class="pxb vi off" type="button">Changer de robot</button><button id="pkGo" class="pxb rd" type="button">Combattre</button></div>
 </div>
@@ -1294,6 +1311,7 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 <div id="bag" class="scr off">
   <div class="stop"><button id="bagBack" class="pxb" type="button">‹ Accueil</button><div class="stitle"><span class="pxl glx" data-t="SAC" data-s="3" data-c="ye"></span><small id="bagCount"></small></div></div>
   <div id="bagFilters"></div>
+  <div id="bagFlt" class="fbar"></div>
   <div id="bagBody"><div id="bagGrid"></div><div id="bagInfo" class="pxp"></div></div>
 </div>
 <!-- Forge : monter le niveau des équipements -->
@@ -1301,14 +1319,14 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
   <div class="stop"><button id="fgBack" class="pxb" type="button">‹ Accueil</button><div class="stitle"><span class="pxl glx" data-t="FORGE" data-s="3" data-c="ye"></span><small id="fgScopes"></small></div></div>
   <div id="fgBody">
     <div id="fgL"><canvas id="fgCv"></canvas><div id="fgInfo" class="pxp"></div><div id="fgRow"><span id="fgNote"></span><button id="fgGo" class="pxb" type="button">Forger</button></div></div>
-    <div id="fgR" class="pxp"><h4>Mes équipements</h4><div id="fgFilters"></div><div id="fgGrid"></div></div>
+    <div id="fgR" class="pxp"><h4>Mes équipements</h4><div id="fgFilters"></div><div id="fgFlt" class="fbar"></div><div id="fgGrid"></div></div>
   </div>
   <canvas id="fgFx"></canvas><div id="fgMsg"></div>
 </div>
 <!-- Robots : tous les robots du jeu -->
 <div id="roster" class="scr off">
   <div class="stop"><button id="rosBack" class="pxb" type="button">‹ Accueil</button><div class="stitle"><span class="pxl glx" data-t="CODEX" data-s="3" data-c="cy"></span><small id="rosCount"></small></div></div>
-  <div id="rosTabs"></div>
+  <div id="rosRow"><div id="rosTabs"></div><div id="rosFlt" class="fbar"></div></div>
   <div id="rosCards"></div>
 </div>
 <!-- Galaxie : chaque acte est une planète aux couleurs de ses types -->
@@ -3425,7 +3443,7 @@ function resetInputs() {
 addEventListener('blur', resetInputs);
 document.addEventListener('visibilitychange', () => { if (document.hidden) resetInputs(); });
 // on bloque le défilement de la page (joystick, zoom), sauf dans les listes qui défilent au doigt
-const TOUCH_SCROLL = '#gleft,#gright,#spellCard .sw-r,#pkGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#shopGrid,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
+const TOUCH_SCROLL = '.fbar,#gleft,#gright,#spellCard .sw-r,#pkGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#shopGrid,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
 // Champs de texte : un seul appui suffit pour ouvrir le clavier, même si le doigt glisse un peu
 const textField = t => t && t.closest ? t.closest('input:not([type=range])') : null;
 let tapField = null;
@@ -10077,15 +10095,78 @@ function typeIcon(type) {
   ctx = c.getContext('2d'); try { typeBadge(type, 30, 30, 27); } finally { ctx = old; }
   return c;
 }
+// =====================================================================
+// ---------- Filtres et tri des listes de robots et de pièces ----------
+// =====================================================================
+// Une barre par menu : Tout, tri, puis type, classe, rareté (ou obtenus / à obtenir). Un appui allume un filtre, un 2e appui l'éteint.
+// Seuls les choix présents dans la liste sont proposés. F garde les choix du menu tant que le jeu est ouvert.
+const FLT = {};
+const fltOf = (id, sorts = []) => FLT[id] || (FLT[id] = { type: null, cls: null, rar: null, own: null, sort: sorts[0] || null, sorts, x: 0 });
+const fltReset = F => { F.type = F.cls = F.rar = F.own = null; };
+const fltOn = F => [F.type, F.cls, F.rar, F.own].some(v => v !== null);
+const fltBot = k => ({ types: robotTypes(k), cls: roleOf(k), own: owns(k) }), fltItem = it => ({ types: [it.type], cls: it.cls, rar: it.rarity });
+const fltMatch = (F, a) => (F.type === null || a.types.includes(F.type)) && (F.cls === null || a.cls === F.cls) && (F.rar === null || a.rar === F.rar) && (F.own === null || a.own === F.own);
+const botPow = k => powerOf(robotStats(k));
+const botEff = (k, foes) => foes.reduce((a, t) => a + typeMult(ROBOTS[k].type, t) - typeMult(t, ROBOTS[k].type) * 0.01, 0);
+const FLT_SORT = {
+  power: ['Puissance', (a, b) => botPow(b) - botPow(a)],
+  eff:   ['Efficacité', (a, b, F) => botEff(b, F.foes) - botEff(a, F.foes) || botPow(b) - botPow(a)], // les meilleurs types contre cette mission
+  lvl:   ['Niveau', (a, b) => save.robots[b].lvl - save.robots[a].lvl || botPow(b) - botPow(a)],
+  stars: ['Étoiles', (a, b) => save.robots[b].stars - save.robots[a].stars || botPow(b) - botPow(a)],
+  iRar:  ['Rareté', (a, b) => b.rarity - a.rarity || itemPower({ stats: b.stats }) - itemPower({ stats: a.stats }) || a.id - b.id], // sans compter le niveau : la pièce ne change pas de place quand on la forge
+  iPow:  ['Puissance', (a, b) => itemPower(b) - itemPower(a) || a.id - b.id],
+  iLvl:  ['Niveau', (a, b) => upOf(b) - upOf(a) || itemPower(b) - itemPower(a) || a.id - b.id],
+};
+const BOT_SORTS = ['power', 'lvl', 'stars'], ITEM_SORTS = ['iRar', 'iPow', 'iLvl'];
+function fltList(F, list, acc) {
+  const L = list.filter(e => fltMatch(F, acc(e)));
+  return F.sort ? L.sort((a, b) => FLT_SORT[F.sort][1](a, b, F)) : L;
+}
+function clsPix(cls) {
+  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 9; c.className = 'clsic';
+  g.fillStyle = CLS_COL[cls]; CLS_PIX[cls].forEach((l, y) => [...l].forEach((v, x) => { if (v === '#') g.fillRect(x, y, 1, 1); })); return c;
+}
+// A : les fiches { types, cls, rar, own } de toute la liste ; change : ce qu'il faut redessiner
+function fltBar(host, F, A, change) {
+  const has = (k, all) => all.filter(v => A.some(a => k === 'type' ? a.types.includes(v) : a[k] === v));
+  const G = [['type', has('type', Object.keys(TYPE_INFO))], ['cls', has('cls', GEAR_CLS)], ['rar', has('rar', RARITY.map((R, i) => i))], ['own', has('own', [true, false])]];
+  for (const [k, o] of G) if (F[k] !== null && !o.includes(F[k])) F[k] = null; // ce choix n'existe plus dans la liste
+  const x = F.x; host.innerHTML = ''; host.classList.toggle('tight', host.clientWidth > 0 && host.clientWidth < 400);
+  const add = (cls, kids, title, fn) => { const b = el('button', cls); b.type = 'button'; b.title = title; b.append(...kids); onTap(b, () => { fn(); if (host.classList.contains('tight')) F.x = host.scrollLeft = 0; sfx('auto'); change(); if (host.isConnected) fltBar(host, F, A, change); }); host.append(b); return b; };
+  add('fb-all' + (fltOn(F) ? '' : ' on'), [fltOn(F) ? '✕ Tout' : 'Tout'], 'Tout afficher', () => fltReset(F));
+  if (F.sorts.length) add('fb-sort', ['⇅ ' + FLT_SORT[F.sort][0]], 'Changer le tri', () => { F.sort = F.sorts[(F.sorts.indexOf(F.sort) + 1) % F.sorts.length]; });
+  const tight = host.classList.contains('tight'); let act = host.lastChild;
+  for (const [k, o] of G) {
+    if (o.length < 2) continue;
+    host.append(el('i', 'fb-sep'));
+    for (const v of o) {
+      const on = F[k] === v, lab = k === 'type' ? typeName(v) : k === 'cls' ? CLS_LABEL[v] : k === 'rar' ? RARITY[v].name : v ? 'Obtenus' : 'À obtenir';
+      const ic = k === 'type' ? [typeIcon(v)] : k === 'cls' ? [clsPix(v)] : k === 'rar' ? [el('i', 'fb-rar')] : [];
+      const b = add(on ? 'on' : '', on || k === 'own' ? [...ic, lab] : ic, lab, () => { F[k] = on ? null : v; });
+      b.style.setProperty('--k', k === 'type' ? tc(v).c : k === 'cls' ? CLS_COL[v] : k === 'rar' ? RARITY[v].c : '#cfd8ea');
+      if (on && tight) { act.after(b); act = b; } // barre étroite : les filtres allumés passent devant, toujours visibles
+    }
+  }
+  const more = () => { F.x = host.scrollLeft; host.classList.toggle('more', host.scrollLeft + host.clientWidth < host.scrollWidth - 6); };
+  host.scrollLeft = x; host.onscroll = more; more();
+}
+const fltEmpty = txt => el('div', 'fb-empty', txt + ' avec ces filtres. Touche « ✕ Tout » pour tout revoir.');
+// ordre des robots du Garage (liste, et flèches d'un robot à l'autre)
+const garageBots = () => fltList(fltOf('garage', BOT_SORTS), ownedKeys(), fltBot);
 function renderGarageList() {
   const keys = ownedKeys(), box = $('glist'); box.innerHTML = '';
   $('gsave').textContent = 'Sauvegarde : ' + storeMode;
-  $('gcount').textContent = `${keys.length} robot${keys.length > 1 ? 's' : ''} · touche un robot pour l'équiper`;
+  const F = fltOf('garage', BOT_SORTS), cards = {};
   for (const k of keys) { // même carte que dans « Choisis ton robot » ; le robot utilisé a le cadre blanc
     const card = robotCardBase(k); if (k === pickedRobot) card.classList.add('on');
     onTap(card, () => { gKey = k; showGarageDetail(); });
-    box.appendChild(card);
+    cards[k] = card;
   }
+  const show = () => {
+    const L = garageBots(); box.replaceChildren(...(L.length ? L.map(k => cards[k]) : [fltEmpty('Aucun robot')])); box.scrollTop = 0;
+    $('gcount').textContent = `${fltOn(F) ? L.length + ' / ' : ''}${keys.length} robot${keys.length > 1 ? 's' : ''} · touche un robot pour l'équiper`;
+  };
+  show(); fltBar($('glFlt'), F, keys.map(fltBot), show);
 }
 function renderGarage() {
   const R = ROBOTS[gKey], r = save.robots[gKey], st = robotStats(gKey), T = tc(R.type);
@@ -10155,7 +10236,8 @@ function drawGaragePreview() {
   finally { ctx = old; robot = oldR; }
 }
 // liste des pièces pour un emplacement
-function openSlot(slotKey) {
+function openSlot(slotKey, keep) {
+  const F = fltOf('slot', ['iPow', 'iLvl', 'iRar']); if (!keep) fltReset(F);
   const R = ROBOTS[gKey], r = save.robots[gKey], S = SLOTS.find(s => s.key === slotKey);
   $('gptitle').textContent = `${S.name} · ${R.name} (${CLS_LABEL[roleOf(gKey)]})`;
   const list = $('gplist'); list.innerHTML = '';
@@ -10174,16 +10256,18 @@ function openSlot(slotKey) {
   };
   if (cur) card(cur, 'Retirer', () => { delete r.gear[slotKey]; persist(); renderGarage(); $('gpanel').classList.add('off'); }, 'off');
   const all = save.inv.filter(i => i.slot === slotKey && i.id !== r.gear[slotKey]);
-  const items = all.filter(i => canWear(i, gKey)).sort((a, b) => itemPower(b) - itemPower(a));
-  const other = all.length - items.length;
+  const can = all.filter(i => canWear(i, gKey)), items = fltList(F, can, fltItem), other = all.length - can.length;
   for (const it of items) card(it, 'Équiper', own => {
     if (own && own !== gKey) for (const s in save.robots[own].gear) if (save.robots[own].gear[s] === it.id) delete save.robots[own].gear[s];
     r.gear[slotKey] = it.id; persist(); sfx('wave-start');
     renderGarage(); $('gpanel').classList.add('off');
   });
-  if (!items.length) list.appendChild(el('div', 'gempty', (cur ? 'Aucune autre pièce pour cet emplacement.' : 'Aucune pièce pour cet emplacement. Gagne des parties pour en obtenir.')));
+  if (can.length && !items.length) list.appendChild(fltEmpty('Aucune pièce'));
+  if (!can.length) list.appendChild(el('div', 'gempty', (cur ? 'Aucune autre pièce pour cet emplacement.' : 'Aucune pièce pour cet emplacement. Gagne des parties pour en obtenir.')));
   if (other) list.appendChild(el('div', 'gempty', `${other} pièce${other > 1 ? 's' : ''} de cet emplacement pour une autre classe (pas pour ${R.name}).`));
   $('gpanel').classList.remove('off');
+  $('gpFlt').classList.toggle('off', can.length < 2);
+  if (!keep) fltBar($('gpFlt'), F, can.map(fltItem), () => openSlot(slotKey, true));
 }
 $('gopen').addEventListener('click', () => { unlockAudio(); openGarage(); });
 $('ogarage').addEventListener('click', () => openGarage());
@@ -10192,8 +10276,9 @@ onTap($('gback'), () => { if (garageFrom === 'codex') { closeGarage(); showRoste
 onTap($('gpclose'), () => $('gpanel').classList.add('off'));
 $('gpanel').addEventListener('click', e => { if (e.target === $('gpanel')) $('gpanel').classList.add('off'); });
 const robotKeys = Object.keys(ROBOTS);
-onTap($('gprev'), () => { const k = ownedKeys(); gKey = k[(k.indexOf(gKey) + k.length - 1) % k.length]; renderGarage(); });
-onTap($('gnext'), () => { const k = ownedKeys(); gKey = k[(k.indexOf(gKey) + 1) % k.length]; renderGarage(); });
+const gOrder = () => { const L = garageBots(); return L.includes(gKey) ? L : ownedKeys(); };
+onTap($('gprev'), () => { const k = gOrder(); gKey = k[(k.indexOf(gKey) + k.length - 1) % k.length]; renderGarage(); });
+onTap($('gnext'), () => { const k = gOrder(); gKey = k[(k.indexOf(gKey) + 1) % k.length]; renderGarage(); });
 onTap($('gpromo'), () => {
   const r = save.robots[gKey], need = PROG.fragNeed[r.stars];
   if (r.stars >= PROG.maxStars || r.frags < need) return;
@@ -10231,9 +10316,11 @@ function renderBag() {
   }
   // pièces : les plus rares et les plus puissantes d'abord
   const grid = $('bagGrid'); grid.innerHTML = '';
-  const list = save.inv.filter(i => bagFilter === 'all' || i.slot === bagFilter).sort((a, b) => b.rarity - a.rarity || itemPower(b) - itemPower(a));
-  if (!list.length) grid.appendChild(el('div', 'bempty', save.inv.length ? 'Aucune pièce de ce type.' : 'Ton sac est vide. Gagne des combats pour récupérer de l\'équipement.'));
-  if (!bagSel && list.length) bagSel = list[0].id;
+  const F = fltOf('bag', ITEM_SORTS); fltBar($('bagFlt'), F, save.inv.map(fltItem), renderBag);
+  const list = fltList(F, save.inv.filter(i => bagFilter === 'all' || i.slot === bagFilter), fltItem);
+  if (list.length !== save.inv.length) $('bagCount').textContent = `${list.length} / ${save.inv.length} pièces`;
+  if (!list.length) grid.appendChild(el('div', 'bempty', save.inv.length ? 'Aucune pièce avec ces filtres.' : 'Ton sac est vide. Gagne des combats pour récupérer de l\'équipement.'));
+  if (list.length && !list.some(i => i.id === bagSel)) bagSel = list[0].id;
   for (const it of list) {
     grid.appendChild(itemFrame(it, it.id === bagSel, () => { bagSel = it.id; renderBag(); }));
   }
@@ -10348,12 +10435,12 @@ function codexTab(tab, box) {
       const cv = document.createElement('canvas'); cv.width = 162; cv.height = 177; bossPortrait(cv, B, 0.4); cv.className = 'cx-boss';
       const ch = ACTS.flatMap(A => A.chapters).find(c => c.arena === i);
       codexCard(box, { name: B.name, c: tc(B.types[0]).c, c2: '#fff', tag: 'Boss', tagC: '#ff3b5c', sub: ch ? `Chapitre ${ch.n} · ${ch.name}` : A.short, img: cv,
-        lines: [`Types : ${B.types.map(t => chip(typeName(t), tc(t).c)).join(' › ')}`, `Faible contre : ${[...new Set(B.types.flatMap(strongVs))].map(typeName).join(', ') || '—'}`, `Butin : pièces ${B.types.map(typeName).join(' ou ')}`] });
+        lines: [`Types : ${B.types.map(t => chip(typeName(t), tc(t).c)).join(' › ')}`, `Faible contre : ${[...new Set(B.types.flatMap(strongVs))].map(typeName).join(', ') || '—'}`, `Butin : pièces ${B.types.map(typeName).join(' ou ')}`] }).fl = { types: B.types };
     });
     for (const k in MONSTERS) {
       const M = MONSTERS[k], cv = document.createElement('canvas'); cv.width = cv.height = 180; monPortrait(cv, k, false, 0); cv.className = 'cx-mon';
       codexCard(box, { name: M.name, c: tc(M.type).c, c2: '#fff', tag: typeName(M.type), sub: 'Monstre', img: cv,
-        lines: [MON_TIP[k] || '', `PV : ${M.hp} · dégâts : ${M.dmg}`, `Faible contre : ${strongVs(M.type).map(typeName).join(', ') || '—'}`] });
+        lines: [MON_TIP[k] || '', `PV : ${M.hp} · dégâts : ${M.dmg}`, `Faible contre : ${strongVs(M.type).map(typeName).join(', ') || '—'}`] }).fl = { types: [M.type] };
     }
   }
 }
@@ -10370,7 +10457,8 @@ function showRoster() {
     tabs.appendChild(b);
   }
   const box = $('rosCards'); box.innerHTML = '';
-  if (rosTab !== 'robots') return codexTab(rosTab, box);
+  $('rosFlt').classList.toggle('off', rosTab !== 'robots' && rosTab !== 'foes');
+  if (rosTab !== 'robots') { codexTab(rosTab, box); if (rosTab === 'foes') codexFilter(box); return; }
   for (const k of keys) {
     const R = ROBOTS[k], r = save.robots[k], T = tc(R.type), card = el('div', 'rcard pxp' + (owns(k) ? '' : ' lock'));
     card.style.setProperty('--c', T.c);
@@ -10384,13 +10472,19 @@ function showRoster() {
     const go = el('button', 'rc-go', owns(k) ? 'Voir au garage' : 'À obtenir en capsule'); go.type = 'button';
     if (owns(k)) onTap(go, () => { pickRobot(k); $('roster').classList.add('off'); garageFrom = 'codex'; openGarage(k); }); else go.disabled = true; // le Codex laisse la place au Garage
     card.append(top, el('div', 'rc-role', ROBOT_ROLE[k] || ''), cv, stl, sp, go);
-    box.appendChild(card);
+    card.fl = fltBot(k); box.appendChild(card);
   }
   for (let i = 0; i < ROSTER_SOON; i++) {
     const card = el('div', 'rcard pxp lock');
     card.append(el('span', 'rc-name', '???'), el('div', 'rc-role', 'À découvrir'), el('div', 'rc-sil', '?'), el('div', 'rc-sp', 'Un nouveau robot à obtenir plus tard (capsules, récompenses d\'acte).'));
     box.appendChild(card);
   }
+  codexFilter(box);
+}
+function codexFilter(box) { // cache les cartes qui ne correspondent pas (card.fl : la fiche du robot ou du monstre)
+  const F = fltOf('codex_' + rosTab), C = [...box.children];
+  const show = () => { box.querySelectorAll('.fb-empty').forEach(e => e.remove()); let n = 0; for (const c of C) { const ok = c.fl ? fltMatch(F, c.fl) : !fltOn(F); c.style.display = ok ? '' : 'none'; n += ok; } if (!n) box.append(fltEmpty('Rien')); box.scrollLeft = 0; };
+  fltBar($('rosFlt'), F, C.filter(c => c.fl).map(c => c.fl), show); show();
 }
 // =====================================================================
 // ---------- Capsules : obtenir un robot au hasard ----------
@@ -10543,7 +10637,10 @@ function renderTypeCap(n) {
     for (const t of Object.keys(TYPE_INFO).filter(t => !PAUSED_TYPES.includes(t))) { const d = el('div'); d.append(tag(t)); pool.append(d); }
   } else if (!capBot) {
     od.append(el('span', '', '1. Choisis le robot'));
-    for (const k of ownedKeys()) {
+    const F = fltOf('typecap', BOT_SORTS), bar = el('div', 'fbar'), L = fltList(F, ownedKeys(), fltBot);
+    pool.append(bar); fltBar(bar, F, ownedKeys().map(fltBot), renderCapsules);
+    if (!L.length) pool.append(fltEmpty('Aucun robot'));
+    for (const k of L) {
       const b = el('button', 'tcb'), nm = el('span', '', ROBOTS[k].name); b.type = 'button'; nm.style.color = tc(ROBOTS[k].type).c2;
       b.append(nm, tag(ROBOTS[k].type)); if (save.robots[k].type2) b.append(tag(save.robots[k].type2));
       onTap(b, () => { capBot = k; capType = null; renderCapsules(); }); pool.append(b);
@@ -12570,12 +12667,12 @@ function robotCardBase(k, needPower) {
 const pickFoes = () => !$('pickScr').classList.contains('off') && !$('pkFoes').classList.contains('off');
 function pickTab(tab) {
   const foes = tab === 'foes', l = pickLv, boss = l.kind === 'boss';
-  $('pkFoes').classList.toggle('off', !foes); $('pkGrid').classList.toggle('off', foes); $('pkSwap').classList.toggle('off', !foes);
+  $('pkFoes').classList.toggle('off', !foes); $('pkGrid').classList.toggle('off', foes); $('pkFlt').classList.toggle('off', foes); $('pkSwap').classList.toggle('off', !foes);
   $('pkTabF').classList.toggle('on', foes); $('pkTabB').classList.toggle('on', !foes);
   $('pkTitle').textContent = foes ? 'Prépare ta mission' : 'Choisis ton robot';
   $('pkLevel').textContent = `${l.id} · ${boss ? 'Boss · ' : ''}${l.name}` + (foes ? '' : ` · en bas des cartes : ${boss ? 'dégâts contre le boss' : 'tes dégâts contre les monstres'}`);
   if (foes) storyLoop();
-  else { const on = $('pkGrid').querySelector('.pk.on'); if (on) on.scrollIntoView({ block: 'nearest' }); }
+  else { if ($('pkFlt').onscroll) $('pkFlt').onscroll(); $('pkGrid').scrollTop = 0; } // les plus efficaces d'abord ; le robot choisi est écrit en bas
 }
 onTap($('pkTabF'), () => { if (pickLv) pickTab('foes'); });
 onTap($('pkTabB'), () => { if (pickLv) pickTab('bots'); });
@@ -12584,7 +12681,8 @@ function openPick(l, tab = 'bots') { // tab : 'foes' (ennemis et faiblesses) ou 
   LV = l; pickLv = l;
   if (!owns(pickedRobot)) pickRobot(ownedKeys()[0]);
   hideScreens(); toMenu(); menuBgOn(true);
-  const foes = levelFoes(l), grid = $('pkGrid'); grid.innerHTML = '';
+  const foes = levelFoes(l), grid = $('pkGrid'), cards = {};
+  const F = fltOf('pick', ['eff', ...BOT_SORTS]); fltReset(F); F.foes = foes.boss || foes.types; // nouvelle mission : on montre tous les robots
   for (const k of ownedKeys()) {
     const R = ROBOTS[k], card = robotCardBase(k, l.power);
     if (k === pickedRobot) card.classList.add('on');
@@ -12600,9 +12698,11 @@ function openPick(l, tab = 'bots') { // tab : 'foes' (ennemis et faiblesses) ou 
       mu.append(...foes.types.map(t => vs(t, multSpan(typeMult(R.type, t))))); // tes dégâts contre chaque type de la mission
       card.append(mu);
     }
-    onTap(card, () => { pickRobot(k); document.querySelectorAll('.pk').forEach(c => c.classList.toggle('on', c.dataset.robot === k)); updatePick(); });
-    grid.appendChild(card);
+    onTap(card, () => { pickRobot(k); for (const q in cards) cards[q].classList.toggle('on', q === k); updatePick(); });
+    cards[k] = card;
   }
+  const show = () => { const L = fltList(F, ownedKeys(), fltBot); grid.replaceChildren(...(L.length ? L.map(k => cards[k]) : [fltEmpty('Aucun robot')])); grid.scrollTop = 0; };
+  show(); fltBar($('pkFlt'), F, ownedKeys().map(fltBot), show);
   foeCards($('pkFoes'), l);
   const ds = mk('div', 'pk-ds', l.kind === 'boss' ? `3 vagues de monstres, puis ${levelRoster(l).boss.le}${levelRoster(l).boss.name}, qui change de type en cours de combat.` : l.desc); $('pkFoes').prepend(ds);
   $('pickScr').classList.remove('off'); $('pkFoes').scrollTop = 0;
@@ -13206,7 +13306,7 @@ function showForge(id) {
   toMenu(); hideScreens(); $('title').classList.add('off'); $('forge').classList.remove('off');
   menuBgOn(true); fillPx($('forge'));
   fgAnim = null; fgBits = []; fgConf = []; $('fgMsg').className = ''; $('fgFx').style.display = 'none';
-  if (typeof id === 'number') { fgSel = id; fgFilter = 'all'; }
+  if (typeof id === 'number') { fgSel = id; fgFilter = 'all'; fltReset(fltOf('forge', ITEM_SORTS)); }
   if (!itemById(fgSel)) fgSel = null;
   renderForge();
   if (!fgLoopOn) { fgLoopOn = true; requestAnimationFrame(fgLoop); }
@@ -13220,8 +13320,9 @@ function renderForge() {
     onTap(b, () => { if (fgAnim) return; fgFilter = S.key; $('fgGrid').scrollTop = 0; renderForge(); }); fb.appendChild(b);
   }
   const grid = $('fgGrid'), top = grid.scrollTop; grid.innerHTML = '';
-  const list = save.inv.filter(i => fgFilter === 'all' || i.slot === fgFilter).sort((a, b) => b.rarity - a.rarity || itemPower({ stats: b.stats }) - itemPower({ stats: a.stats }) || a.id - b.id); // sans compter le niveau : la pièce ne change pas de place quand elle monte
-  if (!list.length) grid.appendChild(el('div', 'bempty', save.inv.length ? 'Aucune pièce ici.' : 'Aucun équipement. Gagne des combats pour en récupérer.'));
+  const F = fltOf('forge', ITEM_SORTS); fltBar($('fgFlt'), F, save.inv.map(fltItem), () => { if (!fgAnim) renderForge(); });
+  const list = fltList(F, save.inv.filter(i => fgFilter === 'all' || i.slot === fgFilter), fltItem);
+  if (!list.length) grid.appendChild(el('div', 'bempty', save.inv.length ? 'Aucune pièce avec ces filtres.' : 'Aucun équipement. Gagne des combats pour en récupérer.'));
   if (!fgSel && list.length) fgSel = list[0].id;
   for (const it of list) grid.appendChild(itemFrame(it, it.id === fgSel, () => { if (fgAnim || it.id === fgSel) return; fgSel = it.id; renderForge(); }));
   grid.scrollTop = top;
