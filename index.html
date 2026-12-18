@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="945797940">
+<meta name="olin-build" content="443969998">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -13264,7 +13264,7 @@ function forgeItem() {
 }
 function forgeEnd(ok) {
   fgAnim = null; renderForge();
-  const m = $('fgMsg'); m.className = ''; m.textContent = ok ? 'BIEN JOUE BG MECHEUX' : 'ECHEC LOOSER'; void m.offsetWidth; m.className = 'on ' + (ok ? 'ok' : 'ko');
+  const m = $('fgMsg'); m.className = ''; m.textContent = ok ? 'BIEN JOUE BG MECHEUX' : 'ECHEC LOOSER DE MERDE'; void m.offsetWidth; m.className = 'on ' + (ok ? 'ok' : 'ko');
   clearTimeout(fgMsgT); fgMsgT = setTimeout(() => { m.className = ''; }, 2400);
   if (ok) { sfx('win'); forgeConfetti(); } else {
     sfx('lose'); const F = $('fgL'); F.classList.remove('shk'); void F.offsetWidth; F.classList.add('shk');
