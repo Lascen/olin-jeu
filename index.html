@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="382209551">
+<meta name="olin-build" content="3827021472">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1534,13 +1534,13 @@ const MONSTERS = {
   blinde: { name: 'Blindé hydro', type: 'eau', r: 34, hp: 260, speed: 95, reach: 115, wind: 0.75, zone: 88, zoneOff: 58, dmg: 45, rest: 1.0 },
   // Rôdeur liane (Plante) : moyen, fouette en ligne droite devant lui (bande rouge au sol avant le coup)
   liane:  { name: 'Rôdeur liane', type: 'plante', r: 24, hp: 130, speed: 145, reach: 190, wind: 0.6, len: 210, w: 40, dmg: 35, rest: 0.9 },
-  // acte 2 : mêmes façons d'attaquer (beh), nouveaux types
-  // Faucon rafale (Vol) : très rapide, pique sur toi comme le drone
-  rafale: { name: 'Faucon rafale', type: 'vol', beh: 'drone', r: 18, hp: 75, speed: 230, reach: 185, wind: 0.42, lunge: 700, lungeT: 0.3, dmg: 28, rest: 0.7 },
-  // Golem roc (Roche) : énorme et lent, écrase le sol devant lui comme le blindé
-  roc:    { name: 'Golem roc', type: 'roche', beh: 'blinde', r: 36, hp: 320, speed: 85, reach: 120, wind: 0.8, zone: 96, zoneOff: 60, dmg: 50, rest: 1.0 },
-  // Bobine arc (Électrique) : lance un arc électrique en ligne droite comme la liane
-  arc:    { name: 'Bobine arc', type: 'electrique', beh: 'liane', r: 24, hp: 145, speed: 150, reach: 210, wind: 0.6, len: 235, w: 38, dmg: 37, rest: 0.85 },
+  // acte 2 : leurs propres attaques (atk, voir ATK2) ; beh ne sert plus qu'à leur gabarit
+  // Faucon rafale (Vol) : très rapide, tourne autour de toi et lance des plumes en éventail
+  rafale: { name: 'Faucon rafale', type: 'vol', beh: 'drone', r: 18, hp: 75, speed: 230, reach: 340, wind: 0.55, dmg: 22, rest: 1.2, atk: 'plumes' },
+  // Golem roc (Roche) : énorme et lent, lance des rochers de loin, fait trembler le sol de près
+  roc:    { name: 'Golem roc', type: 'roche', beh: 'blinde', r: 36, hp: 320, speed: 85, reach: 400, wind: 1.05, zone: 86, dmg: 46, rest: 1.5, atk: 'rocher' },
+  // Bobine arc (Électrique) : décharge en croix, deux fois, puis se téléporte
+  arc:    { name: 'Bobine arc', type: 'electrique', beh: 'liane', r: 24, hp: 145, speed: 150, reach: 200, wind: 0.75, len: 250, w: 36, dmg: 34, rest: 1.1, atk: 'croix' },
 };
 // =====================================================================
 // ---------- Les arènes : terrain, vagues et boss (faciles à changer) ----------
@@ -1786,9 +1786,9 @@ const ARENAS = [
       key: 'golem', name: 'Golem Faille', le: 'le ', Le: 'Le ', r: 80, hp: 11500, speed: 60, keep: 240,
       types: ['roche', 'vol'], pause: [1.6, 1.2],
       stages: [
-        { above: 75, attacks: ['quake'] },
-        { above: 50, attacks: ['quake', 'rockfall'] },
-        { above: 0,  attacks: ['rockfall', 'gust', 'quake', 'summon'] },
+        { above: 75, attacks: ['cage', 'quake'] },
+        { above: 50, attacks: ['quake', 'cage'] },
+        { above: 0,  attacks: ['cage', 'gust', 'quake', 'summon'] },
       ],
       rageBelow: 25, rageSpeed: 1.5, windMult: [1, 0.85],
       // failles : fissures en zigzag qui partent du golem vers le joueur (5 en phase 2)
@@ -1797,6 +1797,7 @@ const ARENAS = [
       rockfall: { n: 8, r: 82, ring: 200, wind: 1.1, step: 0.05, dmg: 70 },
       // bourrasque : grande bande de vent qui pousse loin
       gust:     { len: 1200, w: 250, wind: 0.95, push: 380, dmg: 45 },
+      cage:     { n: 12, ring: 215, r: 190, wind: 1.6, dmg: 75 }, // prison de pierre
       summon:   { n: 2, kind: 'roc', wind: 0.8 },
     },
   },
@@ -1813,9 +1814,9 @@ const ARENAS = [
       key: 'harpie', name: 'Harpie Orage', le: "l'", Le: "L'", r: 74, hp: 12500, speed: 90, keep: 260,
       types: ['vol', 'electrique'], pause: [1.5, 1.15],
       stages: [
-        { above: 75, attacks: ['gust'] },
-        { above: 50, attacks: ['gust', 'chain'] },
-        { above: 0,  attacks: ['cyclone', 'chain', 'gust', 'summon'] },
+        { above: 75, attacks: ['plumes'] },
+        { above: 50, attacks: ['plumes', 'gust'] },
+        { above: 0,  attacks: ['cyclone', 'plumes', 'gust', 'summon'] },
       ],
       rageBelow: 25, rageSpeed: 1.5, windMult: [1, 0.85],
       gust:    { len: 1200, w: 240, wind: 0.9, push: 400, dmg: 50 },
@@ -1823,6 +1824,7 @@ const ARENAS = [
       chain:   { n: 4, w: 46, hop: 260, wind: 0.85, step: 0.22, dmg: 65 },
       // tornades : elles te suivent quelques secondes
       cyclone: { n: 2, r: 72, life: 5, speed: 125, tick: 0.5, dmg: 30 },
+      plumes:  { n: 7, spread: 0.24, waves: 3, step: 0.4, wind: 0.8, speed: 400, dmg: 45 }, // éventails de plumes
       summon:  { n: 3, kind: 'rafale', wind: 0.8 },
     },
   },
@@ -1839,9 +1841,9 @@ const ARENAS = [
       key: 'bobine', name: 'Colosse Bobine', le: 'le ', Le: 'Le ', r: 78, hp: 13500, speed: 55, keep: 250,
       types: ['electrique', 'roche'], pause: [1.55, 1.2],
       stages: [
-        { above: 75, attacks: ['storm'] },
-        { above: 50, attacks: ['storm', 'orbit'] },
-        { above: 0,  attacks: ['orbit', 'quake', 'storm', 'summon'] },
+        { above: 75, attacks: ['tesla'] },
+        { above: 50, attacks: ['tesla', 'orbit'] },
+        { above: 0,  attacks: ['orbit', 'tesla', 'storm', 'summon'] },
       ],
       rageBelow: 25, rageSpeed: 1.5, windMult: [1, 0.85],
       // orage : la foudre tombe un peu partout autour du joueur, puis sur lui
@@ -1849,6 +1851,7 @@ const ARENAS = [
       // croix tournante : 4 rayons qui tournent autour du colosse (6 quand il s'emballe)
       orbit:  { n: 4, len: 950, w: 56, turns: 7, turn: 0.2, wind: 0.85, step: 0.11, dmg: 65 },
       quake:  { segs: 6, seg: 150, w: 66, wind: 0.95, step: 0.1, dmg: 70 },
+      tesla:  { r: 230, w: 46, wind: 1.05, step: 0.5, dmg: 65 }, // carrés d'éclairs
       summon: { n: 2, kind: 'arc', wind: 0.8 },
     },
   },
@@ -1865,15 +1868,16 @@ const ARENAS = [
       key: 'wyverne', name: 'Wyverne Quartz', le: 'la ', Le: 'La ', r: 80, hp: 14500, speed: 80, keep: 260,
       types: ['roche', 'electrique'], pause: [1.5, 1.15],
       stages: [
-        { above: 75, attacks: ['rockfall'] },
-        { above: 50, attacks: ['rockfall', 'chain'] },
-        { above: 0,  attacks: ['quake', 'storm', 'rockfall', 'summon'] },
+        { above: 75, attacks: ['dive'] },
+        { above: 50, attacks: ['dive', 'rockfall'] },
+        { above: 0,  attacks: ['dive', 'rockfall', 'dive', 'summon'] },
       ],
       rageBelow: 25, rageSpeed: 1.5, windMult: [1, 0.85],
       rockfall: { n: 8, r: 84, ring: 210, wind: 1.05, step: 0.05, dmg: 75 },
       chain:    { n: 4, w: 48, hop: 270, wind: 0.85, step: 0.2, dmg: 70 },
       quake:    { segs: 7, seg: 150, w: 70, wind: 0.95, step: 0.1, dmg: 75 },
       storm:    { n: 11, r: 72, spread: 430, wind: 1.0, step: 0.11, dmg: 65 },
+      dive:     { w: 150, r: 78, wind: 0.95, dmg: 75 }, // piqué et cristaux
       summon:   { n: 3, kind: 'rafale', wind: 0.8 },
     },
   },
@@ -1890,15 +1894,16 @@ const ARENAS = [
       key: 'meduse', name: 'Méduse Ion', le: 'la ', Le: 'La ', r: 76, hp: 15500, speed: 70, keep: 270,
       types: ['electrique', 'vol'], pause: [1.45, 1.1],
       stages: [
-        { above: 75, attacks: ['chain'] },
-        { above: 50, attacks: ['chain', 'cyclone'] },
-        { above: 0,  attacks: ['orbit', 'storm', 'cyclone', 'summon'] },
+        { above: 75, attacks: ['orbs'] },
+        { above: 50, attacks: ['orbs', 'chain'] },
+        { above: 0,  attacks: ['orbs', 'chain', 'storm', 'summon'] },
       ],
       rageBelow: 25, rageSpeed: 1.5, windMult: [1, 0.85],
       chain:   { n: 5, w: 48, hop: 260, wind: 0.8, step: 0.2, dmg: 70 },
       cyclone: { n: 2, r: 74, life: 5.5, speed: 135, tick: 0.5, dmg: 32 },
       orbit:   { n: 4, len: 980, w: 56, turns: 8, turn: 0.2, wind: 0.8, step: 0.1, dmg: 70 },
       storm:   { n: 12, r: 72, spread: 440, wind: 0.95, step: 0.1, dmg: 65 },
+      orbs:    { n: 4, speed: 190, life: 5, wind: 0.8, dmg: 50 }, // orbes qui te cherchent
       summon:  { n: 3, kind: 'arc', wind: 0.8 },
     },
   },
@@ -1915,9 +1920,9 @@ const ARENAS = [
       key: 'roitempete', name: 'Roi Tempête', le: 'le ', Le: 'Le ', r: 84, hp: 17000, speed: 75, keep: 260,
       types: ['vol', 'roche'], pause: [1.45, 1.1],
       stages: [
-        { above: 75, attacks: ['cyclone'] },
-        { above: 50, attacks: ['cyclone', 'quake'] },
-        { above: 0,  attacks: ['orbit', 'rockfall', 'gust', 'chain', 'summon'] },
+        { above: 75, attacks: ['eye'] },
+        { above: 50, attacks: ['eye', 'cyclone'] },
+        { above: 0,  attacks: ['orbit', 'eye', 'cyclone', 'gust', 'summon'] },
       ],
       rageBelow: 25, rageSpeed: 1.5, windMult: [1, 0.85],
       cyclone:  { n: 3, r: 72, life: 5, speed: 130, tick: 0.5, dmg: 34 },
@@ -1926,14 +1931,16 @@ const ARENAS = [
       rockfall: { n: 9, r: 84, ring: 210, wind: 1.0, step: 0.05, dmg: 80 },
       gust:     { len: 1250, w: 260, wind: 0.9, push: 420, dmg: 55 },
       chain:    { n: 5, w: 48, hop: 270, wind: 0.8, step: 0.2, dmg: 75 },
+      eye:      { safe: 115, r: 900, dist: 230, wind: 1.6, step: 1.3, dmg: 85 }, // œil du cyclone
       summon:   { n: 2, kind: 'roc', wind: 0.8 },
     },
   },
 ];// =====================================================================
 // ---------- Mode histoire : actes, chapitres, niveaux (faciles à changer) ----------
 // =====================================================================
-// Chaque chapitre = 2 missions sans boss + 1 boss. power = puissance conseillée, par = temps pour la 3e étoile (s)
-// twist (particularité d'une mission) : mono (un seul type de monstre), elite (monstre d'élite), survive (tenir X secondes)
+// Chaque chapitre = 2 missions sans boss, 1 mission facultative (opt : capture ou transport) et 1 boss. power = puissance conseillée, par = temps pour la 3e étoile (s)
+// twist (particularité d'une mission) : mono (un seul type de monstre), elite (monstre d'élite), survive (tenir X secondes),
+// capture (n zones à tenir t secondes), transport (n caisses à porter de A à B)
 const ACTS = [{
   key: 'acte1', name: 'Acte 1', sub: 'Le Triangle', types: ['feu', 'eau', 'plante'],
   chapters: [
@@ -1942,6 +1949,8 @@ const ACTS = [{
         waves: [{ drone: 5 }, { drone: 7 }, { drone: 9 }], power: 325, par: 70 },
       { id: '1-2', kind: 'mission', name: 'Le blindé d\'élite', twist: 'elite', elite: 'blinde', desc: 'Un blindé d\'élite arrive à la dernière vague.',
         waves: [{ drone: 3, liane: 2 }, { blinde: 2, liane: 2 }, { drone: 3, liane: 1 }], power: 330, par: 100 },
+      { id: '1-C', kind: 'mission', opt: true, name: 'La fonte à nous', twist: 'capture', desc: '1 zone à capturer : reste dans le cercle.',
+        capture: { n: 1, t: 25, every: 2.2, max: 7, pool: ['drone', 'drone', 'liane'] }, power: 335, par: 75 },
       { id: '1-3', kind: 'boss', name: 'Titan Noyau', power: 340, par: 210 },
     ] },
     { n: 2, name: 'Le Bassin', arena: 1, levels: [
@@ -1949,6 +1958,8 @@ const ACTS = [{
         survive: { t: 60, every: 1.9, max: 8, pool: ['drone', 'drone', 'liane', 'liane', 'blinde'] }, power: 350 },
       { id: '2-2', kind: 'mission', name: 'Forêt de lianes', twist: 'mono', desc: 'Que des rôdeurs liane.',
         waves: [{ liane: 4 }, { liane: 6 }, { liane: 8 }], power: 360, par: 100 },
+      { id: '2-T', kind: 'mission', opt: true, name: 'Livraison humide', twist: 'transport', desc: '2 caisses à porter du point A au point B.',
+        haul: { n: 2, every: 2.1, max: 7, pool: ['drone', 'liane', 'liane'] }, power: 375, par: 80 },
       { id: '2-3', kind: 'boss', name: 'Hydre Racine', power: 390, par: 240 },
     ] },
     { n: 3, name: 'La Serre', arena: 2, levels: [
@@ -1956,6 +1967,8 @@ const ACTS = [{
         waves: [{ drone: 4, liane: 2 }, { blinde: 2, drone: 3 }, { drone: 3, blinde: 1 }], power: 400, par: 110 },
       { id: '3-2', kind: 'mission', name: 'Tenir la serre', twist: 'survive', desc: 'Tiens 70 secondes dans la serre envahie.',
         survive: { t: 70, every: 1.7, max: 9, pool: ['drone', 'drone', 'liane', 'blinde', 'blinde'] }, power: 420 },
+      { id: '3-C', kind: 'mission', opt: true, name: 'Deux parterres', twist: 'capture', desc: '2 zones à capturer, dans l\'ordre que tu veux.',
+        capture: { n: 2, t: 15, every: 2.1, max: 7, pool: ['drone', 'drone', 'liane', 'blinde'] }, power: 440, par: 95 },
       { id: '3-3', kind: 'boss', name: 'Colosse Écorce', power: 460, par: 270 },
     ] },
     { n: 4, name: 'La Raffinerie', arena: 3, levels: [
@@ -1963,6 +1976,8 @@ const ACTS = [{
         waves: [{ blinde: 3 }, { blinde: 4 }, { blinde: 6 }], power: 480, par: 120 },
       { id: '4-2', kind: 'mission', name: 'Surpression', twist: 'survive', desc: 'Tiens 75 secondes pendant que la raffinerie déborde.',
         survive: { t: 75, every: 1.6, max: 9, pool: ['drone', 'blinde', 'blinde', 'liane', 'liane'] }, power: 500 },
+      { id: '4-T', kind: 'mission', opt: true, name: 'Barils fragiles', twist: 'transport', desc: '3 caisses à porter du point A au point B.',
+        haul: { n: 3, every: 1.9, max: 8, pool: ['drone', 'liane', 'blinde'] }, power: 515, par: 110 },
       { id: '4-3', kind: 'boss', name: 'Léviathan Vapeur', power: 530, par: 270 },
     ] },
     { n: 5, name: 'Le Marais', arena: 4, levels: [
@@ -1970,6 +1985,8 @@ const ACTS = [{
         waves: [{ liane: 3, blinde: 2 }, { drone: 4, liane: 2 }, { liane: 3, blinde: 1 }], power: 550, par: 110 },
       { id: '5-2', kind: 'mission', name: 'Enlisé', twist: 'survive', desc: 'Tiens 80 secondes au milieu du marais.',
         survive: { t: 80, every: 1.5, max: 10, pool: ['liane', 'liane', 'blinde', 'drone', 'drone'] }, power: 570 },
+      { id: '5-C', kind: 'mission', opt: true, name: 'Terre ferme', twist: 'capture', desc: '2 zones à capturer au milieu du marais.',
+        capture: { n: 2, t: 17, every: 1.9, max: 8, pool: ['liane', 'liane', 'drone', 'blinde'] }, power: 585, par: 100 },
       { id: '5-3', kind: 'boss', name: 'Mère Spore', power: 600, par: 290 },
     ] },
     { n: 6, name: 'La Fonderie', arena: 5, levels: [
@@ -1977,6 +1994,8 @@ const ACTS = [{
         waves: [{ drone: 5, liane: 2 }, { blinde: 2, drone: 4 }, { drone: 4, liane: 2 }], power: 620, par: 120 },
       { id: '6-2', kind: 'mission', name: 'Coulée ardente', twist: 'survive', desc: 'Tiens 90 secondes : la fonderie ne s\'arrête jamais.',
         survive: { t: 90, every: 1.4, max: 11, pool: ['drone', 'drone', 'drone', 'liane', 'blinde'] }, power: 640 },
+      { id: '6-T', kind: 'mission', opt: true, name: 'Métal en fusion', twist: 'transport', desc: '3 caisses à porter à travers la fonderie.',
+        haul: { n: 3, every: 1.7, max: 9, pool: ['drone', 'drone', 'liane', 'blinde'] }, power: 660, par: 110 },
       { id: '6-3', kind: 'boss', name: 'Brasier Sylvestre', power: 680, par: 300 },
     ] },
   ],
@@ -1988,6 +2007,8 @@ const ACTS = [{
         waves: [{ rafale: 5 }, { rafale: 7 }, { rafale: 9 }], power: 720, par: 80 },
       { id: '7-2', kind: 'mission', name: 'Le golem d\'élite', twist: 'elite', elite: 'roc', desc: 'Un golem roc d\'élite arrive à la dernière vague.',
         waves: [{ rafale: 3, arc: 2 }, { roc: 2, arc: 2 }, { rafale: 3, arc: 1 }], power: 740, par: 110 },
+      { id: '7-C', kind: 'mission', opt: true, name: 'Le passage', twist: 'capture', desc: '1 zone à capturer au fond du canyon.',
+        capture: { n: 1, t: 30, every: 2, max: 7, pool: ['rafale', 'arc', 'roc'] }, power: 755, par: 80 },
       { id: '7-3', kind: 'boss', name: 'Golem Faille', power: 770, par: 270 },
     ] },
     { n: 8, name: 'Les Pics', arena: 7, levels: [
@@ -1995,6 +2016,8 @@ const ACTS = [{
         survive: { t: 70, every: 1.7, max: 9, pool: ['rafale', 'rafale', 'arc', 'arc', 'roc'] }, power: 790 },
       { id: '8-2', kind: 'mission', name: 'Haute tension', twist: 'mono', desc: 'Que des bobines arc.',
         waves: [{ arc: 4 }, { arc: 6 }, { arc: 8 }], power: 810, par: 110 },
+      { id: '8-T', kind: 'mission', opt: true, name: 'Ravitaillement', twist: 'transport', desc: '3 caisses à porter entre les pics.',
+        haul: { n: 3, every: 2, max: 7, pool: ['rafale', 'rafale', 'arc', 'roc'] }, power: 830, par: 115 },
       { id: '8-3', kind: 'boss', name: 'Harpie Orage', power: 850, par: 280 },
     ] },
     { n: 9, name: 'La Centrale', arena: 8, levels: [
@@ -2002,6 +2025,8 @@ const ACTS = [{
         waves: [{ rafale: 4, arc: 2 }, { roc: 2, rafale: 3 }, { rafale: 3, roc: 1 }], power: 870, par: 115 },
       { id: '9-2', kind: 'mission', name: 'Court-circuit', twist: 'survive', desc: 'Tiens 75 secondes pendant que la centrale grésille.',
         survive: { t: 75, every: 1.6, max: 10, pool: ['arc', 'arc', 'rafale', 'roc', 'roc'] }, power: 890 },
+      { id: '9-C', kind: 'mission', opt: true, name: 'Rétablir le courant', twist: 'capture', desc: '2 zones à capturer dans la centrale.',
+        capture: { n: 2, t: 20, every: 1.9, max: 8, pool: ['arc', 'arc', 'rafale', 'roc'] }, power: 910, par: 105 },
       { id: '9-3', kind: 'boss', name: 'Colosse Bobine', power: 930, par: 290 },
     ] },
     { n: 10, name: 'Le Cratère', arena: 9, levels: [
@@ -2009,6 +2034,8 @@ const ACTS = [{
         waves: [{ roc: 3 }, { roc: 4 }, { roc: 6 }], power: 950, par: 125 },
       { id: '10-2', kind: 'mission', name: 'Éboulis', twist: 'survive', desc: 'Tiens 80 secondes au fond du cratère.',
         survive: { t: 80, every: 1.5, max: 10, pool: ['roc', 'roc', 'rafale', 'arc', 'arc'] }, power: 970 },
+      { id: '10-T', kind: 'mission', opt: true, name: 'Minerai rare', twist: 'transport', desc: '3 caisses à porter à travers le cratère.',
+        haul: { n: 3, every: 1.8, max: 8, pool: ['roc', 'rafale', 'arc'] }, power: 990, par: 120 },
       { id: '10-3', kind: 'boss', name: 'Wyverne Quartz', power: 1010, par: 300 },
     ] },
     { n: 11, name: 'L\'Orage', arena: 10, levels: [
@@ -2016,6 +2043,8 @@ const ACTS = [{
         waves: [{ arc: 3, roc: 2 }, { rafale: 4, arc: 2 }, { arc: 3, roc: 1 }], power: 1030, par: 115 },
       { id: '11-2', kind: 'mission', name: 'Œil du cyclone', twist: 'survive', desc: 'Tiens 85 secondes au milieu de l\'orage.',
         survive: { t: 85, every: 1.45, max: 11, pool: ['rafale', 'rafale', 'arc', 'arc', 'roc'] }, power: 1050 },
+      { id: '11-C', kind: 'mission', opt: true, name: 'Paratonnerres', twist: 'capture', desc: '2 zones à capturer sous l\'orage.',
+        capture: { n: 2, t: 20, every: 1.9, max: 8, pool: ['rafale', 'arc', 'arc', 'roc'] }, power: 1070, par: 110 },
       { id: '11-3', kind: 'boss', name: 'Méduse Ion', power: 1090, par: 310 },
     ] },
     { n: 12, name: 'Le Sommet', arena: 11, levels: [
@@ -2023,12 +2052,15 @@ const ACTS = [{
         waves: [{ rafale: 5, arc: 2 }, { roc: 2, rafale: 4 }, { rafale: 4, arc: 2 }], power: 1110, par: 125 },
       { id: '12-2', kind: 'mission', name: 'Tempête finale', twist: 'survive', desc: 'Tiens 90 secondes : la tempête ne s\'arrête jamais.',
         survive: { t: 90, every: 1.4, max: 12, pool: ['rafale', 'rafale', 'roc', 'arc', 'arc'] }, power: 1130 },
+      { id: '12-T', kind: 'mission', opt: true, name: 'Dernier convoi', twist: 'transport', desc: '4 caisses à porter jusqu\'au sommet.',
+        haul: { n: 4, every: 1.7, max: 9, pool: ['rafale', 'rafale', 'roc', 'arc'] }, power: 1155, par: 150 },
       { id: '12-3', kind: 'boss', name: 'Roi Tempête', power: 1180, par: 320 },
     ] },
   ],
 }];
 const MISSION_REWARD = { xpWin: 15, fragWin: 0, loot1: 0.25, loot2: 0, killMult: 0.5 };
-const TWIST_LABEL = { mono: 'Un seul type', elite: 'Monstre d\'élite', survive: 'Survie' };
+const TWIST_LABEL = { mono: 'Un seul type', elite: 'Monstre d\'élite', survive: 'Survie', capture: 'Capture', transport: 'Transport' };
+const TWIST_COL = { mono: '#29e7ff', elite: '#ffd34d', survive: '#3dff8a', capture: '#ff9a3d', transport: '#c58cff' };
 // chaque niveau sait de quel acte (ai), de quel chapitre (ci) il vient ; ACT = l'acte affiché, allLevels = ses niveaux
 ACTS.forEach((A, ai) => { A.ai = ai; A.levels = A.chapters.flatMap((c, ci) => c.levels.map((l, li) => Object.assign(l, { ai, ci, li }))); });
 const ALL_LEVELS = ACTS.flatMap(A => A.levels);
@@ -2163,7 +2195,10 @@ const lvSave = id => save.levels[id] || { stars: 0 };
 const lvWon = l => lvSave(l.id).stars > 0;
 // un niveau est ouvert si c'est le tout premier, ou si le niveau d'avant est gagné
 // (acct.test : accès de test à tout l'acte 2, activé par un code dans les Paramètres)
-const lvOpen = l => { if (l.ai === 1 && save.acct.test) return true; const L = ACTS[l.ai].levels, i = L.indexOf(l); return i > 0 ? lvWon(L[i - 1]) : l.ai === 0 || ACTS[l.ai - 1].levels.every(lvWon); };
+const lvOpen = l => { if (l.ai === 1 && save.acct.test) return true; const L = ACTS[l.ai].levels; let i = L.indexOf(l) - 1; while (i >= 0 && L[i].opt) i--; return i >= 0 ? lvWon(L[i]) : l.ai === 0 || ACTS[l.ai - 1].levels.every(lvMust); };
+// missions facultatives (opt : capture, transport) : elles ne bloquent pas la suite
+const lvMust = l => l.opt || lvWon(l);
+const nextOf = L => L.find(l => !l.opt && lvOpen(l) && !lvWon(l)) || L.find(l => lvOpen(l) && !lvWon(l));
 const actOpen = A => lvOpen(A.levels[0]);
 const chapOpen = ci => !ACT.chapters[ci].soon && lvOpen(ACT.chapters[ci].levels[0]);
 const chapStars = ci => ACT.chapters[ci].levels.reduce((a, l) => a + lvSave(l.id).stars, 0);
@@ -2872,6 +2907,206 @@ function input() {
   return { x: x / m * s, y: y / m * s, m: s };
 }
 
+// ---------- Missions à objectif : capture de zones, transport de caisses ----------
+// les monstres arrivent sans arrêt (comme en survie) jusqu'à ce que l'objectif soit rempli
+const flowOf = l => l.survive || l.capture || l.haul || null;
+const OBJ = { zoneR: 150, padR: 95, slow: 0.8, hold: 2.5, regrab: 1, decay: 0.25, contest: 0.5 }; // slow : vitesse avec une caisse ; hold : secondes avant qu'un coup puisse la faire tomber ; contest : capture 2 fois plus lente avec un monstre dans la zone
+let obj = null;
+function objSpot(u, v, r) { // place libre la plus proche (loin des rochers et des bords)
+  for (let k = 0; k < 160; k++) {
+    const a = k * 2.4, d = k * 6, [x, y] = clampArena(...a2w(u + Math.cos(a) * d, v + Math.sin(a) * d), r + 30);
+    if (pillars.every(p => Math.hypot(p.x - x, p.y - y) > p.r + r * 0.75)) return { x, y };
+  }
+  const [x, y] = a2w(u, v); return { x, y };
+}
+function setupObj() {
+  obj = null; if (!LV) return;
+  const sx = Math.random() < 0.5 ? -1 : 1, sy = Math.random() < 0.5 ? -1 : 1;
+  if (LV.capture) {
+    const n = LV.capture.n, at = n === 1 ? [[0.2 * sx, 0.18 * sy]] : [[0.25 * sx, 0.22 * sy], [-0.25 * sx, -0.22 * sy]];
+    obj = { kind: 'capture', zones: at.map(([u, v], i) => ({ ...objSpot(u * ARENA.w, v * ARENA.h, OBJ.zoneR), n: 'AB'[i], p: 0, done: false, in: false, foe: false })) };
+  } else if (LV.haul) {
+    const A = objSpot(-0.3 * sx * ARENA.w, -0.24 * sy * ARENA.h, OBJ.padR), B = objSpot(0.3 * sx * ARENA.w, 0.24 * sy * ARENA.h, OBJ.padR);
+    obj = { kind: 'haul', A, B, done: 0, n: LV.haul.n, held: false, holdT: 0, wait: 0, box: { x: A.x, y: A.y } };
+  }
+}
+function objProgress() { return !obj ? 0 : obj.kind === 'capture' ? obj.zones.reduce((a, z) => a + z.p, 0) / obj.zones.length : obj.done / obj.n; }
+function dropCrate() { // un coup reçu fait tomber la caisse
+  if (!obj || obj.kind !== 'haul' || !obj.held || obj.holdT > 0) return;
+  obj.held = false; obj.wait = OBJ.regrab; const p = { x: player.x, y: player.y, r: 24 }; keepOut(p); obj.box = { x: p.x, y: p.y };
+  burst(p.x, p.y, 12, '#c08a54', 180, 5); sfx('slam');
+  texts.push({ x: player.x, y: player.y - 90, v: 'CAISSE TOMBÉE', c: '#ffb07a', t: 0, size: 16 });
+}
+function updateObj(dt) { // vrai quand la mission est réussie
+  if (obj.kind === 'capture') {
+    for (const z of obj.zones) {
+      if (z.done) continue;
+      z.in = Math.hypot(player.x - z.x, player.y - z.y) < OBJ.zoneR;
+      z.foe = z.in && enemies.some(e => alive(e) && !e.dead && Math.hypot(e.x - z.x, e.y - z.y) < OBJ.zoneR);
+      if (z.in) z.p = Math.min(1, z.p + dt / LV.capture.t * (z.foe ? OBJ.contest : 1));
+      else z.p = Math.max(0, z.p - dt / LV.capture.t * OBJ.decay);
+      if (z.p >= 1) {
+        z.done = true; sfx('win'); shake = Math.max(shake, 6);
+        fx.push({ kind: 'ring', x: z.x, y: z.y, r: OBJ.zoneR * 1.6, t: 0, life: 0.8, c: '#3dff8a' }); burst(z.x, z.y, 30, '#3dff8a', 300, 6);
+        if (obj.zones.some(o => !o.done)) banner(`Zone ${z.n} capturée !`, '#3dff8a');
+      }
+    }
+    return obj.zones.every(z => z.done);
+  }
+  obj.holdT = Math.max(0, obj.holdT - dt); obj.wait = Math.max(0, obj.wait - dt);
+  if (!obj.held) {
+    if (obj.wait <= 0 && Math.hypot(player.x - obj.box.x, player.y - obj.box.y) < player.r + 34) {
+      obj.held = true; obj.holdT = OBJ.hold; sfx('wave-start'); fx.push({ kind: 'ring', x: player.x, y: player.y, r: 80, t: 0, life: 0.4, c: '#29e7ff' });
+    }
+  } else if (Math.hypot(player.x - obj.B.x, player.y - obj.B.y) < OBJ.padR) {
+    obj.held = false; obj.done++; obj.box = { x: obj.A.x, y: obj.A.y }; sfx('win');
+    fx.push({ kind: 'ring', x: obj.B.x, y: obj.B.y, r: 170, t: 0, life: 0.7, c: '#3dff8a' }); burst(obj.B.x, obj.B.y, 24, '#3dff8a', 260, 6);
+    if (obj.done < obj.n) banner(`Caisse livrée ! ${obj.done} / ${obj.n}`, '#3dff8a');
+  }
+  return obj.done >= obj.n;
+}
+function objText() {
+  if (obj.kind === 'capture') {
+    const z = obj.zones.find(z => z.in && !z.done);
+    if (z) return `Zone ${z.n} : ${Math.floor(z.p * 100)} %` + (z.foe ? ' · ralentie par un monstre' : '');
+    return obj.zones.filter(z => !z.done).map(z => `Zone ${z.n} ${Math.floor(z.p * 100)} %`).join(' · ') + ' · va dedans !';
+  }
+  return `Caisse ${Math.min(obj.n, obj.done + 1)} / ${obj.n} · ` + (obj.held ? 'porte-la au point B' : 'va la chercher');
+}
+// cercles au sol
+function drawObjFloor() {
+  if (!obj) return;
+  const disc = (x, y, r, rgb, k, hot) => {
+    const pu = 0.5 + 0.5 * Math.sin(time * 3);
+    ctx.fillStyle = `rgba(${rgb},.12)`; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    if (k > 0) { ctx.fillStyle = `rgba(${rgb},.34)`; ctx.beginPath(); ctx.moveTo(x, y); ctx.arc(x, y, r, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * k); ctx.closePath(); ctx.fill(); }
+    ctx.strokeStyle = `rgba(${rgb},${hot ? 0.95 : 0.55 + 0.3 * pu})`; ctx.lineWidth = hot ? 7 : 5; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+    ctx.lineWidth = 3; ctx.setLineDash([22, 18]); ctx.lineDashOffset = -time * 30; ctx.beginPath(); ctx.arc(x, y, r * 0.82, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
+  };
+  if (obj.kind === 'capture') for (const z of obj.zones) disc(z.x, z.y, OBJ.zoneR, z.done ? '61,255,138' : z.foe ? '255,154,61' : '41,231,255', z.done ? 1 : z.p, z.in && !z.done);
+  else { disc(obj.A.x, obj.A.y, OBJ.padR, '41,231,255', 0, !obj.held); disc(obj.B.x, obj.B.y, OBJ.padR, '61,255,138', obj.done / obj.n, obj.held); }
+}
+function drawCrate(x, y, s = 1) { // caisse de marchandise : deux faces et le dessus
+  const P = (pts, c) => { ctx.fillStyle = c; ctx.beginPath(); pts.forEach(([a, b], i) => i ? ctx.lineTo(x + a * s, y + b * s) : ctx.moveTo(x + a * s, y + b * s)); ctx.closePath(); ctx.fill(); };
+  P([[-22, -11], [0, 0], [0, -26], [-22, -37]], '#9a6a3e'); P([[22, -11], [0, 0], [0, -26], [22, -37]], '#633f24'); P([[-22, -37], [0, -26], [22, -37], [0, -48]], '#d09a62');
+  P([[-22, -22], [0, -11], [0, -16], [-22, -27]], '#29e7ff'); P([[22, -22], [0, -11], [0, -16], [22, -27]], '#1490a8');
+  P([[-22, -37], [0, -26], [0, -28], [-22, -39]], '#f0c890'); P([[-6, -37], [0, -34], [6, -37], [0, -40]], '#633f24');
+}
+function objMark(x, y, letter, c) { // balise avec sa lettre, qui flotte au-dessus du sol
+  const b = Math.round(Math.sin(time * 3) * 4), Y = y - 96 + b, R = 21;
+  ctx.fillStyle = c; ctx.globalAlpha = 0.25; ctx.fillRect(x - 3, Y, 6, 96 - b); ctx.globalAlpha = 1;
+  octPath(x, Y, R); ctx.fillStyle = '#0b0818'; ctx.fill(); ctx.strokeStyle = c; ctx.lineWidth = 4; ctx.stroke();
+  ctx.fillStyle = '#ffffff'; ctx.font = '900 24px ' + UI_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(letter, x, Y + 1);
+}
+function objItems() { // objets debout, triés avec les robots et les monstres
+  if (!obj) return [];
+  if (obj.kind === 'capture') return obj.zones.map(z => ({ y: z.y, d: () => at34(z.y, () => objMark(z.x, z.y, z.done ? '✓' : z.n, z.done ? '#3dff8a' : z.foe ? '#ff9a3d' : '#29e7ff')) }));
+  const out = [{ y: obj.A.y - 40, d: () => at34(obj.A.y - 40, () => objMark(obj.A.x, obj.A.y - 40, 'A', '#29e7ff')) }, { y: obj.B.y - 40, d: () => at34(obj.B.y - 40, () => objMark(obj.B.x, obj.B.y - 40, 'B', '#3dff8a')) }];
+  for (let i = 0; i < obj.done; i++) { const x = obj.B.x + (i - 1) * 46, y = obj.B.y - 20 + (i % 2) * 24; out.push({ y, d: () => at34(y, () => drawCrate(x, y, 0.9)) }); }
+  if (!obj.held && obj.done < obj.n) { const { x, y } = obj.box; out.push({ y, d: () => at34(y, () => { ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x, y - 6, 28, 13, 0, 0, Math.PI * 2); ctx.fill(); drawCrate(x, y + Math.round(Math.sin(time * 4) * 2) - 4); }) }); }
+  return out;
+}
+// flèche au bord de l'écran vers l'objectif qu'on ne voit pas
+function drawObjArrows() {
+  if (!obj || !PLAYING[game.state]) return;
+  const go = obj.kind === 'capture' ? obj.zones.filter(z => !z.done).map(z => [z, z.n, '#29e7ff']) : obj.held ? [[obj.B, 'B', '#3dff8a']] : [[obj.box, obj.box.x === obj.A.x && obj.box.y === obj.A.y ? 'A' : '!', '#29e7ff']];
+  for (const [p, n, c] of go) {
+    const sx = (p.x - cam.x) * zoom + W / 2, sy = (p.y - cam.y) * K34 * zoom + H / 2;
+    if (sx > 20 && sx < W - 20 && sy > 20 && sy < H - 10) continue;
+    const a = Math.atan2(sy - H / 2, sx - W / 2), mx = Math.max(120, W * 0.3), my = 58, k = Math.min((W / 2 - mx) / Math.abs(Math.cos(a) || 1e-6), (H / 2 - my) / Math.abs(Math.sin(a) || 1e-6));
+    const x = W / 2 + Math.cos(a) * k, y = H / 2 + Math.sin(a) * k;
+    ctx.save(); ctx.translate(x, y); ctx.fillStyle = c; ctx.save(); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(30, 0); ctx.lineTo(17, -10); ctx.lineTo(17, 10); ctx.closePath(); ctx.fill(); ctx.restore();
+    octPath(0, 0, 15); ctx.fillStyle = 'rgba(11,8,24,.9)'; ctx.fill(); ctx.strokeStyle = c; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#ffffff'; ctx.font = '900 16px ' + UI_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(n, 0, 1); ctx.restore();
+  }
+}
+
+// ---------- Projectiles ennemis (acte 2) : plumes d'acier, orbes électriques ----------
+const eshots = []; // t négatif : le projectile attend avant de partir
+function shootAt(x, y, a, o) { eshots.push({ x, y, a, t: 0, life: 1.4, speed: 420, r: 11, dmg: 20, type: 'vol', look: 'plume', home: 0, ...o }); }
+function updateShots(dt) {
+  for (let i = eshots.length - 1; i >= 0; i--) {
+    const s = eshots[i]; s.t += dt; if (s.t < 0) continue;
+    if (s.home && s.t < s.life * 0.8) { let d = Math.atan2(player.y - s.y, player.x - s.x) - s.a; d = Math.atan2(Math.sin(d), Math.cos(d)); s.a += Math.max(-s.home * dt, Math.min(s.home * dt, d)); }
+    s.x += Math.cos(s.a) * s.speed * dt; s.y += Math.sin(s.a) * s.speed * dt;
+    const touch = player.dashT <= 0 && Math.hypot(player.x - s.x, player.y - s.y) < s.r + player.r * 0.6;
+    if (touch) hurt(s.dmg, s.type);
+    if (touch || s.t >= s.life || pillars.some(p => Math.hypot(p.x - s.x, p.y - s.y) < p.r + s.r * 0.4)) { burst(s.x, s.y, s.look === 'orbe' ? 10 : 4, tc(s.type).c2, 160, 5); eshots.splice(i, 1); }
+  }
+}
+function drawShots() {
+  for (const s of eshots) {
+    const k = s.t < 0 ? Math.max(0, 1 + s.t / 0.6) : 1; if (k <= 0) continue;
+    ctx.save(); ctx.translate(s.x, s.y); ctx.scale(1, 1 / K34); ctx.globalAlpha = k;
+    if (s.look === 'orbe') {
+      const p = s.r * (1 + Math.sin(time * 14 + s.x * 0.1) * 0.12);
+      ctx.fillStyle = 'rgba(255,70,60,.35)'; ctx.beginPath(); ctx.arc(0, 0, p * 1.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = tc(s.type).c; ctx.beginPath(); ctx.arc(0, 0, p, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(0, 0, p * 0.5, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#fff6b0'; ctx.lineWidth = 2; for (let j = 0; j < 3; j++) { const a = time * 9 + j * 2.1; ctx.beginPath(); ctx.moveTo(Math.cos(a) * p, Math.sin(a) * p); ctx.lineTo(Math.cos(a + 0.4) * p * 1.5, Math.sin(a + 0.4) * p * 1.5); ctx.lineTo(Math.cos(a + 0.2) * p * 1.9, Math.sin(a + 0.2) * p * 1.9); ctx.stroke(); }
+    } else {
+      ctx.rotate(Math.atan2(Math.sin(s.a) * K34, Math.cos(s.a))); const L = s.r * 1.7;
+      ctx.fillStyle = 'rgba(255,70,60,.45)'; ctx.beginPath(); ctx.moveTo(L + 5, 0); ctx.lineTo(-L * 0.6, -9); ctx.lineTo(-L - 12, 0); ctx.lineTo(-L * 0.6, 9); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#e0f4ff'; ctx.beginPath(); ctx.moveTo(L, 0); ctx.lineTo(-L * 0.5, -5); ctx.lineTo(-L, 0); ctx.lineTo(-L * 0.5, 5); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#3f5f80'; ctx.fillRect(-L, -1, L * 1.6, 2);
+    }
+    ctx.restore();
+  }
+  // rochers lancés par les golems : ils volent en cloche jusqu'à leur cercle
+  for (const e of enemies) {
+    if (e.dead || e.state !== 'wind' || e.mode !== 'lance' || e.t > 0.55) continue;
+    const k = 1 - Math.max(0, e.t) / 0.55, x = e.x + (e.tx - e.x) * k, y = e.y + (e.ty - e.y) * k - (Math.sin(k * Math.PI) * 170 + (1 - k) * 70) / K34, q = e.elite ? 1.4 : 1;
+    ctx.save(); ctx.translate(x, y); ctx.scale(q, q / K34); ctx.rotate(k * 5);
+    ctx.fillStyle = '#4f402e'; ctx.beginPath(); for (let i = 0; i < 7; i++) { const a = i / 7 * 6.283, R = 21 + (i * 5 % 4); ctx.lineTo(Math.cos(a) * R, Math.sin(a) * R); } ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#8a7458'; ctx.beginPath(); for (let i = 0; i < 6; i++) { const a = i / 6 * 6.283; ctx.lineTo(-3 + Math.cos(a) * 14, -4 + Math.sin(a) * 13); } ctx.closePath(); ctx.fill(); ctx.fillStyle = '#c4ad86'; ctx.fillRect(-11, -13, 11, 5); ctx.restore();
+  }
+}
+
+// ---------- Attaques des monstres de l'acte 2 ----------
+const ATK2 = {
+  // Faucon rafale : tourne autour de toi et lance un éventail de plumes (5 au lieu de 3 pour l'élite)
+  plumes: {
+    chase(e, M, a, d) { const s = e.turn || (e.turn = Math.random() < 0.5 ? -1 : 1), w = d > 300 ? 0.25 : d < 190 ? 2.1 : 1.35; return [Math.cos(a + s * w) * M.speed, Math.sin(a + s * w) * M.speed]; },
+    start(e, M, a) { e.dir = a; },
+    fire(e, M) { const n = e.elite ? 5 : 3; for (let i = 0; i < n; i++) shootAt(e.x, e.y, e.dir + (i - (n - 1) / 2) * 0.26, { dmg: M.dmg }); sfx('swish'); e.turn = -(e.turn || 1); },
+    draw(e, M, k) { const n = e.elite ? 5 : 3; for (let i = 0; i < n; i++) { ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.dir + (i - (n - 1) / 2) * 0.26); ctx.fillStyle = `rgba(255,50,40,${0.14 + k * 0.3})`; ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(430, -11); ctx.lineTo(430, 11); ctx.lineTo(0, 4); ctx.closePath(); ctx.fill(); ctx.restore(); } },
+    rest(e, M, a) { const s = e.turn || 1; return [Math.cos(a + s * 1.7) * M.speed * 1.1, Math.sin(a + s * 1.7) * M.speed * 1.1]; },
+  },
+  // Golem roc : de loin il lance un rocher sur toi, de près il fait trembler le sol tout autour de lui
+  rocher: {
+    start(e, M, a, d) { e.dir = a; e.mode = d < 150 ? 'seisme' : 'lance'; e.tx = e.mode === 'lance' ? player.x : e.x; e.ty = e.mode === 'lance' ? player.y : e.y; },
+    rad: (e, M) => e.mode === 'lance' ? M.zone : M.zone * 1.65,
+    fire(e, M) {
+      const r = ATK2.rocher.rad(e, M); if (e.mode === 'seisme') { e.tx = e.x; e.ty = e.y; }
+      fx.push({ kind: 'slam', x: e.tx, y: e.ty, r, t: 0, life: 0.4, c: '#c4ad86' }); burst(e.tx, e.ty, 18, '#8a7458', 260, 7); shake = Math.max(shake, 7); sfx('slam');
+      if (Math.hypot(player.x - e.tx, player.y - e.ty) < r + player.r * 0.4) hurt(M.dmg, M.type);
+    },
+    draw(e, M, k) {
+      const r = ATK2.rocher.rad(e, M), x = e.mode === 'lance' ? e.tx : e.x, y = e.mode === 'lance' ? e.ty : e.y;
+      ctx.fillStyle = 'rgba(255,40,40,.18)'; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.fillStyle = 'rgba(255,40,40,.35)'; ctx.beginPath(); ctx.arc(x, y, r * k, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,80,80,.9)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
+    },
+  },
+  // Bobine arc : décharge en croix, puis une 2e croix tournée, et elle se téléporte dans un éclair
+  croix: {
+    start(e, M, a) { e.dir = a; e.combo = 0; },
+    fire(e, M) {
+      for (let i = 0; i < 4; i++) {
+        const a = e.dir + i * Math.PI / 2, ex = e.x + Math.cos(a) * M.len, ey = e.y + Math.sin(a) * M.len;
+        fx.push({ kind: 'beam', x: e.x, y: e.y, ex, ey, w: M.w * 0.6, t: 0, life: 0.28, c: 'electrique' });
+        if (distToSegment(player.x, player.y, e.x, e.y, ex, ey) < M.w / 2 + player.r * 0.4) hurt(M.dmg, M.type);
+      }
+      shake = Math.max(shake, 4); sfx('zap');
+      if (!e.combo) { e.combo = 1; e.dir += Math.PI / 4; e.t = e.t0 = 0.55; return true; }
+      if (e.rootT > 0) return;
+      const a = Math.random() * Math.PI * 2, d = 270 + Math.random() * 90, p = { x: player.x + Math.cos(a) * d, y: player.y + Math.sin(a) * d, r: e.r }; keepOut(p);
+      fx.push({ kind: 'skybolt', x: e.x, y: e.y, t: 0, life: 0.3, seed: e.x * 0.01 });
+      e.x = p.x; e.y = p.y; e.vx = e.vy = 0; fx.push({ kind: 'skybolt', x: e.x, y: e.y, t: 0, life: 0.3, seed: e.y * 0.01 });
+    },
+    draw(e, M, k) {
+      for (let i = 0; i < 4; i++) { ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.dir + i * Math.PI / 2); ctx.fillStyle = 'rgba(255,40,40,.16)'; ctx.fillRect(0, -M.w / 2, M.len, M.w); ctx.fillStyle = 'rgba(255,40,40,.38)'; ctx.fillRect(0, -M.w / 2, M.len * k, M.w); ctx.strokeStyle = 'rgba(255,80,80,.85)'; ctx.lineWidth = 3; ctx.strokeRect(0, -M.w / 2, M.len, M.w); ctx.restore(); }
+    },
+  },
+};
+
 // ---------- Partie : vagues, victoire, défaite ----------
 function banner(text, color, sub) {
   const b = $('banner');
@@ -2888,6 +3123,7 @@ function startWave(i) {
     banner(`Tiens ${LV.survive.t} secondes !`, '#ffd34d');
     return;
   }
+  if (obj) { game.survSpawn = 0.5; banner(obj.kind === 'capture' ? (obj.zones.length > 1 ? 'Capture les 2 zones !' : 'Capture la zone !') : `Livre ${obj.n} caisses !`, '#29e7ff', obj.kind === 'capture' ? 'Reste dans le cercle jusqu\'à 100 %' : 'Prends la caisse en A, porte-la en B'); return; }
   banner(`Vague ${i + 1} / ${WAVES.length}`);
   const list = [];
   for (const kind in WAVES[i]) for (let n = 0; n < WAVES[i][kind]; n++) list.push(kind);
@@ -2957,6 +3193,7 @@ function endGame(win) {
   $('otext').textContent = win
     ? (BOSS ? `${tag} : tu as vaincu ${BOSS.le}${BOSS.name}.` : `${tag} : mission réussie.`)
     : boss ? `Ton robot a été détruit par ${BOSS.le}${BOSS.name} (il lui restait ${Math.ceil(100 * Math.max(0, boss.hp) / boss.max)} % de vie).`
+    : obj ? (obj.kind === 'capture' ? `Ton robot a été détruit : capture à ${Math.floor(objProgress() * 100)} %.` : `Ton robot a été détruit : ${obj.done} / ${obj.n} caisses livrées.`)
     : LV.survive ? `Ton robot a été détruit : il restait ${Math.ceil(game.survT)} s à tenir.`
     : `Ton robot a été détruit pendant la vague ${game.wave + 1} / ${WAVES.length}.`;
   // étoiles : victoire, au moins la moitié des PV, sous le temps (survie : au moins 75 % des PV)
@@ -2980,7 +3217,7 @@ function endGame(win) {
   // record contre ce boss (pour le Classement) : le temps et le robot utilisé
   if (win && BOSS) { const br = save.brec[BOSS.key]; if (!br || stats.t < br.t) { save.brec[BOSS.key] = { t: stats.t, robot: pickedRobot }; setTimeout(() => lbSync(true), 500); } }
   // récompenses (XP, fragments, équipement) — la sauvegarde se fait dedans
-  const wavesDone = LV.survive ? (win ? 3 : Math.floor(3 * (1 - Math.max(0, game.survT) / LV.survive.t)))
+  const wavesDone = obj ? (win ? 3 : Math.floor(3 * objProgress())) : LV.survive ? (win ? 3 : Math.floor(3 * (1 - Math.max(0, game.survT) / LV.survive.t)))
     : win || boss ? WAVES.length : Math.max(0, game.wave);
   // bouton « Suivant » si le niveau d'après existe et est ouvert
   const nxt = allLevels[allLevels.indexOf(LV) + 1];
@@ -3377,7 +3614,7 @@ function showTitle() {
 }
 // « En cours : Acte 1 · Chapitre 2 » = le premier chapitre ouvert qui a encore un niveau à gagner
 function currentText() {
-  const l = ALL_LEVELS.find(x => lvOpen(x) && !lvWon(x));
+  const l = nextOf(ALL_LEVELS);
   if (!l) return '';
   return `En cours : ${ACTS[l.ai].name} · Chapitre ${chapOf(l).n}`;
 }
@@ -3556,7 +3793,7 @@ function renderGalaxy() {
   const R0 = Math.max(12, Math.floor(Math.min((box.clientHeight - 86) / PX / 2.5, (innerWidth / n - 16) / PX / 3)));
   ACT_PLANETS.forEach((A, i) => {
     const AC = A.act, locked = A.soon || !actOpen(AC);
-    const cur = AC && AC.levels.find(l => lvOpen(l) && !lvWon(l));
+    const cur = AC && nextOf(AC.levels);
     const b = mk('button', 'planet' + (locked ? ' lock' : '')); b.type = 'button';
     const P = planetSpec(A, Math.round(R0 * A.size)), cv = mk('canvas', 'pl-cv');
     drawPlanet(cv, P, 0); cv.style.width = cv.width * PX + 'px'; cv.style.height = cv.height * PX + 'px';
@@ -3572,7 +3809,7 @@ function renderGalaxy() {
     for (const t of A.types) { const s = mk('span', '', typeName(t)); s.style.background = tc(t).c; ty.append(s); }
     plate.append(ty);
     if (!locked) {
-      const got = AC.levels.reduce((a, l) => a + lvSave(l.id).stars, 0), tot = AC.levels.length * 3, done = AC.chapters.filter(c => c.levels.every(lvWon)).length;
+      const got = AC.levels.reduce((a, l) => a + lvSave(l.id).stars, 0), tot = AC.levels.length * 3, done = AC.chapters.filter(c => c.levels.every(lvMust)).length;
       plate.append(mk('div', 'pprog', `★ ${got} / ${tot} · ${done} / ${AC.chapters.length} chapitres`));
       const bar = mk('div', 'segbar');
       for (let k = 0; k < 12; k++) bar.append(mk('i', k < Math.round(12 * got / tot) ? 'on' : ''));
@@ -3611,7 +3848,7 @@ function mapLayout(bw, bh) {
   const k = Math.max(0.8, Math.min(2.2, bh / 200, bw / 560)), rx = 122 * k;
   const gap = Math.max(rx * 2.55, Math.min(bw * 0.56, rx * 3.4)), x0 = Math.max(rx * 1.15, bw / 2), extra = Math.max(0, bh - 200 * k) * 0.45;
   const isl = ACT.chapters.map((c, i) => ({ x: x0 + i * gap, y: 74 * k + (i % 2 ? 10 * k : 0) + extra, rx, ry: 60 * k }));
-  const lv = isl.map(I => [[I.x - 72 * k, I.y + 16 * k], [I.x - 16 * k, I.y - 26 * k], [I.x + 58 * k, I.y + 10 * k]]);
+  const lv = isl.map(I => [[I.x - 72 * k, I.y + 16 * k], [I.x - 46 * k, I.y - 24 * k], [I.x - 2 * k, I.y + 2 * k], [I.x + 58 * k, I.y + 10 * k]]);
   return { k, W: Math.max(bw, Math.ceil(x0 * 2 + gap * (isl.length - 1))), H: bh, isl, lv };
 }
 // petits bâtiments posés sur les îles (dessinés en pixels, bas au centre)
@@ -3706,13 +3943,13 @@ function drawIsland(g, I, ch, i, open, lvPts) {
     g.globalAlpha = 1;
   }
   // socle du boss : anneau doré, et petits socles des missions
-  const [bx, by] = lvPts[2].map(v => v / PX);
+  const [bx, by] = lvPts[lvPts.length - 1].map(v => v / PX);
   const ell = (ex, ey, erx, ery, col, dash) => { for (let k = 0; k < 90; k++) { if (dash && k % 3 === 2) continue; const a = k / 90 * Math.PI * 2; g.fillStyle = col; g.fillRect(Math.round(ex + Math.cos(a) * erx), Math.round(ey + Math.sin(a) * ery), 1, 1); } };
   g.fillStyle = '#0c0818';
   for (let k = -5; k <= 5; k++) { const w = Math.round(15 * Math.sqrt(1 - (k / 6) ** 2)); g.fillRect(Math.round(bx - w), Math.round(by + 3 + k), w * 2, 1); }
   ell(bx, by + 3, 16, 6.2, open ? '#ffb03d' : '#45405e', false);
   ell(bx, by + 3, 20, 8, open ? 'rgba(255,225,74,.55)' : '#2e2a44', true);
-  for (const [mxp, myp] of lvPts.slice(0, 2)) {
+  for (const [mxp, myp] of lvPts.slice(0, -1)) {
     const mx = mxp / PX, my = myp / PX;
     g.fillStyle = '#0c0818'; for (let k = -2; k <= 2; k++) { const w = Math.round(8 * Math.sqrt(1 - (k / 3) ** 2)); g.fillRect(Math.round(mx - w), Math.round(my + 4 + k), w * 2, 1); }
     ell(mx, my + 4, 8, 3, open ? 'rgba(41,231,255,.75)' : '#3a3654', true);
@@ -3750,14 +3987,14 @@ function showActs(focusLv) {
   toMenu(); hideScreens(); $('title').classList.add('off'); $('acts').classList.remove('off');
   $('lvWin').classList.add('off'); $('actMap').classList.remove('nosnap');
   renderActMap();
-  const l = focusLv || allLevels.find(x => lvOpen(x) && !lvWon(x)) || allLevels[allLevels.length - 1];
+  const l = focusLv || nextOf(allLevels) || allLevels[allLevels.length - 1];
   scrollToLevel(l, false);
   if (focusLv) selectLevel(focusLv, true);
 }
 // ouvre la carte sur un niveau d'un chapitre (après un combat, depuis la pause, depuis le choix du robot)
 function showChapter(ci, levelIdx) {
   const ch = ACT.chapters[ci != null ? ci : (LV ? LV.ci : 0)];
-  let l = levelIdx != null ? ch.levels[levelIdx] : ch.levels.find(x => !lvWon(x) && lvOpen(x));
+  let l = levelIdx != null ? ch.levels[levelIdx] : nextOf(ch.levels);
   if (!l) l = ch.levels[ch.levels.length - 1];
   showActs(l);
 }
@@ -3787,7 +4024,7 @@ function renderActMap() {
   // niveaux et noms des chapitres
   const nodes = $('actNodes'); nodes.innerHTML = '';
   nodes.style.setProperty('--s', (G.k * 0.85).toFixed(2)); // niveaux et noms grossis avec les îles
-  const next = allLevels.find(l => lvOpen(l) && !lvWon(l));
+  const next = nextOf(allLevels);
   ACT.chapters.forEach((c, ci) => {
     const I = G.isl[ci], open = chapOpen(ci), A = ARENAS[c.arena];
     const snap = mk('div', 'snapA'); snap.style.left = I.x + 'px'; nodes.append(snap); // la carte s'arrête sur chaque île
@@ -3873,10 +4110,10 @@ function closeLevelWin(quiet) {
   if (!quiet && LV) goIsle(LV.ci, true); // revient bien centré sur l'île
 }
 // monstres d'un niveau, avec leur nombre (survie : ils arrivent sans arrêt)
-const MON_TIP = { rafale: 'Très rapide, pique sur toi', roc: 'Énorme, écrase le sol devant lui', arc: 'Lance un arc électrique en ligne', drone: 'Rapide, fonce sur toi', blinde: 'Lent, frappe le sol devant lui', liane: 'Fouette en ligne droite' };
+const MON_TIP = { rafale: 'Tourne autour de toi et lance des plumes', roc: 'Lance des rochers, fait trembler le sol de près', arc: 'Décharge en croix, puis se téléporte', drone: 'Rapide, fonce sur toi', blinde: 'Lent, frappe le sol devant lui', liane: 'Fouette en ligne droite' };
 function levelRoster(l) {
   const A = ARENAS[chapOf(l).arena], isBoss = l.kind === 'boss', cnt = {};
-  if (l.survive) l.survive.pool.forEach(k => { cnt[k] = '∞'; });
+  if (flowOf(l)) flowOf(l).pool.forEach(k => { cnt[k] = '∞'; });
   else (isBoss ? A.waves : l.waves || []).forEach(w => { for (const k in w) cnt[k] = (cnt[k] || 0) + w[k]; });
   const list = Object.keys(cnt).map(kind => ({ kind, n: cnt[kind] }));
   if (l.elite) list.push({ kind: l.elite, n: 1, elite: true });
@@ -3890,7 +4127,7 @@ function renderLevelWin() {
   $('lvId').textContent = l.id;
   $('lvName').textContent = l.name;
   $('lvTwist').textContent = isBoss ? 'Boss' : TWIST_LABEL[l.twist];
-  $('lvTwist').style.background = isBoss ? '#ff3b5c' : l.twist === 'elite' ? '#ffd34d' : l.twist === 'survive' ? '#3dff8a' : '#29e7ff';
+  $('lvTwist').style.background = isBoss ? '#ff3b5c' : TWIST_COL[l.twist];
   $('lvDesc').textContent = isBoss ? `3 vagues de monstres, puis ${boss.le}${boss.name} : d'abord ${typeName(boss.types[0])}, puis ${typeName(boss.types[1])}.` : l.desc;
   // monstres présents : portraits animés
   const F = $('lvFoes'); F.innerHTML = ''; foeCvs = [];
@@ -4027,7 +4264,7 @@ function restart() {
   pillars = pillars.filter(p => !p.temp);
   zones.length = 0; turrets.length = 0;
   for (const k in cds) cds[k] = 0;
-  enemies = []; spawns = []; boss = null; hazards.length = 0; burns.length = 0; twisters.length = 0; weatherReset();
+  enemies = []; spawns = []; boss = null; hazards.length = 0; burns.length = 0; twisters.length = 0; eshots.length = 0; weatherReset(); setupObj();
   $('boss').style.display = 'none'; $('wave').style.display = '';
   bullets.length = fx.length = texts.length = queue.length = ghosts.length = 0;
   cam.x = 0; cam.y = 0;
@@ -4046,7 +4283,14 @@ function updateGame(dt) {
     if (spawns[i].t <= 0) { addEnemy(spawns[i].kind, null, spawns[i].elite); spawns.splice(i, 1); }
   }
   // survie : des monstres arrivent sans arrêt jusqu'à la fin du chrono
-  if (game.state === 'wave' && LV.survive) {
+  if (game.state === 'wave' && obj) {
+    const S = flowOf(LV); game.survSpawn -= dt;
+    if (game.survSpawn <= 0 && enemies.length + spawns.length < S.max) { game.survSpawn = S.every; spawns.push({ kind: S.pool[Math.floor(Math.random() * S.pool.length)], t: 0 }); }
+    if (updateObj(dt)) {
+      for (const e of enemies) if (!e.dead) { e.dead = true; burst(e.x, e.y, 12, tc(e.type).c2, 200, 5); }
+      spawns.length = 0; eshots.length = 0; endGame(true);
+    }
+  } else if (game.state === 'wave' && LV.survive) {
     const S = LV.survive;
     game.survT -= dt; game.survSpawn -= dt;
     if (game.survSpawn <= 0 && enemies.length + spawns.length < S.max && game.survT > 2) {
@@ -4071,7 +4315,7 @@ function updateGame(dt) {
   if (game.state === 'bossintro') { game.timer -= dt; if (game.timer <= 0) { game.state = 'boss'; spawnBoss(); } }
   if (game.state === 'boss' && boss && boss.dead) {
     for (const e of enemies) if (!e.dead) { e.dead = true; burst(e.x, e.y, 12, FIRE2, 200, 5); }
-    hazards.length = 0; burns.length = 0;
+    hazards.length = 0; burns.length = 0; eshots.length = 0;
     endGame(true);
   }
   // barre de vie du haut : le boss, sinon le monstre d'élite
@@ -4089,7 +4333,7 @@ function updateGame(dt) {
   document.querySelectorAll('.bmark').forEach(m => { m.style.display = boss ? '' : 'none'; });
   // textes du haut
   const left = enemies.length + spawns.length;
-  $('wave').textContent = game.state === 'wave' && LV.survive ? `Tiens bon : ${Math.max(0, Math.ceil(game.survT))} s · ${left} ennemi${left > 1 ? 's' : ''}`
+  $('wave').textContent = game.state === 'wave' && obj ? objText() : game.state === 'wave' && LV.survive ? `Tiens bon : ${Math.max(0, Math.ceil(game.survT))} s · ${left} ennemi${left > 1 ? 's' : ''}`
     : game.state === 'wave' ? `Vague ${game.wave + 1} / ${WAVES.length} · ${left} ennemi${left > 1 ? 's' : ''}`
     : game.state === 'between' ? `Prochaine vague dans ${Math.ceil(game.timer)}…`
     : game.state === 'intro' ? 'Prépare-toi…' : game.state === 'bossintro' ? 'Le boss arrive…' : game.state === 'win' ? 'Victoire' : 'Défaite';
@@ -4377,6 +4621,7 @@ function hurt(base, atkType) {
     const a = Math.min(player.absorb, dmg); player.absorb -= a; dmg -= a;
     if (dmg <= 0) { player.invT = 0.35; sfx('hit'); texts.push({ x: player.x, y: player.y - 50, v: '-' + a, t: 0, c: '#dfe8ff', size: 22 }); return; }
   }
+  dropCrate();
   player.hp -= dmg; player.invT = 0.35; player.hurtT = 0.25;
   stats.taken += Math.min(dmg, player.hp + dmg);
   sfx('hurt');
@@ -5099,6 +5344,51 @@ function updateBoss(e, dt) {
         for (let s = 0; s < S.turns; s++) for (let i = 0; i < n; i++)
           addHazard({ shape: 'line', x: e.x, y: e.y, a: a0 + dir * s * S.turn + i * Math.PI * 2 / n, len: S.len, w: S.w, life: w + s * S.step, dmg: S.dmg });
         e.t = w + S.turns * S.step;
+      } else if (atk === 'cage') {
+        // prison de pierre (Golem Faille) : des rochers sortent du sol autour du joueur, avec une seule sortie, puis tout s'écrase
+        const S = BOSS.cage, w = S.wind * wm, out = Math.floor(Math.random() * S.n), ps = [], cx = player.x, cy = player.y;
+        for (let i = 0; i < S.n; i++) {
+          if ([0, 1, 2].some(k => (out + k) % S.n === i)) continue;
+          const a = i / S.n * Math.PI * 2; ps.push({ x: cx + Math.cos(a) * S.ring, y: cy + Math.sin(a) * S.ring, r: 34, temp: true, life: w + 0.5 }); burst(cx + Math.cos(a) * S.ring, cy + Math.sin(a) * S.ring, 5, '#c4ad86', 160, 5);
+        }
+        pillars = [...pillars, ...ps.filter(p => Math.hypot(p.x - e.x, p.y - e.y) > e.r + 40)]; for (const m of enemies) if (m.kind !== 'boss') keepOut(m);
+        addHazard({ shape: 'circle', x: cx, y: cy, r: S.r, life: w, dmg: S.dmg }); sfx('slam');
+        e.t = w + 0.2;
+      } else if (atk === 'plumes') {
+        // pluie de plumes (Harpie Orage) : des éventails de plumes d'acier, l'un après l'autre, décalés
+        const S = BOSS.plumes, w = S.wind * wm, k = S.waves + (rage ? 1 : 0);
+        for (let v = 0; v < k; v++) for (let i = 0; i < S.n; i++) shootAt(e.x, e.y, toP + (i - (S.n - 1) / 2 + (v % 2) * 0.5) * S.spread, { t: -w - v * S.step, speed: S.speed, life: 2.6, r: 13, dmg: S.dmg });
+        e.t = w + k * S.step; e.angle = toP; sfx('warn');
+      } else if (atk === 'tesla') {
+        // cage électrique (Colosse Bobine) : un carré d'éclairs autour du joueur, un 2e plus petit et tourné, puis la foudre au milieu
+        const S = BOSS.tesla, w = S.wind * wm, cx = player.x, cy = player.y, a0 = Math.random() * Math.PI / 2;
+        [S.r, S.r * 0.62].forEach((R, n) => { for (let i = 0; i < 4; i++) {
+          const a = a0 + n * Math.PI / 4 + i * Math.PI / 2, d = a + Math.PI / 2;
+          addHazard({ shape: 'line', x: cx + Math.cos(a) * R - Math.cos(d) * R, y: cy + Math.sin(a) * R - Math.sin(d) * R, a: d, len: R * 2, w: S.w, life: w + n * S.step, dmg: S.dmg });
+        } });
+        addHazard({ shape: 'circle', x: cx, y: cy, r: S.r * 0.5, life: w + 2 * S.step, dmg: S.dmg, bolt: true });
+        if (rage) for (let i = 0; i < 4; i++) { const a = a0 + i * Math.PI / 2 + 0.4; addHazard({ shape: 'circle', x: cx + Math.cos(a) * S.r * 1.5, y: cy + Math.sin(a) * S.r * 1.5, r: S.r * 0.42, life: w + 2 * S.step, dmg: S.dmg, bolt: true }); }
+        e.t = w + 2 * S.step;
+      } else if (atk === 'dive') {
+        // piqué (Wyverne Quartz) : elle traverse l'arène d'un trait, et des cristaux explosent derrière elle
+        const S = BOSS.dive, w = S.wind * wm, p = { x: e.x + Math.cos(toP) * Math.max(380, dist + 260), y: e.y + Math.sin(toP) * Math.max(380, dist + 260), r: e.r }; keepOut(p);
+        const a = Math.atan2(p.y - e.y, p.x - e.x), L = Math.hypot(p.x - e.x, p.y - e.y), n = Math.max(2, Math.round(L / 150));
+        addHazard({ shape: 'line', x: e.x, y: e.y, a, len: L, w: S.w, life: w, dmg: S.dmg });
+        for (let i = 0; i < n; i++) for (const s of e.phase === 2 ? [-1, 1] : [i % 2 ? 1 : -1]) addHazard({ shape: 'circle', x: e.x + Math.cos(a) * (i + 0.5) / n * L - Math.sin(a) * s * 105, y: e.y + Math.sin(a) * (i + 0.5) / n * L + Math.cos(a) * s * 105, r: S.r, life: w + 0.45 + i * 0.1, dmg: S.dmg });
+        e.dive = { x0: e.x, y0: e.y, x1: p.x, y1: p.y }; e.t = w + 0.35; e.angle = a;
+      } else if (atk === 'orbs') {
+        // essaim d'orbes (Méduse Ion) : des boules électriques lentes qui te cherchent ; les rochers les arrêtent
+        const S = BOSS.orbs, w = S.wind * wm, k = S.n + (rage ? 2 : 0);
+        for (let i = 0; i < k; i++) { const a = toP + (i - (k - 1) / 2) * 0.75; shootAt(e.x + Math.cos(a) * (e.r + 30), e.y + Math.sin(a) * (e.r + 30), a, { look: 'orbe', type: 'electrique', t: -w - i * 0.12, speed: S.speed, home: 1.9, life: S.life, r: 19, dmg: S.dmg }); }
+        e.t = w + k * 0.12; sfx('warn');
+      } else if (atk === 'eye') {
+        // œil du cyclone (Roi Tempête) : toute la zone est frappée, sauf un petit cercle où il faut courir (2 de suite en phase 2)
+        const S = BOSS.eye, w = S.wind * wm, p = { x: player.x, y: player.y, r: S.safe };
+        for (let i = 0; i < (e.phase === 2 ? 2 : 1); i++) {
+          const b = Math.random() * Math.PI * 2; p.x += Math.cos(b) * S.dist; p.y += Math.sin(b) * S.dist; keepOut(p);
+          addHazard({ shape: 'ring', x: p.x, y: p.y, r1: S.safe, r2: S.r, life: w + i * S.step, dmg: S.dmg, late: i * S.step });
+        }
+        e.t = w + (e.phase === 2 ? S.step : 0);
       } else if (atk === 'slam') {
         const S = BOSS.slam, w = S.wind * wm;
         e.t = w;
@@ -5116,6 +5406,7 @@ function updateBoss(e, dt) {
     }
   } else if (e.state === 'cast') {
     e.t -= dt;
+    if (e.dive && e.t < 0.35) { const k = 1 - Math.max(0, e.t) / 0.35, D = e.dive; e.x = D.x0 + (D.x1 - D.x0) * k; e.y = D.y0 + (D.y1 - D.y0) * k; e.vx = e.vy = 0; if (k >= 1) e.dive = null; }
     if (e.t <= 0) {
       if (e.atk === 'summon') {
         for (let i = 0; i < BOSS.summon.n; i++) {
@@ -5227,13 +5518,16 @@ function updateEnemy(e, dt) {
   if (e.state === 'chase') {
     e.angle = toPlayer;
     const hid = player.buf.stealth > 0; // robot invisible : les monstres le perdent de vue
-    if (!over && !hid) { mvx = Math.cos(toPlayer) * M.speed; mvy = Math.sin(toPlayer) * M.speed; }
-    if (!over && !hid && !(e.st && e.st.blind > 0) && dist < M.reach + player.r) { e.state = 'wind'; e.t = M.wind; e.dir = toPlayer; }
+    const K2 = M.atk && ATK2[M.atk];
+    if (!over && !hid) [mvx, mvy] = K2 && K2.chase ? K2.chase(e, M, toPlayer, dist) : [Math.cos(toPlayer) * M.speed, Math.sin(toPlayer) * M.speed];
+    if (!over && !hid && !(e.st && e.st.blind > 0) && dist < M.reach + player.r) { e.state = 'wind'; e.t = e.t0 = M.wind; e.dir = toPlayer; if (K2) K2.start(e, M, toPlayer, dist); }
   } else if (e.state === 'wind') {
     // préparation de l'attaque : le drone vise, le blindé montre sa zone au sol
-    if (e.beh === 'drone') { e.dir = toPlayer; e.angle = toPlayer; }
+    const K2 = M.atk && ATK2[M.atk];
+    if (!K2 && e.beh === 'drone') { e.dir = toPlayer; e.angle = toPlayer; }
     if (e.t <= 0) {
-      if (e.beh === 'drone') { e.state = 'lunge'; e.t = M.lungeT; e.hitDone = false; }
+      if (K2) { if (!K2.fire(e, M)) { e.state = 'rest'; e.t = M.rest; } }
+      else if (e.beh === 'drone') { e.state = 'lunge'; e.t = M.lungeT; e.hitDone = false; }
       else if (e.beh === 'liane') {
         // coup de fouet en ligne droite
         const ex = e.x + Math.cos(e.dir) * M.len, ey = e.y + Math.sin(e.dir) * M.len;
@@ -5258,7 +5552,8 @@ function updateEnemy(e, dt) {
     if (e.t <= 0) { e.state = 'rest'; e.t = M.rest; }
   } else if (e.state === 'rest') {
     e.angle = toPlayer;
-    mvx = Math.cos(toPlayer) * M.speed * 0.25; mvy = Math.sin(toPlayer) * M.speed * 0.25;
+    const K2 = M.atk && ATK2[M.atk];
+    [mvx, mvy] = K2 && K2.rest ? K2.rest(e, M, toPlayer) : [Math.cos(toPlayer) * M.speed * 0.25, Math.sin(toPlayer) * M.speed * 0.25];
     if (e.t <= 0) e.state = 'chase';
   }
   // immobilisé par les ronces : il ne bouge plus (mais peut encore frapper)
@@ -5308,7 +5603,7 @@ function update(dt) {
     ghosts.push({ x: player.x, y: player.y, a: player.angle, t: 0 });
     if (player.dashT <= 0) { player.vx *= 0.25; player.vy *= 0.25; }
   } else {
-    const spd = player.speed * (player.buf.haste > 0 ? 1.4 : 1); // hâte
+    const spd = player.speed * (player.buf.haste > 0 ? 1.4 : 1) * (obj && obj.held ? OBJ.slow : 1); // hâte
     const tx = inp.x * spd, ty = inp.y * spd;
     const a = 1 - Math.exp(-dt * 14);
     player.vx += (tx - player.vx) * a;
@@ -5349,7 +5644,7 @@ function update(dt) {
   updateMoves(dt); updateLink(dt); updateRiposte(dt); updateWalls(dt); updateAura(dt);
   for (const e of enemies) { tickStatus(e, dt); updateEnemy(e, dt); }
   updateZones(dt); updateTurrets(dt);
-  updateHazards(dt);
+  updateHazards(dt); updateShots(dt);
   separate();
   for (const e of enemies) keepOut(e);
   keepOut(player);
@@ -5884,7 +6179,8 @@ function drawPillar34(p, t) {
 function drawTelegraphs() {
   for (const e of enemies) {
     if (e.state !== 'wind') continue;
-    const M = e.M, k = 1 - Math.max(0, e.t) / M.wind;
+    const M = e.M, k = 1 - Math.max(0, e.t) / (e.t0 || M.wind);
+    if (M.atk) { ATK2[M.atk].draw(e, M, k); continue; }
     if (e.beh === 'blinde') {
       const zx = e.x + Math.cos(e.dir) * M.zoneOff, zy = e.y + Math.sin(e.dir) * M.zoneOff;
       ctx.fillStyle = 'rgba(255,40,40,.18)';
@@ -5913,7 +6209,8 @@ function drawTelegraphs() {
 // Zones rouges des attaques du boss : elles se remplissent jusqu'au coup
 function drawHazards() {
   for (const h of hazards) {
-    const k = Math.min(1, h.t / h.life);
+    if (h.late && h.t < h.late - 0.35) continue; // le 2e coup ne s'affiche qu'après le premier
+    const k = h.late ? Math.max(0, (h.t - h.late + 0.35) / (h.life - h.late + 0.35)) : Math.min(1, h.t / h.life);
     if (h.shape === 'ring') {
       // anneau : on est à l'abri au centre ou à l'extérieur ; il se remplit de l'intérieur vers l'extérieur
       const donut = (r1, r2) => { ctx.beginPath(); ctx.arc(h.x, h.y, r2, 0, Math.PI * 2); ctx.arc(h.x, h.y, r1, 0, Math.PI * 2, true); };
@@ -7678,6 +7975,7 @@ function render(t) {
   drawTelegraphs();
   drawBurns();
   drawZones();
+  drawObjFloor();
   drawHazards();
   drawWeather();
   drawAim();
@@ -7690,7 +7988,8 @@ function render(t) {
   for (const e of enemies) items.push({ y: e.y, d: () => at34(e.y, () => e.kind === 'boss' ? drawBoss34(e) : drawEnemy(e)) }); // le boss est trié avec les autres (il peut passer derrière un pilier)
   for (const g of ghosts) items.push({ y: g.y, d: () => drawGhost34(g) });
   for (const u of turrets) items.push({ y: u.y, d: () => at34(u.y, () => drawTurret(u)) });
-  items.push({ y: player.y, d: () => at34(player.y, drawPlayer) });
+  items.push(...objItems());
+  items.push({ y: player.y, d: () => at34(player.y, () => { drawPlayer(); if (obj && obj.held) drawCrate(player.x, player.y - 78 - Math.round(Math.abs(Math.sin(time * 6)) * 3), 0.85); }) });
   items.sort((a, b) => a.y - b.y).forEach(i => i.d());
   ectx.setTransform(1, 0, 0, 1, 0, 0);
   sctx.globalCompositeOperation = 'source-over'; sctx.clearRect(0, 0, ew, eh); sctx.drawImage(ecv, 0, 0);
@@ -7705,6 +8004,7 @@ function render(t) {
   ctx.imageSmoothingEnabled = true;
   // 4. sorts, tirs, explosions : directement sur l'écran, par-dessus
   toWorld(ctx, FX_LIFT);
+  drawShots();
   drawEffects();
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   // 5. chiffres de dégâts en pleine résolution, pour rester lisibles
@@ -7717,7 +8017,7 @@ function render(t) {
   if (SET.scan) for (let y = 0; y < H; y += 3) ctx.fillRect(0, y, W, 1);
   // voile rouge quand le robot prend un coup
   if (player.hurtT > 0) { ctx.fillStyle = `rgba(255,30,30,${player.hurtT * 0.6})`; ctx.fillRect(0, 0, W, H); }
-  drawOffscreen();
+  drawOffscreen(); drawObjArrows();
   drawJoystick();
   drawButtons();
 }
@@ -8262,7 +8562,7 @@ function checkActRewards() {
 // Les récompenses montent avec le numéro du chapitre.
 const POT_KEYS = ['pv', 'def', 'vit'];
 function chapTier(ci, t) { // t = 1, 2 ou 3
-  const c = ACT.chapters[ci], n = c.n, max = c.levels.length * 3;
+  const c = ACT.chapters[ci], n = c.n, max = c.levels.filter(l => !l.opt).length * 3; // les étoiles des missions facultatives aident à remplir les paliers
   return {
     need: Math.ceil(max * t / 3),
     pots: t + Math.floor((n - 1) / 2),
@@ -8994,12 +9294,13 @@ function drawRobotBody(g, R, x, y, o = {}) {
         r(lx - 5, kneeY - lift, 11, -kneeY - 4, A); r(lx - 5, kneeY - lift, 3, -kneeY - 4, AL); r(lx + 4, kneeY - lift, 2, -kneeY - 4, AD);
         r(lx - 4, kneeY - 2 - lift, 9, 3, P); r(lx - 1, kneeY - 1 - lift, 2, 1, E);
         r(lx - 6, -4 - lift, 13, 4, FD); r(lx - 6, -4 - lift, 13, 1, FL);
-      } else if (L === 'digi') { // pattes d'oiseau : genou vers l'arrière, griffes
-        const lx = s * 5, kx = lx - 5, ky = hipY + 9;
-        seg(lx, hipY + 1 - lift, kx, ky - lift, 5, A); seg(lx - 1, hipY + 1 - lift, kx - 1, ky - lift, 1, AL);
-        r(kx - 2, ky - 2 - lift, 4, 4, P);
-        seg(kx, ky - lift, lx + 1, -3 - lift, 3, F);
-        r(lx - 2, -3 - lift, 7, 3, FD); r(lx + 4, -2 - lift, 2, 2, FL); r(lx - 3, -2 - lift, 2, 2, FL);
+      } else if (L === 'digi') { // jambes agiles : cuisse large, genou droit devant, tibia fin, pied à griffes
+        const lx = s * 5, ky = hipY + 10;
+        r(lx - 3, hipY - lift, 7, 6, A); r(lx - 2, hipY + 6 - lift, 5, 4, A); r(lx - 3, hipY - lift, 2, 6, AL); r(lx + 3, hipY + 1 - lift, 1, 5, AD);
+        r(lx - 1, ky + 1 - lift, 4, -ky - 6, F); r(lx - 1, ky + 1 - lift, 1, -ky - 6, FL);
+        if (back) r(lx - 2, ky - 1 - lift, 5, 3, FD); else { r(lx - 2, ky - 2 - lift, 6, 4, P); r(lx - 2, ky - 2 - lift, 6, 1, PL); r(lx, ky + 2 - lift, 2, 2, PD); }
+        r(lx - 2, -8 - lift, 6, 4, A); r(lx - 2, -8 - lift, 6, 1, AL);
+        r(lx - 3, -4 - lift, 8, 3, FD); for (const c of [-3, 0, 3]) r(lx + c, -2 - lift, 2, 2, FL);
       } else { // jambes classiques blindées
         const lx = s * 5, kneeY = hipY + 10;
         r(lx - 2, hipY - lift, 5, 10, F); r(lx - 3, kneeY - 2 - lift, 7, 3, P);
@@ -10215,7 +10516,7 @@ let pickLv = null;
 // types des ennemis d'un niveau : monstres des vagues, et les 2 types du boss
 function levelFoes(l) {
   const A = ARENAS[chapOf(l).arena], isBoss = l.kind === 'boss', kinds = new Set();
-  if (l.survive) l.survive.pool.forEach(k => kinds.add(k));
+  if (flowOf(l)) flowOf(l).pool.forEach(k => kinds.add(k));
   else (isBoss ? A.waves : l.waves || []).forEach(w => Object.keys(w).forEach(k => kinds.add(k)));
   if (l.elite) kinds.add(l.elite);
   return { types: [...new Set([...kinds].map(k => MONSTERS[k].type))], boss: isBoss ? A.boss.types : null };
@@ -10507,8 +10808,8 @@ const ACHIEVEMENTS = [
   { n: 'Vétéran', d: 'Jouer 50 combats', ok: () => save.games >= 50 },
   { n: 'Premier boss', d: 'Battre un boss', ok: () => ALL_LEVELS.some(l => l.kind === 'boss' && lvWon(l)) },
   { n: 'Sans faute', d: '3 étoiles sur 5 niveaux', ok: () => ALL_LEVELS.filter(l => lvSave(l.id).stars >= 3).length >= 5 },
-  { n: 'Acte 1 terminé', d: "Gagner tous les niveaux de l'acte 1", ok: () => ACTS[0].levels.every(lvWon) },
-  { n: 'Acte 2 terminé', d: "Gagner tous les niveaux de l'acte 2", ok: () => ACTS[1].levels.every(lvWon) },
+  { n: 'Acte 1 terminé', d: "Gagner tous les niveaux de l'acte 1", ok: () => ACTS[0].levels.every(lvMust) },
+  { n: 'Acte 2 terminé', d: "Gagner tous les niveaux de l'acte 2", ok: () => ACTS[1].levels.every(lvMust) },
   { n: 'Petite équipe', d: 'Avoir 5 robots', ok: () => ownedKeys().length >= 5 },
   { n: 'Collectionneur', d: 'Avoir 15 robots', ok: () => ownedKeys().length >= 15 },
   { n: 'Codex complet', d: `Avoir les ${Object.keys(ROBOTS).length} robots`, ok: () => ownedKeys().length >= Object.keys(ROBOTS).length },
@@ -11136,7 +11437,7 @@ function usePot(k) {
   fx.push({ kind: 'ring', x: player.x, y: player.y, r: 110, t: 0, life: 0.4, c: it.c });
   sfx('charge');
 }
-window.__olin = { hubP, ACTS, ALL_LEVELS, setAct, weather, strikes, twisters, hazards, showRank, showGuild, ITEMS, usePot, showShop, buyItem, giveType2,  ROBOTS, drawRobot34, player, joy, cds, cast, buttons, game, get enemies() { return enemies; }, restart, MONSTERS, get WAVES() { return WAVES; }, typeMult, get BOSS() { return BOSS; }, ARENAS, ACT, allLevels, startLevel, showActs, showChapter, get LV() { return LV; }, get CUR() { return CUR; }, hit, get boss() { return boss; }, hazards, zones, turrets, applyStatus, step: dt => update(dt), stats, showTitle, endGame, pickRobot, get robot() { return robot; }, SPELLS, get save() { return save; }, robotStats, powerOf, rollItem, openGarage, showBag, showRoster, showCapsules, openCapsule, CAPS, rollStars, get curStats() { return curStats; }, get boss34cv() { return BP.cv; }, bossDraw, hub: { hbuf, hubP, hubFx, get HPX() { return HPX; }, get cam() { return [hubCamX, hubCamY]; } } };
+window.__olin = { get obj() { return obj; }, eshots, hubP, ACTS, ALL_LEVELS, setAct, weather, strikes, twisters, hazards, showRank, showGuild, ITEMS, usePot, showShop, buyItem, giveType2,  ROBOTS, drawRobot34, player, joy, cds, cast, buttons, game, get enemies() { return enemies; }, restart, MONSTERS, get WAVES() { return WAVES; }, typeMult, get BOSS() { return BOSS; }, ARENAS, ACT, allLevels, startLevel, showActs, showChapter, get LV() { return LV; }, get CUR() { return CUR; }, hit, get boss() { return boss; }, hazards, zones, turrets, applyStatus, step: dt => update(dt), stats, showTitle, endGame, pickRobot, get robot() { return robot; }, SPELLS, get save() { return save; }, robotStats, powerOf, rollItem, openGarage, showBag, showRoster, showCapsules, openCapsule, CAPS, rollStars, get curStats() { return curStats; }, get boss34cv() { return BP.cv; }, bossDraw, hub: { hbuf, hubP, hubFx, get HPX() { return HPX; }, get cam() { return [hubCamX, hubCamY]; } } };
 }
 </script>
 </body>
