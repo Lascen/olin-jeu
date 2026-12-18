@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2651871635">
+<meta name="olin-build" content="1867302749">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -3240,8 +3240,8 @@ function buildDeck() {
     r(x + 5, by + 4, 16, 10, '#0c0a1a'); for (let k = 0; k < 4; k++) r(x + 6, by + 5 + k * 2, 14, 1, '#1e1836');
     r(x + 4, hz - 16, 1, 1, '#3a3058'); r(x + 21, hz - 16, 1, 1, '#3a3058');
   }
-  // bande de danger au bas du mur
-  for (let x = 0; x < W; x++) if (((x + 0) >> 2) & 1) r(x, hz - 6, 1, 3, '#6a5a10'); else r(x, hz - 6, 1, 3, '#141018');
+  // plinthe au bas du mur
+  r(0, hz - 6, W, 3, '#141018'); r(0, hz - 6, W, 1, '#2e2450');
   // plafond : grandes poutres et chevrons lumineux (en V), comme dans un hangar
   r(0, 0, W, Math.round(hz * 0.12), '#07060f');
   const nV = Math.max(3, Math.round(W / 70)), vw = W / nV;
@@ -9062,7 +9062,7 @@ function hubRoom(t) {
     for (let k = 0; k < 2; k++) { const y0 = hp(X, 0, 50 - k * 34), y1 = hp(X, HUB.d, 50 - k * 34); hb.strokeStyle = k ? '#ff2bd6' : '#29e7ff'; hb.lineWidth = 1; hb.beginPath(); hb.moveTo(y0[0], y0[1] + .5); hb.lineTo(y1[0], y1[1] + .5); hb.stroke(); }
   };
   side(0, 1); side(HUB.w, -1);
-  // porte du Garage sur le mur de droite (à côté des caissons et de la machine à capsules) : rideau métallique, bandes de danger
+  // porte du Garage sur le mur de droite (à côté des caissons et de la machine à capsules) : rideau métallique, montants éclairés
   const GX = HUB.w, line = (a, b, c, w = 1) => { hb.strokeStyle = c; hb.lineWidth = w; hb.beginPath(); hb.moveTo(a[0], a[1] + .5); hb.lineTo(b[0], b[1] + .5); hb.stroke(); };
   const wallQuad = (X, y0, y1, h0, h1, c) => { const D = [hp(X, y0, h0), hp(X, y0, h1), hp(X, y1, h1), hp(X, y1, h0)]; g.fillStyle = c; g.beginPath(); D.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill(); };
   wallQuad(GX, 46, 154, 0, 68, '#1c1630'); // encadrement
@@ -9070,7 +9070,7 @@ function hubRoom(t) {
   const open = 0.5 + 0.5 * Math.sin(t * 0.7), lift = hubNear && hubNear.key === 'garage' ? 10 : 0; // le rideau se lève un peu quand on s'approche
   if (lift) wallQuad(GX, 52, 148, 0, lift, '#0a0716');
   for (let h = 4 + lift; h < 60; h += 5) line(hp(GX, 54, h), hp(GX, 146, h), h % 10 < 5 ? '#4a3e68' : '#3a3058');
-  for (const yy of [50, 150]) { const a = hp(GX, yy, 0), b = hp(GX, yy, 62); for (let y = b[1]; y < a[1]; y++) hubRect(a[0] - 1, y, 3, 1, ((y >> 2) & 1) ? '#ffe14a' : '#16121e'); }
+  for (const yy of [50, 150]) { const a = hp(GX, yy, 0), b = hp(GX, yy, 62); hubRect(a[0] - 1, b[1], 3, a[1] - b[1], '#5a1a5c'); hubRect(a[0], b[1], 1, a[1] - b[1], '#ff2bd6'); }
   line(hp(GX, 50, 64), hp(GX, 150, 64), '#ff2bd6', 2);
   { const [lx2, ly2] = hp(GX, 100, 66); hubRect(lx2 - 2, ly2 - 3, 4, 3, open > 0.5 ? '#3dff8a' : '#0f3a24'); } // voyant au-dessus de la porte
   { const [kx, ky] = hp(GX, 164, 40); hubRect(kx - 4, ky, 4, 9, '#3a3058'); hubRect(kx - 3, ky + 2, 2, 2, '#ff2bd6'); hubRect(kx - 3, ky + 5, 2, 2, Math.sin(t * 5) > 0 ? '#3dff8a' : '#0f3a24'); } // boîtier de commande
@@ -9090,10 +9090,8 @@ function hubRoom(t) {
   // allée centrale lumineuse vers le tableau de bord
   for (let y = 150; y < HUB.d; y += 12) { const [a, yy] = hp(270, y), [b] = hp(290, y); hubRect(a, yy, b - a, 1, Math.sin(t * 4 - y * 0.08) > 0.4 ? '#29e7ff' : '#0f3a4a'); }
   hubFloorLogo(t);
-  // bandes de danger devant le garage (mur de droite)
-  for (let y = 52; y < 150; y += 2) { const [a, yy] = hp(HUB.w - 16, y), [b] = hp(HUB.w, y); for (let x = a; x < b; x++) if (((x + yy) >> 2) & 1) hubRect(x, yy, 1, 2, 'rgba(255,225,74,.45)'); }
-  // tapis antidérapant devant le comptoir de la Boutique et sous la machine à capsules
-  for (const [x0, y0, x1, y1, c] of [[50, 76, 66, 146, '#1a1430'], [462, 146, 532, 190, '#24101e']]) {
+  // tapis antidérapant devant le comptoir de la Boutique, devant le Garage et sous la machine à capsules
+  for (const [x0, y0, x1, y1, c] of [[50, 76, 66, 146, '#1a1430'], [HUB.w - 16, 52, HUB.w, 150, '#24103a'], [462, 146, 532, 190, '#24101e']]) {
     const q = [hp(x0, y0), hp(x1, y0), hp(x1, y1), hp(x0, y1)]; g.fillStyle = c; g.beginPath(); q.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill();
   }
   // trappes et grilles d'aération au sol
@@ -9338,7 +9336,7 @@ function hubDrawSpot(S, t) {
     const [hx, hy] = hp(92, 186, 18); hubRect(hx - 6, hy - 3, 12, 3, `rgba(255,90,20,${0.5 + glow})`); hubRect(hx - 4, hy - 2, 8, 1, '#ffe14a');
     for (let i = 0; i < 3; i++) { const p = (t * 0.8 + i * 0.37) % 1; hubRect(hx - 3 + i * 3 + Math.sin(p * 9 + i) * 2, hy - 4 - p * 16, 1, 1, p < 0.6 ? '#ffb347' : '#6a3a1a'); }
     // panneau « en travaux »
-    hubRect(f.x + f.w - 18, f.y - 10, 14, 8, '#ffe14a'); for (let i = 0; i < 4; i++) hubRect(f.x + f.w - 17 + i * 4, f.y - 9, 2, 6, '#16121e');
+    hubRect(f.x + f.w - 18, f.y - 10, 14, 8, '#3a3058'); hubRect(f.x + f.w - 17, f.y - 9, 12, 1, '#6a5a98');
   }
 }
 // noms au-dessus des postes : dessinés après l'agrandissement, en petits pixels nets (ils ne cachent plus le décor)
