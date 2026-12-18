@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="716837265">
+<meta name="olin-build" content="2620001341">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -3043,6 +3043,11 @@ const SET_DEF = { sfx: 80, music: 45, zoom: 100, hzoom: 100, shake: 100, eco: fa
 const SET = Object.assign({}, SET_DEF);
 try { Object.assign(SET, JSON.parse(localStorage.getItem('olin-settings') || '{}')); if (localStorage.getItem('olin-sound') === 'off' && !localStorage.getItem('olin-settings')) SET.sfx = SET.music = 0; } catch (_) {}
 isoOn = () => !!SET.iso;
+// ---------- Batterie : on ne dessine pas plus d'images que nécessaire ----------
+// limite d'images par seconde (les téléphones à 120 Hz dessinaient 2 fois trop) ; vrai quand c'est le moment de dessiner
+const FPS = { game: 60, hubIdle: 30, menu: 30, pause: 4 };
+let fpsN = 0; // images vraiment dessinées (compteur FPS)
+function fpsGate() { let due = 0; return (now, fps) => { const step = 1000 / fps; if (now < due + step - 4) return false; due = Math.max(due + step, now - step); return true; }; } // due : moment de la dernière image
 const devDpr = cap => Math.min(window.devicePixelRatio || 1, SET.eco ? 1.25 : cap);
 let actx = null, soundOn = SET.sfx > 0;
 const sndLast = {};
@@ -4226,10 +4231,11 @@ function drawMenuBg(t) {
   }
 }
 let bgLoop = 0;
+const bgGate = fpsGate();
 function menuBgOn(on) {
   menuBg.classList.toggle('on', on);
   if (on && !bgLoop) {
-    const tick = now => { if (!menuBg.classList.contains('on')) { bgLoop = 0; return; } drawMenuBg(now / 1000); bgLoop = requestAnimationFrame(tick); };
+    const tick = now => { if (!menuBg.classList.contains('on')) { bgLoop = 0; return; } if (bgGate(now, FPS.menu)) { fpsN++; drawMenuBg(now / 1000); } bgLoop = requestAnimationFrame(tick); };
     bgLoop = requestAnimationFrame(tick);
   }
 }
@@ -9724,15 +9730,18 @@ function render(t) {
   drawTuto();
 }
 
-let last = performance.now();
+let last = performance.now(), pauseT = 0;
+const gameGate = fpsGate();
 function frame(now) {
+  requestAnimationFrame(frame);
+  if (!gameGate(now, game.paused ? FPS.pause : FPS.game)) return;
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  if (!game.paused) update(dt);
-  render(now / 1000);
+  if (!game.paused) { update(dt); pauseT = now / 1000; }
+  // derrière un menu, l'arène est cachée : on ne la dessine pas
+  if (game.state !== 'title' && !menuBg.classList.contains('on')) { fpsN++; render(pauseT); }
   // bouton Menu : seulement pendant un niveau en cours, et caché pendant la visée (la croix Annuler est à cet endroit)
   const show = !game.paused && PLAYING[game.state] && aim.id === null ? '' : 'none';
   if (pauseBtn.style.display !== show) pauseBtn.style.display = show;
-  requestAnimationFrame(frame);
 }
 // =====================================================================
 // ---------- Garage : sorts, niveau, équipement, puissance, étoiles ----------
@@ -9958,10 +9967,10 @@ let gView = 'list';
 let garageFrom = null; // d'où on a ouvert le Garage (le Codex, ou le vaisseau)
 function openGarage(key) {
   if (needRobot()) return;
-  gKey = pickedRobot; $('gpanel').classList.add('off'); $('garage').classList.remove('off'); fillPx($('garage')); menuBgOn(true);
+  gKey = pickedRobot; $('gpanel').classList.add('off'); $('garage').classList.remove('off'); $('acts').style.visibility = 'hidden'; fillPx($('garage')); menuBgOn(true);
   if (typeof key === 'string' && owns(key)) { gKey = key; showGarageDetail(); } else showGarageList();
 }
-function closeGarage() { garageFrom = null; $('garage').classList.add('off'); $('gpanel').classList.add('off'); menuBgOn(game.state === 'title' && $('title').classList.contains('off') && $('acts').classList.contains('off') && $('actList').classList.contains('off')); pickRobot(gKey); }
+function closeGarage() { garageFrom = null; $('acts').style.visibility = ''; $('garage').classList.add('off'); $('gpanel').classList.add('off'); menuBgOn(game.state === 'title' && $('title').classList.contains('off') && $('acts').classList.contains('off') && $('actList').classList.contains('off')); pickRobot(gKey); }
 function showGarageList() {
   gView = 'list'; $('garage').classList.add('list'); $('gpanel').classList.add('off');
   $('gback').textContent = '‹ Retour';
@@ -11961,12 +11970,15 @@ function hubDrawLabel(S, t, g, k) {
   S._lab = [(lx - 8 * base) / u + hubCamX, (ly - 8 * base) / u + hubCamY, (lx + w + 8 * base) / u + hubCamX, bot / u + 4 + hubCamY];
 }
 
+const hubGate = fpsGate();
 function hubFrame(now) {
   if ($('title').classList.contains('off')) { hubLoopId = 0; return; }
+  hubLoopId = requestAnimationFrame(hubFrame);
+  if (!hubGate(now, hubP.moving || hubP.target || hubInput() ? FPS.game : FPS.hubIdle)) return; // à l'arrêt : 30 images par seconde suffisent
+  fpsN++;
   const t = now / 1000, dt = Math.min(0.05, t - hubLast || 0); hubLast = t; hubT = t;
   hubUpdate(dt);
   hubRender(t);
-  hubLoopId = requestAnimationFrame(hubFrame);
 }
 function hubOn() {
   hubResize();
@@ -12905,7 +12917,7 @@ $('setDlg').addEventListener('pointerdown', e => { if (e.target === $('setDlg'))
 addEventListener('keydown', e => { if (e.key !== 'Escape') return; $('soDlg').classList.remove('on'); if ($('chatDlg').classList.contains('on')) closeChat(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('setDlg').classList.contains('on')) closeSettings(); });
 // compteur d'images par seconde
-{ let n = 0, t0 = performance.now(); const tick = now => { n++; if (now - t0 >= 500) { if (SET.fps) $('fpsBox').textContent = Math.round(n * 1000 / (now - t0)) + ' FPS'; n = 0; t0 = now; } requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+{ let t0 = performance.now(); setInterval(() => { const now = performance.now(); if (SET.fps) $('fpsBox').textContent = Math.round(fpsN * 1000 / (now - t0)) + ' FPS'; fpsN = 0; t0 = now; }, 500); }
 $('fpsBox').classList.toggle('on', SET.fps);
 joy.R = 50 * SET.joy / 100; document.body.classList.toggle('noscan', !SET.scan);
 showTitle();
