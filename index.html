@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="1726181929">
+<meta name="olin-build" content="4286736973">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -235,9 +235,9 @@ canvas.px{display:block}
 #title #tips{display:inline-block;font:700 10.5px var(--mono);color:#a9b4da;letter-spacing:.04em;text-transform:uppercase;margin-bottom:8px;padding:4px 10px;background:rgba(8,7,26,.85)}
 #title #snd{padding:9px 16px;min-height:38px;margin:0}
 /* liste des actes */
-#actList .stop .pxb,#bag .stop .pxb,#roster .stop .pxb,#caps .stop .pxb{padding:8px 14px;min-height:38px;flex:none;white-space:nowrap}
-#actList .stitle,#bag .stitle,#roster .stitle,#caps .stitle{display:flex;align-items:center;gap:12px}
-#actList .stitle small,#bag .stitle small,#roster .stitle small,#caps .stitle small{font:700 10.5px var(--mono);color:#8f9cc4;text-transform:uppercase;letter-spacing:.05em}
+#actList .stop .pxb,#bag .stop .pxb,#roster .stop .pxb,#caps .stop .pxb,#forge .stop .pxb{padding:8px 14px;min-height:38px;flex:none;white-space:nowrap}
+#actList .stitle,#bag .stitle,#roster .stitle,#caps .stitle,#forge .stitle{display:flex;align-items:center;gap:12px}
+#actList .stitle small,#bag .stitle small,#roster .stitle small,#caps .stitle small,#forge .stitle small{font:700 10.5px var(--mono);color:#8f9cc4;text-transform:uppercase;letter-spacing:.05em}
 .segbar{display:flex;gap:2px;margin-top:4px}
 .segbar i{flex:1;height:7px;background:#1b1d33;clip-path:polygon(0 0,100% 0,calc(100% - 2px) 100%,0 100%)}
 .segbar i.on{background:var(--nye);box-shadow:0 0 6px var(--nye)}/* ---------- Ambiance « bagarre » : cadres abîmés, fissures, bandes de danger ---------- */
@@ -371,6 +371,37 @@ canvas.px{display:block}
 #bagInfo .bi-eq{display:flex;flex-direction:column;gap:5px;margin-top:6px}
 #bagInfo .bi-eq button{font:800 10.5px var(--mono);text-transform:uppercase;border:0;clip-path:var(--ch);padding:7px 8px;color:#08071a;text-align:left}
 #bagInfo .bi-eq button:disabled{background:#2a2438!important;color:#8a8fa8}
+.gslot,.gcard{position:relative}
+.lvt{position:absolute;top:3px;right:3px;z-index:1;font:900 9.5px var(--mono);line-height:1.2;text-transform:uppercase;white-space:nowrap;padding:1px 4px;color:var(--lc);background:#08071a;box-shadow:inset 0 0 0 1px var(--lc)}
+.gcard .lvt{top:27px;right:7px}
+.gslot:not(.empty) .sicon{transform:translateX(-15px)} .gslot .lvt{font-size:9px;padding:1px 3px}
+#fgBody{flex:1;min-height:0;display:flex;gap:12px}
+#fgL{flex:1.15;min-width:0;display:flex;flex-direction:column;gap:5px}
+#fgL.shk{animation:fgShk .45s linear}
+@keyframes fgShk{0%,100%{transform:none}15%{transform:translate(-7px,2px)}35%{transform:translate(6px,-3px)}55%{transform:translate(-5px,-1px)}75%{transform:translate(3px,2px)}}
+#fgCv{flex:1;min-height:0;width:100%;display:block}
+#fgInfo{flex:none;display:flex;align-items:center;gap:14px;padding:8px 12px;min-height:72px;color:#cfd8ea}
+#fgInfo .fg-l{display:flex;flex-direction:column;gap:3px;min-width:0}
+#fgInfo .fg-n{font:900 11.5px var(--mono);text-transform:uppercase;white-space:nowrap}
+#fgInfo .fg-own{font:700 9px var(--mono);color:#ffb02e;text-transform:uppercase}
+#fgInfo .fg-lv{display:flex;align-items:center;gap:6px;font-size:11px} #fgInfo .lvt{position:static;font-size:11px;padding:2px 6px}
+#fgInfo .fg-st{flex:1;display:grid;grid-template-columns:auto auto auto;justify-content:center;gap:3px 8px;font:700 11px var(--mono)}
+#fgInfo .fg-st b{color:#fff;text-align:right} #fgInfo .fg-st i{color:#3dff8a;font-weight:900;white-space:nowrap}
+#fgInfo .fg-ch{display:flex;flex-direction:column;align-items:center;flex:none} #fgInfo .fg-ch small{font:700 9px var(--mono);text-transform:uppercase;color:#93a4c7;white-space:nowrap} #fgInfo .fg-ch b{font:900 20px var(--mono);color:#ffd400}
+#fgRow{flex:none;display:flex;align-items:center;justify-content:center;gap:10px}
+#fgNote{font:700 9.5px var(--mono);color:#ff9aa5;text-transform:uppercase;flex:0 1 190px;line-height:1.3} #fgNote:empty{display:none}
+#fgGo.pxb{--c:#ff8a2a;--in:linear-gradient(180deg,#5a2410,#1a0a0c 80%);--g:rgba(255,138,42,.5);min-height:44px;min-width:220px;display:flex;align-items:center;justify-content:center;gap:8px;font:900 15px var(--mono)!important;text-transform:uppercase;color:#fff;letter-spacing:.06em}
+#fgGo em{color:#ffe14a} #fgGo.poor em{color:#ff6a78} #fgGo:disabled{opacity:.6}
+#fgR{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;padding:10px 10px 8px}
+#fgR h4{font:900 12px var(--mono);color:#ff8a2a;text-transform:uppercase;letter-spacing:.08em;flex:none}
+#fgFilters{display:flex;gap:4px;flex:none} #fgFilters button{flex:1;min-width:0;min-height:32px;border:0;clip-path:var(--ch);display:flex;align-items:center;justify-content:center;font:800 10px var(--mono);text-transform:uppercase;color:#cfd8ea;background:rgba(255,255,255,.07)} #fgFilters button.on{background:#ff8a2a;color:#16121e}
+#fgGrid{flex:1;min-height:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(66px,1fr));gap:7px;align-content:start;padding:3px} #fgGrid .bempty{grid-column:1/-1;color:#93a4c7;font-size:12px;line-height:1.5}
+#forge #fgFx{position:absolute;inset:0;width:100%;height:100%;z-index:6;pointer-events:none;display:none;animation:none}
+#forge #fgMsg{position:absolute;inset:0;z-index:7;pointer-events:none;display:none;align-items:center;justify-content:center;text-align:center;font:900 min(8.4vw,15vh) var(--mono);line-height:1.1;letter-spacing:.02em;padding:0 3vw}
+#forge #fgMsg.on{display:flex;animation:fgMsg 2.4s cubic-bezier(.2,1.5,.4,1) both}
+#fgMsg.ok{color:#ffe14a;text-shadow:0 0 22px rgba(255,200,0,.75),4px 4px 0 #3a1a00,-2px -2px 0 #3a1a00,2px -2px 0 #3a1a00,-2px 2px 0 #3a1a00} #fgMsg.ko{color:#ff2a3d;text-shadow:0 0 22px rgba(255,20,50,.75),4px 4px 0 #22000a,-2px -2px 0 #22000a,2px -2px 0 #22000a,-2px 2px 0 #22000a}
+@keyframes fgMsg{0%{opacity:0;transform:scale(.2)}14%{opacity:1;transform:scale(1)}85%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.06)}}
+@media (max-height:340px){#fgInfo{min-height:58px;padding:5px 10px;gap:8px}#fgGo.pxb{min-height:38px;min-width:170px;font-size:13px!important}#fgL{gap:3px}#fgInfo .fg-own{display:none}}
 #bagInfo .empty{color:#93a4c7;line-height:1.4}
 #bagGrid .bempty{grid-column:1/-1;color:#93a4c7;font-size:12px;padding:20px 6px;text-transform:uppercase;line-height:1.6}
 #rosCards{flex:1;min-height:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;display:flex;gap:12px;align-items:stretch;padding:6px 2px 10px}
@@ -950,7 +981,7 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 @keyframes hago{50%{transform:translateX(3px)}}
 /* listes qui défilent au doigt sur iPhone */
 #rosCards{touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
-#bagGrid,#bagInfo,#gplist,#capPool,#lvInfo,#shopGrid{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#shopGrid{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #actMap{touch-action:pan-x;overscroll-behavior:contain}
 /* ---------- Classement et Guilde ---------- */
 #rank{--hc:#ffc83d} #guild{--hc:#5c8bff}
@@ -1016,22 +1047,22 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 #garage{background:rgba(6,4,16,.5)!important}
 #garage:not(.off)~#title{visibility:hidden} /* le vaisseau laisse la place au pont derrière le Garage */
 .scr{background:rgba(6,4,16,.5)!important}
-#bag{--hc:#8f9cc4} #shop{--hc:var(--nvi)} #caps{--hc:var(--nrd)} #roster{--hc:var(--ngr)} #garage{--hc:var(--nmg)}
+#forge{--hc:#ff8a2a} #bag{--hc:#8f9cc4} #shop{--hc:var(--nvi)} #caps{--hc:var(--nrd)} #roster{--hc:var(--ngr)} #garage{--hc:var(--nmg)}
 /* apparition en grésillant, comme un hologramme qui s'allume */
-:is(#bag,#shop,#caps,#roster,#rank,#guild,#garage)>*{animation:holoOn .42s linear}
+:is(#bag,#shop,#caps,#roster,#forge,#rank,#guild,#garage)>*{animation:holoOn .42s linear}
 @keyframes holoOn{0%{opacity:0}25%{opacity:.75}35%{opacity:.25}55%{opacity:.9}65%{opacity:.6}100%{opacity:1}}
 /* bandeau du haut : réglette lumineuse et nom du système */
-:is(#bag,#shop,#caps,#roster,#rank,#guild) .stop,#gtop{position:relative;padding-bottom:7px}
-:is(#bag,#shop,#caps,#roster,#rank,#guild) .stop::after,#gtop::after{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;pointer-events:none;
+:is(#bag,#shop,#caps,#roster,#forge,#rank,#guild) .stop,#gtop{position:relative;padding-bottom:7px}
+:is(#bag,#shop,#caps,#roster,#forge,#rank,#guild) .stop::after,#gtop::after{content:'';position:absolute;left:0;right:0;bottom:0;height:5px;pointer-events:none;
   background:linear-gradient(90deg,var(--hc) 0 26%,color-mix(in srgb,var(--hc) 35%,transparent) 26% 70%,transparent) top/100% 2px no-repeat,
   repeating-linear-gradient(90deg,color-mix(in srgb,var(--hc) 55%,transparent) 0 1px,transparent 1px 9px) bottom/100% 3px no-repeat}
-:is(#bag,#shop,#caps,#roster,#rank,#guild) .stop::before{position:absolute;right:2px;top:50%;transform:translateY(-60%);font:700 9px var(--mono);letter-spacing:.14em;color:color-mix(in srgb,var(--hc) 70%,#fff);opacity:.75;pointer-events:none;
+:is(#bag,#shop,#caps,#roster,#forge,#rank,#guild) .stop::before{position:absolute;right:2px;top:50%;transform:translateY(-60%);font:700 9px var(--mono);letter-spacing:.14em;color:color-mix(in srgb,var(--hc) 70%,#fff);opacity:.75;pointer-events:none;
   padding:3px 8px;border:1px solid color-mix(in srgb,var(--hc) 45%,transparent);background:color-mix(in srgb,var(--hc) 8%,rgba(6,4,16,.6));clip-path:polygon(6px 0,100% 0,100% 100%,0 100%,0 6px)}
-#bag .stop::before{content:'OLIN-OS // INVENTAIRE'} #shop .stop::before{content:'OLIN-OS // MARCHAND'} #caps .stop::before{content:'OLIN-OS // INCUBATEUR'} #roster .stop::before{content:'OLIN-OS // ARCHIVES'}
-@media (max-width:760px){:is(#bag,#shop,#caps,#roster,#rank,#guild) .stop::before{display:none}}
+#bag .stop::before{content:'OLIN-OS // INVENTAIRE'} #shop .stop::before{content:'OLIN-OS // MARCHAND'} #caps .stop::before{content:'OLIN-OS // INCUBATEUR'} #roster .stop::before{content:'OLIN-OS // ARCHIVES'} #forge .stop::before{content:'OLIN-OS // FONDERIE'}
+@media (max-width:760px){:is(#bag,#shop,#caps,#roster,#forge,#rank,#guild) .stop::before{display:none}}
 /* panneaux : verre teinté, lignes de balayage, équerres lumineuses dans les coins */
-:is(#bag,#shop,#caps,#roster,#rank,#guild,#garage) .pxp{--c:var(--hc);--in:linear-gradient(180deg,color-mix(in srgb,var(--c) 16%,rgba(8,6,20,.7)),rgba(8,6,20,.86) 45%,rgba(8,6,20,.92));filter:drop-shadow(0 0 7px color-mix(in srgb,var(--c) 40%,transparent))}
-:is(#bag,#shop,#caps,#roster,#rank,#guild,#garage) .pxp::after{background:
+:is(#bag,#shop,#caps,#roster,#forge,#rank,#guild,#garage) .pxp{--c:var(--hc);--in:linear-gradient(180deg,color-mix(in srgb,var(--c) 16%,rgba(8,6,20,.7)),rgba(8,6,20,.86) 45%,rgba(8,6,20,.92));filter:drop-shadow(0 0 7px color-mix(in srgb,var(--c) 40%,transparent))}
+:is(#bag,#shop,#caps,#roster,#forge,#rank,#guild,#garage) .pxp::after{background:
   linear-gradient(var(--c),var(--c)) left 5px top 5px/12px 2px no-repeat,linear-gradient(var(--c),var(--c)) left 5px top 5px/2px 12px no-repeat,
   linear-gradient(var(--c),var(--c)) right 5px top 5px/12px 2px no-repeat,linear-gradient(var(--c),var(--c)) right 5px top 5px/2px 12px no-repeat,
   linear-gradient(var(--c),var(--c)) left 5px bottom 5px/12px 2px no-repeat,linear-gradient(var(--c),var(--c)) left 5px bottom 5px/2px 12px no-repeat,
@@ -1264,6 +1295,15 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
   <div class="stop"><button id="bagBack" class="pxb" type="button">‹ Accueil</button><div class="stitle"><span class="pxl glx" data-t="SAC" data-s="3" data-c="ye"></span><small id="bagCount"></small></div></div>
   <div id="bagFilters"></div>
   <div id="bagBody"><div id="bagGrid"></div><div id="bagInfo" class="pxp"></div></div>
+</div>
+<!-- Forge : monter le niveau des équipements -->
+<div id="forge" class="scr off">
+  <div class="stop"><button id="fgBack" class="pxb" type="button">‹ Accueil</button><div class="stitle"><span class="pxl glx" data-t="FORGE" data-s="3" data-c="ye"></span><small id="fgScopes"></small></div></div>
+  <div id="fgBody">
+    <div id="fgL"><canvas id="fgCv"></canvas><div id="fgInfo" class="pxp"></div><div id="fgRow"><span id="fgNote"></span><button id="fgGo" class="pxb" type="button">Forger</button></div></div>
+    <div id="fgR" class="pxp"><h4>Mes équipements</h4><div id="fgFilters"></div><div id="fgGrid"></div></div>
+  </div>
+  <canvas id="fgFx"></canvas><div id="fgMsg"></div>
 </div>
 <!-- Robots : tous les robots du jeu -->
 <div id="roster" class="scr off">
@@ -2611,6 +2651,27 @@ const SLOTS = [
   { key: 'armeG',  name: 'Arme gauche', short: 'Arme G.', main: 'atk',  alt: ['crit', 'spd'] },
   { key: 'cape',   name: 'Cape',        main: 'crit', alt: ['hp', 'spd'] },
 ];
+// ---------- Forge : niveau des pièces (it.up, 0 à 10). it.stats garde les stats de départ ; itStats donne les vraies ----------
+// une case par niveau visé (1 à 10) : prix en Scopes, % de réussite, % de stats gagné (ils s'additionnent : +46 % au niveau 10)
+const FORGE = {
+  max: 10,
+  cost: [25, 50, 100, 200, 350, 550, 1000, 1600, 2500, 5000],
+  ok:   [100, 100, 100, 70, 70, 70, 40, 40, 40, 20],
+  gain: [2, 2, 2, 4, 4, 4, 6, 6, 6, 10],
+};
+const upOf = it => Math.max(0, Math.min(FORGE.max, Math.floor(it.up) || 0));
+const forgeBonus = n => FORGE.gain.slice(0, n).reduce((a, b) => a + b, 0);
+function itStats(it, n = upOf(it)) { // arrondi au dixième (au centième pour les petits nombres, sinon le gain ne se voit pas)
+  const m = 1 + forgeBonus(n) / 100, o = {};
+  for (const k in it.stats) { const v = it.stats[k] * m, q = v < 20 ? 100 : 10; o[k] = n ? Math.round(v * q) / q : it.stats[k]; }
+  return o;
+}
+const frNum = v => String(v).replace('.', ',');
+// étiquette du niveau, posée sur le cadre d'une pièce : grise, blanche (1-3), bleue (4-6), rose (7-9), dorée (10)
+function lvTag(it, n = upOf(it)) {
+  const s = document.createElement('em'); s.className = 'lvt'; s.textContent = 'Niv ' + n;
+  s.style.setProperty('--lc', n >= 10 ? '#ffd400' : n >= 7 ? '#ff5ce0' : n >= 4 ? '#29e7ff' : n ? '#ffffff' : '#8f9cc4'); return s;
+}
 const BASE_STATS = { hp: 500, atk: 100, spd: 300, crit: 5 };
 
 function newRobotSave() { return { lvl: 1, xp: 0, stars: 1, frags: 0, gear: {} }; }
@@ -2735,7 +2796,7 @@ function robotStats(key) {
   const s = { hp: BASE_STATS.hp * k * (RB.hpMul || 1), atk: BASE_STATS.atk * k, spd: BASE_STATS.spd + (RB.spdAdd || 0), crit: BASE_STATS.crit };
   for (const slot in r.gear) {
     const it = itemById(r.gear[slot]);
-    if (it) for (const st in it.stats) s[st] += it.stats[st];
+    if (it) { const v = itStats(it); for (const st in v) s[st] += v[st]; }
   }
   const P = panoply(key); // bonus de panoplie : 3 ou 6 pièces du même type
   s.hp *= 1 + P.hp; s.atk *= 1 + P.atk;
@@ -2744,7 +2805,7 @@ function robotStats(key) {
   return s;
 }
 const powerOf = s => Math.round(s.hp / 5 + s.atk * 2 + (s.spd - 300) + s.crit * 5);
-const itemPower = it => Math.round((it.stats.hp || 0) / 5 + (it.stats.atk || 0) * 2 + (it.stats.spd || 0) + (it.stats.crit || 0) * 5);
+const itemPower = it => { const v = itStats(it); return Math.round((v.hp || 0) / 5 + (v.atk || 0) * 2 + (v.spd || 0) + (v.crit || 0) * 5); };
 const lvlCap = r => Math.min(50, r.stars * PROG.lvlPerStar);
 
 // Une pièce d'équipement au hasard : emplacement, rareté, puis ses statistiques
@@ -2978,7 +3039,7 @@ const itemName = it => {
   if (FEMININE[it.slot] && r === 'normal') r = 'normale';
   return `${SLOTS.find(s => s.key === it.slot).name} ${r}`;
 };
-const itemText = it => Object.keys(it.stats).map(st => STAT[st].fmt(it.stats[st])).join(' · ');
+const itemText = it => { const v = itStats(it); return Object.keys(v).map(st => STAT[st].fmt(frNum(v[st]))).join(' · '); };
 
 // Récompenses de fin de partie : XP, fragments, équipement
 function grantRewards(win, wavesDone, newStars = 0) {
@@ -3017,7 +3078,7 @@ function grantRewards(win, wavesDone, newStars = 0) {
 // ---------- Sauvegarde : compte Claude (privée), sinon sur l'appareil ----------
 let storeDoc = null, storeMode = 'appareil', saveBusy = false, saveAgain = false, dirty = false;
 try { const t = localStorage.getItem('olin-save'); if (t) { try { save = fixSave(JSON.parse(t)); } catch (e) { localStorage.setItem('olin-save-abimee', t); console.warn('Olin : sauvegarde illisible, copie gardée dans olin-save-abimee', e); } } } catch (_) {}
-const progressScore = s => Object.values(s.robots).reduce((a, r) => a + r.lvl * 1000 + r.stars * 5000 + r.xp, 0) + s.inv.length;
+const progressScore = s => Object.values(s.robots).reduce((a, r) => a + r.lvl * 1000 + r.stars * 5000 + r.xp, 0) + s.inv.length + s.inv.reduce((a, i) => a + (i.up || 0) * 50, 0);
 async function persist() {
   dirty = true;
   try { localStorage.setItem('olin-save', JSON.stringify(save)); } catch (_) {}
@@ -3364,7 +3425,7 @@ function resetInputs() {
 addEventListener('blur', resetInputs);
 document.addEventListener('visibilitychange', () => { if (document.hidden) resetInputs(); });
 // on bloque le défilement de la page (joystick, zoom), sauf dans les listes qui défilent au doigt
-const TOUCH_SCROLL = '#gleft,#gright,#spellCard .sw-r,#pkGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#gplist,#capPool,#lvInfo,#actMap,#shopGrid,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
+const TOUCH_SCROLL = '#gleft,#gright,#spellCard .sw-r,#pkGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#shopGrid,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
 // Champs de texte : un seul appui suffit pour ouvrir le clavier, même si le doigt glisse un peu
 const textField = t => t && t.closest ? t.closest('input:not([type=range])') : null;
 let tapField = null;
@@ -4292,7 +4353,7 @@ let toastT = 0;
 function toast(txt, ms = 1800) { const t = $('toast'); t.textContent = txt; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
 // tant que le joueur n'a aucun robot, il doit d'abord ouvrir son cristal
 function needRobot() { if (ownedKeys().length) return false; sfx('deny'); toast(capTotal() ? 'Ouvre d\'abord ton cristal à la machine CAPSULE' : 'Il te faut un robot : passe par la machine CAPSULE', 2600); return true; }
-function hideScreens() { for (const id of ['actList', 'acts', 'bag', 'roster', 'caps', 'shop', 'rank', 'guild']) $(id).classList.add('off'); menuBgOn(false); }
+function hideScreens() { for (const id of ['actList', 'acts', 'bag', 'roster', 'caps', 'shop', 'forge', 'rank', 'guild']) $(id).classList.add('off'); menuBgOn(false); }
 function toMenu() { // remet le jeu en pause derrière les menus
   restart(); game.state = 'title';
   $('hud').style.visibility = 'hidden'; $('over').classList.remove('on');
@@ -10053,9 +10114,10 @@ function renderGarage() {
     b.appendChild(el('b', '', S.short || S.name));
     if (it) {
       b.style.borderColor = RARITY[it.rarity].c;
-      const s = el('small', '', STAT[S.main] && it.stats[S.main] != null ? STAT[S.main].sfmt(it.stats[S.main]) : RARITY[it.rarity].name);
+      const s = el('small', '', STAT[S.main] && it.stats[S.main] != null ? STAT[S.main].sfmt(frNum(itStats(it)[S.main])) : RARITY[it.rarity].name);
       s.style.color = RARITY[it.rarity].c; b.appendChild(s);
     } else { b.classList.add('empty'); b.appendChild(el('small', '', '+ vide')); }
+    if (it) b.appendChild(lvTag(it));
     onTap(b, () => openSlot(S.key));
     $(i < 3 ? 'gslotsL' : 'gslotsR').appendChild(b);
   });
@@ -10103,7 +10165,7 @@ function openSlot(slotKey) {
     const R2 = RARITY[it.rarity], c = el('div', 'gcard' + (it === cur ? ' on' : '')); c.style.setProperty('--rc', R2.c);
     const top = el('div', 'gc-top'); top.append(el('span', 'gc-r', R2.name), el('b', 'gc-p', '⚡ ' + itemPower(it)));
     const nm = el('b', 'gc-n', itemName(it)); nm.style.color = R2.c;
-    c.append(top, gearIcon(it), nm, gearTags(it), el('small', 'gc-s', itemText(it)));
+    c.append(top, lvTag(it), gearIcon(it), nm, gearTags(it), el('small', 'gc-s', itemText(it)));
     const own = ownerOf(it.id);
     if (own && own !== gKey) c.appendChild(el('div', 'gown', `Porté par ${ROBOTS[own].name}`));
     const btn = el('button', 'gc-b' + (btnCls ? ' ' + btnCls : ''), label); btn.type = 'button';
@@ -10148,6 +10210,14 @@ function showBag() {
   if (bagSel && !itemById(bagSel)) bagSel = null;
   renderBag();
 }
+// une pièce dans son cadre (Sac et Forge) : niveau en haut à droite, robot qui la porte en haut à gauche, puissance en bas
+function itemFrame(it, sel, fn) {
+  const b = el('button', 'bitem' + (sel ? ' sel' : '')), inner = el('div'), own = ownerOf(it.id);
+  b.type = 'button'; b.style.setProperty('--rc', RARITY[it.rarity].c);
+  inner.append(gearIcon(it), el('b', '', itemPower(it))); b.append(inner, lvTag(it));
+  if (own) { const tag = el('i', '', ROBOTS[own].name.slice(0, 1)); tag.style.setProperty('--oc', tc(ROBOTS[own].type).c2); b.appendChild(tag); }
+  onTap(b, fn); return b;
+}
 function renderBag() {
   $('bagCount').textContent = `${save.inv.length} pièce${save.inv.length > 1 ? 's' : ''}`;
   // filtres par emplacement
@@ -10165,14 +10235,7 @@ function renderBag() {
   if (!list.length) grid.appendChild(el('div', 'bempty', save.inv.length ? 'Aucune pièce de ce type.' : 'Ton sac est vide. Gagne des combats pour récupérer de l\'équipement.'));
   if (!bagSel && list.length) bagSel = list[0].id;
   for (const it of list) {
-    const c = RARITY[it.rarity].c, b = el('button', 'bitem' + (it.id === bagSel ? ' sel' : '')), inner = el('div');
-    b.type = 'button'; b.style.setProperty('--rc', c);
-    inner.append(gearIcon(it), el('b', '', itemPower(it)));
-    b.appendChild(inner);
-    const own = ownerOf(it.id);
-    if (own) { const tag = el('i', '', ROBOTS[own].name.slice(0, 1)); tag.style.setProperty('--oc', tc(ROBOTS[own].type).c2); b.appendChild(tag); }
-    onTap(b, () => { bagSel = it.id; renderBag(); });
-    grid.appendChild(b);
+    grid.appendChild(itemFrame(it, it.id === bagSel, () => { bagSel = it.id; renderBag(); }));
   }
   renderBagInfo();
 }
@@ -10188,13 +10251,15 @@ function renderBagInfo() {
   head.append(gearIcon(it), txt);
   box.appendChild(head);
   const st = el('div', 'bi-stats');
-  st.append(el('span', '', 'Emplacement'), el('span', '', S.name), el('span', '', 'Type'), el('span', '', typeName(it.type || 'feu')), el('span', '', 'Classe'), el('span', '', CLS_LABEL[it.cls] || 'Toutes'), el('span', '', 'Puissance'), el('span', '', itemPower(it)));
-  for (const k in it.stats) st.append(el('span', '', STAT[k].name || k), el('span', '', STAT[k].sfmt ? STAT[k].sfmt(it.stats[k]) : it.stats[k]));
+  st.append(el('span', '', 'Emplacement'), el('span', '', S.name), el('span', '', 'Type'), el('span', '', typeName(it.type || 'feu')), el('span', '', 'Classe'), el('span', '', CLS_LABEL[it.cls] || 'Toutes'), el('span', '', 'Niveau'), el('span', '', `${upOf(it)} / ${FORGE.max}` + (upOf(it) ? ` (+${forgeBonus(upOf(it))} %)` : '')), el('span', '', 'Puissance'), el('span', '', itemPower(it)));
+  const V = itStats(it);
+  for (const k in V) st.append(el('span', '', STAT[k].name || k), el('span', '', STAT[k].sfmt ? STAT[k].sfmt(frNum(V[k])) : frNum(V[k])));
   box.appendChild(st);
   const own = ownerOf(it.id);
   box.appendChild(el('div', 'bi-own', own ? `Porté par ${ROBOTS[own].name}` : 'Pas équipée'));
   // équiper directement sur un robot
   const eq = el('div', 'bi-eq');
+  { const b = el('button', '', upOf(it) >= FORGE.max ? 'Niveau max' : 'Améliorer à la forge'); b.type = 'button'; b.style.background = '#ff8a2a'; b.disabled = upOf(it) >= FORGE.max; onTap(b, () => { if (!b.disabled) showForge(it.id); }); eq.appendChild(b); }
   const wear = ownedKeys().filter(k => canWear(it, k)); // seulement les robots de la classe de la pièce
   if (!wear.length) eq.appendChild(el('div', 'bi-own', `Pour un robot ${typeName(it.type)} de la classe ${CLS_LABEL[it.cls]} : tu n'en as pas encore.`));
   for (const k of wear) {
@@ -11530,7 +11595,7 @@ const HUB_SPOTS = [
     open: () => showShop() },
   { key: 'rank',   name: 'CLASSEMENT', c: '#ffc83d', ix: 390, iy: 160, foot: [357, 172, 422, 194], lab: [390, 183, 50], hgt: 40, open: () => showRank() },
   { key: 'guild',  name: 'GUILDE',   c: '#5c8bff', ix: 178, iy: 162, foot: [150, 176, 206, 194], lab: [178, 176, 66], hgt: 60, open: () => showGuild() },
-  { key: 'forge',  name: 'FORGE',    c: '#ff8a2a', ix: 71,  iy: 164, foot: [24, 176, 118, 198], lab: [71, 187, 32], hgt: 32, soon: true },
+  { key: 'forge',  name: 'FORGE',    c: '#ff8a2a', ix: 71,  iy: 164, foot: [24, 176, 118, 198], lab: [71, 187, 32], hgt: 32, open: () => showForge() },
 ];
 const HUB_BLOCK = [[8, 6, 44, 34], [506, 4, 552, 30]]; // caisses (décor)
 const hubLabelCache = {};
@@ -12030,9 +12095,9 @@ function hubDrawSpot(S, t) {
     for (const [dx, s] of [[-7, 0.8], [0, 1], [7, 0.8]]) { hubRect(hx + dx - 1, hy - 7 * s, 3, 3, gc); hubRect(hx + dx - 2, hy - 3 * s, 5, 3 * s + 1, gc); }
     g.globalAlpha = 1;
   } else if (S.key === 'forge') {
-    // forge (bientôt) : établi, enclume, foyer qui rougeoie et quelques étincelles
+    // forge : établi, enclume, foyer qui rougeoie et quelques étincelles
     const f = hubBox(24, 176, 118, 198, 18, '#2a1d1a', '#1a1210', '#120c0a');
-    const glow = 0.15 + 0.1 * Math.sin(t * 3);
+    const glow = 0.45 + 0.2 * Math.sin(t * 3);
     hubFace(198, () => {
     hubRect(f.x + 10, f.y + 5, 24, 8, '#3a2a20'); hubRect(f.x + 40, f.y + 4, 30, 10, '#1a1210');
     hubRect(f.x + 42, f.y + 6, 26, 6, `rgba(255,138,42,${glow})`);
@@ -12041,8 +12106,6 @@ function hubDrawSpot(S, t) {
     const [ax, ay] = hp(52, 187, 18); hubRect(ax - 7, ay - 5, 14, 3, '#5a5f78'); hubRect(ax - 4, ay - 2, 8, 2, '#3a3f58'); hubRect(ax - 9, ay - 5, 3, 2, '#5a5f78'); // enclume
     const [hx, hy] = hp(92, 186, 18); hubRect(hx - 6, hy - 3, 12, 3, `rgba(255,90,20,${0.5 + glow})`); hubRect(hx - 4, hy - 2, 8, 1, '#ffe14a');
     for (let i = 0; i < 3; i++) { const p = (t * 0.8 + i * 0.37) % 1; hubRect(hx - 3 + i * 3 + Math.sin(p * 9 + i) * 2, hy - 4 - p * 16, 1, 1, p < 0.6 ? '#ffb347' : '#6a3a1a'); }
-    // panneau « en travaux »
-    hubFace(198, () => { hubRect(f.x + f.w - 18, f.y - 10, 14, 8, '#3a3058'); hubRect(f.x + f.w - 17, f.y - 9, 12, 1, '#6a5a98'); });
   }
 }
 // noms au-dessus des postes : dessinés après l'agrandissement, en petits pixels nets (ils ne cachent plus le décor)
@@ -12314,7 +12377,7 @@ onTap($('hubAct'), () => hubOpen(hubNear));
 function hubFree() {
   if ($('title').classList.contains('off') || ['nameDlg', 'soDlg', 'chatDlg'].some(d => $(d).classList.contains('on'))) return false;
   if (!$('garage').classList.contains('off') || !$('pickScr').classList.contains('off')) return false;
-  return ['actList', 'acts', 'bag', 'roster', 'caps', 'shop', 'rank', 'guild'].every(id => $(id).classList.contains('off'));
+  return ['actList', 'acts', 'bag', 'roster', 'caps', 'shop', 'forge', 'rank', 'guild'].every(id => $(id).classList.contains('off'));
 }
 addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 'e' || e.key === 'E') && hubFree()) hubOpen(hubNear); });
 
@@ -13105,6 +13168,180 @@ function itemCanvas(it, cls) {
   drawItem(c.getContext('2d'), it); return c;
 }
 
+// =====================================================================
+// ---------- Forge : monter le niveau des équipements (0 à 10) ----------
+// =====================================================================
+// à gauche l'enclume et le bouton Forger, à droite toutes les pièces du joueur
+let fgSel = null, fgFilter = 'all', fgAnim = null, fgLoopOn = false, fgBits = [], fgConf = [], fgMsgT = 0;
+const FG_HITS = [0.45, 0.95, 1.45], FG_END = 1.8; // coups de marteau, puis le résultat (secondes)
+function showForge(id) {
+  toMenu(); hideScreens(); $('title').classList.add('off'); $('forge').classList.remove('off');
+  menuBgOn(true); fillPx($('forge'));
+  fgAnim = null; fgBits = []; fgConf = []; $('fgMsg').className = ''; $('fgFx').style.display = 'none';
+  if (typeof id === 'number') { fgSel = id; fgFilter = 'all'; }
+  if (!itemById(fgSel)) fgSel = null;
+  renderForge();
+  if (!fgLoopOn) { fgLoopOn = true; requestAnimationFrame(fgLoop); }
+}
+function renderForge() {
+  $('fgScopes').replaceChildren(iconCv('scope', 'scoin'), `${fmtNum(save.acct.scopes)} Scopes`);
+  const fb = $('fgFilters'); fb.innerHTML = '';
+  for (const S of [{ key: 'all', name: 'Tout' }, ...SLOTS]) {
+    const b = el('button', fgFilter === S.key ? 'on' : ''); b.type = 'button'; b.title = S.name;
+    if (S.key === 'all') b.textContent = 'Tout'; else b.appendChild(slotIcon(S.key, '#8f9cc4'));
+    onTap(b, () => { if (fgAnim) return; fgFilter = S.key; $('fgGrid').scrollTop = 0; renderForge(); }); fb.appendChild(b);
+  }
+  const grid = $('fgGrid'), top = grid.scrollTop; grid.innerHTML = '';
+  const list = save.inv.filter(i => fgFilter === 'all' || i.slot === fgFilter).sort((a, b) => b.rarity - a.rarity || itemPower({ stats: b.stats }) - itemPower({ stats: a.stats }) || a.id - b.id); // sans compter le niveau : la pièce ne change pas de place quand elle monte
+  if (!list.length) grid.appendChild(el('div', 'bempty', save.inv.length ? 'Aucune pièce ici.' : 'Aucun équipement. Gagne des combats pour en récupérer.'));
+  if (!fgSel && list.length) fgSel = list[0].id;
+  for (const it of list) grid.appendChild(itemFrame(it, it.id === fgSel, () => { if (fgAnim || it.id === fgSel) return; fgSel = it.id; renderForge(); }));
+  grid.scrollTop = top;
+  renderForgeInfo();
+}
+function renderForgeInfo() {
+  const box = $('fgInfo'), it = itemById(fgSel), go = $('fgGo'); box.innerHTML = '';
+  if (!it) { box.append(el('div', 'fg-note', 'Choisis une pièce dans la liste.')); go.disabled = true; go.textContent = 'Forger'; return; }
+  const n = fgAnim ? fgAnim.from : upOf(it), max = n >= FORGE.max, own = ownerOf(it.id), nm = el('b', 'fg-n', itemName(it)); nm.style.color = RARITY[it.rarity].c;
+  const lv = el('div', 'fg-lv'); lv.append(lvTag(it, n)); if (!max) lv.append('➜', lvTag(it, n + 1));
+  const L = el('div', 'fg-l'); L.append(nm, gearTags(it), lv); if (own) L.append(el('small', 'fg-own', `Porté par ${ROBOTS[own].name}`));
+  const st = el('div', 'fg-st'), a = itStats(it, n), z = itStats(it, n + 1);
+  for (const k in a) st.append(el('span', '', STAT[k].name || k), el('b', '', frNum(a[k])), el('i', '', max ? '' : '➜ ' + frNum(z[k])));
+  box.append(L, st);
+  const ch = el('div', 'fg-ch'); // chances de réussite
+  if (max) ch.append(el('b', '', 'Niveau max !'), el('small', '', `+${forgeBonus(n)} % de stats`));
+  else {
+    const p = FORGE.ok[n], c = p >= 100 ? '#3dff8a' : p >= 70 ? '#ffe14a' : p >= 40 ? '#ff9a3d' : '#ff4d5e', b = el('b', '', `${p} %`); b.style.color = c;
+    ch.append(el('small', '', 'Réussite'), b, el('small', '', `Bonus +${FORGE.gain[n]} %`));
+  }
+  box.append(ch);
+  const cost = FORGE.cost[n];
+  go.disabled = max || !!fgAnim; go.classList.toggle('poor', !max && save.acct.scopes < cost);
+  if (max) go.textContent = 'Niveau max'; else if (fgAnim) go.textContent = 'Forge en cours…';
+  else go.replaceChildren('Forger', iconCv('scope', 'scoin'), el('em', '', fmtNum(cost)));
+  $('fgNote').textContent = max || FORGE.ok[n] >= 100 ? '' : 'Si ça rate : le niveau reste, les Scopes sont perdus.';
+}
+function forgeItem() {
+  const it = itemById(fgSel); if (!it || fgAnim) return;
+  const n = upOf(it); if (n >= FORGE.max) return;
+  if (save.acct.scopes < FORGE.cost[n]) { sfx('deny'); toast('Pas assez de Scopes'); return; }
+  unlockAudio();
+  const ok = Math.random() * 100 < FORGE.ok[n];
+  save.acct.scopes -= FORGE.cost[n]; if (ok) it.up = n + 1;
+  persist(); // enregistré tout de suite : quitter pendant l'animation ne change rien
+  fgAnim = { t0: performance.now(), from: n, ok, hit: 0 };
+  $('fgMsg').className = '';
+  $('fgScopes').replaceChildren(iconCv('scope', 'scoin'), `${fmtNum(save.acct.scopes)} Scopes`);
+  sfx('charge'); renderForgeInfo();
+}
+function forgeEnd(ok) {
+  fgAnim = null; renderForge();
+  const m = $('fgMsg'); m.className = ''; m.textContent = ok ? 'BIEN JOUE BG MECHEUX' : 'ECHEC LOOSER'; void m.offsetWidth; m.className = 'on ' + (ok ? 'ok' : 'ko');
+  clearTimeout(fgMsgT); fgMsgT = setTimeout(() => { m.className = ''; }, 2400);
+  if (ok) { sfx('win'); forgeConfetti(); } else {
+    sfx('lose'); const F = $('fgL'); F.classList.remove('shk'); void F.offsetWidth; F.classList.add('shk');
+    for (let i = 0; i < 16; i++) fgBits.push({ x: 108 + Math.random() * 24, y: 76, vx: (Math.random() - 0.5) * 30, vy: -14 - Math.random() * 30, l: 1.5, m: 1.5, s: 5 + Math.random() * 6, c: '#6a6478', smoke: true });
+  }
+}
+// confettis : deux canons sur les côtés et une explosion au centre
+function forgeConfetti() {
+  const W = innerWidth, H = innerHeight, C = ['#ffe14a', '#ff2bd6', '#29e7ff', '#3dff8a', '#ff8a2a', '#ffffff'];
+  for (let i = 0; i < 150; i++) {
+    const k = i % 3, a = k === 0 ? -0.5 - Math.random() * 0.8 : k === 1 ? Math.PI + 0.5 + Math.random() * 0.8 : Math.random() * Math.PI * 2, v = (k === 2 ? 130 : 260) + Math.random() * 330;
+    fgConf.push({ x: k === 0 ? 0 : k === 1 ? W : W / 2, y: k === 2 ? H * 0.45 : H * 0.9, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * 6, vr: (Math.random() - 0.5) * 14, w: 5 + Math.random() * 5, h: 3 + Math.random() * 4, c: C[i % C.length], l: 2 + Math.random() * 0.8 });
+  }
+  const c = $('fgFx'), d = Math.min(devicePixelRatio || 1, 2); c.width = W * d; c.height = H * d; c.style.display = 'block';
+}
+function fgConfDraw(dt) {
+  const c = $('fgFx'), g = c.getContext('2d'), d = Math.min(devicePixelRatio || 1, 2);
+  g.setTransform(d, 0, 0, d, 0, 0); g.clearRect(0, 0, innerWidth, innerHeight);
+  fgConf = fgConf.filter(p => (p.l -= dt) > 0);
+  for (const p of fgConf) {
+    const f = Math.pow(0.3, dt); p.vx *= f; p.vy = p.vy * f + 420 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.r += p.vr * dt;
+    g.save(); g.globalAlpha = Math.min(1, p.l * 2); g.translate(p.x, p.y); g.rotate(p.r); g.scale(1, Math.cos(p.r * 2)); g.fillStyle = p.c; g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); g.restore();
+  }
+  if (!fgConf.length) c.style.display = 'none';
+}
+const fgGate = fpsGate(); let fgLast = 0;
+function fgLoop(now) {
+  if ($('forge').classList.contains('off')) { fgLoopOn = false; fgAnim = null; return; }
+  requestAnimationFrame(fgLoop);
+  if (!fgGate(now, fgAnim || fgConf.length || fgBits.length ? FPS.game : FPS.menu)) return;
+  const dt = Math.min(0.05, (now - fgLast) / 1000); fgLast = now;
+  const A = fgAnim, s = A ? (now - A.t0) / 1000 : 0;
+  if (A) {
+    while (A.hit < FG_HITS.length && s >= FG_HITS[A.hit]) {
+      A.hit++; sfx('kill'); sfx('hit');
+      for (let i = 0; i < 18; i++) { const a = -Math.PI * Math.random(), v = 50 + Math.random() * 110; fgBits.push({ x: 120, y: 84, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 0.6, m: 0.6, s: 1 + Math.random() * 1.6, c: i % 3 ? '#ffb02e' : '#fff3b0' }); }
+    }
+  }
+  fgDraw(now / 1000, A, s, dt);
+  if (fgConf.length) fgConfDraw(dt);
+  if (A && s >= FG_END) forgeEnd(A.ok);
+}
+// la scène : four de métal sombre, enclume à néons, bras-marteau mécanique (repère 240 × 140)
+function fgDraw(t, A, s, dt) {
+  const c = $('fgCv'), bw = c.clientWidth, bh = c.clientHeight; if (!bw || !bh) return;
+  const d = devDpr(2), w = Math.round(bw * d), h = Math.round(bh * d); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  const g = c.getContext('2d'), k = Math.min(w / 240, h / 140);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(k, 0, 0, k, (w - 240 * k) / 2, h - 140 * k);
+  const R = (x, y, a, b, col) => { g.fillStyle = col; g.fillRect(x, y, a, b); }, P = (pts, col) => { g.fillStyle = col; g.beginPath(); pts.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.fill(); };
+  const it = itemById(fgSel), hot = A ? Math.min(1, s / 1.2) : 0, fl = 0.5 + 0.5 * Math.sin(t * 7) * Math.sin(t * 3.1), heat = 0.55 + 0.2 * fl + hot * 0.35;
+  // lueur du four sur la pièce
+  const bg = g.createRadialGradient(120, 70, 10, 120, 70, 115); bg.addColorStop(0, `rgba(255,120,30,${0.3 * heat})`); bg.addColorStop(1, 'rgba(255,60,20,0)'); R(-60, -40, 360, 190, bg);
+  // sol
+  g.fillStyle = '#100c1c'; g.beginPath(); g.ellipse(120, 128, 108, 11, 0, 0, 7); g.fill(); g.strokeStyle = 'rgba(255,138,42,.45)'; g.lineWidth = 1; g.stroke();
+  // tuyaux et cheminées
+  for (const m of [-1, 1]) {
+    const X = x => 120 + m * x, B = (x, y, a, b, col) => R(m > 0 ? X(x) : X(x) - a, y, a, b, col);
+    B(34, 2, 14, 22, '#08070f'); B(36, 2, 10, 22, '#2c2940'); B(36, 2, 3, 22, '#4a4668'); B(33, 1, 16, 4, '#4a4668');
+    B(62, 48, 13, 74, '#08070f'); B(64, 48, 9, 74, '#2c2940'); B(64, 48, 2, 74, '#5a5680'); B(50, 48, 20, 8, '#2c2940'); B(50, 48, 20, 2, '#5a5680');
+    for (let i = 0; i < 5; i++) B(66, 62 + i * 11, 5, 6, ((t * (A ? 6 : 1.6) + 5 - i) % 5) < 1.6 ? '#ffb02e' : '#4a2412'); // énergie qui monte dans les tubes
+  }
+  // corps du four
+  P([[70, 18], [170, 18], [184, 34], [184, 120], [176, 126], [64, 126], [56, 120], [56, 34]], '#08070f');
+  P([[71, 21], [169, 21], [181, 35], [181, 119], [175, 123], [65, 123], [59, 119], [59, 35]], '#24213a');
+  P([[71, 21], [169, 21], [181, 35], [59, 35]], '#3b3759'); R(72, 21, 96, 1.5, '#7a74a8'); R(59, 35, 3, 84, '#45406a'); R(178, 35, 3, 84, '#17152a');
+  R(90, 25, 60, 6, '#08070f'); R(92, 27, 56 * (A ? hot : 0.35 + 0.06 * fl), 2, A ? '#ffe14a' : '#ff8a2a'); // jauge de chaleur
+  for (const [x, y] of [[65, 41], [172, 41], [65, 112], [172, 112]]) { R(x, y, 4, 4, '#08070f'); R(x + 1, y + 1, 2, 2, '#8a84b8'); }
+  // bouche du four et flammes
+  const mouth = [[84, 48], [94, 39], [146, 39], [156, 48], [156, 116], [84, 116]]; P(mouth.map(([x, y]) => [x + Math.sign(x - 120) * 3, y - 3]), '#08070f');
+  g.save(); g.beginPath(); mouth.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.clip();
+  const mg = g.createLinearGradient(0, 39, 0, 116); mg.addColorStop(0, '#3a0d1c'); mg.addColorStop(0.5, '#a82a12'); mg.addColorStop(1, '#ffb02e'); R(84, 39, 72, 77, mg);
+  for (const [col, a, n, o] of [['#e2481a', 46, 9, 0], ['#ff8a2a', 34, 9, 2], ['#ffe14a', 20, 9, 4]]) for (let i = 0; i < n; i++) { const H = (a + 12 * Math.sin(t * (5 + i % 3) + i * 1.9 + o)) * (0.7 + heat * 0.45), x = 80 + i * 9; P([[x, 116], [x + 5, 116 - H], [x + 11, 116]], col); }
+  g.restore();
+  g.strokeStyle = `rgba(255,138,42,${0.5 + heat * 0.5})`; g.lineWidth = 1.5; g.beginPath(); mouth.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke();
+  // enclume
+  const an = [[58, 90], [84, 87], [172, 87], [172, 99], [146, 103], [139, 113], [154, 121], [154, 130], [86, 130], [86, 121], [101, 113], [94, 103], [76, 100]];
+  g.lineJoin = 'round'; g.strokeStyle = '#08070f'; g.lineWidth = 5; g.beginPath(); an.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); g.stroke();
+  P(an, '#4d4a6b'); P([[58, 90], [84, 87], [172, 87], [172, 91], [84, 91]], '#b6b2d8'); P([[94, 103], [146, 103], [139, 113], [101, 113]], '#302d48'); P([[86, 121], [154, 121], [154, 130], [86, 130]], '#3d3a58'); R(86, 121, 68, 1.5, '#7a74a8');
+  R(90, 95, 78, 2, '#29e7ff'); R(92, 125.5, 56, 1.5, '#29e7ff'); P([[120, 104], [125, 108], [120, 112], [115, 108]], A ? '#fff3b0' : '#29e7ff');
+  // la pièce : elle flotte au repos, elle est posée et chauffée pendant la forge
+  if (it) {
+    const q = A ? 1.05 : 1.35, sq = A ? FG_HITS.reduce((m, T) => s > T && s < T + 0.12 ? 0.82 : m, 1) : 1, y = A ? 87 : 82 + Math.sin(t * 2) * 2.5, rc = RARITY[it.rarity].c;
+    const hg = g.createRadialGradient(120, y - 20, 2, 120, y - 20, 34); hg.addColorStop(0, rc + 'aa'); hg.addColorStop(1, rc + '00'); R(80, y - 60, 80, 80, hg);
+    const key = it.slot + gearCol(it) + it.cls; if (fgDraw.key !== key) { fgDraw.key = key; const q2 = fgDraw.cv = document.createElement('canvas'); q2.width = q2.height = 32; drawGear(q2.getContext('2d'), it.slot, gearCol(it), 0, 0, it.cls); const w2 = fgDraw.hot = document.createElement('canvas'); w2.width = w2.height = 32; const wg = w2.getContext('2d'); wg.drawImage(q2, 0, 0); wg.globalCompositeOperation = 'source-in'; wg.fillStyle = '#ffc04a'; wg.fillRect(0, 0, 32, 32); }
+    g.imageSmoothingEnabled = false; const sz = 32 * q, hh = sz * sq;
+    g.drawImage(fgDraw.cv, 120 - sz / 2, y - hh, sz, hh); if (hot) { g.globalAlpha = hot * 0.6; g.drawImage(fgDraw.hot, 120 - sz / 2, y - hh, sz, hh); g.globalAlpha = 1; }
+  }
+  // bras-marteau : levé au repos, il tape trois fois
+  let ang = 0.3 + Math.sin(t * 1.3) * 0.03;
+  if (A) for (const T of FG_HITS) { const u = s - T; if (u > -0.28 && u <= -0.1) ang = 0.3 + 0.2 * (u + 0.28) / 0.18; else if (u > -0.1 && u <= 0) ang = 0.5 * (-u / 0.1); else if (u > 0 && u < 0.2) ang = 0.3 * (u / 0.2); }
+  R(199, 40, 18, 88, '#08070f'); R(202, 43, 12, 85, '#2c2940'); R(202, 43, 3, 85, '#5a5680'); R(194, 120, 28, 9, '#08070f'); R(196, 122, 24, 6, '#3b3759');
+  g.save(); g.translate(208, 42); g.rotate(ang);
+  R(-78, -5, 78, 10, '#08070f'); R(-76, -3, 76, 6, '#4d4a6b'); R(-76, -3, 76, 2, '#9a95c4'); R(-52, -1, 30, 2, '#ff8a2a');
+  R(-101, -17, 27, 30, '#08070f'); R(-99, -15, 23, 26, '#4d4a6b'); R(-99, -15, 23, 4, '#b6b2d8'); R(-99, 6, 23, 5, '#26233c'); R(-96, -6, 17, 4, A ? '#ffe14a' : '#ff8a2a');
+  g.restore();
+  g.fillStyle = '#08070f'; g.beginPath(); g.arc(208, 42, 10, 0, 7); g.fill(); g.fillStyle = '#4d4a6b'; g.beginPath(); g.arc(208, 42, 8, 0, 7); g.fill(); g.fillStyle = '#ff8a2a'; g.beginPath(); g.arc(208, 42, 3, 0, 7); g.fill();
+  // braises, étincelles, fumée
+  for (let i = 0; i < 10; i++) { const u = (t * (0.22 + i % 3 * 0.07) + i * 0.37) % 1; g.globalAlpha = (1 - u) * 0.9; R(88 + (i * 23) % 64 + Math.sin(t * 2 + i) * 4, 100 - u * 90, 1.6, 1.6, i % 2 ? '#ffb02e' : '#ff6a2a'); }
+  fgBits = fgBits.filter(p => (p.l -= dt) > 0);
+  for (const p of fgBits) { p.x += p.vx * dt; p.y += p.vy * dt; if (!p.smoke) p.vy += 260 * dt; g.globalAlpha = p.l / p.m * (p.smoke ? 0.55 : 1); const z = p.smoke ? p.s * (2 - p.l / p.m) : p.s; R(p.x - z / 2, p.y - z / 2, z, z, p.c); }
+  g.globalAlpha = 1;
+}
+onTap($('fgBack'), showTitle);
+onTap($('fgGo'), forgeItem);
+
 // ---------- Écran boutique ----------
 var shopTab = 'shop';
 const goTypeCap = () => { capKind = 'type'; showCapsules(); }; // au menu Capsule, sur la capsule de type
@@ -13763,7 +14000,7 @@ function usePot(k) {
   fx.push({ kind: 'ring', x: player.x, y: player.y, r: 110, t: 0, life: 0.4, c: it.c });
   sfx('charge');
 }
-window.__olin = { acts, bullets, NK, spellArt, spellSheet, spellInfo, SPELL_ART, SPELL_DESC, FB, LB, chatTest: l => { chatMsgs = l; $('hubChat').classList.add('on'); chatDraw(); }, get obj() { return obj; }, eshots, hubP, ACTS, ALL_LEVELS, setAct, weather, strikes, twisters, hazards, showRank, showGuild, ITEMS, usePot, showShop, buyItem, ROBOTS, drawRobot34, player, joy, cds, cast, buttons, game, get enemies() { return enemies; }, restart, MONSTERS, get WAVES() { return WAVES; }, typeMult, get BOSS() { return BOSS; }, ARENAS, ACT, allLevels, startLevel, showActs, showChapter, get LV() { return LV; }, get CUR() { return CUR; }, hit, get boss() { return boss; }, hazards, zones, turrets, applyStatus, step: dt => update(dt), stats, showTitle, endGame, pickRobot, get robot() { return robot; }, SPELLS, get save() { return save; }, robotStats, powerOf, rollItem, openGarage, showBag, showRoster, showCapsules, openCapsule, CAPS, rollStars, get curStats() { return curStats; }, get boss34cv() { return BP.cv; }, bossDraw, hub: { hbuf, hubP, hubFx, get HPX() { return HPX; }, get cam() { return [hubCamX, hubCamY]; } } };
+window.__olin = { FORGE, itStats, itemPower, upOf, forgeBonus, acts, bullets, NK, spellArt, spellSheet, spellInfo, SPELL_ART, SPELL_DESC, FB, LB, chatTest: l => { chatMsgs = l; $('hubChat').classList.add('on'); chatDraw(); }, get obj() { return obj; }, eshots, hubP, ACTS, ALL_LEVELS, setAct, weather, strikes, twisters, hazards, showRank, showGuild, ITEMS, usePot, showShop, buyItem, ROBOTS, drawRobot34, player, joy, cds, cast, buttons, game, get enemies() { return enemies; }, restart, MONSTERS, get WAVES() { return WAVES; }, typeMult, get BOSS() { return BOSS; }, ARENAS, ACT, allLevels, startLevel, showActs, showChapter, get LV() { return LV; }, get CUR() { return CUR; }, hit, get boss() { return boss; }, hazards, zones, turrets, applyStatus, step: dt => update(dt), stats, showTitle, endGame, pickRobot, get robot() { return robot; }, SPELLS, get save() { return save; }, robotStats, powerOf, rollItem, openGarage, showBag, showRoster, showCapsules, openCapsule, CAPS, rollStars, get curStats() { return curStats; }, get boss34cv() { return BP.cv; }, bossDraw, hub: { hbuf, hubP, hubFx, get HPX() { return HPX; }, get cam() { return [hubCamX, hubCamY]; } } };
 }
 </script>
 </body>
