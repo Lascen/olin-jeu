@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2952152208">
+<meta name="olin-build" content="2753008739">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -11857,8 +11857,6 @@ $('soIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 
 // ---------- Tchat général ----------
 const CHAT = { max: 120, n: 40, wait: 4000 }; // longueur d'un message, messages affichés, attente entre 2 messages
 let chatMsgs = [], chatOn = false, chatTry = 0, chatSent = 0, chatOpen = null;
-const CHAT_BAD = /^(conna(rd|sse)|salop|put(e|ain)s?$|encul|fdp|ntm|niqu|negr(o|e)s?$|bougnoul|youpin|pedes?$|pd$|tapette|batard|fuck|bitch|nigg)/;
-const chatClean = s => String(s).replace(/[\p{L}\p{N}]+/gu, w => CHAT_BAD.test(flat(w)) ? '*'.repeat(w.length) : w);
 const chatSee = () => chatMsgs.filter(m => !(save.mute && save.mute[m.uid]));
 // écoute les nouveaux messages ; si la base refuse (règles pas encore publiées) ou sans réseau, la bulle reste cachée et on réessaie plus tard
 async function chatStart() {
@@ -11877,7 +11875,7 @@ function chatDraw() {
   const l = chatSee(), H = $('hcMsgs'), open = $('chatDlg').classList.contains('on');
   if (open && l[0]) save.chatSeen = l[0].t;
   H.replaceChildren();
-  for (const m of l.slice(0, 3).reverse()) { const p = mk('p'); p.append(mk('b', m.me ? 'me' : '', m.name + ' '), chatClean(m.txt)); H.append(p); }
+  for (const m of l.slice(0, 3).reverse()) { const p = mk('p'); p.append(mk('b', m.me ? 'me' : '', m.name + ' '), m.txt); H.append(p); }
   if (!l.length) H.append(mk('p', '', 'Aucun message. Dis bonjour !'));
   $('hubChat').classList.toggle('new', !!l[0] && !l[0].me && l[0].t > (save.chatSeen || 0));
   if (!open) return;
@@ -11885,7 +11883,7 @@ function chatDraw() {
   if (!l.length) L.append(mk('div', 'rkempty', 'Aucun message pour l\'instant. Écris le premier !'));
   for (const m of l) {
     const r = mk('div', 'chRow' + (m.me ? ' me' : '')), w = mk('div', 'chW'), h = mk('div', 'chH');
-    h.append(mk('b', '', m.name), mk('small', '', chatTime(m.t))); w.append(h, mk('p', '', chatClean(m.txt)));
+    h.append(mk('b', '', m.name), mk('small', '', chatTime(m.t))); w.append(h, mk('p', '', m.txt));
     if (chatOpen === m.id) { // toucher un message : ses actions
       const A = mk('div', 'chA');
       if (m.me) A.append(soBtn('Supprimer', 'rd', () => { LB.chatDel(m.id).catch(() => toast('Impossible pour l\'instant, réessaie')); }));
@@ -11903,7 +11901,7 @@ async function chatSend() {
   if (!save.acct.named) { openNameDlg(); return; }
   if (performance.now() - chatSent < CHAT.wait && chatSent) { sfx('deny'); toast('Doucement ! Attends quelques secondes'); return; }
   const old = chatSent; chatSent = performance.now(); I.value = '';
-  try { await LB.chatAdd(chatClean(txt)); sfx('auto'); }
+  try { await LB.chatAdd(txt); sfx('auto'); }
   catch (e) { console.warn('Olin tchat :', e && (e.code || e.message)); chatSent = old; if (!I.value) I.value = txt; sfx('deny'); toast('Message pas envoyé, réessaie'); }
 }
 function openChat() { unlockAudio(); chatOpen = null; $('chatDlg').classList.add('on'); chatDraw(); persist(); }
