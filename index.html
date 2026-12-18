@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2753008739">
+<meta name="olin-build" content="2528610991">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -492,6 +492,15 @@ canvas.scoin{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5
 #wName{flex:1;min-width:0;box-sizing:border-box;font:700 16px var(--mono);color:#fff;background:#0b0818;border:2px solid #29e7ff;padding:9px 10px;outline:none}
 #wDice{min-width:46px;font-size:18px;padding:0}
 #wGo{width:100%;margin:10px 0 0;min-height:42px;font-size:13px}
+/* message « passe par l'icône » au lancement */
+#iconTip{position:absolute;inset:0;z-index:2;display:none;align-items:center;justify-content:center;background:rgba(6,4,16,.8);padding:10px;font-family:var(--mono)}
+#iconTip.on{display:flex}
+#iconTip>div{width:min(460px,100%);max-height:100%;overflow:auto;box-sizing:border-box;padding:14px 20px 16px;text-align:center}
+#iconTip h4{margin:0 0 6px;font:900 16px/20px var(--mono);color:var(--nye);text-transform:uppercase;letter-spacing:.04em}
+#iconTip p{margin:0 0 8px;font:700 13px/18px var(--mono);color:#fff}
+#iconTip ol{margin:0 auto 8px;padding:0 0 0 22px;width:fit-content;text-align:left;font:700 12.5px/20px var(--mono);color:#cfd8ea} #iconTip ol:empty,#iconTip small:empty{display:none}
+#iconTip small{display:block;margin-bottom:10px;font:700 11px/15px var(--mono);color:#a9b4da}
+#icGo{min-height:40px;padding:0 18px;font-size:12px}
 /* ---------- Profil du pilote ---------- */
 #profDlg{position:fixed;inset:0;z-index:7;display:none;align-items:center;justify-content:center;background:rgba(6,4,16,.82);padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))}
 #profDlg.on{display:flex}
@@ -1115,6 +1124,7 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 </div></div>
 <!-- Intro au lancement, puis (première fois) le choix du pseudo -->
 <div id="intro"><canvas id="introCv"></canvas>
+  <div id="iconTip"><div class="pxp cy"><h4 id="icT"></h4><p id="icP"></p><ol id="icS"></ol><small id="icN"></small><button id="icGo" class="pxb" type="button"></button></div></div>
   <div id="welcome" class="pxp cy"><h4>Bienvenue à bord</h4>
     <p>Choisis ton pseudo de pilote</p>
     <div class="wrow"><input id="wName" type="text" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Ton pseudo"><button id="wDice" class="pxb vi" type="button" title="Un pseudo au hasard">⚄</button></div>
@@ -2618,7 +2628,7 @@ function grantRewards(win, wavesDone, newStars = 0) {
 
 // ---------- Sauvegarde : compte Claude (privée), sinon sur l'appareil ----------
 let storeDoc = null, storeMode = 'appareil', saveBusy = false, saveAgain = false, dirty = false;
-try { const t = localStorage.getItem('olin-save'); if (t) save = fixSave(JSON.parse(t)); } catch (_) {}
+try { const t = localStorage.getItem('olin-save'); if (t) { try { save = fixSave(JSON.parse(t)); } catch (e) { localStorage.setItem('olin-save-abimee', t); console.warn('Olin : sauvegarde illisible, copie gardée dans olin-save-abimee', e); } } } catch (_) {}
 const progressScore = s => Object.values(s.robots).reduce((a, r) => a + r.lvl * 1000 + r.stars * 5000 + r.xp, 0) + s.inv.length;
 async function persist() {
   dirty = true;
@@ -2660,7 +2670,7 @@ function refreshProgressUI() {
   }
   if (!$('garage').classList.contains('off')) { if (gView === 'list') renderGarageList(); else renderGarage(); }
   if ($('profDlg').classList.contains('on')) renderProfile();
-  if (window.intro && intro.wait && !intro.done && save.acct.named) { renderTopbar(); introEnd(); } // pseudo retrouvé dans la sauvegarde du compte
+  if (window.intro && intro.wait && !intro.done && save.acct.named && !$('iconTip').classList.contains('on')) { renderTopbar(); introEnd(); } // pseudo retrouvé dans la sauvegarde du compte
 }
 
 // ---------- Sons (fabriqués par le navigateur, aucun fichier) ----------
@@ -10993,11 +11003,28 @@ function introFrame(now) {
   }
   // fin de l'intro : soit on va au vaisseau, soit on choisit d'abord son pseudo
   if (t >= INTRO_LEN && !I.wait && !I.done) {
-    if (!save.acct.named) { I.wait = true; $('welcome').classList.add('on'); setTimeout(() => { if (matchMedia('(hover:hover)').matches) $('wName').focus(); }, 300); }
+    if (!I.tip && (I.tip = true) && iconTip()) I.wait = true;
+    else if (!save.acct.named) { I.wait = true; $('welcome').classList.add('on'); setTimeout(() => { if (matchMedia('(hover:hover)').matches) $('wName').focus(); }, 300); }
     else introEnd();
   }
   requestAnimationFrame(introFrame);
 }
+// Le jeu ouvert dans le navigateur et le jeu ouvert par son icône ont chacun leur sauvegarde (iPhone) : on prévient au lancement.
+// Jamais depuis l'icône ni sur ordinateur. Nouveau joueur : à chaque lancement ; déjà une partie ici : une seule fois.
+const byIcon = () => navigator.standalone === true || ['standalone', 'fullscreen', 'minimal-ui'].some(m => matchMedia(`(display-mode: ${m})`).matches);
+function iconTip() {
+  if (byIcon() || !matchMedia('(pointer: coarse)').matches) return false;
+  try { if (save.acct.named && localStorage.getItem('olin-icone')) return false; } catch (_) {}
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), had = save.acct.named;
+  $('icT').textContent = had ? 'Ta partie est ici, pas sur l\'icône' : 'Lance toujours le jeu avec son icône';
+  $('icP').textContent = had ? 'Le jeu ouvert avec l\'icône de l\'écran d\'accueil a une autre sauvegarde. Pour garder cette partie, continue à l\'ouvrir ici, comme aujourd\'hui.'
+    : 'Sinon, ce sera une autre sauvegarde et tu recommenceras à zéro.';
+  $('icS').replaceChildren(...(had ? [] : [ios ? 'Dans Safari, touche Partager' : 'Dans le menu du navigateur, touche ⋮', ios ? 'Choisis « Sur l\'écran d\'accueil »' : 'Choisis « Ajouter à l\'écran d\'accueil »', 'Ferme cette page et ouvre l\'icône Olin'].map(s => mk('li', '', s))));
+  $('icN').textContent = had ? '' : `Tu viens de WhatsApp, Instagram… ? Ouvre d'abord le lien dans ${ios ? 'Safari' : 'ton navigateur'}.`;
+  $('icGo').textContent = had ? 'J\'ai compris' : 'Jouer ici quand même';
+  $('iconTip').classList.add('on'); return true;
+}
+onTap($('icGo'), () => { if (save.acct.named) try { localStorage.setItem('olin-icone', '1'); } catch (_) {} $('iconTip').classList.remove('on'); intro.wait = false; });
 function introEnd() {
   const I = intro; if (I.done) return;
   I.done = true; $('welcome').classList.remove('on'); $('wName').blur();
