@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="913902991">
+<meta name="olin-build" content="3588464477">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -659,10 +659,10 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 .planet:active canvas.pl-cv{transform:scale(.97)}
 .pl-flag{position:absolute;top:2px;left:50%;transform:translateX(-50%);z-index:2;font:900 9.5px var(--mono);color:#16121e;background:var(--nye);padding:3px 7px;white-space:nowrap;letter-spacing:.05em;clip-path:polygon(4px 0,calc(100% - 4px) 0,100% 50%,calc(100% - 4px) 100%,4px 100%,0 50%);animation:flagb 1.2s steps(2) infinite}
 @keyframes flagb{50%{transform:translateX(-50%) translateY(-2px)}}
-.pl-plate{padding:6px 10px 7px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:min(190px,23vw);margin-top:-6px}
+.pl-plate{padding:4px 8px 5px;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:min(132px,20vw);margin-top:-6px}
 .pl-plate .ptypes{display:flex;gap:4px}
-.pl-plate .ptypes span{font:800 8.5px var(--mono);color:#08071a;padding:2px 5px;clip-path:polygon(2px 0,calc(100% - 2px) 0,100% 2px,100% calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,0 calc(100% - 2px),0 2px)}
-.pl-plate .pprog{font:700 9.5px var(--mono);color:var(--nye);letter-spacing:.03em;white-space:nowrap}
+.pl-plate .ptypes span{font:800 7.5px var(--mono);color:#08071a;padding:1px 4px;clip-path:polygon(2px 0,calc(100% - 2px) 0,100% 2px,100% calc(100% - 2px),calc(100% - 2px) 100%,2px 100%,0 calc(100% - 2px),0 2px)}
+.pl-plate .pprog{font:700 8.5px var(--mono);color:var(--nye);letter-spacing:.03em;white-space:nowrap}
 .pl-plate .segbar{align-self:stretch}
 .planet.lock .pl-plate{filter:grayscale(.7) brightness(.8)}
 .planet.lock .pprog{color:#9aa0b8}
@@ -4444,7 +4444,7 @@ function renderGalaxy() {
     if (!locked) wrap.append(mk('span', 'pl-flag', !cur ? 'Terminé ★' : `En cours · Ch. ${chapOf(cur).n}`));
     b.append(wrap);
     const plate = mk('div', 'pl-plate pxp' + (locked ? '' : ' cy'));
-    const sc = innerWidth / n < 190 ? 0.75 : 1; // petit écran : titres plus petits
+    const sc = 0.66; // titres des cadres
     plate.append(pxText(A.n, 3 * sc, locked ? '#9aa0b8' : '#ffffff'), pxText(A.sub, 2 * sc, locked ? '#6a6f88' : NEON.ye));
     const ty = mk('div', 'ptypes');
     if (!A.types.length) ty.append(Object.assign(mk('span', '', '? ? ?'), { style: 'background:#4a4f68' }));
