@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="4286736973">
+<meta name="olin-build" content="945797940">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -11595,7 +11595,7 @@ const HUB_SPOTS = [
     open: () => showShop() },
   { key: 'rank',   name: 'CLASSEMENT', c: '#ffc83d', ix: 390, iy: 160, foot: [357, 172, 422, 194], lab: [390, 183, 50], hgt: 40, open: () => showRank() },
   { key: 'guild',  name: 'GUILDE',   c: '#5c8bff', ix: 178, iy: 162, foot: [150, 176, 206, 194], lab: [178, 176, 66], hgt: 60, open: () => showGuild() },
-  { key: 'forge',  name: 'FORGE',    c: '#ff8a2a', ix: 71,  iy: 164, foot: [24, 176, 118, 198], lab: [71, 187, 32], hgt: 32, open: () => showForge() },
+  { key: 'forge',  name: 'FORGE',    c: '#ff8a2a', ix: 71,  iy: 164, foot: [24, 176, 118, 198], lab: [71, 187, 66], hgt: 58, open: () => showForge() },
 ];
 const HUB_BLOCK = [[8, 6, 44, 34], [506, 4, 552, 30]]; // caisses (décor)
 const hubLabelCache = {};
@@ -12095,17 +12095,45 @@ function hubDrawSpot(S, t) {
     for (const [dx, s] of [[-7, 0.8], [0, 1], [7, 0.8]]) { hubRect(hx + dx - 1, hy - 7 * s, 3, 3, gc); hubRect(hx + dx - 2, hy - 3 * s, 5, 3 * s + 1, gc); }
     g.globalAlpha = 1;
   } else if (S.key === 'forge') {
-    // forge : établi, enclume, foyer qui rougeoie et quelques étincelles
-    const f = hubBox(24, 176, 118, 198, 18, '#2a1d1a', '#1a1210', '#120c0a');
-    const glow = 0.45 + 0.2 * Math.sin(t * 3);
-    hubFace(198, () => {
-    hubRect(f.x + 10, f.y + 5, 24, 8, '#3a2a20'); hubRect(f.x + 40, f.y + 4, 30, 10, '#1a1210');
-    hubRect(f.x + 42, f.y + 6, 26, 6, `rgba(255,138,42,${glow})`);
-    for (let i = 0; i < 6; i++) hubRect(f.x + 76 + i * 3, f.y + 6, 2, 6, '#2a1d1a'); // grille du foyer
+    // forge : four de métal violet à bouche ardente, enclume à néon et bras-marteau qui tape (comme dans l'écran de la forge)
+    const cyc = (t * (near ? 0.75 : 0.42)) % 1, heat = 0.65 + 0.2 * Math.sin(t * 5) * Math.sin(t * 2.3) + (near ? 0.15 : 0);
+    const lift = cyc < 0.55 ? 1 : cyc < 0.62 ? 1 - (cyc - 0.55) / 0.07 : cyc < 0.68 ? 0 : Math.min(1, (cyc - 0.68) / 0.2); // 1 = levé, 0 = sur l'enclume
+    const base = hubBox(24, 176, 118, 198, 6, '#2a2440', '#1c1830', '#141024');
+    hubFace(198, () => { hubRect(base.x, base.y, base.w, 1, '#4a4068'); hubRect(base.x + 3, base.y + 3, base.w - 6, 1, '#ff8a2a'); });
+    // le four
+    const f = hubBox(26, 177, 70, 197, 42, '#453a68', '#2c2446', '#1c1630', 6);
+    hubFace(197, () => {
+      hubRect(f.x, f.y, f.w, 1, '#7a6ca8'); hubRect(f.x, f.y + 5, f.w, 1, '#17122a');
+      hubRect(f.x + 8, f.y + 2, f.w - 16, 2, '#0c0918'); hubRect(f.x + 9, f.y + 2, (f.w - 18) * (0.45 + heat * 0.5), 1, '#ffb02e'); // jauge de chaleur
+      const mx = f.x + 8, my = f.y + 9, mw = f.w - 16, mh = f.h - 12;
+      hubRect(mx - 2, my, mw + 4, mh + 1, '#0c0918'); hubRect(mx, my - 2, mw, 2, '#0c0918'); // cadre aux coins coupés
+      hubRect(mx, my + 1, mw, mh, '#6a1a1c'); hubRect(mx, my + 8, mw, mh - 7, '#c23a14');
+      for (let i = 0; i < 7; i++) { const w = mw / 7, h = (8 + 5 * Math.sin(t * (4 + i % 3) + i * 1.9)) * (0.7 + heat * 0.5); hubRect(mx + i * w, my + mh + 1 - h, Math.ceil(w), h, '#ff8a2a'); hubRect(mx + i * w, my + mh + 1 - h * 0.5, Math.ceil(w), h * 0.5, '#ffe14a'); }
+      hubRect(mx - 1, my + 1, 1, mh, '#ff8a2a'); hubRect(mx + mw, my + 1, 1, mh, '#ff8a2a'); hubRect(mx, my - 1, mw, 1, '#ff8a2a'); // liseré néon
+      for (const [x, y] of [[2, 8], [f.w - 4, 8], [2, f.h - 4], [f.w - 4, f.h - 4]]) hubRect(f.x + x, f.y + y, 2, 2, '#8a7cb8'); // rivets
     });
-    const [ax, ay] = hp(52, 187, 18); hubRect(ax - 7, ay - 5, 14, 3, '#5a5f78'); hubRect(ax - 4, ay - 2, 8, 2, '#3a3f58'); hubRect(ax - 9, ay - 5, 3, 2, '#5a5f78'); // enclume
-    const [hx, hy] = hp(92, 186, 18); hubRect(hx - 6, hy - 3, 12, 3, `rgba(255,90,20,${0.5 + glow})`); hubRect(hx - 4, hy - 2, 8, 1, '#ffe14a');
-    for (let i = 0; i < 3; i++) { const p = (t * 0.8 + i * 0.37) % 1; hubRect(hx - 3 + i * 3 + Math.sin(p * 9 + i) * 2, hy - 4 - p * 16, 1, 1, p < 0.6 ? '#ffb347' : '#6a3a1a'); }
+    if (hubIso()) hubFaceX(70, () => { for (let i = 0; i < 4; i++) hubRect(181, -36 + i * 5, 12, 2, (Math.floor(t * 4) + i) % 4 ? '#4a2412' : '#ffb02e'); hubRect(180, -14, 14, 1, '#29e7ff'); }); // tubes d'énergie
+    for (const x of [32, 54]) { const c = hubBox(x, 182, x + 10, 192, 52, '#17122a', '#3a3058', '#241c3a', 42); hubFace(192, () => hubRect(c.x, c.y + 2, c.w, 1, '#ff8a2a')); } // cheminées
+    // lueur du foyer
+    { const [lx, ly] = hp(48, 198, 18), lg = g.createRadialGradient(lx, ly, 2, lx, ly, 40); lg.addColorStop(0, `rgba(255,130,40,${0.3 * heat})`); lg.addColorStop(1, 'rgba(255,90,20,0)'); g.fillStyle = lg; g.fillRect(lx - 40, ly - 40, 80, 80); }
+    // l'enclume et la pièce chauffée
+    const ft = hubBox(84, 184, 97, 190, 15, '#3a3058', '#2c2446', '#1c1630', 6);
+    hubFace(190, () => hubRect(ft.x + ft.w / 2 - 2, ft.y + 2, 4, 3, '#29e7ff'));
+    const an = hubBox(78, 182, 103, 192, 22, '#8a84b8', '#4d4a6b', '#3a3758', 15);
+    if (hubIso()) { hubPoly([hp(103, 192, 22), hp(103, 192, 16), hp(116, 187, 21)], '#4d4a6b'); hubPoly([hp(103, 182, 22), hp(103, 192, 22), hp(116, 187, 22)], '#a8a2d0'); } // la corne
+    hubFace(192, () => { hubRect(an.x, an.y, an.w, 1, '#d8d4f4'); hubRect(an.x + 2, an.y + 3, an.w - 4, 1, '#29e7ff'); });
+    hubBox(84, 185, 98, 189, 24, '#ffe9a0', '#ff8a2a', '#e2581a', 22);
+    // bras-marteau
+    const [sx, sy] = hp(68, 187, 40), [ex, ey] = hp(80, 187, 58), [ax, ay] = hp(91, 187, 25 + lift * 15);
+    g.lineCap = 'round'; g.lineJoin = 'round';
+    for (const [w, c] of [[5, '#0c0918'], [3, '#5a5680'], [1, '#a8a2d0']]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(sx, sy); g.lineTo(ex, ey); g.lineTo(ax, ay - 7); g.stroke(); }
+    g.lineCap = 'butt'; hubRect(ex - 2, ey - 2, 4, 4, '#ff8a2a');
+    hubRect(ax - 7, ay - 10, 14, 11, '#0c0918'); hubRect(ax - 6, ay - 9, 12, 9, '#5a5680'); hubRect(ax - 6, ay - 9, 12, 2, '#a8a2d0'); hubRect(ax - 4, ay - 5, 8, 2, '#ff8a2a');
+    // étincelles au moment du coup, braises des cheminées
+    const hit = cyc - 0.62, [px, py] = hp(91, 187, 24);
+    if (hit > 0 && hit < 0.2) for (let i = 0; i < 9; i++) { const a = Math.PI * (1 + (i + 0.5) / 9), q = hit / 0.2; g.globalAlpha = 1 - q; hubRect(px + Math.cos(a) * q * 22, py + Math.sin(a) * q * 16 + q * q * 9, 2, 1, i % 2 ? '#fff3b0' : '#ffb02e'); }
+    for (let i = 0; i < 6; i++) { const p = (t * 0.45 + i / 6) % 1, [cx, cy] = hp(i % 2 ? 59 : 37, 187, 52); g.globalAlpha = 1 - p; hubRect(cx + Math.sin(p * 8 + i) * 3, cy - p * 20, 1, 1, i % 3 ? '#ff8a2a' : '#ffe14a'); }
+    g.globalAlpha = 1;
   }
 }
 // noms au-dessus des postes : dessinés après l'agrandissement, en petits pixels nets (ils ne cachent plus le décor)
