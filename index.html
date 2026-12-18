@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2620001341">
+<meta name="olin-build" content="761276661">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -830,7 +830,20 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 @media (max-width:700px){#lvWin{width:min(440px,64vw)}#galPlanets{gap:2px}}
 /* ---------- Choix du robot avant le combat ---------- */
 #pickScr{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:rgba(6,4,16,.93);font-family:var(--mono)}
-#pickScr.off{display:none}
+#pickScr.off,#pkFoes.off,#pkGrid.off,#pkSwap.off{display:none!important}
+#pkTabs{margin-left:auto;display:flex;gap:6px;flex:none}
+#pkTabs button{font:800 11px var(--mono);text-transform:uppercase;color:#cfd8ea;background:rgba(20,14,34,.9);border:0;clip-path:var(--ch);padding:8px 16px;min-height:38px;white-space:nowrap}
+#pkTabs button.on{background:linear-gradient(180deg,#46516e,#2e3650);color:#fff;box-shadow:inset 0 0 0 2px #8f9cc4}
+#pkFoes{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-content:start;padding:2px}
+#pkFoes .pk-ds{grid-column:1/-1;font:700 11.5px/1.3 var(--mono);color:#dfe7f5}
+#pkFoes .foe{background:rgba(14,10,30,.88);padding:6px 6px 9px}
+#pkFoes .foe .f-n{font-size:11px} #pkFoes .foe .f-t{font-size:9.5px} #pkFoes .foe .f-tip{font-size:9.5px}
+#pkFoes .foe.boss{grid-column:span 3;background:linear-gradient(90deg,rgba(90,16,44,.92),rgba(14,10,30,.9));padding:8px 12px 10px}
+#pkFoes .foe.boss .f-n{font-size:14px} #pkFoes .foe.boss .f-tip{font-size:10.5px}
+.foe .f-wk{display:flex;align-items:center;justify-content:center;gap:3px;margin-top:3px;font:800 8px var(--mono);color:#3dff8a}
+.foe .f-wk i{font-style:normal} .foe .f-wk canvas{width:14px;height:14px}
+#pkFoes .f-wk{font-size:10px} #pkFoes .f-wk canvas{width:18px;height:18px}
+#pkSwap{flex:none;font:900 11px var(--mono);text-transform:uppercase;padding:8px 14px}
 #pkHead{display:flex;align-items:center;gap:12px;flex:none}
 #pkHead h3{margin:0;font:900 15px var(--mono);color:#fff;text-transform:uppercase;letter-spacing:.08em}
 #pkHead small{font:700 10.5px var(--mono);color:#a9b4da;text-transform:uppercase}
@@ -1141,9 +1154,10 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
   </div>
 </div>
 <div id="pickScr" class="off">
-  <div id="pkHead"><button id="pkBack" class="btn2 pxb vi" type="button">‹ Retour</button><div><h3>Choisis ton robot</h3><small id="pkLevel"></small></div></div>
+  <div id="pkHead"><button id="pkBack" class="btn2 pxb vi" type="button">‹ Retour</button><div><h3 id="pkTitle">Choisis ton robot</h3><small id="pkLevel"></small></div><div id="pkTabs"><button id="pkTabF" type="button">Ennemis</button><button id="pkTabB" type="button">Robots</button></div></div>
+  <div id="pkFoes" class="off"></div>
   <div id="pkGrid"></div>
-  <div id="pkFoot"><div id="pkInfo" class="pxp"></div><button id="pkGo" class="pxb rd" type="button">Combattre</button></div>
+  <div id="pkFoot"><div id="pkInfo" class="pxp"></div><button id="pkSwap" class="pxb vi off" type="button">Changer de robot</button><button id="pkGo" class="pxb rd" type="button">Combattre</button></div>
 </div>
 <div id="nameDlg"><div id="nameCard" class="pxp cy"><h4>Ton pseudo</h4>
   <input id="nameIn" type="text" maxlength="14" autocomplete="off" spellcheck="false">
@@ -3340,7 +3354,7 @@ function resetInputs() {
 addEventListener('blur', resetInputs);
 document.addEventListener('visibilitychange', () => { if (document.hidden) resetInputs(); });
 // on bloque le défilement de la page (joystick, zoom), sauf dans les listes qui défilent au doigt
-const TOUCH_SCROLL = '#gleft,#gright,#spellCard .sw-r,#pkGrid,#glist,#rosCards,#bagGrid,#bagInfo,#gplist,#capPool,#lvInfo,#actMap,#shopGrid,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
+const TOUCH_SCROLL = '#gleft,#gright,#spellCard .sw-r,#pkGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#gplist,#capPool,#lvInfo,#actMap,#shopGrid,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
 // Champs de texte : un seul appui suffit pour ouvrir le clavier, même si le doigt glisse un peu
 const textField = t => t && t.closest ? t.closest('input:not([type=range])') : null;
 let tapField = null;
@@ -4423,7 +4437,7 @@ function storyLoop() {
   if (storyRaf) return;
   const tick = now => {
     const t = now / 1000, step = Math.floor(t * 12); // 12 images par seconde, comme un vieux jeu
-    const gal = !$('actList').classList.contains('off'), win = !$('acts').classList.contains('off') && !$('lvWin').classList.contains('off');
+    const gal = !$('actList').classList.contains('off'), win = (!$('acts').classList.contains('off') && !$('lvWin').classList.contains('off')) || pickFoes();
     if (step !== storyStep) {
       storyStep = step;
       if (gal) for (const p of galPl) drawPlanet(p.cv, p.P, step / 12);
@@ -4797,17 +4811,10 @@ function levelRoster(l) {
   return { list, boss: isBoss ? A.boss : null, A };
 }
 const strongVs = t => Object.keys(TYPE_INFO).filter(a => typeMult(a, t) > 1 && !PAUSED_TYPES.includes(a));
-function renderLevelWin() {
-  const l = LV, ch = chapOf(l), isBoss = l.kind === 'boss', { list, boss, A } = levelRoster(l);
-  $('lvWin').classList.toggle('boss', isBoss);
-  $('lvChap').textContent = `Chapitre ${ch.n} · ${ch.name}`;
-  $('lvId').textContent = l.id;
-  $('lvName').textContent = l.name;
-  $('lvTwist').textContent = isBoss ? 'Boss' : TWIST_LABEL[l.twist];
-  $('lvTwist').style.background = isBoss ? '#ff3b5c' : TWIST_COL[l.twist];
-  $('lvDesc').textContent = isBoss ? `3 vagues de monstres, puis ${boss.le}${boss.name} : d'abord ${typeName(boss.types[0])}, puis ${typeName(boss.types[1])}.` : l.desc;
-  // monstres présents : portraits animés
-  const F = $('lvFoes'); F.innerHTML = ''; foeCvs = [];
+const weakIcons = t => { const w = mk('div', 'f-wk'), l = strongVs(t); w.append(mk('i', '', 'Craint')); l.forEach(a => { const c = typeIcon(a); c.title = typeName(a); w.append(c); }); if (!l.length) w.append('—'); return w; };
+// portraits animés des monstres et du boss d'un niveau, avec leurs faiblesses
+function foeCards(F, l) {
+  const { list, boss } = levelRoster(l); F.innerHTML = ''; foeCvs = [];
   if (boss) {
     const card = mk('div', 'foe boss'), cv = mk('canvas'); cv.width = 324; cv.height = 354;
     const info = mk('div', 'f-b'), ph = mk('div', 'f-ph');
@@ -4823,11 +4830,23 @@ function renderLevelWin() {
     const M = MONSTERS[f.kind], card = mk('div', 'foe'), cv = mk('canvas'); cv.width = 180; cv.height = 180;
     card.style.setProperty('--tc', tc(M.type).c);
     const ty = mk('span', 'f-t', typeName(M.type)); ty.style.setProperty('--tc', tc(M.type).c);
-    card.append(cv, mk('div', 'f-n', M.name), ty, mk('div', 'f-tip', MON_TIP[f.kind] || ''), mk('span', 'f-x', f.n === '∞' ? '∞' : '×' + f.n));
+    card.append(cv, mk('div', 'f-n', M.name), ty, weakIcons(M.type), mk('div', 'f-tip', MON_TIP[f.kind] || ''), mk('span', 'f-x', f.n === '∞' ? '∞' : '×' + f.n));
     if (f.elite) card.append(mk('span', 'f-el', 'Élite'));
     F.append(card);
     foeCvs.push({ cv, kind: f.kind, elite: !!f.elite }); monPortrait(cv, f.kind, !!f.elite, 0);
   }
+}
+function renderLevelWin() {
+  const l = LV, ch = chapOf(l), isBoss = l.kind === 'boss', { boss, A } = levelRoster(l);
+  $('lvWin').classList.toggle('boss', isBoss);
+  $('lvChap').textContent = `Chapitre ${ch.n} · ${ch.name}`;
+  $('lvId').textContent = l.id;
+  $('lvName').textContent = l.name;
+  $('lvTwist').textContent = isBoss ? 'Boss' : TWIST_LABEL[l.twist];
+  $('lvTwist').style.background = isBoss ? '#ff3b5c' : TWIST_COL[l.twist];
+  $('lvDesc').textContent = isBoss ? `3 vagues de monstres, puis ${boss.le}${boss.name} : d'abord ${typeName(boss.types[0])}, puis ${typeName(boss.types[1])}.` : l.desc;
+  // monstres présents : portraits animés
+  foeCards($('lvFoes'), l);
   // récompenses
   const Rw = $('lvRewards'); Rw.innerHTML = '';
   const RW = isBoss ? { xp: A.xpWin, fr: A.fragWin, loot: '50 % · 1 pièce, 20 % · 2 pièces' } : { xp: MISSION_REWARD.xpWin, fr: 0, loot: '25 % · 1 pièce' };
@@ -4885,7 +4904,7 @@ onTap($('alBack'), showTitle);
 onTap($('actsBack'), showActList);
 onTap($('lvClose'), closeLevelWin);
 onTap($('chapGarage'), () => { openGarage(); });
-$('onext').addEventListener('click', () => { unlockAudio(); const n = allLevels[allLevels.indexOf(LV) + 1]; if (n) openPick(n); });
+$('onext').addEventListener('click', () => { unlockAudio(); const n = allLevels[allLevels.indexOf(LV) + 1]; if (n) openPick(n, 'foes'); }); // d'abord les ennemis de la mission suivante
 function pickRobot(key) {
   if (!owns(key)) key = ownedKeys()[0] || 'feu';
   pickedRobot = key; selectRobot(key);
@@ -12378,11 +12397,23 @@ function robotCardBase(k, needPower) {
   card.append(cv, typeIcon(R.type), pw, mk('span', 'pc-nm', R.name), clsChip(roleOf(k)), ln, mk('span', 'pk-ok', '✓'));
   return card;
 }
-function openPick(l) {
+const pickFoes = () => !$('pickScr').classList.contains('off') && !$('pkFoes').classList.contains('off');
+function pickTab(tab) {
+  const foes = tab === 'foes', l = pickLv, boss = l.kind === 'boss';
+  $('pkFoes').classList.toggle('off', !foes); $('pkGrid').classList.toggle('off', foes); $('pkSwap').classList.toggle('off', !foes);
+  $('pkTabF').classList.toggle('on', foes); $('pkTabB').classList.toggle('on', !foes);
+  $('pkTitle').textContent = foes ? 'Prépare ta mission' : 'Choisis ton robot';
+  $('pkLevel').textContent = `${l.id} · ${boss ? 'Boss · ' : ''}${l.name}` + (foes ? '' : ` · en bas des cartes : ${boss ? 'dégâts contre le boss' : 'tes dégâts contre les monstres'}`);
+  if (foes) storyLoop();
+  else { const on = $('pkGrid').querySelector('.pk.on'); if (on) on.scrollIntoView({ block: 'nearest' }); }
+}
+onTap($('pkTabF'), () => { if (pickLv) pickTab('foes'); });
+onTap($('pkTabB'), () => { if (pickLv) pickTab('bots'); });
+onTap($('pkSwap'), () => { if (pickLv) pickTab('bots'); });
+function openPick(l, tab = 'bots') { // tab : 'foes' (ennemis et faiblesses) ou 'bots' (choix du robot)
   LV = l; pickLv = l;
   if (!owns(pickedRobot)) pickRobot(ownedKeys()[0]);
   hideScreens(); toMenu(); menuBgOn(true);
-  $('pkLevel').textContent = `${l.id} · ${l.kind === 'boss' ? 'Boss · ' : ''}${l.name} · en bas des cartes : ${l.kind === 'boss' ? 'dégâts contre le boss' : 'tes dégâts contre les monstres'}`;
   const foes = levelFoes(l), grid = $('pkGrid'); grid.innerHTML = '';
   for (const k of ownedKeys()) {
     const R = ROBOTS[k], card = robotCardBase(k, l.power);
@@ -12402,9 +12433,10 @@ function openPick(l) {
     onTap(card, () => { pickRobot(k); document.querySelectorAll('.pk').forEach(c => c.classList.toggle('on', c.dataset.robot === k)); updatePick(); });
     grid.appendChild(card);
   }
-  $('pickScr').classList.remove('off');
-  updatePick();
-  const on = grid.querySelector('.pk.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+  foeCards($('pkFoes'), l);
+  const ds = mk('div', 'pk-ds', l.kind === 'boss' ? `3 vagues de monstres, puis ${levelRoster(l).boss.le}${levelRoster(l).boss.name}, qui change de type en cours de combat.` : l.desc); $('pkFoes').prepend(ds);
+  $('pickScr').classList.remove('off'); $('pkFoes').scrollTop = 0;
+  updatePick(); pickTab(tab);
 }
 function updatePick() {
   const l = pickLv; if (!l) return;
