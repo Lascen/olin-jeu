@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="302728115">
+<meta name="olin-build" content="778600003">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -788,13 +788,6 @@ canvas.px{display:block}
 .advcard b{font:900 18px var(--mono);color:var(--kc);text-transform:uppercase;text-shadow:0 0 10px color-mix(in srgb,var(--kc) 60%,transparent)}
 .advcard p{font:700 11px/1.45 var(--mono);color:#cfd8ea;margin:0}
 .advsoon{font:900 10px var(--mono);background:#ffe14a;color:#16121e;padding:3px 10px;text-transform:uppercase;letter-spacing:.08em}
-#glist{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}
-.pk.gmini{padding:5px 6px 6px;align-items:center;gap:1px;text-align:center}
-.pk.gmini .pk-nm{font-size:9.5px;max-width:100%}
-.pk.gmini canvas{height:42px}
-.pk.gmini canvas.tyic{position:absolute;left:5px;top:20px;width:20px;height:20px}
-.pk.gmini .pk-role{font:800 8px/9px var(--mono);color:#cfd8ea;max-width:100%}
-.pk.gmini .stars{font:700 10px var(--mono)} .pk.gmini .stars span{color:var(--nye)} .pk.gmini .stars .st-off{color:rgba(255,255,255,.18)}
 #gcount{font:700 10.5px var(--mono);color:#a9b4da;text-transform:uppercase}
 #garage:not(.list) #gcount{display:none}
 .pk .pk-role{font:700 8.5px var(--mono);color:#93a4c7;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -804,7 +797,7 @@ canvas.px{display:block}
 .pk .pk-bar.up i{background:var(--nye)} .pk .pk-bar.up span{color:#16121e}
 .pk .pk-gear{font:700 9.5px var(--mono);color:#a9b4da;display:flex;justify-content:space-between}
 /* carte du menu « Choisis ton robot » */
-#pkGrid{grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:9px 8px;padding:7px 8px 8px 2px}
+#pkGrid,#glist{grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:9px 8px;padding:7px 8px 8px 2px}
 .pk.pcard{position:relative;isolation:isolate;padding:0 0 6px;gap:2px;align-items:center;text-align:center;transition:transform .12s}
 .pk.pcard::before{content:'';position:absolute;inset:0;z-index:-2;clip-path:var(--ch);background:linear-gradient(180deg,#3b3560,#231d3d)}
 .pk.pcard::after,.pk.pcard.on::after{content:'';position:absolute;inset:2px;z-index:-1;clip-path:var(--ch);background:linear-gradient(180deg,color-mix(in srgb,var(--gc) 34%,#0d0a1c) 0,#100c20 76px,#0c0919 100%)}
@@ -1268,7 +1261,7 @@ ROBOTS.kata = {
   name: 'Kata-05', type: 'combat', hp: 500, hpMul: 0.95, spdAdd: 30, deco: 'band',
   body: '#c9661c', core: '#ffe0b0', shoulder: '#3a1e0c', edge: '#ffb066',
   spells: {
-    s1: { name: 'Shurikens',       kind: 'volley', cd: 2,  dmg: 15, shots: 3, gap: 0, fan: 0.3, r: 8, range: 600, speed: 950, spread: 0.1, manual: 0.02, pierce: true, bleed: [6, 3] },
+    s1: { name: 'Shurikens',       kind: 'volley', cd: 1.6, dmg: 22, shots: 3, gap: 0, fan: 0.3, r: 8, range: 600, speed: 950, spread: 0.1, manual: 0.02, pierce: true, bleed: [6, 3] },
     s2: { name: 'Contre',          kind: 'nova',   cd: 7,  dmg: 50, radius: 150, push: 60, shield: 1 },
     s3: { name: 'Mille coupes',    kind: 'blink',  cd: 12, dmg: 45, hits: 6, range: 560, bleed: [10, 3] },
   },
@@ -1320,6 +1313,8 @@ ROBOTS.volta = {
 };
 // ---- Guerriers : corps à corps (coup de base en arc, PV ×1,2, plus rapides, 3 % de vol de vie) ----
 const WAR = { role: 'guerrier', hp: 500, hpMul: 1.2, spdAdd: 25 };
+Object.assign(ROBOTS.brutus, { role: 'guerrier', hpMul: 1.3, spdAdd: 5 }); // gros poings
+Object.assign(ROBOTS.kata, { role: 'guerrier', hpMul: 1.25, spdAdd: 45, weapon: 'daggers' }); // deux lames
 ROBOTS.pyrolame = { ...WAR, name: 'Pyrolame-11', type: 'feu', weapon: 'sword',
   body: '#d8321f', core: '#ffd34d', shoulder: '#4a140c', edge: '#ff9a6a',
   spells: {
@@ -1385,6 +1380,7 @@ ROBOTS.ampere = { ...WAR, name: 'Ampère-19', type: 'electrique', weapon: 'gaunt
   } };
 // ---- Tanks : encaissent et contrôlent (PV ×1,6, plus lents, −20 % de dégâts reçus, coup court qui repousse) ----
 const TANK = { role: 'tank', hp: 500, hpMul: 1.6, spdAdd: -40, weapon: 'shield' };
+Object.assign(ROBOTS.bastion, TANK); // bouclier et masse, canon sur l'épaule
 ROBOTS.fournaise = { ...TANK, name: 'Fournaise-20', type: 'feu',
   body: '#b8321f', core: '#ffd34d', shoulder: '#3a120c', edge: '#ff8a3d',
   spells: {
@@ -4488,7 +4484,7 @@ function cast(id, manual) {
 const GUN_TIP = { pistol: [11, -4], blaster: [13, -4.5], smg: [15, -4], tesla: [14, -4], orb: [13, -3.5], aqua: [14, -4], rifle: [25, -4], shotgun: [18, -4.5], cannon: [23, -6] };
 // longueur des armes tenues debout (bâton : milieu du cristal)
 const MELEE_TIP = { sword: 33, katana: 32, psyblade: 33, daggers: 15, trident: 50, hammer: 38, scythe: 38, darkscythe: 38, axe: 27, mace: 31, blade: 24, spear: 46, staff: 43 };
-let dualK = 0; // Kata tire avec un pistolet puis l'autre
+let dualK = 0; // deux pistolets : l'un puis l'autre
 function weaponTip(R, o, off) { // [x, y] depuis les pieds, robot tourné vers la droite
   const P = pose34(R, o), h = off ? P.oh : P.wh;
   if (P.fists) return [h[0] + 5, h[1]];
@@ -8258,14 +8254,8 @@ function renderGarageList() {
   const keys = ownedKeys(), box = $('glist'); box.innerHTML = '';
   $('gsave').textContent = 'Sauvegarde : ' + storeMode;
   $('gcount').textContent = `${keys.length} robot${keys.length > 1 ? 's' : ''} · touche un robot pour l'équiper`;
-  for (const k of keys) { // petite carte : juste le nom, les étoiles et le robot
-    const R = ROBOTS[k], r = save.robots[k], T = tc(R.type), card = mk('div', 'pk pxp gmini');
-    card.dataset.robot = k; card.style.setProperty('--c', T.c); card.style.setProperty('--gc', T.c);
-    const nm = mk('span', 'pk-nm', R.name); nm.style.color = T.c2;
-    const cv = document.createElement('canvas'); drawRobotCard(cv, k);
-    const st = mk('span', 'stars'); starsInto(st, r.stars);
-    const ro = mk('span', 'pk-role', CLS_LABEL[roleOf(k)]);
-    card.append(typeIcon(R.type), nm, cv, ro, st);
+  for (const k of keys) { // même carte que dans « Choisis ton robot » ; le robot utilisé a le cadre blanc
+    const card = robotCardBase(k); if (k === pickedRobot) card.classList.add('on');
     onTap(card, () => { gKey = k; showGarageDetail(); });
     box.appendChild(card);
   }
@@ -8933,8 +8923,8 @@ function sh(c, k) {
 // Ce que chaque robot tient : gun = arme à distance ; tw = arme du tank (bouclier à gauche) ;
 // top = haut du bâton du soigneur, off = objet dans la main gauche
 const LOOK = {
-  feu: { gun: 'blaster' }, plante: { gun: 'shotgun' }, eau: { gun: 'aqua' }, brutus: { gun: 'fists' }, kata: { gun: 'dual' },
-  bastion: { gun: 'cannon' }, rafale: { gun: 'smg' }, mira: { gun: 'orb' }, nox: { gun: 'rifle' }, volta: { gun: 'tesla' },
+  feu: { gun: 'blaster' }, plante: { gun: 'shotgun' }, eau: { gun: 'aqua' }, brutus: { gun: 'fists' },
+  bastion: { tw: 'mace' }, rafale: { gun: 'smg' }, mira: { gun: 'orb' }, nox: { gun: 'rifle' }, volta: { gun: 'tesla' },
   fournaise: { tw: 'axe' }, recif: { tw: 'spear' }, chene: { tw: 'mace' }, rempart: { tw: 'blade' }, monolithe: { tw: 'hammer' },
   egide: { tw: 'blade' }, prisme: { tw: 'mace' }, abysse: { tw: 'axe' }, dynamo: { tw: 'hammer' },
   phenix: { top: 'flame', off: 'lantern' }, source: { top: 'orb', off: 'rosary' }, floreal: { top: 'crystal', off: 'tome' },
@@ -10562,8 +10552,8 @@ function multSpan(m, prefix, col) {
   s.style.color = col || (m > 1 ? '#3dff8a' : m < 1 ? '#ff6b6b' : '#dfe7f5');
   return s;
 }
-// carte d'un robot (choix du combat) : type, puissance, grand dessin, nom, classe, étoiles et niveau
-// needPower : puissance conseillée du niveau (puissance en vert / jaune / rouge)
+// carte d'un robot (choix du combat et Garage) : type, puissance, grand dessin, nom, classe, étoiles et niveau
+// needPower : puissance conseillée du niveau (puissance en vert / jaune / rouge), rien au Garage
 const CLS_COL = { tireur: '#29e7ff', guerrier: '#ff8a3d', tank: '#aebbe0', soigneur: '#3dff8a' };
 const CLS_PIX = { // petites images 9 × 9 : viseur, épée, bouclier, croix
   tireur: ['....#....', '..##.##..', '.#.....#.', '.#.....#.', '#...#...#', '.#.....#.', '.#.....#.', '..##.##..', '....#....'],
@@ -10588,7 +10578,7 @@ function robotCardBase(k, needPower) {
   const card = mk('div', 'pk pcard');
   card.dataset.robot = k; card.style.setProperty('--gc', T.c);
   const cv = document.createElement('canvas'); cv.className = 'pc-img'; drawPickRobot(cv, k);
-  const pw = mk('span', 'pc-pw', `⚡${p}`); pw.style.color = p >= needPower ? '#7fe07a' : p >= needPower * 0.9 ? '#ffd34d' : '#ff6b6b';
+  const pw = mk('span', 'pc-pw', `⚡${p}`); pw.style.color = !needPower ? '#ffd34d' : p >= needPower ? '#7fe07a' : p >= needPower * 0.9 ? '#ffd34d' : '#ff6b6b';
   const ln = mk('div', 'pc-ln'), st = mk('span', 'stars'); starsInto(st, r.stars); ln.append(st, mk('span', '', `Niv. ${r.lvl}`));
   card.append(cv, typeIcon(R.type), pw, mk('span', 'pc-nm', R.name), clsChip(roleOf(k)), ln, mk('span', 'pk-ok', '✓'));
   return card;
