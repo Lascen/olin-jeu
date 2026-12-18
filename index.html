@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2387862632">
+<meta name="olin-build" content="3264702864">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -739,7 +739,7 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 .chDot.on{background:var(--ncy);color:#08071a}
 .glab{margin-left:4px}
 #actGoals{flex-wrap:nowrap!important;white-space:nowrap;overflow:hidden}
-@media (max-width:760px){#actGoals .glab{display:none}#actGoals .goal{padding:4px 7px}}
+@media (max-width:760px){#actGoals .glab{display:none}:is(#actGoals,#gqFoot) .goal{padding:4px 7px}}
 #actMap::-webkit-scrollbar{display:none}
 #actMap.drag{cursor:grabbing}
 #mapIn{position:relative;height:100%}
@@ -775,15 +775,15 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 .ilabel small{font:700 9px var(--mono);color:var(--nye);letter-spacing:.04em}
 .ilabel.lock small{color:#8a8aa8}
 #actGoals{display:flex;gap:8px;justify-content:center;align-items:center;min-height:30px;font:700 9.5px var(--mono);color:#93a4c7;text-transform:uppercase;flex-wrap:wrap}
-#actGoals .goal{display:flex;align-items:center;gap:6px;padding:4px 10px;clip-path:var(--ch);background:rgba(20,14,34,.9);color:#93a4c7}
-#actGoals .goal.ok{background:rgba(255,225,74,.15);color:var(--nye)}
+:is(#actGoals,#gqFoot) .goal{display:flex;align-items:center;gap:6px;padding:4px 10px;clip-path:var(--ch);background:rgba(20,14,34,.9);color:#93a4c7}
+:is(#actGoals,#gqFoot) .goal.ok{background:rgba(255,225,74,.15);color:var(--nye)}
 /* paliers d'étoiles du chapitre : 3 coffres */
 #tierGoals{display:flex;gap:6px;align-items:center}
-#actGoals .goal.tier{border:0;font:inherit;text-transform:uppercase;cursor:pointer;padding:2px 9px 2px 4px}
-#actGoals .goal.tier .tg-ic{width:22px;height:22px;image-rendering:pixelated}
-#actGoals .goal.tier.rdy{background:linear-gradient(180deg,#ffe14a,#ff9f1a);color:#1a0f00;animation:tgPulse 1s ease-in-out infinite alternate}
-#actGoals .goal.tier.lock{opacity:.5}
-#actGoals .goal.act{opacity:.85}
+:is(#actGoals,#gqFoot) .goal.tier{border:0;font:inherit;text-transform:uppercase;cursor:pointer;padding:2px 9px 2px 4px}
+:is(#actGoals,#gqFoot) .goal.tier .tg-ic{width:22px;height:22px;image-rendering:pixelated}
+:is(#actGoals,#gqFoot) .goal.tier.rdy{background:linear-gradient(180deg,#ffe14a,#ff9f1a);color:#1a0f00;animation:tgPulse 1s ease-in-out infinite alternate}
+:is(#actGoals,#gqFoot) .goal.tier.lock{opacity:.5}
+:is(#actGoals,#gqFoot) .goal.act{opacity:.85}
 @keyframes tgPulse{from{filter:brightness(1)}to{filter:brightness(1.25)}}
 .chDot.rdy{box-shadow:0 0 0 2px #ffe14a}
 /* Codex : onglets et cartes de bibliothèque */
@@ -998,6 +998,37 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 #rosCards{touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
 #bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#shopGrid{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #actMap{touch-action:pan-x;overscroll-behavior:contain}
+/* ---------- Quête de guilde ---------- */
+#gq .stop{position:relative;z-index:2} #gq .stop .pxb{padding:8px 14px;min-height:38px;flex:none;white-space:nowrap}
+#gq .stitle{display:flex;align-items:center;gap:12px} #gqSub{font:700 10.5px var(--mono);color:#8f9cc4;text-transform:uppercase}
+#gqTime{margin-left:auto;font:900 13px var(--mono);color:var(--nye);white-space:nowrap}
+#gqMap{flex:1;min-height:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior:contain;margin:4px -8px;scrollbar-width:none;clip-path:var(--ch)} #gqMap::-webkit-scrollbar{display:none}
+#gqMap.off,#gqFoot.off,#gqInfo.off,#gqDlg.off{display:none!important}
+#gqIn{position:relative} #gqCv{display:block}
+#gqNodes>*{position:absolute;transform:translate(-50%,-50%)}
+.gqn{padding:0;border:0;background:rgba(10,7,22,.92);box-shadow:inset 0 0 0 2px var(--kc);border-radius:7px;color:#fff}
+.gqn>canvas{width:100%;height:100%;display:block} .gqn.lock>canvas{filter:grayscale(1) brightness(.5)} .gqn.lock{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--kc) 45%,#1a1430)}
+.gqn.won{background:color-mix(in srgb,var(--kc) 35%,#0a0716)} .gqn.next{box-shadow:inset 0 0 0 2px #fff,0 0 12px var(--kc)}
+.gqn>i{position:absolute;left:-5px;top:-5px;width:15px;height:15px;border-radius:4px;background:#0a0716;box-shadow:inset 0 0 0 1px var(--kc);font:900 9px/15px var(--mono);text-align:center;font-style:normal}
+.gqs{position:absolute;left:50%;bottom:-9px;transform:translateX(-50%);white-space:nowrap;font:900 9px/10px var(--mono);background:rgba(5,4,15,.85);padding:0 3px;border-radius:3px} .gqs em{font-style:normal;color:#4a4468} .gqs em.on{color:#ffe14a}
+.gqlt{width:20px;height:20px;border-radius:5px;background:var(--kc);color:#0a0716;font:900 13px/20px var(--mono);text-align:center}
+.gqst{font:900 9px var(--mono);color:#cfd8ea;text-transform:uppercase;padding:7px 6px;border-radius:7px;background:rgba(10,7,22,.92);box-shadow:inset 0 0 0 2px #8f9cc4}
+.gqav{position:absolute;right:-9px;top:-11px;display:flex;pointer-events:none;z-index:2} .gqav canvas{width:20px!important;height:20px!important;border-radius:50%;box-shadow:0 0 0 1.5px #cfd8ea;margin-left:-7px} .gqav canvas.me{box-shadow:0 0 0 2px #ffe14a} .gqav span{font:900 9px/20px var(--mono);color:#fff;padding-left:3px}
+.gqst .gqav{position:static;margin:5px 0 0 6px;justify-content:center}
+.gqboss{width:150px;padding:4px 4px 6px;border:0;color:#fff;background:radial-gradient(circle at 50% 42%,rgba(255,59,92,.45),rgba(10,7,22,.82) 70%);box-shadow:inset 0 0 0 2px #ff3b5c,0 0 22px rgba(255,59,92,.35);border-radius:12px;display:flex;flex-direction:column;align-items:center}
+.gqboss>canvas{height:min(126px,38vh);width:auto;image-rendering:pixelated} .gqboss.lock>canvas{filter:brightness(.45)} .gqboss b{font:900 12px var(--mono);text-transform:uppercase} .gqboss small{font:800 9.5px var(--mono);color:#3dff8a}
+#gqFoot{display:flex;align-items:center;gap:8px;flex:none;min-height:38px} #gqFoot .glab{font:900 12px var(--mono);color:var(--nye);white-space:nowrap}
+.gqhp{position:relative;flex:1;min-width:120px;height:30px;border:0;padding:0;background:#1a0a18;box-shadow:inset 0 0 0 1.5px #ff3b5c;overflow:hidden;border-radius:5px} .gqhp i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ff5a78,#a3122e)} .gqhp span{position:relative;font:900 11px var(--mono);color:#fff;text-shadow:0 1px 2px #000}
+#gqInfo{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;align-content:safe center;gap:10px;padding:6px 0} #gqInfo .advcard{max-width:470px;padding:12px 16px;gap:8px}
+#gqInfo .pxb{min-height:38px;padding:8px 18px} .gqres{display:flex;gap:14px;font:900 14px var(--mono);color:#fff} .gqrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.gqlv{display:flex;gap:6px} .gqlv button{flex:1;min-width:100px;border:0;padding:8px 6px;border-radius:7px;background:rgba(10,7,22,.9);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--kc) 45%,transparent);display:flex;flex-direction:column;align-items:center;gap:3px;color:#cfd8ea} .gqlv button.on{background:color-mix(in srgb,var(--kc) 26%,#0a0716);box-shadow:inset 0 0 0 2.5px var(--kc)} .gqlv b{font-size:13px!important} .gqlv small{font:700 9.5px var(--mono)}
+#gqDlg{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(4,2,12,.74)}
+#gqDlgIn{min-width:min(400px,90vw);max-width:min(560px,94vw);max-height:calc(100vh - 16px);overflow-y:auto;touch-action:pan-y;padding:12px 16px;text-align:center;color:#dfe8ff;font-family:var(--mono)}
+#gqDlgIn h3{font:900 14px var(--mono);text-transform:uppercase;margin:0 0 2px;color:#fff} #gqDlgIn .tw-need{font:900 12px var(--mono);color:var(--nye);margin:0 0 6px} #gqDlgIn .rwtiles{justify-content:center} #gqDlgIn .rwt{animation:none;min-width:96px} #gqDlgIn .rwt canvas{width:38px;height:38px}
+#gqDlgIn .tw-row{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:8px} #gqDlgIn .tw-row button{min-height:38px;padding:0 18px;border:0;clip-path:var(--ch);font:900 12px var(--mono);text-transform:uppercase} #gqDlgIn .tw-go{background:linear-gradient(180deg,#ffe14a,#ff9f1a);color:#1a0f00} #gqDlgIn .tw-x{background:#2e3650;color:#dfe8ff} #gqDlgIn .tw-lock{font:700 11px var(--mono);color:#93a4c7}
+.gqbr div{display:flex;gap:10px;align-items:center;padding:4px 10px;margin:3px 0;background:rgba(10,7,22,.8);border-radius:5px;font:700 11px var(--mono);color:#93a4c7;text-align:left} .gqbr div.on{color:#fff;box-shadow:inset 0 0 0 1.5px #ffe14a} .gqbr b{min-width:46px;color:#ffe14a} .gqnt{font:700 10.5px/1.4 var(--mono);color:#93a4c7;margin:6px 0 0}
+.gqroom{display:flex;flex-wrap:wrap;gap:6px;justify-content:center} .gqroom div{display:flex;flex-direction:column;align-items:center;gap:1px;width:92px;padding:6px 4px;background:rgba(10,7,22,.85);border-radius:7px;box-shadow:inset 0 0 0 1.5px #5c8bff} .gqroom div.me{box-shadow:inset 0 0 0 2px #ffe14a} .gqroom canvas{width:34px!important;height:34px!important} .gqroom b{font:900 11px var(--mono);color:#fff;max-width:86px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .gqroom small{font:700 9px var(--mono);color:#93a4c7} .gqroom i{font:800 9px var(--mono);font-style:normal;color:#3dff8a}
+#gqHud{display:none;margin-top:3px;font:800 11px var(--mono);color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap} #gqHud.on{display:block}
 /* ---------- Classement et Guilde ---------- */
 #rank{--hc:#ffc83d} #guild{--hc:#5c8bff}
 #rank .stop::before{content:'OLIN-OS // CLASSEMENT'} #guild .stop::before{content:'OLIN-OS // GUILDES'}
@@ -1143,7 +1174,7 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
   <div id="top"><span id="tag">FEU</span><span id="name">Prototype-01</span></div>
   <div id="hp"><div id="hpfill"></div><div id="shfill"></div><div id="hptxt">500 / 500</div></div>
   <div id="wave">Prépare-toi…</div>
-  <div id="boss"><div id="bname"><span id="bnm">Titan Noyau</span><span id="btype">FEU</span></div><div id="bbar"><div id="bfill"></div><div class="bmark" style="left:25%"></div><div class="bmark" style="left:50%"></div><div class="bmark" style="left:75%"></div><div id="btxt"></div></div></div>
+  <div id="boss"><div id="bname"><span id="bnm">Titan Noyau</span><span id="btype">FEU</span></div><div id="bbar"><div id="bfill"></div><div class="bmark" style="left:25%"></div><div class="bmark" style="left:50%"></div><div class="bmark" style="left:75%"></div><div class="bmark" data-g="1" style="left:10%"></div><div class="bmark" data-g="1" style="left:25%"></div><div class="bmark" data-g="1" style="left:40%"></div><div class="bmark" data-g="1" style="left:55%"></div><div class="bmark" data-g="1" style="left:70%"></div><div class="bmark" data-g="1" style="left:85%"></div><div id="btxt"></div></div><div id="gqHud"></div></div>
   <div id="banner"></div>
   <div id="tuto"><span id="tuDots"></span><b id="tuTxt"></b><small id="tuSub"></small><button id="tuSkip" type="button">Passer le tuto</button></div>
   <button id="pauseBtn" type="button" aria-label="Menu"><i></i><i></i></button>
@@ -1337,6 +1368,14 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
   <div id="galPlanets"></div>
   <div id="advSoon" class="off"></div>
 </div>
+<!-- Quête de guilde : carte aux 5 chemins, salle d'attente du boss, récompenses -->
+<div id="gq" class="scr off">
+  <div class="stop"><button id="gqBack" class="pxb" type="button">‹ Aventures</button><div class="stitle"><span class="pxl glx" data-t="QUÊTE DE GUILDE" data-s="3" data-c="cy"></span><small id="gqSub"></small></div><div id="gqTime"></div></div>
+  <div id="gqMap" class="off"><div id="gqIn"><canvas id="gqCv"></canvas><div id="gqNodes"></div></div></div>
+  <div id="gqFoot" class="off"></div>
+  <div id="gqInfo"></div>
+</div>
+<div id="gqDlg" class="off"><div id="gqDlgIn" class="pxp cy"></div></div>
 <!-- Carte de l'acte : îles flottantes reliées par un chemin qui passe par tous les niveaux -->
 <div id="acts" class="scr off">
   <div class="stop"><button id="actsBack" class="pxb vi" type="button">‹ Galaxie</button><div class="stitle"><span id="actName"></span><small id="actSub"></small></div><div id="actStars" class="sright"></div><button id="chapGarage" class="pxb vi" type="button">Garage</button></div>
@@ -2534,6 +2573,39 @@ const ARENAS = [
       summon:  { n: 3, kind: 'ombre', wind: 0.8 },
     },
   },
+  // =============== Quête de guilde : une seule arène, pour combattre à plusieurs ===============
+  {
+    key: 'gq1', name: 'Le Trône du Vide', short: 'Quête de guilde', w: 3100, h: 2100,
+    floor: ['#14101c', '#221a2e', '#0e0a16'], wall: '#302446', edge: 'rgba(122,212,224,.7)', rings: [], pillarStyle: 'rock',
+    pillars: [
+      { x: -900, y: -480, r: 64 }, { x: 900, y: -480, r: 64 }, { x: -900, y: 480, r: 64 }, { x: 900, y: 480, r: 64 }, { x: 0, y: -860, r: 60 }, { x: 0, y: 860, r: 60 },
+    ],
+    waves: [], xpWin: 900, fragWin: 110,
+    boss: { // guild : PV communs à la guilde, 3 types (au-dessus de 70 %, 40 %, en dessous), un sort de plus à chaque barre franchie
+      key: 'devoreur', guild: true, name: 'Dévoreur Oméga', le: 'le ', Le: 'Le ', r: 122, hp: 300000, speed: 95, keep: 300,
+      types: ['electrique', 'poison', 'tenebres'], pause: [1.15, 0.85],
+      stages: [
+        { above: 85, attacks: ['marque', 'faux', 'chaines'] },
+        { above: 70, attacks: ['marque', 'faux', 'chaines', 'grille'] },
+        { above: 55, attacks: ['cometes', 'marque', 'faux', 'grille', 'chaines'] },
+        { above: 40, attacks: ['devore', 'cometes', 'marque', 'chaines', 'faux', 'grille'] },
+        { above: 25, attacks: ['trinite', 'devore', 'grille', 'marque', 'cometes', 'faux', 'chaines'] },
+        { above: 10, attacks: ['nova', 'trinite', 'onde', 'marque', 'devore', 'grille', 'faux', 'cometes', 'chaines'] },
+        { above: -1, attacks: ['eclipse', 'trinite', 'nova', 'marque', 'devore', 'onde', 'grille', 'cometes', 'faux', 'chaines'] },
+      ],
+      rageBelow: 10, rageSpeed: 1.5, windMult: [1, 0.9],
+      marque:  { r: 104, ring: 165, wind: 1.05, step: 0.6, dmg: 88 },
+      faux:    { n: 5, half: 0.42, r: 980, wind: 1.1, step: 0.42, dmg: 92 },
+      chaines: { w: 58, wind: 1.1, step: 0.5, dmg: 84 },
+      grille:  { n: 7, gap: 205, len: 1500, w: 66, wind: 1.15, step: 0.85, dmg: 86 },
+      cometes: { cols: 3, n: 9, gap: 150, side: 330, r: 112, wind: 1.1, step: 0.13, dmg: 90 },
+      devore:  { r: 900, boom: 330, pull: 235, life: 2.6, wind: 0.9, dmg: 120 },
+      trinite: { dist: 215, r: 150, w: 60, mid: 165, wind: 1.15, step: 0.6, dmg: 92 },
+      nova:    { n: 4, band: 190, wind: 1.1, step: 0.55, dmg: 90 },
+      onde:    { waves: 2, speed: 360, max: 1100, w: 60, gaps: 3, half: 0.36, wind: 1.0, step: 0.85, dmg: 86 },
+      eclipse: { local: true, waves: 2, n: 3, r: 112, dist: [110, 210], wind: 2.1, step: 1.7, dmg: 110 }, // local : chacun a ses cercles de lumière près de lui
+    },
+  },
 ];
 // =====================================================================
 // ---------- Mode histoire : actes, chapitres, niveaux (faciles à changer) ----------
@@ -2775,8 +2847,8 @@ const ACTS = [{
   ],
 }];
 const MISSION_REWARD = { xpWin: 15, fragWin: 0, loot1: 0.25, loot2: 0, killMult: 0.5 };
-const TWIST_LABEL = { mono: 'Un seul type', elite: 'Monstre d\'élite', survive: 'Survie', capture: 'Capture', transport: 'Transport' };
-const TWIST_COL = { mono: '#29e7ff', elite: '#ffd34d', survive: '#3dff8a', capture: '#ff9a3d', transport: '#c58cff' };
+const TWIST_LABEL = { mix: 'Mélange', mono: 'Un seul type', elite: 'Monstre d\'élite', survive: 'Survie', capture: 'Capture', transport: 'Transport' };
+const TWIST_COL = { mix: '#ff4fa8', mono: '#29e7ff', elite: '#ffd34d', survive: '#3dff8a', capture: '#ff9a3d', transport: '#c58cff' };
 // chaque niveau sait de quel acte (ai), de quel chapitre (ci) il vient ; ACT = l'acte affiché, allLevels = ses niveaux
 // ---------- Difficulté : une ligne par chapitre (facile à régler) ----------
 // hp = vie des monstres, dmg = dégâts reçus en mission, boss = dégâts reçus contre le boss, tempo = vitesse d'attaque des ennemis,
@@ -2807,6 +2879,7 @@ const DIFF = [
   { hp: 5.4, dmg: 5.2, boss: 3.5, tempo: 1.29, p: [920, 930] },
   { hp: 5.4, dmg: 4, boss: 3, tempo: 1.3, p: [935, 945] },
   { hp: 5.8, dmg: 4.2, boss: 2.8, tempo: 1.32, p: [950, 970] },
+  { hp: 1, dmg: 1, boss: 1, tempo: 1, p: [900, 960] }, // arène de la quête de guilde (réglée dans GQ_LV)
 ];
 ARENAS.forEach((A, i) => { const D = DIFF[i]; A.hpMult = D.hp; A.dmgMult = D.dmg; A.tempo = D.tempo; });
 ACTS.forEach(A => A.chapters.forEach(c => c.levels.forEach((l, i) => { const [a, b] = DIFF[c.arena].p; l.power = Math.round((a + (b - a) * i / (c.levels.length - 1)) / 5) * 5; })));
@@ -2814,7 +2887,7 @@ ACTS.forEach((A, ai) => { A.ai = ai; A.levels = A.chapters.flatMap((c, ci) => c.
 const ALL_LEVELS = ACTS.flatMap(A => A.levels);
 let ACT = ACTS[0], allLevels = ACT.levels;
 function setAct(ai) { ACT = ACTS[ai] || ACTS[0]; allLevels = ACT.levels; }
-const chapOf = l => ACTS[l.ai].chapters[l.ci];
+const chapOf = l => l.gq ? l.ch : ACTS[l.ai].chapters[l.ci]; // gq : mission de la quête de guilde
 let LV = allLevels[0]; // niveau en cours
 
 let isoOn = () => false; // remplacé après la lecture des réglages
@@ -3280,6 +3353,7 @@ function grantRewards(win, wavesDone, newStars = 0) {
   const key = pickedRobot, r = save.robots[key];
   const RW = LV.kind === 'boss' ? { xpWin: CUR.xpWin, fragWin: CUR.fragWin, loot1: PROG.loot1, loot2: PROG.loot2 } : MISSION_REWARD;
   const out = { xp: stats.xp + (win ? RW.xpWin : 0), frags: LV.kind === 'boss' ? wavesDone * PROG.fragWave + (win ? RW.fragWin : 0) : 0, lvlFrom: r.lvl, items: [], full: false };
+  if (LV.gq && LV.gq.boss && !win && gqBossDone.n > 0) { const k = 0.6 * Math.min(1, stats.t / GQ_TIME); out.xp = Math.round(CUR.xpWin * k); out.frags = Math.round(CUR.fragWin * k); } // assaut de guilde : on gagne selon le temps tenu
   // XP et passages de niveau (bloqué au niveau max des étoiles)
   r.xp += out.xp;
   while (r.lvl < lvlCap(r) && r.xp >= PROG.xpNeed(r.lvl)) { r.xp -= PROG.xpNeed(r.lvl); r.lvl++; }
@@ -3659,7 +3733,7 @@ function resetInputs() {
 addEventListener('blur', resetInputs);
 document.addEventListener('visibilitychange', () => { if (document.hidden) resetInputs(); });
 // on bloque le défilement de la page (joystick, zoom), sauf dans les listes qui défilent au doigt
-const TOUCH_SCROLL = '.fbar,#gleft,#gright,#spellCard .sw-r,#pkGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#shopGrid,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
+const TOUCH_SCROLL = '.fbar,#gleft,#gright,#spellCard .sw-r,#pkGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gqInfo,#gqDlgIn,#shopGrid,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
 // Champs de texte : un seul appui suffit pour ouvrir le clavier, même si le doigt glisse un peu
 const textField = t => t && t.closest ? t.closest('input:not([type=range])') : null;
 let tapField = null;
@@ -3680,8 +3754,8 @@ addEventListener('keydown', e => {
   keys[k] = true;
 });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
-$('again').addEventListener('click', () => { unlockAudio(); if (spendEnergy(LV)) startLevel(LV); });
-$('menu').addEventListener('click', () => showChapter(LV.ci, LV.li));
+$('again').addEventListener('click', () => { unlockAudio(); if (LV.gq && !gqStillOn()) return; if (LV.gq && LV.gq.boss) { gqEnter(); return; } if (spendEnergy(LV)) startLevel(LV); });
+$('menu').addEventListener('click', () => lvBack(LV));
 document.querySelectorAll('.rb').forEach(b => b.addEventListener('click', () => pickRobot(b.dataset.robot)));
 $('play').addEventListener('click', () => { unlockAudio(); openPick(LV); });
 
@@ -4249,6 +4323,7 @@ function banner(text, color, sub) {
 }
 
 function startWave(i) {
+  if (BOSS && BOSS.guild) { game.state = 'bossintro'; game.timer = 1.2; banner(BOSS.name, '#ff6b6b'); sfx('boss'); return; } // quête de guilde : le boss arrive tout de suite
   game.state = 'wave'; game.wave = i;
   sfx('wave-start');
   if (LV.survive) { // survie : un seul long « round », les monstres arrivent sans arrêt
@@ -4268,6 +4343,7 @@ function startWave(i) {
 
 // Conditions des 3 étoiles d'un niveau
 function starConds(l) {
+  if (l.gq && l.kind === 'boss') return []; // boss de guilde : on compte les dégâts, pas les étoiles
   const third = l.survive ? { label: 'PV ≥ 75 %', ok: hp => hp >= 75 } : { label: `< ${Math.floor(l.par / 60)}:${String(l.par % 60).padStart(2, '0')}`, ok: (hp, t) => t <= l.par };
   return [{ label: 'Victoire', ok: () => true }, { label: 'PV ≥ 50 %', ok: hp => hp >= 50 }, third];
 }
@@ -4357,9 +4433,10 @@ function startLevel(l) {
   CUR.dmgMult = l.kind === 'boss' ? DIFF[ch.arena].boss : DIFF[ch.arena].dmg;
   WAVES = l.kind === 'boss' ? CUR.waves : (l.waves || [{}]);
   BOSS = l.kind === 'boss' ? CUR.boss : null;
+  if (l.gq) CUR = { ...CUR, ...gqDiff(l) };
   selectRobot(pickedRobot);
   hideScreens(); $('title').classList.add('off'); $('hud').style.visibility = '';
-  restart();
+  gqAbort(); restart(); if (l.gq) { if (l.gq.boss) gqBegin(); else gqGo(l); }
 }
 
 function spawnPoint() {
@@ -4394,17 +4471,18 @@ function spawnBoss() {
   $('bnm').textContent = BOSS.name;
   boss = { kind: 'boss', M, type: t1, phase: 1, x: 0, y: player.y > 0 ? -380 : 380, vx: 0, vy: 0, r: BOSS.r, hp: BOSS.hp, max: BOSS.hp,
     state: 'spawn', t: 1.4, angle: 0, flash: 0, trans: 0, next: 1.5, cycle: 0, atk: null, step: 0, stage: 0 };
+  if (BOSS.guild) gqSpawn(boss);
   enemies.push(boss);
   fx.push({ kind: 'ring', x: boss.x, y: boss.y, r: 160, t: 0, life: 1.2, c: tc(t1).c });
   $('boss').style.display = 'block'; $('wave').style.display = 'none';
 }
 
 function endGame(win) {
-  game.state = win ? 'win' : 'lose';
+  game.state = win ? 'win' : 'lose'; const gqB = LV.gq && LV.gq.boss; if (gqB) gqBossDone(win);
   aim.id = null; aim.spell = null; joy.id = null; joy.dx = 0; joy.dy = 0;
-  setPx('otitle', win ? 'Victoire !' : 'Défaite', 4, win ? ['#ffffff', '#ffe14a', '#ffe14a', '#ffb03d'] : ['#ffffff', '#ff3b5c', '#ff3b5c', '#a3122e']);
+  setPx('otitle', win ? 'Victoire !' : gqB ? 'Assaut terminé' : 'Défaite', 4, win ? ['#ffffff', '#ffe14a', '#ffe14a', '#ffb03d'] : ['#ffffff', '#ff3b5c', '#ff3b5c', '#a3122e']);
   const tag = `${LV.id} · ${LV.name}`;
-  $('otext').textContent = win
+  $('otext').textContent = gqB ? `${win ? `Ta guilde a vaincu ${BOSS.le}${BOSS.name} !` : gqBossDone.why === 'time' ? 'Les 3 minutes sont écoulées.' : 'Ton robot a été détruit.'} Tu as enlevé ${fmtNum(Math.round(gqBossDone.n))} PV (${(100 * gqBossDone.n / gqMax()).toFixed(1).replace('.', ',')} %).${win ? '' : ` Il reste ${Math.ceil(100 - gqPct())} % au boss.`}` : win
     ? (BOSS ? `${tag} : tu as vaincu ${BOSS.le}${BOSS.name}.` : `${tag} : mission réussie.`)
     : boss ? `Ton robot a été détruit par ${BOSS.le}${BOSS.name} (il lui restait ${Math.ceil(100 * Math.max(0, boss.hp) / boss.max)} % de vie).`
     : obj ? (obj.kind === 'capture' ? `Ton robot a été détruit : capture à ${Math.floor(objProgress() * 100)} %.` : `Ton robot a été détruit : ${obj.done} / ${obj.n} caisses livrées.`)
@@ -4415,9 +4493,9 @@ function endGame(win) {
   const conds = starConds(LV);
   const got = conds.map(c => win && c.ok(hpPct, stats.t));
   const nStars = got.filter(Boolean).length;
-  const ls = save.levels[LV.id] = Object.assign({ stars: 0 }, save.levels[LV.id]);
+  const ls = LV.gq ? { stars: gqMyStars(LV.id) } : (save.levels[LV.id] = Object.assign({ stars: 0 }, save.levels[LV.id]));
   const newStars = nStars > ls.stars, gainedStars = Math.max(0, nStars - ls.stars);
-  ls.stars = Math.max(ls.stars, nStars);
+  ls.stars = Math.max(ls.stars, nStars); if (LV.gq && !gqB && win) gqWon(LV.id, nStars);
   $('ostars').innerHTML = '';
   conds.forEach((c, i) => {
     const s = document.createElement('span'); s.className = got[i] ? 'on' : '';
@@ -4427,15 +4505,15 @@ function endGame(win) {
   const fmt = fmtTime;
   let record = false, best = ls.t ? { t: ls.t } : null;
   if (win && (!best || stats.t < best.t)) { ls.t = stats.t; best = { t: stats.t }; record = true; }
-  if (win && BOSS) save.cleared[CUR.key] = true;
+  if (win && BOSS && !gqB) save.cleared[CUR.key] = true;
   // record contre ce boss (pour le Classement) : le temps et le robot utilisé
-  if (win && BOSS) { const br = save.brec[BOSS.key]; if (!br || stats.t < br.t) { save.brec[BOSS.key] = { t: stats.t, robot: pickedRobot }; setTimeout(() => lbSync(true), 500); } }
+  if (win && BOSS && !gqB) { const br = save.brec[BOSS.key]; if (!br || stats.t < br.t) { save.brec[BOSS.key] = { t: stats.t, robot: pickedRobot }; setTimeout(() => lbSync(true), 500); } }
   // récompenses (XP, fragments, équipement) — la sauvegarde se fait dedans
   const wavesDone = obj ? (win ? 3 : Math.floor(3 * objProgress())) : LV.survive ? (win ? 3 : Math.floor(3 * (1 - Math.max(0, game.survT) / LV.survive.t)))
     : win || boss ? WAVES.length : Math.max(0, game.wave);
   // bouton « Suivant » si le niveau d'après existe et est ouvert
   const nxt = allLevels[allLevels.indexOf(LV) + 1];
-  $('onext').style.display = win && nxt && lvOpen(nxt) ? '' : 'none';
+  $('onext').style.display = !LV.gq && win && nxt && lvOpen(nxt) ? '' : 'none';
   if (newStars && nStars === 3) setTimeout(() => sfx('win'), 900);
   const rw = grantRewards(win, wavesDone, gainedStars);
   // récompenses : une tuile avec une image par gain, qui apparaissent l'une après l'autre
@@ -4460,7 +4538,7 @@ function endGame(win) {
     tile(c, itemName(it), typeName(it.type) + " · " + CLS_LABEL[it.cls], R.c, "gear r" + it.rarity);
   }
   if (rw.full) line('Inventaire plein : plus de place pour l\'équipement', '', '#ff8a6a');
-  if (!rw.items.length && !rw.full) line(win ? 'Pas d\'équipement cette fois…' : 'Pas d\'équipement en cas de défaite', '', '#93a4c7');
+  if (!rw.items.length && !rw.full) line(gqB && !win ? 'Le reste à la fin des 72 h' : win ? 'Pas d\'équipement cette fois…' : 'Pas d\'équipement en cas de défaite', '', '#93a4c7');
   const rows = [
     ['Temps', fmt(stats.t)],
     ['Ennemis détruits', stats.kills],
@@ -4468,7 +4546,7 @@ function endGame(win) {
     ['Dégâts reçus', Math.round(stats.taken)],
     ['Dashs', stats.dashes],
   ];
-  if (record) rows.push(['Nouveau record !', '🏆']);
+  if (LV.gq) ; else if (record) rows.push(['Nouveau record !', '🏆']);
   else if (best) rows.push(['Meilleur temps', fmt(best.t)]);
   $('stats').innerHTML = '';
   for (const [k, v] of rows) {
@@ -4807,13 +4885,14 @@ let toastT = 0;
 function toast(txt, ms = 1800) { const t = $('toast'); t.textContent = txt; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
 // tant que le joueur n'a aucun robot, il doit d'abord ouvrir son cristal
 function needRobot() { if (ownedKeys().length) return false; sfx('deny'); toast(capTotal() ? 'Ouvre d\'abord ton cristal à la machine CAPSULE' : 'Il te faut un robot : passe par la machine CAPSULE', 2600); return true; }
-function hideScreens() { for (const id of ['actList', 'acts', 'bag', 'roster', 'caps', 'shop', 'forge', 'rank', 'guild']) $(id).classList.add('off'); menuBgOn(false); }
+function hideScreens() { for (const id of ['actList', 'acts', 'bag', 'roster', 'caps', 'shop', 'forge', 'rank', 'guild', 'gq']) $(id).classList.add('off'); $('gqDlg').classList.add('off'); menuBgOn(false); }
+function gqAbort() { if (gqF) gqBossDone(); } // boss de guilde quitté en route : les dégâts déjà faits comptent
 function toMenu() { // remet le jeu en pause derrière les menus
-  restart(); game.state = 'title';
+  gqAbort(); restart(); game.state = 'title';
   $('hud').style.visibility = 'hidden'; $('over').classList.remove('on');
 }
 function showTitle() {
-  toMenu(); hideScreens();
+  toMenu(); hideScreens(); gqStop();
   $('title').classList.remove('off');
   $('hstars').textContent = currentText();
   checkActRewards();
@@ -4984,18 +5063,17 @@ function showActList() {
   toMenu(); hideScreens(); $('title').classList.add('off'); $('actList').classList.remove('off');
   advTab = 'story'; fillPx($('actList')); renderAdvTabs(); renderGalaxy(); storyLoop();
 }
-// Aventures : l'Histoire (la galaxie) et, bientôt, les quêtes et les guerres d'alliance
+// Aventures : l'Histoire (la galaxie) la quête de guilde et, bientôt, les guerres d'alliance
 var advTab = 'story';
 const ADV_SOON = {
-  quest: { t: "Quêtes d'alliance", c: '#3dff8a', d: 'Des missions à faire avec ta guilde : chaque membre participe, et toute la guilde gagne les récompenses.' },
   war: { t: "Guerres d'alliance", c: '#ff3b5c', d: 'Ta guilde affronte une autre guilde. Chaque victoire fait grimper ta guilde au classement.' },
 };
 function renderAdvTabs() {
   const tabs = $('advTabs'); tabs.innerHTML = '';
-  for (const [k, n] of [['story', 'Histoire'], ['quest', "Quêtes d'alliance"], ['war', "Guerres d'alliance"]]) {
+  for (const [k, n] of [['story', 'Histoire'], ['quest', 'Quête de guilde'], ['war', "Guerres d'alliance"]]) {
     const b = el('button', k === advTab ? 'on' : '', n); b.type = 'button';
     if (ADV_SOON[k]) b.appendChild(el('i', '', 'Bientôt'));
-    onTap(b, () => { if (advTab !== k) { advTab = k; sfx('auto'); renderAdvTabs(); } }); tabs.appendChild(b);
+    onTap(b, () => { if (k === 'quest') { sfx('auto'); showGQ(); return; } if (advTab !== k) { advTab = k; sfx('auto'); renderAdvTabs(); } }); tabs.appendChild(b);
   }
   const story = advTab === 'story', S = $('advSoon'), A = ADV_SOON[advTab];
   $('galPlanets').style.visibility = story ? '' : 'hidden';
@@ -5557,7 +5635,7 @@ function updateGame(dt) {
     $('btype').textContent = tc(big.type).label;
     $('btype').style.background = tc(big.type).c;
   }
-  document.querySelectorAll('.bmark').forEach(m => { m.style.display = boss ? '' : 'none'; });
+  document.querySelectorAll('.bmark').forEach(m => { m.style.display = boss && !!m.dataset.g === !!(BOSS && BOSS.guild) ? '' : 'none'; });
   // textes du haut
   const left = enemies.length + spawns.length;
   $('wave').textContent = game.state === 'wave' && obj ? objText() : game.state === 'wave' && LV.survive ? `Tiens bon : ${Math.max(0, Math.ceil(game.survT))} s · ${left} ennemi${left > 1 ? 's' : ''}`
@@ -5784,6 +5862,7 @@ function hit(e, base, atkType, big, dotCol) { // dotCol : dégâts sur la durée
   if (sneak > 1) { player.buf.stealth = 0; texts.push({ x: e.x, y: e.y - e.r - 40, v: 'EMBUSCADE', c: '#cfb0ff', t: 0, size: 16 }); }
   const mult = atkType === robot.type && robotT2 ? Math.max(typeMult(atkType, e.type), typeMult(robotT2, e.type)) : typeMult(atkType, e.type), rust = e.st && e.st.rust ? 1 + 0.06 * e.st.rust.n : 1, dmg = (!dotCol && e.kind === 'sentinelle' && e.state === 'chase' ? 0.5 : 1) * base * mult * mark * rust * sneak * (!dotCol && player.buf.rage > 0 ? 1.2 + 0.8 * (1 - player.hp / curStats.hp) : 1) * curStats.atk / 100 * (crit ? 1.5 : 1);
   stats.dealt += Math.min(dmg, Math.max(0, e.hp));
+  if (e.mine != null) e.mine += Math.min(dmg, Math.max(0, e.hp)); // boss de guilde : mes dégâts
   e.hp -= dmg;
   if (!dotCol) { if (e.st && e.st.bomb) e.st.bomb.sum += base; shareHit(e, base, atkType); }
   if (dotCol) texts.push({ x: e.x + (Math.random() - .5) * 30, y: e.y - e.r - 4, v: Math.round(dmg), t: 0, c: dotCol, size: 14 });
@@ -5795,7 +5874,7 @@ function hit(e, base, atkType, big, dotCol) { // dotCol : dégâts sur la durée
     if (e.st && e.st.leech > 0) heal(dmg * 0.3, true); // sangsue
   }
   // Paliers du boss : nouvelle attaque sous 75 %, s'emballe sous 25 %
-  if (e.kind === 'boss' && e.hp > 0) {
+  if (e.kind === 'boss' && e.hp > 0 && !BOSS.guild) {
     const pct = 100 * e.hp / e.max;
     if (e.stage < 1 && pct <= 75 && pct > 50) e.stage = 1;
     if (e.stage < 3 && pct <= BOSS.rageBelow && e.phase === 2) {
@@ -5804,7 +5883,7 @@ function hit(e, base, atkType, big, dotCol) { // dotCol : dégâts sur la durée
     }
   }
   // Phase 2 du boss : à la moitié de sa vie, il change de type
-  if (e.kind === 'boss' && e.phase === 1 && e.hp <= e.max / 2) {
+  if (e.kind === 'boss' && !BOSS.guild && e.phase === 1 && e.hp <= e.max / 2) {
     const t2 = BOSS.types[1], T2 = tc(t2);
     e.phase = 2; e.type = t2; e.M.type = t2; e.trans = 1.3; e.state = 'chase'; e.next = 1.0; e.stage = 2;
     e.hp = Math.max(e.hp, e.max * 0.45); // un gros coup ne peut pas sauter la phase 2
@@ -7088,6 +7167,7 @@ let warnT = -1;
 function addHazard(h) { hazards.push({ t: 0, ...h }); if (time - warnT > 0.1) { warnT = time; sfx('warn'); } }
 
 function updateBoss(e, dt) {
+  if (BOSS.guild) return gqUpdateBoss(e, dt);
   e.flash = Math.max(0, e.flash - dt);
   const dx = player.x - e.x, dy = player.y - e.y, dist = Math.hypot(dx, dy), toP = Math.atan2(dy, dx);
   const over = game.state === 'lose';
@@ -7514,7 +7594,7 @@ function update(dt) {
   time += dt;
   for (const k in cds) { cds[k] = Math.max(0, cds[k] - dt * (k !== 'dash' && player.buf.frenzy > 0 ? 1.5 : 1)); // frénésie : recharges plus rapides
  press[k] = Math.max(0, press[k] - dt); deny[k] = Math.max(0, deny[k] - dt); }
-  updateGame(dt); tutoUpdate(dt);
+  updateGame(dt); if (gqF) gqTick(dt); tutoUpdate(dt);
   const dead = game.state === 'lose';
 
   const inp = dead ? { x: 0, y: 0, m: 0 } : input();
@@ -7715,6 +7795,9 @@ const ARENA_DECO = {
   a23: { ground: ['#2a1224', '#421e36', '#5e2e4c', '#7e4468'], grass: ['#58203a', '#843252', '#b04c74', '#e888a8'], cliff: ['#1c0a16', '#3a162c', '#602848', '#964670'], rock: ['#421e36', '#7e4468', '#b06c94', '#eaa8cc'],
     wet: 'psy', liq: PSYLIQ, water: { rivers: 1, w: 7, pools: 4 }, lava: { rivers: 0, pools: 0 }, grassAmt: 0.34, slabs: 5, fires: 0, glow: '#ff4fa8', storm: 'psy', air: 'psy',
     obst: ['bocal', 'tige', 'tige', 'bocal', 'orb', 'tige', 'bocal', 'miroir'] },
+  gq1: { ground: ['#14101c', '#221a2e', '#322842', '#4a3c5e'], grass: ['#123040', '#1c4c60', '#2c7488', '#7ad4e0'], cliff: ['#0a0812', '#1a1428', '#302446', '#5a4678'], rock: ['#1e1830', '#3e3458', '#665888', '#a898cc'],
+    wet: 'psy', liq: ['#0a3a44', '#14707a', '#2fd3c8', '#d8fff8'], water: { rivers: 1, w: 7, pools: 3 }, lava: { rivers: 0, pools: 0 }, grassAmt: 0.1, slabs: 22, fires: 0, glow: '#2fd3c8', air: 'etoile',
+    obst: ['porte', 'obelisk', 'eclat', 'porte', 'obelisk', 'eclat'] },
   a24: { ground: ['#0e0a18', '#181226', '#241c38', '#342a50'], grass: ['#241048', '#3a1c70', '#5a30a4', '#9a6ce8'], cliff: ['#08050e', '#150e24', '#261a40', '#443070'], rock: ['#181226', '#342a50', '#564880', '#9484c4'],
     wet: 'ombre', liq: SHADELIQ, water: { rivers: 2, w: 8, pools: 4 }, lava: { rivers: 0, pools: 0 }, grassAmt: 0.12, slabs: 16, fires: 0, glow: '#a679f0', storm: 'ombre', air: 'etoile',
     obst: ['eclat', 'porte', 'eclat', 'obelisk', 'porte', 'eclat', 'miroir', 'eclat'] },
@@ -8573,7 +8656,7 @@ function drawBrasier(e) {
 // =====================================================================
 // Dessinés en petits pixels sur une image à part (pieds en X, Y), puis agrandis sans flou.
 // Signaux gardés : yeux / cœur blancs quand il prépare une attaque, flash blanc, rotation plus rapide en phase 2 et 3.
-const BOSS34_TOP = { titan: 92, hydre: 84, colosse: 100, leviathan: 104, spore: 92, brasier: 112, golem: 114, harpie: 110, bobine: 114, wyverne: 106, meduse: 110, roitempete: 116, mammouth: 114, scorpion: 108, veuve: 100, reinegivre: 118, chevalier: 118, roipeste: 118, minotaure: 118, sphinx: 118, cerbere: 112, shogun: 118, cerveau: 116, empereur: 118 }; // hauteur en pixels
+const BOSS34_TOP = { titan: 92, hydre: 84, colosse: 100, leviathan: 104, spore: 92, brasier: 112, golem: 114, harpie: 110, bobine: 114, wyverne: 106, meduse: 110, roitempete: 116, mammouth: 114, scorpion: 108, veuve: 100, reinegivre: 118, chevalier: 118, roipeste: 118, minotaure: 118, sphinx: 118, cerbere: 112, shogun: 118, cerveau: 116, empereur: 118, devoreur: 122 }; // hauteur en pixels
 // ---------- Boss en gros pixels : créatures extraterrestres dessinées pixel par pixel ----------
 // Petit moteur de pixel art : chaque forme (boule, membre, plaque) reçoit une ombre et une lumière (venue d'en haut à gauche),
 // un trait sombre entre les parties, puis toute la créature un contour noir. Dessins originaux (pas de copie d'images).
@@ -9122,6 +9205,30 @@ const bossDraw = {
     bpAt(2, () => bpBox(-11, -100 + hv, 22, 5, 2, GD)); for (let k = -2; k <= 2; k++) bpAt(7 - Math.abs(k) * 2, () => bpSpike(k * 4.8, -99 + hv, k * 6, -115 + Math.abs(k) * 4 + hv, 2.8, GD)); bpAt(13, () => bpBlob(0, -98 + hv, 3, 3, A, false));
     for (let k = 0; k < 5; k++) { const a = f * 0.12 + k * 1.257, z = Math.sin(a) * 34; bpAt(z, () => bpBlob(Math.cos(a) * 46, -18 + Math.sin(a * 2) * 6 + hv, 4.2, 3.6, STONE)); }                                          // débris de planète
   },
+  // Dévoreur Oméga (quête de guilde) : colosse à quatre bras, gueule ouverte dans le torse, trois masques (un par type), anneau de planète brisé
+  devoreur(e, A, t, cast, d, f) {
+    const hv = Math.round(Math.sin(f * 0.4) * 2), K = ['#0a0812', '#1c1628', '#342a48', '#6a5a8c'], K2 = ['#120e1e', '#2a2240', '#4a3e68', '#8a7ab0'], GD = ['#4a2c08', '#94661a', '#dca63a', '#ffe9a0'], TY = ['electrique', 'poison', 'tenebres'], cur = Math.max(0, TY.indexOf(e.type)), W = ['#ffffff', '#ffffff', '#ffffff', '#ffffff'];
+    for (const s of [-1, 1]) { bpAt(0, () => bpLimb(s * 13, -34 + hv, s * 22, -18, 10, 9, K)); bpAt(3, () => bpBlob(s * 23, -20, 9, 8, K2)); bpAt(2, () => bpLimb(s * 23, -18, s * 21, -5, 8, 8, K)); bpAt(5, () => bpBox(s * 21 - 10, -8, 20, 8, 3, GD)); for (const k of [-6, 0, 6]) bpAt(13, () => bpSpike(s * 21 + k, -5, s * 21 + k * 1.5, 1, 3, BONE)); } // jambes
+    for (let i = 0; i < 18; i++) { if (i % 6 === 4) continue; const a = i / 18 * 6.283 + f * 0.07; bpAt(Math.sin(a) * 40, () => bpBlob(Math.cos(a) * 50, -38 + Math.sin(a + 1) * 5 + hv, 4.6, 3, i % 3 ? STONE : A)); } // anneau de planète brisé
+    bpAt(0, () => { bpBlob(0, -62 + hv, 30, 27, K); bpBlob(0, -42 + hv, 21, 14, K2); });
+    const o = cast ? 13 : 8; bpAt(17, () => bpBlob(0, -58 + hv, 17, o + 3, ['#05030a', '#05030a', '#0c0614', '#160a24'])); bpAt(22, () => bpBlob(0, -58 + hv, 8, o * 0.55, A, false)); // gueule du torse
+    for (let k = -3; k <= 3; k++) { const q = (1 - Math.abs(k) / 4.4) * o; bpAt(27, () => bpSpike(k * 4.6, -60 - q + hv, k * 4.2, -54 - q + hv, 2.6, BONE)); bpAt(27, () => bpSpike(k * 4.6, -56 + q + hv, k * 4.2, -62 + q + hv, 2.6, BONE)); }
+    for (const s of [-1, 1]) {
+      bpAt(0, () => bpBlob(s * 30, -80 + hv, 14, 11, K2)); for (let k = 0; k < 3; k++) bpAt(1 - k * 4, () => bpSpike(s * (27 + k * 5), -86 + hv, s * (31 + k * 9), -106 + k * 8 + hv, 4.4, k === 1 ? A : GD)); // épaules
+      const h1 = cast ? -100 : -56 + Math.sin(f * 0.5) * 3, h2 = cast ? -46 : -26 + Math.sin(f * 0.5 + 2) * 3;
+      for (const [x1, y1, x2, y2, z] of [[46, -70, 56, h1, 4], [36, -44, 47, h2, 12]]) { // quatre bras
+        bpAt(z, () => bpLimb(s * 30, (z > 5 ? -58 : -76) + hv, s * x1, y1 + hv, 7.4, 6.4, K)); bpAt(z + 1, () => bpBlob(s * x1, y1 + hv, 6.6, 6.6, GD)); bpAt(z + 2, () => bpLimb(s * x1, y1 + hv, s * x2, y2 + hv, 6.4, 7.6, K2)); bpAt(z + 3, () => bpBlob(s * x2, y2 + hv, 8.4, 8, K));
+        const up = y2 < y1 ? -1 : 1; for (const k of [-1, 0, 1]) bpAt(z + 5, () => bpSpike(s * x2 + k * 5, y2 + up * 4 + hv, s * x2 + k * 8, y2 + up * 17 + hv, 3, A)); bpAt(z + 10, () => bpBlob(s * x2, y2 + hv, 3.4, 3.4, cast ? W : A, false));
+      }
+    }
+    bpAt(-2, () => bpBlob(0, -92 + hv, 13, 12, K)); for (let i = 0; i < 9; i++) { const a = Math.PI + i / 8 * Math.PI, q = i % 2 ? 24 : 30; bpAt(-8, () => bpSpike(Math.cos(a) * 14, -94 + hv + Math.sin(a) * 12, Math.cos(a) * q, -94 + hv + Math.sin(a) * q, 3.6, i % 2 ? GD : A)); } // tête et couronne
+    for (let i = 0; i < 3; i++) { // trois masques : celui du type en cours est devant
+      const C = bpPal(tc(TY[(cur + i) % 3]).c), s = i === 0 ? 0 : i === 1 ? 1 : -1, x = s * 16 + (s ? 0 : d), y = (s ? -93 : -90) + hv, r = s ? 8 : 10.5;
+      bpAt(s ? 3 : 11, () => bpBlob(x, y, r, r * 1.2, C)); bpAt(s ? 5 : 15, () => bpSpike(x, y + r * 0.7, x, y + r * 1.9, r * 0.5, C)); for (const q of [-1, 1]) bpAt(s ? 2 : 10, () => bpSpike(x + q * r * 0.6, y - r * 0.8, x + q * r * 1.1, y - r * 2, 2.6, C));
+      for (const q of [-1, 1]) { bpPx(x + q * r * 0.42 - 2, y - 2, 4, 3, '#08040c'); bpPx(x + q * r * 0.42 - 1, y - 2, 2, 2, s ? C[3] : cast ? '#ffffff' : '#ffe14a'); } if (!s) bpPx(x - 4, y + 5, 8, 2, '#08040c');
+    }
+    if (cast || f % 3 === 0) for (let k = 0; k < 9; k++) { const a = f * 0.35 + k * 0.7; bpPx(Math.cos(a) * (40 + k * 2), -58 + Math.sin(a * 1.4) * 46, 2, 2, k % 2 ? '#ffffff' : A[3]); }
+  },
   // ===== Acte 3 =====
   // Mammouth Givre : énorme bête à poils, défenses de glace, trompe, cristaux sur le dos (de profil)
   mammouth(e, A, t, cast, d, f) {
@@ -9645,7 +9752,7 @@ function drawGhost34(g) {
 }
 function drawPlayer() {
   const p = player, moving = Math.hypot(p.vx, p.vy) > 20;
-  if (game.state === 'lose') return;
+  if (game.state === 'lose' && !(LV.gq && gqBossDone.why === 'time')) return;
   const rgb = tc(robot.type).rgb;
   ctx.strokeStyle = `rgba(${rgb},.85)`; ctx.lineWidth = 4;
   ctx.beginPath(); ctx.ellipse(p.x, p.y + 6, p.r + 14, (p.r + 14) * K34, 0, 0, Math.PI * 2); ctx.stroke();
@@ -10465,7 +10572,7 @@ function render(t) {
   for (const g of ghosts) items.push({ y: g.y, d: () => drawGhost34(g) });
   for (const u of turrets) items.push({ y: u.y, d: () => at34(u.y, () => drawTurret(u)) });
   for (const o of acts) if (NK[o.k].draw) items.push({ y: o.y, d: () => at34(o.y, () => NK[o.k].draw(o)) });
-  items.push(...objItems());
+  items.push(...objItems(), ...gqItems());
   items.push({ y: player.y, d: () => at34(player.y, () => { drawPlayer(); if (obj && obj.held) drawCrate(player.x, player.y - 78 - Math.round(Math.abs(Math.sin(time * 6)) * 3), 0.85); }) });
   items.sort((a, b) => a.y - b.y).forEach(i => i.d());
   ectx.setTransform(1, 0, 0, 1, 0, 0);
@@ -10482,7 +10589,7 @@ function render(t) {
   // 4. sorts, tirs, explosions : directement sur l'écran, par-dessus
   toWorld(ctx, FX_LIFT);
   drawMirrors(); drawLive4(true); drawShots();
-  drawEffects(); drawAir();
+  drawEffects(); gqDrawOrbs(); drawAir();
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   // 5. chiffres de dégâts en pleine résolution, pour rester lisibles
   ctx.save();
@@ -10506,7 +10613,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   if (!gameGate(now, game.paused ? FPS.pause : FPS.game)) return;
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  if (!game.paused) { update(dt); pauseT = now / 1000; }
+  if (!game.paused || (gqF && Object.keys(gqF.mates).length)) { update(dt); pauseT = now / 1000; } // à plusieurs, le menu n'arrête pas le combat
   // derrière un menu, l'arène est cachée : on ne la dessine pas
   if (game.state !== 'title' && !menuBg.classList.contains('on')) { fpsN++; render(pauseT); }
   // bouton Menu : seulement pendant un niveau en cours, et caché pendant la visée (la croix Annuler est à cet endroit)
@@ -10710,8 +10817,9 @@ onTap(pauseBtn, () => { unlockAudio(); pauseGame(); });
 onTap($('presume'), closePause);
 onTap($('tuSkip'), () => tutoEnd(true));
 onTap($('psettings'), () => openSettings());
-onTap($('prestart'), () => { if (spendEnergy(LV)) { closePause(); startLevel(LV); } });
-onTap($('pquit'), () => { closePause(); showChapter(LV.ci, LV.li); });
+onTap($('prestart'), () => { if (LV.gq && LV.gq.boss) { closePause(); gqEnter(); return; } if (spendEnergy(LV)) { closePause(); startLevel(LV); } });
+onTap($('pquit'), () => { closePause(); lvBack(LV); });
+function lvBack(l) { if (l.gq) showGQ(); else showChapter(l.ci, l.li); }
 // le jeu se met aussi en pause tout seul quand on quitte l'appli (notification, autre appli)
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('setDlg').classList.contains('on')) { if (game.paused) closePause(); else pauseGame(); } });
@@ -13164,7 +13272,7 @@ onTap($('hubAct'), () => hubOpen(hubNear));
 function hubFree() {
   if ($('title').classList.contains('off') || ['nameDlg', 'soDlg', 'chatDlg'].some(d => $(d).classList.contains('on'))) return false;
   if (!$('garage').classList.contains('off') || !$('pickScr').classList.contains('off')) return false;
-  return ['actList', 'acts', 'bag', 'roster', 'caps', 'shop', 'forge', 'rank', 'guild'].every(id => $(id).classList.contains('off'));
+  return ['actList', 'acts', 'bag', 'roster', 'caps', 'shop', 'forge', 'rank', 'guild', 'gq'].every(id => $(id).classList.contains('off'));
 }
 addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === 'e' || e.key === 'E') && hubFree()) hubOpen(hubNear); });
 
@@ -13366,7 +13474,7 @@ function openPick(l, tab = 'bots') { // tab : 'foes' (ennemis et faiblesses) ou 
   const show = () => { const L = fltList(F, ownedKeys(), fltBot); grid.replaceChildren(...(L.length ? L.map(k => cards[k]) : [fltEmpty('Aucun robot')])); grid.scrollTop = 0; };
   show(); fltBar($('pkFlt'), F, ownedKeys().map(fltBot), show);
   foeCards($('pkFoes'), l);
-  const ds = mk('div', 'pk-ds', l.kind === 'boss' ? `3 vagues de monstres, puis ${levelRoster(l).boss.le}${levelRoster(l).boss.name}, qui change de type en cours de combat.` : l.desc); $('pkFoes').prepend(ds);
+  const ds = mk('div', 'pk-ds', l.gq && l.gq.boss ? 'En ce moment : type ' + typeName(levelRoster(l).boss.types[gqForm(100 - gqPct())]) + '. À plusieurs dans la même arène : ses PV sont communs à toute la guilde : chaque assaut compte, 3 minutes au maximum.' : l.kind === 'boss' ? `3 vagues de monstres, puis ${levelRoster(l).boss.le}${levelRoster(l).boss.name}, qui change de type en cours de combat.` : l.desc); $('pkFoes').prepend(ds);
   $('pickScr').classList.remove('off'); $('pkFoes').scrollTop = 0;
   updatePick(); pickTab(tab);
 }
@@ -13385,10 +13493,12 @@ function updatePick() {
   go.classList.toggle('poor', en < c);
 }
 function closePick() { $('pickScr').classList.add('off'); pickLv = null; }
-onTap($('pkBack'), () => { const l = pickLv; closePick(); showChapter(l.ci, l.li); });
+onTap($('pkBack'), () => { const l = pickLv; closePick(); lvBack(l); });
 onTap($('pkGo'), () => {
   const l = pickLv; if (!l) return;
   unlockAudio();
+  if (l.gq && !gqStillOn()) return;
+  if (l.gq && l.gq.boss) { gqEnter(); return; } // boss de guilde : la salle d'attente d'abord
   if (!spendEnergy(l)) { updatePick(); return; }
   closePick(); startLevel(l);
 });
@@ -14474,6 +14584,7 @@ async function renderGuild() {
     const card = el('div', 'gdcard'); card.style.setProperty('--kc', G.c);
     const info = el('span', '', `${G.chief ? 'Chef' : 'Membre'} · ⚡ ${fmtNum(acctPower())}`);
     card.append(el('small', '', 'Ta guilde'), el('b', '', G.name), info);
+    const gqb = el('button', 'pxb gr', 'Quête de guilde'); gqb.type = 'button'; onTap(gqb, showGQ); card.appendChild(gqb);
     const q = el('button', 'pxb vi', 'Quitter la guilde'); q.type = 'button';
     onTap(q, () => {
       if (q.dataset.sure !== '1') { q.dataset.sure = '1'; q.textContent = 'Sûr ? Touche encore'; sfx('deny'); return; }
@@ -14530,6 +14641,416 @@ async function renderGuild() {
   }
 }
 onTap($('guildBack'), showTitle);
+
+// =====================================================================
+// ---------- Quête de guilde : 5 chemins de 10 missions, puis un boss combattu ensemble ----------
+// =====================================================================
+// En ligne :
+//   Firestore  quests/{guilde}                     la quête en cours : numéro, début, difficulté, nombre de membres
+//   Firestore  quests/{guilde}/runs/{n}/m/{joueur} ce que chaque membre a fait : étoiles par mission, dégâts au boss
+//   Realtime   rooms/{guilde}_{n}                  la salle du boss : qui est là, où, et l'attaque en cours
+// Les PV du boss ne sont écrits nulle part : PV = maximum − somme des dégâts de chacun. Personne ne peut donc écraser les dégâts d'un autre.
+var GQ_MS = 72 * 3600e3, GQ_P = 5, GQ_C = 10, GQ_TIME = 180; // durée de la quête, chemins, missions par chemin, durée d'un assaut (s)
+var GQ_RTDB = 'https://olin-jeu-default-rtdb.europe-west1.firebasedatabase.app';
+var GQ_COL = ['#29e7ff', '#3dff8a', '#ffe14a', '#ff8a2a', '#ff4fa8'];
+// difficulté choisie par le chef : hp, dmg, tempo = monstres ; boss = dégâts du boss ; per = PV du boss par membre (de 3 à 10 membres comptés) ; gain = récompenses multipliées
+var GQ_LV = [
+  { name: 'Normale',   c: '#3dff8a', p: [420, 480], hp: 2.3, dmg: 2.1, tempo: 1.08, boss: 1.5, per: 45000, gain: 1 },
+  { name: 'Difficile', c: '#ffd34d', p: [650, 720], hp: 3.2, dmg: 2.7, tempo: 1.18, boss: 2.2, per: 90000, gain: 1.5 },
+  { name: 'Extrême',   c: '#ff3b5c', p: [880, 960], hp: 5.1, dmg: 4.2, tempo: 1.3,  boss: 3.0, per: 135000, gain: 2 },
+];
+// paliers d'étoiles de la guilde (150 au total), puis récompense selon les % de PV enlevés au boss (on reçoit la plus haute atteinte)
+var GQ_TIERS = [{ need: 40, sc: 2000, cap: { epique: 1 } }, { need: 80, sc: 4000, cap: { epique: 2 } }, { need: 120, sc: 8000, cap: { epique: 2, legendaire: 1 } }];
+var GQ_BOSS_RW = [{ need: 5, sc: 1000, cap: { rare: 1 } }, { need: 25, sc: 2500, cap: { epique: 1 } }, { need: 50, sc: 5000, cap: { epique: 2 } }, { need: 75, sc: 8000, cap: { epique: 1, legendaire: 1 } }, { need: 100, sc: 12000, cap: { legendaire: 2 } }];
+var gqGain = (T, lv) => { const g = GQ_LV[lv].gain, cap = {}; for (const k in T.cap) cap[k] = Math.round(T.cap[k] * g); return { sc: Math.round(T.sc * g), cap }; };
+
+// ---- Les 50 missions : toujours 3 monstres de 3 actes différents ----
+var GQ_MON = [['drone', 'liane', 'blinde'], ['rafale', 'arc', 'roc'], ['loup', 'crapaud', 'sentinelle'], ['ombre', 'oeil', 'cogneur']];
+var GQ_COST = { drone: 0.9, liane: 1, blinde: 1.9, rafale: 1, arc: 1.3, roc: 2.4, loup: 1.1, crapaud: 1.5, sentinelle: 2.2, ombre: 1.4, oeil: 1.5, cogneur: 1.6 };
+var GQ_NAMES = {
+  mix: ['Mauvais mélange', 'Trois contre un', 'Zoo en colère', 'Cocktail explosif', 'Réunion de famille', 'Embuscade', 'Grand désordre', 'Comité d\'accueil', 'La ménagerie', 'Tous ensemble', 'Choc des mondes', 'Dernière garde', 'Pire que prévu'],
+  survive: ['Tenir bon', 'Encerclé', 'Sans répit', 'Le siège', 'Marée de monstres', 'Dos au mur', 'Longue nuit', 'Dans la nasse', 'Pas un pas', 'La tempête', 'Jusqu\'au bout', 'Seul contre tous', 'Le rempart'],
+  capture: ['Point relais', 'Planter le drapeau', 'Terrain disputé', 'Zone chaude', 'Prise de guerre', 'Tête de pont', 'Balises perdues', 'Double front', 'À nous la place', 'Tenir la position', 'Ligne de front', 'Signal capté', 'Le carrefour'],
+  transport: ['Colis piégé', 'Contrebande', 'Livraison express', 'Cargaison lourde', 'Convoi attaqué', 'Pièces du moteur', 'Trésor de guilde', 'Course folle', 'Fret maudit', 'Ravitaillement', 'Caisses brûlantes', 'Dernier convoi', 'Pillage'],
+};
+var GQ_LIST = [], gqById = {};
+{
+  const KINDS = ['mix', 'survive', 'capture', 'transport'], used = { mix: 0, survive: 0, capture: 0, transport: 0 };
+  for (let p = 0; p < GQ_P; p++) for (let c = 0; c < GQ_C; c++) {
+    const kind = KINDS[(c + p * 3 + Math.floor(c / 4)) % 4], skip = (p + c) % 4, id = 'ABCDE'[p] + (c + 1);
+    const trio = GQ_MON.map((g, a) => g[(p + c * (a + 1) + a) % 3]).filter((_, a) => a !== skip);
+    const l = { id, kind: 'mission', gq: { p, c }, ai: 0, ci: 5, li: 0, ch: { n: 'ABCDE'[p], name: 'Chemin ' + 'ABCDE'[p], arena: (p * 5 + c * 7) % 24 }, trio, twist: kind, name: GQ_NAMES[kind][used[kind]++ % 13] };
+    if (kind === 'mix') {
+      l.waves = [5, 6.6, 8.2].map(b => { const w = {}; trio.forEach((k, i) => { w[k] = Math.max(1, Math.round((b + c * 0.22) / 3 / GQ_COST[k] + (i === 0 ? 0.3 : 0))); }); return w; });
+      if (c % 5 === 4 || c === 8) { l.elite = trio[(p + c) % 3]; l.waves[2][l.elite] = Math.max(1, l.waves[2][l.elite] - 1); }
+      l.par = 110 + c * 4 + (l.elite ? 20 : 0); l.desc = '3 vagues où tout est mélangé' + (l.elite ? ', avec un monstre d\'élite à la fin.' : '.');
+    } else if (kind === 'survive') { l.survive = { t: 55 + c * 3, every: 1.9 - c * 0.04, max: 8 + Math.floor(c / 4), pool: trio }; l.desc = `Tiens ${l.survive.t} secondes : les monstres arrivent sans arrêt.`; }
+    else if (kind === 'capture') { const n = c < 3 ? 1 : 2; l.capture = { n, t: n === 1 ? 26 : 16 + Math.floor(c / 3), every: 2.8 - c * 0.04, max: 5 + Math.floor(c / 5), pool: trio }; l.par = n === 1 ? 80 : 110 + c * 2; l.desc = n === 1 ? '1 zone à capturer : reste dans le cercle.' : '2 zones à capturer, dans l\'ordre que tu veux.'; }
+    else { const n = c < 4 ? 2 : 3; l.haul = { n, every: 2.2 - c * 0.04, max: 7 + Math.floor(c / 4), pool: trio }; l.par = n === 2 ? 95 : 130; l.desc = `${n} caisses à porter du point A au point B.`; }
+    GQ_LIST.push(l); gqById[id] = l;
+  }
+}
+var GQ_BOSS = { id: '★', kind: 'boss', gq: { boss: true }, ai: 0, ci: 23, li: 0, ch: { n: '★', name: 'Quête de guilde', arena: 24 }, name: ARENAS[24].boss.name };
+var gqStart = (p, c) => c === 0;
+var gqCross = c => c > 0 && c % 2 === 0; // tous les 2 combats, les chemins voisins se croisent
+var gqPrev = l => { const { p, c } = l.gq; if (!c) return []; const o = [p]; if (gqCross(c)) o.push(p - 1, p + 1); return o.filter(q => q >= 0 && q < GQ_P).map(q => 'ABCDE'[q] + c); }; // les missions qui mènent à celle-ci
+
+// ---- État ----
+var GQ = { gid: null, off: null, me: null, guild: null, q: null, m: {}, err: '', seq: 0, room: {}, live: false, rid: null, seen: {}, sel: 0 };
+var gqF = null; // l'assaut en cours contre le boss
+var gqNow = () => Date.now() + (GQN.off || 0);
+var gqEnd = () => GQ.q ? GQ.q.t + GQ_MS : 0;
+var gqOn = () => !!GQ.q && gqNow() < gqEnd();
+var gqKey = () => GQ.gid + ':' + GQ.q.n;
+// ce que j'ai fait, gardé aussi sur l'appareil (renvoyé plus tard si le réseau a coupé)
+function gqRec(make) {
+  if (!GQ.q) return null; if (!save.gq || typeof save.gq !== 'object') save.gq = {};
+  let r = save.gq[gqKey()];
+  if (!r && make) r = save.gq[gqKey()] = { gid: GQ.gid, n: GQ.q.n, t: GQ.q.t, lv: GQ.q.lv, size: GQ.q.size, d: {}, dmg: 0, hits: 0, last: '', got: {} };
+  return r;
+}
+var gqMyStars = id => { const r = gqRec(); return r && r.d[id] || 0; };
+var gqOpen = l => { if (l.kind === 'boss') return GQ_LIST.some(x => x.gq.c === GQ_C - 1 && gqMyStars(x.id)); return !l.gq.c || gqPrev(l).some(gqMyStars) || gqMyStars(l.id) > 0; };
+var gqBest = id => { let b = gqMyStars(id); for (const u in GQ.m) b = Math.max(b, GQ.m[u].d[id] || 0); return b; };
+var gqStarsAll = () => GQ_LIST.reduce((a, l) => a + gqBest(l.id), 0);
+var gqMax = (Q = GQ.q) => GQ_LV[Q.lv].per * Math.max(3, Math.min(10, Q.size));
+function gqHp() { // PV restants : on garde pour chacun le plus grand nombre connu (fiche ou direct)
+  const r = gqRec(), T = {}; for (const u in GQ.m) T[u] = GQ.m[u].dmg; for (const u in GQ.seen) T[u] = Math.max(T[u] || 0, GQ.seen[u]);
+  T[GQ.me || 'moi'] = Math.max(T[GQ.me || 'moi'] || 0, r ? r.dmg : 0);
+  return Math.max(0, Math.round(gqMax() - Object.values(T).reduce((a, b) => a + b, 0)));
+}
+var gqPct = () => 100 * (1 - gqHp() / gqMax());
+function gqDiff(l) { const L = GQ_LV[GQ.q ? GQ.q.lv : 0], k = l.gq.boss ? 1 : 0.94 + l.gq.c * 0.015; return { hpMult: L.hp * k, dmgMult: l.gq.boss ? L.boss : L.dmg * k, tempo: L.tempo }; }
+function gqTune() { const [a, b] = GQ_LV[GQ.q ? GQ.q.lv : 0].p; for (const l of GQ_LIST) l.power = Math.round((a + (b - a) * l.gq.c / GQ_C) / 5) * 5; GQ_BOSS.power = b; }
+
+// ---- Réseau (tout ce qui touche à Firebase est ici) ----
+var GQN = {
+  off: 0, rdb: null, D: null, subs: [],
+  // suit la quête et les membres ; cb reçoit des morceaux de l'état ; rend la fonction qui arrête
+  async open(gid, cb) {
+    if (!await fbOk()) throw new Error('hors ligne');
+    const F = FB.f, g = await fbTimeout(F.getDoc(fbDoc('guilds', gid)), 10000); if (!g.exists()) throw new Error('guilde');
+    const v = g.data(); cb({ me: FB.uid, guild: { chief: v.chief, members: v.members || {} } });
+    let offM = null, n = 0, dead = false; const bad = e => { if (!dead) cb({ err: e && e.code || 'réseau' }); };
+    const offQ = F.onSnapshot(fbDoc('quests', gid), s => {
+      const q = s.exists() ? s.data({ serverTimestamps: 'estimate' }) : null;
+      cb({ q: q && { n: q.n, t: q.t ? q.t.toMillis() : Date.now(), lv: GQ_LV[q.lv] ? q.lv : 0, size: q.size || 1 } });
+      if (q && q.n !== n) { n = q.n; if (offM) offM(); offM = F.onSnapshot(F.collection(FB.db, 'quests', gid, 'runs', String(n), 'm'), S => { const m = {}; S.forEach(d => { m[d.id] = d.data(); }); cb({ n, m }); }, bad); }
+    }, bad);
+    return () => { dead = true; offQ(); if (offM) offM(); };
+  },
+  async launch(gid, n, lv, size) { await fbTimeout(FB.f.setDoc(fbDoc('quests', gid), { n, lv, size, by: FB.uid, t: FB.f.serverTimestamp() }), 10000); },
+  async put(r) {
+    if (!await fbOk()) throw new Error('hors ligne');
+    await fbTimeout(FB.f.setDoc(fbDoc('quests', r.gid, 'runs', String(r.n), 'm', FB.uid), { name: save.acct.name.slice(0, 16) || 'Pilote', av: myAv(), d: r.d, dmg: Math.round(r.dmg), hits: r.hits, last: r.last, t: FB.f.serverTimestamp() }), 10000);
+  },
+  // une ancienne quête finie : les fiches de tous les membres (pour la récompense)
+  async past(r) { if (!await fbOk()) throw new Error('hors ligne'); const s = await fbTimeout(FB.f.getDocs(FB.f.collection(FB.db, 'quests', r.gid, 'runs', String(r.n), 'm')), 10000), m = {}; s.forEach(d => { m[d.id] = d.data(); }); return { m, me: FB.uid }; },
+  // la salle en direct
+  async room(id, cb) {
+    if (!await fbOk()) return;
+    const D = GQN.D || (GQN.D = await import(FB_URL + 'firebase-database.js'));
+    if (!GQN.rdb) GQN.rdb = D.getDatabase(FB.auth.app, GQ_RTDB); else D.goOnline(GQN.rdb);
+    GQN.unroom(true);
+    GQN.subs = [
+      D.onValue(D.ref(GQN.rdb, '.info/serverTimeOffset'), s => { GQN.off = s.val() || 0; }),
+      D.onValue(D.ref(GQN.rdb, '.info/connected'), s => cb({ live: s.val() === true })),
+      D.onValue(D.ref(GQN.rdb, 'rooms/' + id), s => cb({ room: s.val() || {} }), () => cb({ live: false })),
+    ];
+  },
+  unroom(keep) { GQN.subs.forEach(f => f()); GQN.subs = []; if (!keep && GQN.rdb && GQN.D) GQN.D.goOffline(GQN.rdb); },
+  at(id, p) { return GQN.D.ref(GQN.rdb, `rooms/${id}/${p}`); },
+  join(id, o) { const r = GQN.at(id, 'p/' + FB.uid); GQN.D.onDisconnect(r).remove(); return GQN.D.set(r, { ...o, t: GQN.D.serverTimestamp() }); },
+  send(id, o) { return GQN.D.update(GQN.at(id, 'p/' + FB.uid), { ...o, t: GQN.D.serverTimestamp() }); },
+  set(id, k, o) { return GQN.D.set(GQN.at(id, k), o); },
+  leave(id) { return GQN.D.remove(GQN.at(id, 'p/' + FB.uid)); },
+};
+var gqTry = f => { try { const p = f(); if (p && p.catch) p.catch(e => console.warn('Olin quête :', e && (e.code || e.message))); } catch (e) { console.warn('Olin quête :', e && e.message); } };
+function gqClean(m) { // fiches lues en ligne : on ne garde que ce qui a la bonne forme
+  const o = {}; for (const u in m || {}) { const v = m[u] || {}, d = {}; for (const k in v.d || {}) if (gqById[k]) d[k] = Math.max(0, Math.min(3, Math.floor(+v.d[k]) || 0)); o[u] = { name: String(v.name || 'Pilote').slice(0, 16), av: typeof v.av === 'string' ? v.av : '', d, dmg: Math.max(0, +v.dmg || 0), hits: Math.max(0, +v.hits || 0), last: gqById[v.last] || v.last === 'BOSS' ? v.last : '' }; } return o;
+}
+function gqStop() { // retour au vaisseau : plus rien n'écoute le réseau
+  if (!GQ) return; // tout début du jeu
+  if (GQ.off) { const f = GQ.off; GQ.off = null; gqTry(f); } if (GQ.rid) { gqTry(() => GQN.unroom()); GQ.rid = null; } GQ.live = false; GQ.room = {}; GQ.seq++; GQ.gid = null; GQ.load = false;
+}
+async function gqConnect() {
+  const G = save.guild; if (!G || GQ.gid === G.id && (GQ.off || GQ.load)) return;
+  gqStop(); Object.assign(GQ, { gid: G.id, guild: null, q: null, m: {}, err: '', seen: {}, load: true, ready: false }); const my = ++GQ.seq;
+  const cb = p => {
+    if (my !== GQ.seq) return;
+    if (p.err) { GQ.err = p.err; GQ.load = false; }
+    if (p.me) GQ.me = p.me; if (p.guild) GQ.guild = p.guild;
+    if ('q' in p) { if (!GQ.q || !p.q || GQ.q.n !== p.q.n) { GQ.m = {}; GQ.seen = {}; } GQ.q = p.q; GQ.ready = true; GQ.load = false; gqTune(); if (gqOn()) gqWatch(); }
+    if (p.m && GQ.q && p.n === GQ.q.n) {
+      GQ.m = gqClean(p.m); const mine = GQ.m[GQ.me];
+      if (mine) { const r = gqRec(true); let up = r.dmg > mine.dmg; for (const k in mine.d) r.d[k] = Math.max(r.d[k] || 0, mine.d[k]); r.dmg = Math.max(r.dmg, mine.dmg); r.hits = Math.max(r.hits, mine.hits); if (!r.last) r.last = mine.last; for (const k in r.d) if (r.d[k] > (mine.d[k] || 0)) up = true; if (up) gqPut(); }
+    }
+    gqRefresh();
+  };
+  try { const off = await GQN.open(G.id, cb); if (my !== GQ.seq) off(); else GQ.off = off; } catch (e) { cb({ err: e && e.message || 'réseau' }); }
+}
+function gqPut() { const r = gqRec(); if (!r) return; persist(); clearTimeout(gqPut.t); gqPut.t = setTimeout(() => { if (gqNow() < r.t + GQ_MS + 5 * 60e3) gqTry(() => GQN.put(r)); }, 150); }
+function gqWatch() { // écoute la salle du boss
+  const id = `${GQ.gid}_${GQ.q.n}`; if (GQ.rid === id) return; GQ.rid = id; const my = GQ.seq;
+  gqTry(() => GQN.room(id, p => {
+    if (my !== GQ.seq || GQ.rid !== id) return;
+    if ('live' in p) { const was = GQ.live; GQ.live = p.live; if (p.live && !was && (gqF || gqLob)) gqJoin(); }
+    if (p.room) { GQ.room = p.room; for (const u in p.room.p || {}) { const b = +p.room.p[u].b || 0; if (u !== GQ.me) GQ.seen[u] = Math.max(GQ.seen[u] || 0, b); } if (gqF) gqHear(); if (gqLob) gqLobby(); }
+    if (!gqF) gqRefresh();
+  }));
+}
+// qui est là, en ce moment (st : l = dans la salle d'attente, f = en combat)
+var gqThere = st => Object.entries(GQ.room.p || {}).filter(([u, p]) => u !== GQ.me && p && (!st || p.s === st) && gqNow() - (+p.t || 0) < (p.s === 'l' ? 25000 : 4000)).map(([id, p]) => ({ id, ...p }));
+
+// ---- Écran de la quête ----
+function showGQ() {
+  if (needRobot()) return;
+  toMenu(); hideScreens(); closePick(); $('title').classList.add('off'); $('gq').classList.remove('off'); menuBgOn(true);
+  gqLob = false; fillPx($('gq')); gqRefresh.at = ''; gqConnect(); gqRefresh(true); gqOld();
+}
+var gqShown = () => !$('gq').classList.contains('off');
+var gqLeft = ms => { const m = Math.max(0, Math.ceil(ms / 60000)), h = Math.floor(m / 60); return h ? `${h} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
+function gqRefresh(jump) {
+  if (!gqShown()) return;
+  const G = save.guild, on = gqOn(); $('gqSub').textContent = G ? G.name : 'Sans guilde';
+  $('gqTime').textContent = on ? `⏳ ${gqLeft(gqEnd() - gqNow())}` : '';
+  $('gqMap').classList.toggle('off', !on); $('gqFoot').classList.toggle('off', !on); $('gqInfo').classList.toggle('off', on);
+  if (on) { gqMap(jump); gqFoot(); } else gqInfo();
+}
+setInterval(() => { if (gqShown() && !document.hidden) { if (GQ.q && GQ.ready && gqOn() === $('gqMap').classList.contains('off')) gqRefresh(); else if (gqOn()) { $('gqTime').textContent = `⏳ ${gqLeft(gqEnd() - gqNow())}`; if (gqLob) gqLobby(); } } }, 1000);
+function gqBtn(txt, cls, fn) { const b = el('button', 'pxb ' + cls, txt); b.type = 'button'; onTap(b, fn); return b; }
+function gqCard(c, title, ...kids) { const d = el('div', 'advcard'); d.style.setProperty('--kc', c); d.append(el('b', '', title), ...kids); return d; }
+// pas de quête en cours : lancer (chef), attendre (membre), ou voir le résultat de la dernière
+function gqInfo() {
+  const B = $('gqInfo'), G = save.guild, key = JSON.stringify([G && G.id, GQ.err, GQ.ready, GQ.q, GQ.sel, GQ.guild && GQ.guild.chief, Object.keys(GQ.m).length, gqRec() && gqRec().got]);
+  if (gqRefresh.at === key) return; gqRefresh.at = key; B.innerHTML = '';
+  if (!G) { B.append(gqCard('#5c8bff', 'Il te faut une guilde', el('p', '', 'La quête se joue avec les membres de ta guilde. Crée la tienne ou rejoins celle de tes potes.'), gqBtn('Voir les guildes', 'gr', showGuild))); return; }
+  if (GQ.err) { const old = GQ.err === 'permission-denied'; B.append(gqCard('#ff8a2a', old ? 'Bientôt prêt' : 'Pas de connexion', el('p', '', old ? 'La quête n\'est pas encore activée sur le serveur du jeu. Réessaie un peu plus tard.' : 'La quête de guilde se joue en ligne. Vérifie ta connexion.'), gqBtn('Réessayer', 'cy', () => { GQ.gid = null; gqStop(); gqConnect(); gqRefresh.at = ''; gqRefresh(); }))); return; }
+  if (!GQ.ready) { B.append(gqCard('#29e7ff', 'Connexion…', el('p', '', 'On cherche la quête de ta guilde.'))); return; }
+  if (GQ.q) { // la dernière quête, terminée
+    const pc = Math.floor(gqPct()), w = el('div', 'gqres'); w.append(el('span', '', `★ ${gqStarsAll()} / 150`), el('span', '', `Boss : −${pc} %`)); const R = gqRec();
+    const bt = R ? [1, 2, 3].filter(t => gqReady(t)).map(t => gqBtn(`Palier ${t} ★`, 'ye', () => gqPrize(t))) : []; if (gqReady('b')) bt.push(gqBtn('Récompense du boss', 'ye', () => gqPrize('b')));
+    const row = el('div', 'gqrow'); row.append(...bt); B.append(gqCard('#ffe14a', 'Quête terminée', w, row));
+  }
+  const M = GQ.guild.members, boss = GQ.guild.chief === GQ.me || !M[GQ.guild.chief];
+  if (!boss) { B.append(gqCard('#9b5cff', GQ.q ? 'Prochaine quête' : 'Quête de guilde', el('p', '', `${M[GQ.guild.chief].name}, chef de la guilde, peut lancer la quête. Elle reste ouverte 72 heures.`))); return; }
+  const L = el('div', 'gqlv'); GQ_LV.forEach((D, i) => { const b = el('button', i === GQ.sel ? 'on' : ''); b.type = 'button'; b.style.setProperty('--kc', D.c); b.append(el('b', '', D.name), el('small', '', `⚡ ${D.p[0]} à ${D.p[1]}`), el('small', '', `Récompenses ×${String(D.gain).replace('.', ',')}`)); onTap(b, () => { GQ.sel = i; sfx('auto'); gqInfo(); }); L.append(b); });
+  const go = gqBtn('Lancer la quête · 72 h', 'gr', () => guildDo(go, async () => { const n = Object.keys(M).length; await GQN.launch(GQ.gid, (GQ.q ? GQ.q.n : 0) + 1, GQ.sel, n); sfx('win'); toast('Quête lancée : préviens ta guilde !'); }));
+  B.append(gqCard('#3dff8a', 'Lancer une quête', el('p', '', '5 chemins, 10 missions chacun, et un boss énorme au bout. Choisis la difficulté :'), L, go));
+}
+
+// ---- Carte ----
+var gqGeo = null, gqMonCv = {};
+function gqMap(jump) {
+  const key = JSON.stringify([GQ.q.n, innerWidth, innerHeight, Object.entries(GQ.m).map(([u, m]) => [u, m.name, m.av, m.last, m.d, m.dmg]), gqRec() && [gqRec().d, gqRec().last], gqThere().map(p => p.id + p.s)]);
+  if (key === gqRefresh.at && !jump) return; gqRefresh.at = key;
+  const M = $('gqMap'), I = $('gqIn'), H = M.clientHeight, S = H < 235 ? 32 : 37, step = Math.max(88, Math.min(112, innerWidth / 8)), x0 = 92, wBoss = 190, Wd = x0 + step * GQ_C + wBoss, lh = (H - 24) / GQ_P;
+  I.style.width = Wd + 'px'; I.style.height = H + 'px';
+  const at = (p, c) => [x0 + step * (c + 0.35) + ((p * 2) % 5 - 2) * step * 0.09, 12 + lh * (p + 0.5) + Math.sin(c * 1.9 + p * 0.55) * lh * 0.2], st = [34, H / 2], bo = [Wd - 96, H / 2];
+  // ciel, puis les chemins
+  const cv = $('gqCv'), D = Math.min(2, devicePixelRatio || 1); if (!gqGeo || gqGeo.w !== Wd || gqGeo.h !== H) { gqGeo = { w: Wd, h: H, sky: mk('canvas') }; gqGeo.sky.width = Math.ceil(Wd / 1.5); gqGeo.sky.height = Math.ceil(H / 1.5); drawSpace(gqGeo.sky.getContext('2d'), gqGeo.sky.width, gqGeo.sky.height, 21, ['#5a2aa8', '#1f6a8a', '#8a52e0', '#146a5a', '#7a1f6a']); }
+  cv.width = Wd * D; cv.height = H * D; cv.style.width = Wd + 'px'; cv.style.height = H + 'px'; const g = cv.getContext('2d'); g.setTransform(D, 0, 0, D, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(gqGeo.sky, 0, 0, Wd, H);
+  const line = (a, b, c, w, al) => { g.globalAlpha = al; g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(...a); g.lineTo(...b); g.stroke(); g.globalAlpha = 1; };
+  const road = (a, b, c, lit) => { line(a, b, '#05040f', 7, 0.7); line(a, b, c, lit ? 6 : 3, lit ? 0.35 : 0.45); line(a, b, lit ? '#ffffff' : c, lit ? 2 : 1.5, lit ? 0.95 : 0.8); };
+  for (let c = 2; c < GQ_C; c += 2) for (let p = 0; p < GQ_P; p++) for (const q of [p - 1, p + 1]) if (q >= 0 && q < GQ_P) { // bifurcations : petites flèches
+    const a = at(p, c - 1), b = at(q, c), d = Math.hypot(b[0] - a[0], b[1] - a[1]), r = Math.atan2(b[1] - a[1], b[0] - a[0]), lit = gqMyStars('ABCDE'[p] + c) > 0; g.fillStyle = lit ? '#e6c8ff' : '#8a62d8'; g.globalAlpha = lit ? 0.95 : 0.55;
+    for (let s = S * 0.75; s < d - S * 0.7; s += 9) { g.save(); g.translate(a[0] + Math.cos(r) * s, a[1] + Math.sin(r) * s); g.rotate(r); g.beginPath(); g.moveTo(3, 0); g.lineTo(-3, -3.4); g.lineTo(-1, 0); g.lineTo(-3, 3.4); g.fill(); g.restore(); } g.globalAlpha = 1;
+  }
+  for (let p = 0; p < GQ_P; p++) { const K = GQ_COL[p], w = c => gqMyStars('ABCDE'[p] + c) > 0; road(st, at(p, 0), K, w(1)); for (let c = 1; c < GQ_C; c++) road(at(p, c - 1), at(p, c), K, w(c) && w(c + 1)); road(at(p, GQ_C - 1), bo, K, w(GQ_C)); }
+  // étapes
+  const N = $('gqNodes'); N.innerHTML = ''; const put = (n, x, y) => { n.style.left = x + 'px'; n.style.top = y + 'px'; N.append(n); return n; };
+  const who = {}; const sit = (u, name, av, k) => (who[k] || (who[k] = [])).push({ u, name, av }); const R = gqRec();
+  for (const u in GQ.m) if (u !== GQ.me) sit(u, GQ.m[u].name, GQ.m[u].av, GQ.m[u].last || 'start'); sit(GQ.me, 'Toi', myAv(), R && R.last || 'start');
+  const faces = k => { const L = who[k]; if (!L) return null; const d = el('div', 'gqav'); L.sort((a, b) => (b.u === GQ.me) - (a.u === GQ.me)).slice(0, 4).forEach(p => { const c = avCv(p.av, p.name, 'sm'); c.title = p.name; if (p.u === GQ.me) c.classList.add('me'); d.append(c); }); if (L.length > 4) d.append(el('span', '', '+' + (L.length - 4))); return d; };
+  { const s = put(el('div', 'gqst', 'Départ'), ...st), f = faces('start'); if (f) s.append(f); }
+  for (const l of GQ_LIST) {
+    const { p, c } = l.gq, [x, y] = at(p, c), open = gqOpen(l), mine = gqMyStars(l.id), best = gqBest(l.id), b = el('button', 'gqn' + (open ? '' : ' lock') + (mine ? ' won' : '') + (open && !mine ? ' next' : '')); b.type = 'button'; b.style.setProperty('--kc', GQ_COL[p]); b.style.width = b.style.height = S + 'px'; b.dataset.id = l.id;
+    const k = l.elite || l.trio[c % 3]; if (!gqMonCv[k]) { gqMonCv[k] = mk('canvas'); gqMonCv[k].width = gqMonCv[k].height = 96; monPortrait(gqMonCv[k], k, false, 0.4); }
+    const pc = mk('canvas'); pc.width = pc.height = 96; pc.getContext('2d').drawImage(gqMonCv[k], 0, 0); b.append(pc, el('i', '', { mix: '⚔', survive: '⏱', capture: '◎', transport: '▣' }[l.twist]));
+    const s = el('span', 'gqs'); for (let i = 1; i <= 3; i++) s.append(el('em', i <= best ? 'on' : '', '★')); b.append(s); const f = faces(l.id); if (f) b.append(f);
+    if (!c) put(el('span', 'gqlt', 'ABCDE'[p]), x - S * 0.5 - 13, y).style.setProperty('--kc', GQ_COL[p]);
+    b.addEventListener('click', () => { if (gqMap.drag) return; unlockAudio(); if (!gqOpen(l)) { sfx('deny'); toast(`Gagne d'abord ${gqPrev(l).join(' ou ')}`); return; } openPick(l, 'foes'); }); put(b, x, y);
+  }
+  const bb = el('button', 'gqboss' + (gqOpen(GQ_BOSS) ? '' : ' lock')); bb.type = 'button'; const bc = mk('canvas'); bc.width = 324; bc.height = 354; bossPortrait(bc, ARENAS[24].boss, 0.4, gqForm(100 - gqPct())); bb.append(bc, el('b', '', ARENAS[24].boss.name)); const th = gqThere(); if (th.length) bb.append(el('small', '', `${th.length} membre${th.length > 1 ? 's' : ''} sur place`)); const bf = faces('BOSS'); if (bf) bb.append(bf);
+  bb.addEventListener('click', () => { if (gqMap.drag) return; unlockAudio(); if (!gqOpen(GQ_BOSS)) { sfx('deny'); toast('Termine un chemin jusqu\'à la 10e mission pour atteindre le boss'); return; } if (gqHp() <= 0) { sfx('deny'); toast('Le boss est déjà vaincu : récompense à la fin de la quête'); return; } openPick(GQ_BOSS, 'foes'); }); put(bb, ...bo);
+  if (jump) { const l = R && gqById[R.last], x = R && R.last === 'BOSS' ? Wd : l ? at(l.gq.p, l.gq.c)[0] : 0; M.scrollLeft = Math.max(0, x - innerWidth * 0.4); }
+}
+{ // à la souris : on fait glisser la carte (au doigt, le navigateur s'en charge)
+  let d = null; const m = $('gqMap'); m.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') d = { x: e.clientX, s: m.scrollLeft }; gqMap.drag = false; });
+  addEventListener('pointermove', e => { if (!d) return; const q = e.clientX - d.x; if (Math.abs(q) > 5) gqMap.drag = true; if (gqMap.drag) m.scrollLeft = d.s - q; }); addEventListener('pointerup', () => { if (d) { d = null; setTimeout(() => { gqMap.drag = false; }, 0); } });
+  m.addEventListener('wheel', e => { e.preventDefault(); m.scrollLeft += Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX; }, { passive: false }); addEventListener('resize', () => gqRefresh());
+}
+function gqFoot() {
+  const F = $('gqFoot'), st = gqStarsAll(), hp = gqHp(), pc = 100 * hp / gqMax(); F.innerHTML = ''; F.append(el('span', 'glab', `★ ${st} / 150`));
+  GQ_TIERS.forEach((T, i) => { const t = i + 1, R = gqRec(), done = !!(R && R.got[t]), rdy = gqReady(t), b = el('button', 'goal tier' + (done ? ' ok' : rdy ? ' rdy' : '')); b.type = 'button'; const cv = itemCanvas(ITEM[T.cap.legendaire ? 'cap_legendaire' : 'cap_epique']); cv.className = 'tg-ic'; b.append(cv, el('span', '', done ? `${T.need} ★ ✓` : rdy ? `${T.need} ★ · Ouvrir !` : `${T.need} ★`)); b.addEventListener('click', () => gqPrize(t)); F.append(b); });
+  const b = el('button', 'gqhp'); b.type = 'button'; const f = el('i'); f.style.width = pc + '%'; b.append(f, el('span', '', hp ? `Boss · ${pc < 1 ? '< 1' : Math.ceil(pc)} % de PV` : 'Boss vaincu !')); b.addEventListener('click', () => gqPrize('b')); F.append(b);
+}
+
+// ---- Récompenses ----
+function gqReady(t, R = gqRec(), st = gqStarsAll(), pc = GQ.q ? gqPct() : 0) {
+  if (!R || R.got[t]) return false;
+  if (t === 'b') return R.hits > 0 && gqNow() >= R.t + GQ_MS && pc >= GQ_BOSS_RW[0].need;
+  return Object.keys(R.d).length > 0 && st >= GQ_TIERS[t - 1].need;
+}
+var gqBracket = pc => GQ_BOSS_RW.filter(T => pc >= T.need - 1e-6).pop();
+function gqTake(R, t, T) { const g = gqGain(T, R.lv); R.got[t] = 1; save.acct.scopes += g.sc; for (const k in g.cap) save.caps[k] = (save.caps[k] || 0) + g.cap[k]; persist(); sfx('win'); }
+function gqTiles(T, lv) {
+  const g = gqGain(T, lv), w = el('div', 'rwtiles'), tile = (ic, v, n, c) => { const d = el('div', 'rwt'); d.style.setProperty('--rc', c); d.append(ic, el('b', '', v), el('small', '', n)); w.append(d); };
+  tile(iconCv('scope'), '+' + fmtNum(g.sc), 'Scopes', '#ffd34d'); for (const k in g.cap) { const K = CAPS.find(c => c.key === k); tile(itemCanvas(ITEM['cap_' + k]), '×' + g.cap[k], 'Capsule ' + K.name.toLowerCase(), K.c); } return w;
+}
+function gqDlg(...kids) { const c = $('gqDlgIn'); c.innerHTML = ''; c.append(...kids); $('gqDlg').classList.remove('off'); }
+function gqPrize(t, past) { // t = 1, 2, 3 (étoiles) ou 'b' (boss) ; past : ancienne quête { R, st, pc }
+  const R = past ? past.R : gqRec(), lv = R ? R.lv : GQ.q.lv, st = past ? past.st : gqStarsAll(), pc = past ? past.pc : gqPct(), row = el('div', 'tw-row'), close = el('button', 'tw-x', 'Fermer'); close.type = 'button'; onTap(close, () => { $('gqDlg').classList.add('off'); if (past) gqOld(); }); const rdy = gqReady(t, R, st, pc), done = R && R.got[t];
+  const T = t === 'b' ? gqBracket(pc) || GQ_BOSS_RW[0] : GQ_TIERS[t - 1], body = [];
+  if (t === 'b') {
+    body.push(el('h3', '', 'Récompense du boss'), el('p', 'tw-need', `PV enlevés par la guilde : ${Math.floor(pc)} %`));
+    if (done || rdy) body.push(gqTiles(T, lv));
+    else { const L = el('div', 'gqbr'); for (const X of GQ_BOSS_RW) { const r = el('div', pc >= X.need ? 'on' : ''), g = gqGain(X, lv); r.append(el('b', '', X.need + ' %'), el('span', '', [`${fmtNum(g.sc)} Scopes`, ...Object.keys(g.cap).map(k => `${g.cap[k]} capsule${g.cap[k] > 1 ? 's' : ''} ${CAPS.find(c => c.key === k).name.toLowerCase()}${g.cap[k] > 1 ? 's' : ''}`)].join(' + '))); L.append(r); } body.push(L, el('p', 'gqnt', 'À la fin des 72 h, chaque membre qui a attaqué le boss reçoit la plus haute ligne atteinte.')); }
+  } else body.push(el('h3', '', `Palier ${t} de la guilde`), el('p', 'tw-need', `${Math.min(st, T.need)} / ${T.need} ★` + (done ? ' · récupéré' : '')), gqTiles(T, lv));
+  if (rdy) { const b = el('button', 'tw-go', 'Récupérer'); b.type = 'button'; onTap(b, () => { if (!gqReady(t, R, st, pc)) return; gqTake(R, t, T); b.remove(); row.prepend(el('span', 'tw-lock', 'Récupéré !')); gqRefresh.at = ''; gqRefresh(); }); row.append(b); }
+  else if (!done && t !== 'b') row.append(el('span', 'tw-lock', st < T.need ? `Encore ${T.need - st} ★` : 'Gagne au moins une mission pour y avoir droit'));
+  row.append(close); gqDlg(...body, row);
+}
+// quêtes finies dont je n'ai pas pris les récompenses (même si une nouvelle a commencé depuis)
+async function gqOld() {
+  if (gqOld.busy || !save.gq) return; gqOld.busy = true;
+  try {
+    for (const k in save.gq) {
+      const R = save.gq[k]; if (!R || !R.t || Date.now() > R.t + GQ_MS + 14 * 864e5) { delete save.gq[k]; continue; }
+      if (R.old || gqNow() < R.t + GQ_MS) continue; if (GQ.q && k === gqKey() || GQ.load && R.gid === (save.guild || {}).id) continue; // celle-là s'affiche déjà dans l'écran
+      const P = await GQN.past(R), m = gqClean(P.m), a = { ...R }; let st = 0, dm = 0; for (const l of GQ_LIST) { let b = R.d[l.id] || 0; for (const u in m) b = Math.max(b, m[u].d[l.id] || 0); st += b; } for (const u in m) dm += m[u].dmg;
+      const pc = Math.min(100, 100 * dm / gqMax(R)), t = [1, 2, 3, 'b'].find(t => gqReady(t, R, st, pc)); if (!t) { R.old = 1; persist(); continue; }
+      if (gqShown() && $('gqDlg').classList.contains('off')) gqPrize(t, { R, st, pc }); break;
+    }
+  } catch (_) {} finally { gqOld.busy = false; }
+}
+
+// ---- Missions : départ et résultat ----
+function gqGo(l) { // une mission démarre : la guilde voit où je suis
+  const r = gqRec(true); if (r.last !== l.id) { r.last = l.id; gqPut(); }
+}
+function gqWon(id, n) { const r = gqRec(true); if (n > (r.d[id] || 0)) r.d[id] = n; r.last = id; gqPut(); }
+var gqStillOn = () => { if (gqOn()) return true; sfx('deny'); toast('La quête est terminée'); showGQ(); return false; };
+
+// ---- Salle d'attente du boss ----
+var gqLob = false;
+function gqEnter() { // bouton Combattre du boss
+  if (!gqStillOn()) return; if (gqHp() <= 0) { sfx('deny'); toast('Le boss est déjà vaincu : récompense à la fin de la quête'); if (!gqShown()) showGQ(); return; } regenEnergy(); if (save.acct.en < levelCost(GQ_BOSS)) { spendEnergy(GQ_BOSS); return; }
+  showGQ(); gqLob = true; gqLobby.go = 0; gqJoin(); gqLobby();
+}
+function gqJoin() { if (!GQ.rid || !GQ.live) return; const r = gqRec(true); gqTry(() => GQN.join(GQ.rid, { n: save.acct.name.slice(0, 16) || 'Pilote', v: myAv(), r: pickedRobot, s: gqF ? 'f' : 'l', j: gqF ? gqF.j : gqNow(), b: Math.round(r.dmg), x: Math.round(player.x), y: Math.round(player.y), a: 0, h: 100 })); }
+function gqLeave() { gqLob = false; if (GQ.rid && GQ.live) gqTry(() => GQN.leave(GQ.rid)); }
+function gqLobby() {
+  if (!gqLob) return;
+  const go = +GQ.room.go || 0, now = gqNow(), T = go - now, inF = gqThere('f'), L = gqThere('l');
+  if (GQ.live) { if (!gqLobby.ping || performance.now() - gqLobby.ping > 8000) { gqLobby.ping = performance.now(); gqTry(() => GQN.send(GQ.rid, { r: pickedRobot })); } }
+  if (T > 0 && T < 6000 && !gqLobby.go) { gqLobby.go = go; clearTimeout(gqLobby.t); gqLobby.t = setTimeout(() => { if (gqLob) gqFight(); }, T); sfx('warn'); }
+  const list = el('div', 'gqroom'), add = (n, av, r, sub, me) => { const d = el('div', me ? 'me' : ''); d.append(avCv(av, n, 'sm'), el('b', '', n), el('small', '', ROBOTS[r] ? ROBOTS[r].name : ''), el('i', '', sub)); list.append(d); };
+  add('Toi', myAv(), pickedRobot, 'Prêt', true); for (const p of L) add(String(p.n).slice(0, 16), p.v, p.r, 'Prêt'); for (const p of inF) add(String(p.n).slice(0, 16), p.v, p.r, `En combat · ${Math.round(+p.h || 0)} %`);
+  const txt = gqLobby.go ? `Départ dans ${Math.max(1, Math.ceil(T / 1000))}…` : !GQ.live ? 'Pas de direct pour l\'instant : tu attaques seul, mais tes dégâts comptent pour la guilde.' : inF.length ? 'Un assaut est en cours : tu peux le rejoindre tout de suite.' : L.length ? 'Tout le monde est là ? Lance le combat pour tous.' : 'Attends tes potes ici, ou attaque seul : tes dégâts comptent pour la guilde.';
+  const row = el('div', 'tw-row'), b = el('button', 'tw-go', inF.length ? 'Rejoindre' : 'Lancer le combat'), x = el('button', 'tw-x', 'Quitter'); b.type = x.type = 'button';
+  onTap(b, () => { if (gqLobby.go) return; if (inF.length || !GQ.live || !L.length) { gqFight(); return; } gqTry(() => GQN.set(GQ.rid, 'go', gqNow() + 3200)); b.textContent = '…'; }); onTap(x, () => { gqLeave(); clearTimeout(gqLobby.t); $('gqDlg').classList.add('off'); });
+  if (!gqLobby.go) row.append(b); row.append(x); gqDlg(el('h3', '', 'Salle d\'attente'), el('p', 'tw-need', `${ARENAS[24].boss.name} · ${Math.ceil(100 - gqPct())} % de PV · assaut de 3 min`), list, el('p', 'gqnt', txt), row);
+}
+function gqFight() {
+  if (!gqStillOn()) return; clearTimeout(gqLobby.t); gqLob = false; $('gqDlg').classList.add('off');
+  if (!spendEnergy(GQ_BOSS)) { gqLeave(); return; }
+  startLevel(GQ_BOSS);
+}
+
+// ---- Combat : chacun simule l'arène chez lui ; le meneur (le premier arrivé) décide des attaques et les envoie aux autres ----
+var gqForm = pc => pc > 70 ? 0 : pc > 40 ? 1 : 2; // type du boss selon ses PV
+function gqBegin() { // appelé par startLevel
+  const r = gqRec(true); r.hits++; r.last = 'BOSS'; gqF = { base: r.dmg, r, j: gqNow(), mates: {}, host: true, last: '', n: 0, send: 0, save: 25, tg: null, warn: 0, orbs: [], why: '' };
+  const a = GQ.room.a; if (a) gqF.last = a.i; const m = gqThere('f')[0]; if (m) { const q = Math.random() * 6.28; gqF.drop = [(+m.x || 0) + Math.cos(q) * 120, (+m.y || 0) + Math.sin(q) * 120]; } else { const q = Math.random() * 6.28; gqF.drop = [Math.cos(q) * 110, 300 + Math.sin(q) * 60]; }
+  player.x = gqF.drop[0]; player.y = gqF.drop[1]; keepOut(player); cam.x = player.x; cam.y = player.y; gqPut(); gqJoin(); $('gqHud').classList.add('on');
+}
+function gqBossDone(win) { // fin de l'assaut (mort, temps écoulé, boss vaincu, abandon)
+  const F = gqF; if (!F) return; gqF = null; if (boss) F.r.dmg = F.base + (boss.mine || 0); F.dealt = F.r.dmg - F.base; gqBossDone.n = F.dealt; gqBossDone.why = F.why; gqPut(); gqLeave(); $('gqHud').classList.remove('on');
+}
+function gqSpawn(e) { // réglages du boss à son arrivée
+  e.max = gqMax(); e.hp = gqHp(); e.mine = 0; e.form = gqForm(100 * e.hp / e.max); e.phase = e.form ? 2 : 1; e.type = e.M.type = BOSS.types[e.form]; e.cycle = gqF ? gqF.n : 0; e.next = 2; const b = GQ.room.b; if (b && gqThere('f').length) { e.x = +b[0] || 0; e.y = +b[1] || 0; } else { e.x = 0; e.y = -240; }
+}
+function gqHear() { // du neuf dans la salle
+  const A = GQ.room.a, F = gqF; if (A && A.i !== F.last && A.by !== GQ.me) { F.last = A.i; if (gqNow() - A.t < 1600 && boss && !boss.dead && BOSS.stages && typeof A.k === 'string' && BOSS[A.k] && Array.isArray(A.ts) && A.ts.length) F.todo = A; }
+}
+var gqAlive = () => [{ id: GQ.me, x: player.x, y: player.y, j: gqF.j }, ...gqThere('f').map(p => ({ id: p.id, x: +p.x || 0, y: +p.y || 0, j: +p.j || 0 }))];
+function gqTick(dt) { // à chaque image du combat
+  const F = gqF; if (!F) return; const L = gqAlive(); F.host = !GQ.live || L.slice().sort((a, b) => a.j - b.j || (a.id < b.id ? -1 : 1))[0].id === GQ.me;
+  // les copains
+  const here = {}; for (const p of gqThere('f')) {
+    here[p.id] = 1; const m = F.mates[p.id] || (F.mates[p.id] = { x: +p.x || 0, y: +p.y || 0, b: +p.b || 0, step: 0, a: 0, vx: 0 }); Object.assign(m, { n: String(p.n).slice(0, 16), R: ROBOTS[p.r] || ROBOTS.feu, tx: +p.x || 0, ty: +p.y || 0, a: (+p.a || 0) / 100, h: Math.max(0, Math.min(100, +p.h || 0)) });
+    const k = 1 - Math.exp(-dt * 9), ox = m.x, oy = m.y; if (Math.hypot(m.tx - m.x, m.ty - m.y) > 500) { m.x = m.tx; m.y = m.ty; } m.x += (m.tx - m.x) * k; m.y += (m.ty - m.y) * k; m.v = Math.hypot(m.x - ox, m.y - oy) / Math.max(dt, 0.001); m.step += m.v * dt * 0.045;
+    const d = (+p.b || 0) - m.b; if (d > 0) { m.b = +p.b; if (boss && !boss.dead) F.orbs.push({ x: m.x, y: m.y, t: 0, d, c: tc(m.R.type) }); }
+  }
+  for (const u in F.mates) if (!here[u]) { const m = F.mates[u]; burst(m.x, m.y, 16, tc(m.R.type).c2, 220, 5); delete F.mates[u]; }
+  for (let i = F.orbs.length - 1; i >= 0; i--) { const o = F.orbs[i]; o.t += dt * 3.4; if (o.t >= 1) { if (boss) { texts.push({ x: boss.x + (Math.random() - .5) * 90, y: boss.y - boss.r - Math.random() * 30, v: Math.round(o.d), t: 0, c: o.c.c2, size: 15 }); burst(boss.x, boss.y - 30, 4, o.c.c2, 160, 5); } F.orbs.splice(i, 1); } }
+  if (boss && !boss.dead) {
+    F.r.dmg = F.base + (boss.mine || 0); boss.hp = gqHp(); const pc = 100 * boss.hp / boss.max, f = gqForm(pc);
+    if (f > boss.form && boss.state !== 'spawn') { boss.form = f; boss.phase = 2; const t2 = BOSS.types[f]; boss.type = boss.M.type = t2; boss.trans = 1.3; boss.state = 'chase'; boss.next = 1; hazards.length = 0; live4.length = 0; eshots.length = 0; banner(`${BOSS.Le}${BOSS.name} passe au type ${typeName(t2)} !`, tc(t2).c2); sfx('phase'); shake = Math.max(shake, 14); fx.push({ kind: 'ring', x: boss.x, y: boss.y, r: 320, t: 0, life: 0.7, c: tc(t2).c }); burst(boss.x, boss.y, 40, tc(t2).c2, 340, 7); }
+    if (pc <= BOSS.rageBelow && boss.stage < 3) { boss.stage = 3; banner(`${BOSS.Le}${BOSS.name} s'emballe !`, '#ff6b6b'); shake = Math.max(shake, 10); }
+    if (boss.hp <= 0) { boss.hp = 0; boss.dead = true; F.why = 'win'; burst(boss.x, boss.y, 90, '#ffd34d', 460, 9); shake = 20; sfx('slam'); game.slow = 1.4; fx.push({ kind: 'ring', x: boss.x, y: boss.y, r: 480, t: 0, life: 1, c: '#ffd34d' }); }
+  }
+  if ((F.save -= dt) <= 0) { F.save = 25; gqPut(); } // sauvé pendant l'assaut : rien n'est perdu si l'appli se ferme
+  if ((F.send -= dt) <= 0 && GQ.live) {
+    F.send = 0.16; gqTry(() => GQN.send(GQ.rid, { x: Math.round(player.x), y: Math.round(player.y), a: Math.round(player.angle * 100) || 0, h: Math.round(100 * Math.max(0, player.hp) / curStats.hp), b: Math.round(F.r.dmg), s: 'f' }));
+    if (F.host && boss && Object.keys(F.mates).length) gqTry(() => GQN.set(GQ.rid, 'b', [Math.round(boss.x), Math.round(boss.y)]));
+  }
+  const left = GQ_TIME - stats.t, n = Object.keys(F.mates).length + 1; if (left <= 30 && !F.warn) { F.warn = 1; banner('Plus que 30 secondes !', '#ffd34d'); }
+  $('gqHud').textContent = `${Math.floor(Math.max(0, left) / 60)}:${String(Math.floor(Math.max(0, left) % 60)).padStart(2, '0')} · ${n} robot${n > 1 ? 's' : ''} · Tes dégâts ${fmtNum(Math.round(boss && boss.mine || 0))}`;
+  if (left <= 0 && PLAYING[game.state]) { F.why = 'time'; endGame(false); }
+}
+// le boss : il ne peut être ni gelé ni paralysé, et vise un robot au hasard à chaque attaque
+function gqUpdateBoss(e, dt) {
+  const F = gqF; e.flash = Math.max(0, e.flash - dt); if (!F) return;
+  if (e.state === 'spawn') { e.t -= dt; if (e.t <= 0) e.state = 'chase'; return; }
+  if (e.trans > 0) { e.trans -= dt; return; }
+  if (F.todo) { const A = F.todo; F.todo = null; gqCast(e, A); return; }
+  if (e.state === 'cast') { e.t -= dt; if (e.t <= 0) { e.state = 'chase'; e.next = BOSS.pause[e.phase - 1] / CUR.tempo / (e.stage === 3 ? BOSS.rageSpeed : 1); } return; }
+  e.next -= dt;
+  if (!F.host) { const b = GQ.room.b; if (b) { const k = 1 - Math.exp(-dt * 6); e.x += ((+b[0] || 0) - e.x) * k; e.y += ((+b[1] || 0) - e.y) * k; } e.angle = Math.atan2(player.y - e.y, player.x - e.x); e.next = Math.max(0.5, e.next); return; }
+  const L = gqAlive(), T = L.find(p => p.id === F.tg) || L[0], dx = T.x - e.x, dy = T.y - e.y, d = Math.hypot(dx, dy), a = e.angle = Math.atan2(dy, dx), w = d > BOSS.keep ? 1 : d < BOSS.keep - 90 ? -0.5 : 0, k = 1 - Math.exp(-dt * 6);
+  e.vx += (Math.cos(a) * BOSS.speed * w - e.vx) * k; e.vy += (Math.sin(a) * BOSS.speed * w - e.vy) * k; e.x += e.vx * dt; e.y += e.vy * dt;
+  if (e.next > 0) return;
+  const list = BOSS.stages.find(s => 100 * e.hp / e.max > s.above).attacks, tg = L[Math.floor(Math.random() * L.length)]; F.tg = tg.id; F.n++;
+  let kx = list[F.n % list.length]; if (kx === F.prev) kx = list[(F.n + 1) % list.length]; F.prev = kx; const ts = [tg, ...L.filter(p => p !== tg)].slice(0, 8).map(p => [Math.round(p.x), Math.round(p.y)]);
+  const A = { i: GQ.me + '_' + Math.round(gqNow()), by: GQ.me || 'moi', t: Math.round(gqNow()), k: kx, c: F.n, x: Math.round(e.x), y: Math.round(e.y), r: Math.floor(Math.random() * 1e9), ts, f: e.form, g: e.stage === 3 };
+  F.last = A.i; gqCast(e, A); if (GQ.live) gqTry(() => GQN.set(GQ.rid, 'a', A));
+}
+function gqCast(e, A) { // même hasard et même cible chez tout le monde : les zones tombent au même endroit
+  const S = BOSS[A.k], rnd = Math.random, R = rng(A.r || 1), px = player.x, py = player.y; e.x = A.x; e.y = A.y; e.vx = e.vy = 0; e.cycle = A.c; e.atk = A.k; e.state = 'cast'; e.t = 1; gqF.n = A.c;
+  const [tx, ty] = A.ts[0], toP = Math.atan2(ty - A.y, tx - A.x); e.angle = toP;
+  try { Math.random = R; if (!S.local) { player.x = tx; player.y = ty; } BOSS_ATK3[A.k].start(e, { S, wm: BOSS.windMult[e.phase - 1] / CUR.tempo, toP, dist: Math.hypot(tx - A.x, ty - A.y), rage: !!A.g, ts: A.ts, form: A.f || 0 }); }
+  finally { Math.random = rnd; if (!S.local) { player.x = px; player.y = py; } }
+}
+// les copains, dessinés debout avec leur nom et leur vie
+function gqItems() { return gqF ? Object.entries(gqF.mates).map(([u, m]) => ({ y: m.y, d: () => at34(m.y, () => gqMate(u, m)) })) : []; }
+function gqMate(u, m) {
+  const T = tc(m.R.type), f = { ...facing34(m.a), ...diagOpts(m.a) }, mv = m.v > 25; ctx.strokeStyle = `rgba(${T.rgb},.7)`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(m.x, m.y + 6, 32, 32 * K34, 0, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(m.x, m.y + 8, 22, 13, 0, 0, Math.PI * 2); ctx.fill();
+  blitRobot34(m.x, m.y + 8, m.R, { t: time, back: f.back, lean: f.lean, diag: f.diag, aim: f.aim, moving: mv, step: m.step, cacheKey: 'mate' + u });
+  const y = m.y - 104; ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(m.x - 31, y, 62, 8); ctx.fillStyle = m.h > 35 ? '#3dff8a' : '#ff5a4a'; ctx.fillRect(m.x - 30, y + 1, 60 * m.h / 100, 6); ctx.font = '800 15px ' + UI_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineWidth = 4; ctx.strokeStyle = '#05030a'; ctx.strokeText(m.n, m.x, y - 5); ctx.fillStyle = '#ffffff'; ctx.fillText(m.n, m.x, y - 5);
+}
+function gqDrawOrbs() { if (gqF && boss) for (const o of gqF.orbs) { const x = o.x + (boss.x - o.x) * o.t, y = o.y + (boss.y - 30 - o.y) * o.t; disc(x, y, 13, 13, o.c.c); disc(x, y, 7, 7, '#ffffff'); } }
+onTap($('gqBack'), () => { gqLeave(); gqLob = false; $('gqDlg').classList.add('off'); showActList(); });
+// ---- Attaques du Dévoreur Oméga ----
+Object.assign(BOSS_ATK3, {
+  // marque : une frappe sous chaque robot, puis trois autres autour de là où il était
+  marque: { start(e, { S, wm, ts, form }) { const w = S.wind * wm; for (const [x, y] of ts) { addHazard({ shape: 'circle', x, y, r: S.r, life: w, dmg: S.dmg }); const a0 = Math.random() * 6.28, n = 3 + form; for (let i = 0; i < n; i++) { const a = a0 + i / n * 6.283, p = { x: x + Math.cos(a) * S.ring, y: y + Math.sin(a) * S.ring, r: 20 }; keepOut(p); addHazard({ shape: 'circle', x: p.x, y: p.y, r: S.r * 0.85, life: w + S.step, late: S.step, dmg: S.dmg, pool: form === 2 ? { k: 'ombre', life: 4 } : null }); } } e.t = w + S.step; } },
+  // faux : il balaie l'arène par tranches, en tournant (deux faux opposées quand il change de type)
+  faux: { start(e, { S, wm, toP, rage, form }) { const w = S.wind * wm, s = e.cycle % 2 ? 1 : -1, n = S.n + (rage ? 2 : 0); for (let j = 0; j < (form ? 2 : 1); j++) for (let i = 0; i < n; i++) addHazard({ shape: 'cone', x: e.x, y: e.y, a: toP + j * Math.PI + s * (i - 1) * S.half * 1.7, half: S.half, r: S.r, life: w + i * S.step, late: i ? i * S.step : 0, dmg: S.dmg }); e.t = w + (n - 1) * S.step; } },
+  // chaînes : des arcs relient les robots entre eux (seul : une croix passe sur toi)
+  chaines: { start(e, { S, wm, ts, toP, form }) { const w = S.wind * wm, seg = (x, y, u, v, z) => addHazard({ shape: 'line', x, y, a: Math.atan2(v - y, u - x), len: Math.hypot(u - x, v - y), w: S.w, life: z, dmg: S.dmg }); for (const [x, y] of ts) addHazard({ shape: 'circle', x, y, r: 70, life: w, dmg: S.dmg }); ts.forEach(([x, y], i) => seg(e.x, e.y, x, y, w + i * 0.08)); if (ts.length > 1) ts.forEach(([x, y], i) => { const [u, v] = ts[(i + 1) % ts.length]; if (ts.length > 2 || !i) seg(x, y, u, v, w + S.step); }); for (let i = 0; i < (ts.length > 1 ? form : 1 + form); i++) { const [x, y] = ts[0], a = toP + Math.PI / 2 + i * 0.8; seg(x - Math.cos(a) * 620, y - Math.sin(a) * 620, x + Math.cos(a) * 620, y + Math.sin(a) * 620, w + S.step + i * 0.2); } e.t = w + S.step + form * 0.2; } },
+  // grille : des murs d'énergie dans un sens, puis dans l'autre
+  grille: { start(e, { S, wm, ts, rage, form }) { const w = S.wind * wm, [cx, cy] = ts[0], m = rage ? 3 : 2; for (let v = 0; v < m; v++) for (let i = 0; i < S.n; i++) { const o = (i - (S.n - 1) / 2) * S.gap + (v === 2 ? S.gap / 2 : 0), L = S.len / 2, [ax, ay] = v % 2 ? a2w(o, -L) : a2w(-L, o), [bx, by] = v % 2 ? a2w(o, L) : a2w(L, o); addHazard({ shape: 'line', x: cx + ax, y: cy + ay, a: Math.atan2(by - ay, bx - ax), len: S.len, w: S.w + form * 6, life: w + v * S.step, late: v ? v * S.step : 0, dmg: S.dmg }); } e.t = w + (m - 1) * S.step; } },
+  // comètes : des colonnes d'impacts traversent l'arène, il faut se glisser entre deux
+  cometes: { start(e, { S, wm, ts, form }) { const w = S.wind * wm, [cx, cy] = ts[0], a = Math.random() * 6.28, k = S.cols + (form === 2 ? 1 : 0); for (let j = 0; j < k; j++) for (let i = 0; i < S.n; i++) { const d = (i - (S.n - 1) / 2) * S.gap, o = (j - (k - 1) / 2) * S.side, x = cx + Math.cos(a) * d - Math.sin(a) * o, y = cy + Math.sin(a) * d + Math.cos(a) * o; if (inArena(x, y, -40)) addHazard({ shape: 'circle', x, y, r: S.r, life: w + i * S.step + (j % 2) * 0.1, dmg: S.dmg }); } e.t = w + S.n * S.step * 0.8; } },
+  // trinité : trois explosions aux couleurs de ses trois types, reliées entre elles, puis le centre
+  trinite: { start(e, { S, wm, ts, rage }) { const w = S.wind * wm, [cx, cy] = ts[0], a0 = Math.random() * 6.28, P = [0, 1, 2].map(i => [cx + Math.cos(a0 + i * 2.094) * S.dist, cy + Math.sin(a0 + i * 2.094) * S.dist]); P.forEach(([x, y], i) => { addHazard({ shape: 'circle', x, y, r: S.r, life: w + i * 0.12, dmg: S.dmg }); const [u, v] = P[(i + 1) % 3]; addHazard({ shape: 'line', x, y, a: Math.atan2(v - y, u - x), len: Math.hypot(u - x, v - y), w: S.w, life: w + 0.36, dmg: S.dmg }); }); addHazard({ shape: 'circle', x: cx, y: cy, r: S.mid, life: w + 0.36 + S.step, late: S.step, dmg: S.dmg }); if (rage) addHazard({ shape: 'ring', x: cx, y: cy, r1: S.mid + 60, r2: S.mid + 250, life: w + 0.36 + S.step * 2, late: S.step * 2, dmg: S.dmg }); e.t = w + 0.36 + S.step; } },
+  // nova : des anneaux éclatent du plus loin au plus près, puis du plus près au plus loin
+  nova: { start(e, { S, wm, form }) { const w = S.wind * wm, r0 = e.r + 20, n = S.n, sq = e.cycle % 2 ? [...Array(n).keys()] : [...Array(n).keys()].reverse(); sq.forEach((b, i) => addHazard({ shape: 'ring', x: e.x, y: e.y, r1: r0 + b * S.band, r2: r0 + (b + 1) * S.band - 12, life: w + i * S.step * (form === 2 ? 0.85 : 1), late: i ? i * S.step * (form === 2 ? 0.85 : 1) : 0, dmg: S.dmg })); e.t = w + (n - 1) * S.step; } },
+  // dévore : il aspire tous les robots vers sa gueule, puis la referme
+  devore: { start(e, { S, wm }) { const w = S.wind * wm; add4({ k: 'puits', x: e.x, y: e.y, r: S.r, boom: S.boom, pull: S.pull, t: -w, warn: w, life: S.life, dmg: S.dmg, type: e.type }); e.t = w + S.life; sfx('warn'); } },
+});
 
 // =====================================================================
 // ---------- Images des joueurs, amis (Social) et tchat général ----------
@@ -14792,7 +15313,7 @@ function usePot(k) {
   fx.push({ kind: 'ring', x: player.x, y: player.y, r: 110, t: 0, life: 0.4, c: it.c });
   sfx('charge');
 }
-window.__olin = { live4, burns, FORGE, itStats, itemPower, upOf, forgeBonus, acts, bullets, NK, spellArt, spellSheet, spellInfo, SPELL_ART, SPELL_DESC, FB, LB, chatTest: l => { chatMsgs = l; $('hubChat').classList.add('on'); chatDraw(); }, get obj() { return obj; }, eshots, hubP, ACTS, ALL_LEVELS, setAct, weather, strikes, twisters, hazards, showRank, showGuild, ITEMS, usePot, showShop, buyItem, ROBOTS, drawRobot34, player, joy, cds, cast, buttons, game, get enemies() { return enemies; }, restart, MONSTERS, get WAVES() { return WAVES; }, typeMult, get BOSS() { return BOSS; }, ARENAS, ACT, allLevels, startLevel, showActs, showChapter, get LV() { return LV; }, get CUR() { return CUR; }, hit, get boss() { return boss; }, hazards, zones, turrets, applyStatus, step: dt => update(dt), stats, showTitle, endGame, pickRobot, get robot() { return robot; }, SPELLS, get save() { return save; }, robotStats, powerOf, rollItem, openGarage, showBag, showRoster, showCapsules, openCapsule, CAPS, rollStars, get curStats() { return curStats; }, get boss34cv() { return BP.cv; }, bossDraw, hub: { hbuf, hubP, hubFx, get HPX() { return HPX; }, get cam() { return [hubCamX, hubCamY]; } } };
+window.__olin = { GQ, GQN, GQ_LIST, GQ_BOSS, GQ_LV, get gqF() { return gqF; }, live4, burns, FORGE, itStats, itemPower, upOf, forgeBonus, acts, bullets, NK, spellArt, spellSheet, spellInfo, SPELL_ART, SPELL_DESC, FB, LB, chatTest: l => { chatMsgs = l; $('hubChat').classList.add('on'); chatDraw(); }, get obj() { return obj; }, eshots, hubP, ACTS, ALL_LEVELS, setAct, weather, strikes, twisters, hazards, showRank, showGuild, ITEMS, usePot, showShop, buyItem, ROBOTS, drawRobot34, player, joy, cds, cast, buttons, game, get enemies() { return enemies; }, restart, MONSTERS, get WAVES() { return WAVES; }, typeMult, get BOSS() { return BOSS; }, ARENAS, ACT, allLevels, startLevel, showActs, showChapter, get LV() { return LV; }, get CUR() { return CUR; }, hit, get boss() { return boss; }, hazards, zones, turrets, applyStatus, step: dt => update(dt), stats, showTitle, endGame, pickRobot, get robot() { return robot; }, SPELLS, get save() { return save; }, robotStats, powerOf, rollItem, openGarage, showBag, showRoster, showCapsules, openCapsule, CAPS, rollStars, get curStats() { return curStats; }, get boss34cv() { return BP.cv; }, bossDraw, hub: { hbuf, hubP, hubFx, get HPX() { return HPX; }, get cam() { return [hubCamX, hubCamY]; } } };
 }
 </script>
 </body>
