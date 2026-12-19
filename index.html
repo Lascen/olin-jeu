@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="984273974">
+<meta name="olin-build" content="897341367">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -887,7 +887,7 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 #lvWin #play{flex:1;min-height:50px;padding:6px 8px}
 @media (max-width:700px){#lvWin{width:min(440px,64vw)}#galPlanets{gap:2px}}
 /* ---------- Choix du robot avant le combat ---------- */
-#pickScr{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:rgba(6,4,16,.93);font-family:var(--mono)}
+#pickScr,#tmScr{position:fixed;inset:0;z-index:5;display:flex;flex-direction:column;gap:8px;padding:max(8px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));background:rgba(6,4,16,.93);font-family:var(--mono)}
 #pickScr.off,#pkFoes.off,#pkGrid.off,#pkSwap.off{display:none!important}
 #pkTabs{margin-left:auto;display:flex;gap:6px;flex:none}
 #pkTabs button{font:800 11px var(--mono);text-transform:uppercase;color:#cfd8ea;background:rgba(20,14,34,.9);border:0;clip-path:var(--ch);padding:8px 16px;min-height:38px;white-space:nowrap}
@@ -902,10 +902,10 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 .foe .f-wk i{font-style:normal} .foe .f-wk canvas{width:14px;height:14px}
 #pkFoes .f-wk{font-size:10px} #pkFoes .f-wk canvas{width:18px;height:18px}
 #pkSwap{flex:none;font:900 11px var(--mono);text-transform:uppercase;padding:8px 14px}
-#pkHead{display:flex;align-items:center;gap:12px;flex:none}
-#pkHead h3{margin:0;font:900 15px var(--mono);color:#fff;text-transform:uppercase;letter-spacing:.08em}
-#pkHead small{font:700 10.5px var(--mono);color:#a9b4da;text-transform:uppercase}
-#pkGrid{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-content:start;padding:4px 2px}
+:is(#pkHead,#tmHead){display:flex;align-items:center;gap:12px;flex:none}
+:is(#pkHead,#tmHead) h3{margin:0;font:900 15px var(--mono);color:#fff;text-transform:uppercase;letter-spacing:.08em}
+:is(#pkHead,#tmHead) small{font:700 10.5px var(--mono);color:#a9b4da;text-transform:uppercase}
+#pkGrid,#tmGrid{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-content:start;padding:4px 2px}
 .pk{padding:6px 9px 8px;text-align:left;color:#dfe7f5;display:flex;flex-direction:column;gap:2px;cursor:pointer;--g:rgba(0,0,0,0)}
 .pk.on{--g:var(--gc);filter:drop-shadow(0 0 8px var(--gc)) brightness(1.15)}
 .pk.on::after{background:linear-gradient(180deg,rgba(41,231,255,.16),rgba(8,6,18,.96))}
@@ -960,7 +960,7 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 #tuSkip{pointer-events:auto;border:0;background:none;color:#8f9cc4;font:700 10px/12px var(--mono);text-decoration:underline;padding:6px 14px 2px;margin-bottom:-2px}
 .tu-ty{display:inline-flex;align-items:center;gap:6px} .tu-ty canvas{width:20px;height:20px}
 /* carte du menu « Choisis ton robot » */
-#pkGrid,#glist{grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:9px 8px;padding:7px 8px 8px 2px}
+#pkGrid,#tmGrid,#glist{grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:9px 8px;padding:7px 8px 8px 2px}
 .pk.pcard{position:relative;isolation:isolate;padding:0 0 6px;gap:2px;align-items:center;text-align:center;transition:transform .12s}
 .pk.pcard::before{content:'';position:absolute;inset:0;z-index:-2;clip-path:var(--ch);background:linear-gradient(180deg,#3b3560,#231d3d)}
 .pk.pcard::after,.pk.pcard.on::after{content:'';position:absolute;inset:2px;z-index:-1;clip-path:var(--ch);background:linear-gradient(180deg,color-mix(in srgb,var(--gc) 34%,#0d0a1c) 0,#100c20 76px,#0c0919 100%)}
@@ -1014,6 +1014,10 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 .gqav{position:absolute;right:-9px;top:-5px;display:flex;pointer-events:none;z-index:2} .gqav canvas{width:18px!important;height:18px!important;border-radius:50%;box-shadow:0 0 0 1.5px #cfd8ea;margin-left:-7px} .gqav canvas.me{box-shadow:0 0 0 2px #ffe14a} .gqav span{font:900 9px/18px var(--mono);color:#fff;padding-left:3px}
 #gqFoot{display:flex;align-items:center;gap:8px;flex:none;min-height:38px} #gqFoot .goal{white-space:nowrap;flex:none} #gqFoot .chDots{flex:none;margin:0} .gqDot{width:28px;height:26px;border:0;clip-path:var(--ch);background:rgba(41,231,255,.12);color:#cfe;font:900 11px var(--mono)} .gqDot.on{background:var(--ncy);color:#08071a} @media (max-width:760px){#gqFoot{gap:5px} .gqDot{width:25px} #gqFoot .chDots{gap:3px} #gqFoot:has(.rdy) .glab{display:none}} #gqFoot .glab{font:900 12px var(--mono);color:var(--nye);white-space:nowrap}
 .gqhp{position:relative;flex:1;min-width:120px;height:30px;border:0;padding:0;background:#1a0a18;box-shadow:inset 0 0 0 1.5px #ff3b5c;overflow:hidden;border-radius:5px} .gqhp i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ff5a78,#a3122e)} .gqhp span{position:relative;font:900 11px var(--mono);color:#fff;text-shadow:0 1px 2px #000}
+#tmScr{z-index:60;background:rgba(6,4,16,.985)} #tmScr.off{display:none} #tmN{margin-left:auto;font:900 18px var(--mono);color:var(--nye)} #tmFoot{flex:none;display:flex;gap:10px;align-items:center} #tmSel{flex:1;display:flex;gap:6px} #tmSel span{width:38px;height:38px;border-radius:8px;background:rgba(20,14,34,.9);box-shadow:inset 0 0 0 1.5px #3a3358} #tmSel span.on{box-shadow:0 0 0 2px #3dff8a} #tmSel canvas{width:38px!important;height:38px!important;border-radius:8px} #tmGo{min-height:40px;padding:8px 26px} #tmGo.poor{filter:grayscale(1) brightness(.7)}
+#gqHow{width:26px;height:26px;border:0;border-radius:50%;background:rgba(41,231,255,.18);color:#29e7ff;font:900 14px var(--mono);flex:none} #gqTeam{display:flex;gap:4px;margin-left:auto} #gqTeam canvas{width:24px!important;height:24px!important;border-radius:6px;box-shadow:0 0 0 1.5px #3dff8a} #gqTeam+#gqTime{margin-left:12px}
+@media (max-width:760px){#gqSub{display:none} #gqTeam+#gqTime{margin-left:8px}}
+.gqhow{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left} .gqhow div{display:grid;grid-template-columns:26px 1fr;align-items:center;column-gap:6px;padding:6px 8px;background:rgba(10,7,22,.85);border-radius:7px} .gqhow i{grid-row:1 / 3;font-style:normal;font-size:17px;text-align:center} .gqhow b{font:900 11.5px var(--mono);color:#ffe14a} .gqhow span{font:700 10.5px/1.35 var(--mono);color:#cfd8ea} .gqres-ic{width:64px;height:64px;image-rendering:pixelated}
 #gqInfo{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;align-content:safe center;gap:10px;padding:6px 0} #gqInfo .advcard{max-width:470px;padding:12px 16px;gap:8px}
 #gqInfo .pxb{min-height:38px;padding:8px 18px} .gqres{display:flex;gap:14px;font:900 14px var(--mono);color:#fff} .gqrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .gqlv{display:flex;gap:6px} .gqlv button{flex:1;min-width:100px;border:0;padding:8px 6px;border-radius:7px;background:rgba(10,7,22,.9);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--kc) 45%,transparent);display:flex;flex-direction:column;align-items:center;gap:3px;color:#cfd8ea} .gqlv button.on{background:color-mix(in srgb,var(--kc) 26%,#0a0716);box-shadow:inset 0 0 0 2.5px var(--kc)} .gqlv b{font-size:13px!important} .gqlv small{font:700 9.5px var(--mono)}
@@ -1365,10 +1369,17 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 </div>
 <!-- Quête de guilde : carte aux 5 chemins, salle d'attente du boss, récompenses -->
 <div id="gq" class="scr off">
-  <div class="stop"><button id="gqBack" class="pxb" type="button">‹ Aventures</button><div class="stitle"><span class="pxl glx" data-t="QUÊTE DE GUILDE" data-s="3" data-c="cy"></span><small id="gqSub"></small></div><div id="gqTime"></div></div>
+  <div class="stop"><button id="gqBack" class="pxb" type="button">‹ Aventures</button><div class="stitle"><span class="pxl glx" data-t="QUÊTE DE GUILDE" data-s="3" data-c="cy"></span><small id="gqSub"></small><button id="gqHow" type="button" aria-label="Comment ça marche">?</button></div><div id="gqTeam"></div><div id="gqTime"></div></div>
   <div id="gqMap" class="off"><div id="gqIn"><canvas id="gqCv"></canvas><div id="gqNodes"></div></div></div>
   <div id="gqFoot" class="off"></div>
   <div id="gqInfo"></div>
+</div>
+<!-- quête de guilde : choix des 5 robots -->
+<div id="tmScr" class="off">
+  <div id="tmHead"><button id="tmBack" class="btn2 pxb vi" type="button">‹ Aventures</button><div><h3 id="tmTitle"></h3><small>Seuls ces robots pourront jouer cette quête. Tu ne pourras plus les changer.</small></div><b id="tmN"></b></div>
+  <div id="tmFlt" class="fbar"></div>
+  <div id="tmGrid"></div>
+  <div id="tmFoot"><div id="tmSel"></div><button id="tmGo" class="pxb gr" type="button">Valider</button></div>
 </div>
 <div id="gqDlg" class="off"><div id="gqDlgIn" class="pxp cy"></div></div>
 <!-- Carte de l'acte : îles flottantes reliées par un chemin qui passe par tous les niveaux -->
@@ -3358,12 +3369,13 @@ function grantRewards(win, wavesDone, newStars = 0) {
   // défaite : rien. Victoire : 50 % → 1 pièce, 20 % → 2 pièces, 30 % → rien
   let n = 0;
   if (win) { const t = Math.random(); n = t < RW.loot2 ? 2 : t < RW.loot2 + RW.loot1 ? 1 : 0; }
+  const gqm = win && LV.gq && !LV.gq.boss; if (gqm) { n = 1; out.peris = gqPeris(LV); save.acct.tavuk += out.peris; } // mission de guilde : toujours 1 pièce du type d'un monstre présent, et des Péris
   for (let i = 0; i < n; i++) {
     if (save.inv.length >= PROG.invMax) { out.full = true; break; }
     const types = LV.kind === 'boss' && BOSS ? BOSS.types : (levelFoes(LV).types.filter(t => GEAR_TYPES.includes(t)));
     // une fois sur deux : une pièce pour la classe du robot joué. Si aucun acte ne donne encore son type (Combat, Psy, Ténèbres), elle prend aussi son type.
     const mine = Math.random() < 0.5, rt = ROBOTS[key].type, rare = !ACTS.some(A => A.chapters.some(c => c.levels.some(l => levelFoes(l).types.includes(rt))));
-    const it = rollItem({ type: mine && rare ? rt : pickOne(types.length ? types : gearOn()), cls: mine ? roleOf(key) : pickOne(GEAR_CLS) });
+    const it = rollItem({ type: mine && rare && !gqm ? rt : pickOne(types.length ? types : gearOn()), cls: mine ? roleOf(key) : pickOne(GEAR_CLS) });
     save.inv.push(it); out.items.push(it);
   }
   // compte du joueur : même XP que le robot, Scopes et un peu d'énergie en cas de victoire
@@ -3631,7 +3643,7 @@ function overCancel(x, y) {
   return Math.hypot(x - c.x, y - c.y) < c.r * 1.05;
 }
 // potions : 3 petits boutons en arc, juste au-dessus de l'arc des sorts
-const POTS = ['pv', 'def', 'vit'];
+const POTS = ['pv', 'def', 'vit'], potKey = id => LV && LV.gq ? 'a' + id : id; // dans la quête de guilde : les potions de guilde
 function potButtons() {
   const R = Math.min(42, Math.min(W, H) * 0.095), m = 24, ox = W - m - R, oy = H - m - R;
   const s1x = ox - R * 3.4, at = (deg, d) => ({ x: ox + Math.cos(deg * Math.PI / 180) * d, y: oy + Math.sin(deg * Math.PI / 180) * d });
@@ -3648,13 +3660,14 @@ function potAt(x, y) {
 const potIcons = {}, potPressT = {};
 function drawPotButtons() {
   for (const b of potButtons()) {
-    const it = ITEM[b.id], used = !!player.potUsed[b.id], n = itemN(b.id), wait = potReady - time, ok = n > 0 && wait <= 0 && !used, s = (potPressT[b.id] || 0) > performance.now() ? 0.88 : 1, r = b.r * s;
+    const pk = potKey(b.id), it = ITEM[pk], used = !!player.potUsed[b.id], n = itemN(pk), wait = potReady - time, ok = n > 0 && wait <= 0 && !used, s = (potPressT[b.id] || 0) > performance.now() ? 0.88 : 1, r = b.r * s;
     ctx.fillStyle = 'rgba(14,8,26,.9)'; octPath(b.x, b.y, r); ctx.fill();
     if (wait > 0 && n > 0) { ctx.save(); octPath(b.x, b.y, r); ctx.clip(); ctx.fillStyle = 'rgba(255,255,255,.14)'; const fh = r * 2 * (1 - wait / POT_CD); ctx.fillRect(b.x - r, b.y + r - fh, r * 2, fh); ctx.restore(); }
     ctx.strokeStyle = it.c; ctx.globalAlpha = ok ? 1 : 0.35; ctx.lineWidth = 3; octPath(b.x, b.y, r); ctx.stroke();
-    const ic = potIcons[b.id] || (potIcons[b.id] = itemCanvas(it)), sz = r * 1.5, sm = ctx.imageSmoothingEnabled;
+    const ic = potIcons[pk] || (potIcons[pk] = itemCanvas(it)), sz = r * 1.5, sm = ctx.imageSmoothingEnabled;
     ctx.imageSmoothingEnabled = false; ctx.globalAlpha = ok ? 1 : 0.3; ctx.drawImage(ic, b.x - sz / 2, b.y - sz / 2, sz, sz);
-    if (used) { ctx.globalAlpha = 1; ctx.strokeStyle = '#ff3b5c'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(b.x - r * 0.55, b.y - r * 0.55); ctx.lineTo(b.x + r * 0.55, b.y + r * 0.55); ctx.stroke(); } // déjà bue ce combat ctx.imageSmoothingEnabled = sm;
+    if (used) { ctx.globalAlpha = 1; ctx.strokeStyle = '#ff3b5c'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(b.x - r * 0.55, b.y - r * 0.55); ctx.lineTo(b.x + r * 0.55, b.y + r * 0.55); ctx.stroke(); } // déjà bue ce combat
+    ctx.imageSmoothingEnabled = sm;
     ctx.globalAlpha = 1; ctx.font = '900 11px ' + UI_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     ctx.fillStyle = '#05030a'; ctx.fillText(n, b.x + r * 0.78 + 1, b.y + r * 0.72 + 1); ctx.fillStyle = n > 0 ? '#ffffff' : '#8892a8'; ctx.fillText(n, b.x + r * 0.78, b.y + r * 0.72);
   }
@@ -3728,7 +3741,7 @@ function resetInputs() {
 addEventListener('blur', resetInputs);
 document.addEventListener('visibilitychange', () => { if (document.hidden) resetInputs(); });
 // on bloque le défilement de la page (joystick, zoom), sauf dans les listes qui défilent au doigt
-const TOUCH_SCROLL = '.fbar,#gleft,#gright,#spellCard .sw-r,#pkGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gqInfo,#gqDlgIn,#shopGrid,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
+const TOUCH_SCROLL = '.fbar,#gleft,#gright,#spellCard .sw-r,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gqInfo,#gqDlgIn,#shopGrid,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
 // Champs de texte : un seul appui suffit pour ouvrir le clavier, même si le doigt glisse un peu
 const textField = t => t && t.closest ? t.closest('input:not([type=range])') : null;
 let tapField = null;
@@ -3749,7 +3762,7 @@ addEventListener('keydown', e => {
   keys[k] = true;
 });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
-$('again').addEventListener('click', () => { unlockAudio(); if (LV.gq && (!gqStillOn() || !gqFree(LV))) return; if (LV.gq && LV.gq.boss) { gqEnter(); return; } if (spendEnergy(LV)) startLevel(LV); });
+$('again').addEventListener('click', () => { unlockAudio(); if (LV.gq && (!gqStillOn() || !gqFree(LV) || !gqBot(LV))) return; if (LV.gq && LV.gq.boss) { gqEnter(); return; } if (spendEnergy(LV)) startLevel(LV); });
 $('menu').addEventListener('click', () => lvBack(LV));
 document.querySelectorAll('.rb').forEach(b => b.addEventListener('click', () => pickRobot(b.dataset.robot)));
 $('play').addEventListener('click', () => { unlockAudio(); openPick(LV); });
@@ -4527,6 +4540,7 @@ function endGame(win) {
   tile(pix('xp'), `+${rw.xp}`, rw.lvlTo > rw.lvlFrom ? `XP · Niv. ${rw.lvlTo} !` : rw.capped ? 'XP · niv. max' : 'XP', '#3dff8a', rw.lvlTo > rw.lvlFrom ? 'up' : '');
   if (LV.kind === 'boss') tile(pix('frag'), `+${rw.frags}`, 'Fragments', '#c58cff');
   if (rw.scopes) tile(pix('scope'), `+${rw.scopes}`, 'Scopes', '#ffd34d');
+  if (rw.peris) tile(pix('tavuk'), `+${rw.peris}`, 'Péris', '#5ab0ff');
   if (rw.energy) tile(pix('energy'), `+${rw.energy}`, 'Énergie', '#ffe14a');
   if (rw.acctTo > rw.acctFrom) tile(pix('xp'), `Niv. ${rw.acctTo}`, 'Compte', '#3dff8a', 'up');
   for (const it of rw.items) {
@@ -4881,7 +4895,7 @@ let toastT = 0;
 function toast(txt, ms = 1800) { const t = $('toast'); t.textContent = txt; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
 // tant que le joueur n'a aucun robot, il doit d'abord ouvrir son cristal
 function needRobot() { if (ownedKeys().length) return false; sfx('deny'); toast(capTotal() ? 'Ouvre d\'abord ton cristal à la machine CAPSULE' : 'Il te faut un robot : passe par la machine CAPSULE', 2600); return true; }
-function hideScreens() { for (const id of ['actList', 'acts', 'bag', 'roster', 'caps', 'shop', 'forge', 'rank', 'guild', 'gq']) $(id).classList.add('off'); $('gqDlg').classList.add('off'); menuBgOn(false); }
+function hideScreens() { for (const id of ['actList', 'acts', 'bag', 'roster', 'caps', 'shop', 'forge', 'rank', 'guild', 'gq', 'tmScr']) $(id).classList.add('off'); $('gqDlg').classList.add('off'); menuBgOn(false); }
 function gqAbort() { if (gqF) gqBossDone(); } // boss de guilde quitté en route : les dégâts déjà faits comptent
 function toMenu() { // remet le jeu en pause derrière les menus
   gqAbort(); restart(); game.state = 'title';
@@ -5550,6 +5564,7 @@ function starsInto(node, n) {
 }
 
 function restart() {
+  if (game.down) { game.down = false; $('gqDlg').classList.add('off'); }
   $('over').classList.remove('on');
   Object.assign(stats, { t: 0, kills: 0, dealt: 0, taken: 0, dashes: 0, xp: 0 });
   game.slow = 0;
@@ -5950,7 +5965,7 @@ function hurt(base, atkType) {
     fx.push({ kind: 'ring', x: player.x, y: player.y, r: 200, t: 0, life: 0.7, c: '#ffd34d' }); burst(player.x, player.y, 40, '#ffd34d', 320, 6); sfx('phase');
   }
   if (player.hp <= 0) {
-    player.hp = 0;
+    player.hp = 0; if (gqDown()) return; // potion de résurrection (quête de guilde)
     burst(player.x, player.y, 30, robot.core, 260, 7);
     endGame(false);
   }
@@ -10609,7 +10624,7 @@ function frame(now) {
   requestAnimationFrame(frame);
   if (!gameGate(now, game.paused ? FPS.pause : FPS.game)) return;
   const dt = Math.min(0.05, (now - last) / 1000); last = now;
-  if (!game.paused || (gqF && Object.keys(gqF.mates).length)) { update(dt); pauseT = now / 1000; } // à plusieurs, le menu n'arrête pas le combat
+  if (game.down) pauseT = now / 1000; else if (!game.paused || (gqF && Object.keys(gqF.mates).length)) { update(dt); pauseT = now / 1000; } // à plusieurs, le menu n'arrête pas le combat
   // derrière un menu, l'arène est cachée : on ne la dessine pas
   if (game.state !== 'title' && !menuBg.classList.contains('on')) { fpsN++; render(pauseT); }
   // bouton Menu : seulement pendant un niveau en cours, et caché pendant la visée (la croix Annuler est à cet endroit)
@@ -10813,7 +10828,7 @@ onTap(pauseBtn, () => { unlockAudio(); pauseGame(); });
 onTap($('presume'), closePause);
 onTap($('tuSkip'), () => tutoEnd(true));
 onTap($('psettings'), () => openSettings());
-onTap($('prestart'), () => { if (LV.gq && LV.gq.boss) { closePause(); gqEnter(); return; } if (!gqFree(LV)) { closePause(); return; } if (spendEnergy(LV)) { closePause(); startLevel(LV); } });
+onTap($('prestart'), () => { if (LV.gq && !gqBot(LV)) { closePause(); return; } if (LV.gq && LV.gq.boss) { closePause(); gqEnter(); return; } if (!gqFree(LV)) { closePause(); return; } if (spendEnergy(LV)) { closePause(); startLevel(LV); } });
 onTap($('pquit'), () => { closePause(); lvBack(LV); });
 function lvBack(l) { if (l.gq) showGQ(); else showChapter(l.ci, l.li); }
 // le jeu se met aussi en pause tout seul quand on quitte l'appli (notification, autre appli)
@@ -11187,13 +11202,14 @@ function codexTab(tab, box) {
   } else if (tab === 'conso') {
     const pix = name => iconCv(name, 'cx-pix');
     codexCard(box, { name: 'Scopes', c: '#ffd34d', sub: 'Monnaie', img: pix('scope'), lines: [`Victoire de mission : ${ACCT.scopes.mission} · de boss : ${ACCT.scopes.boss(0)} et plus · nouvelle étoile : ${ACCT.scopes.star}`, 'Coffres d\'étoiles des chapitres.', 'Sert à acheter à la Boutique.'] });
+    codexCard(box, { name: 'Péris', c: '#5ab0ff', sub: 'Monnaie de guilde', img: pix('tavuk'), lines: ['Chaque mission gagnée dans la quête de guilde en donne, selon ses monstres.', 'Servent à acheter les potions de guilde à la Boutique.'] });
     codexCard(box, { name: 'Énergie', c: '#ffe14a', sub: 'Pour combattre', img: pix('energy'), lines: [`Mission : ${ACCT.cost.mission} · boss : ${ACCT.cost.boss}`, `Se recharge seule : 1 toutes les ${ACCT.enEvery / 60} min, jusqu'à ${ACCT.enMax}.`, `Une victoire rend ${ACCT.winEnergy} énergie.`] });
     codexCard(box, { name: 'Fragments', c: '#c58cff', sub: 'Pour les étoiles des robots', img: pix('frag'), lines: ['Gagnés contre les boss, et avec un robot déjà obtenu en capsule.', 'Servent à monter les étoiles d\'un robot au Garage.'] });
-    for (const it of ITEMS.filter(i => !i.soon)) {
+    for (const it of ITEMS) {
       const where = it.cap ? (CAPS.find(k => k.key === it.cap) || {}).how : POT_KEYS.includes(it.key) ? 'Coffres d\'étoiles des chapitres.' : '';
       const odds = it.cap ? (CAPS.find(k => k.key === it.cap) || { odds: [] }).odds.map(([s, p]) => `${s}★ ${String(p).replace('.', ',')} %`).join(' · ') : '';
       codexCard(box, { name: it.name, c: it.c, sub: it.cap ? 'Capsule robot' : it.ic === 'pot' ? 'Potion de combat' : 'Objet', img: itemCanvas(it),
-        lines: [it.desc, odds && 'Chances : ' + odds, `Boutique : <b>${it.price} Scopes</b>`, where].filter(Boolean) });
+        lines: [it.desc, odds && 'Chances : ' + odds, `Boutique : <b>${it.price} ${it.cur ? 'Péris' : 'Scopes'}</b>`, where].filter(Boolean) });
     }
   } else if (tab === 'foes') {
     ARENAS.forEach((A, i) => {
@@ -13335,12 +13351,12 @@ const TB_ICONS = {
 TB_ICONS.xp = ['....oooo....', '...oGGGGo...', '..oGgggggo..', '.oGgggWgggo.', 'oGgggWWWgggo', 'oGggWWWWWggo', 'oGgWWWWWWWgo', 'oGgggWWWgggo', 'oGgggWWWgggo', '.oGggWWWggo.', '..oGgggggo..', '...oooooo...'];
 TB_ICONS.frag = ['.....oo.....', '....oVVo....', '...oVvvPo...', '...oVvvPo...', '..oVvWvvPo..', '..oVvWvvPo..', '..oVvvvvPo..', '.oVvvvvvvPo.', '.oVvvvvvPPo.', '..oVvvvPPo..', '...oVvPPo...', '....oooo....'];
 // Les monnaies, en grille de 24 × 24 (2 fois plus fine que les icônes) : anneau de métal, cœur de couleur, initiale en relief.
-// Scopes : pièce ronde en or, cœur violet, S, et 4 repères de viseur. Tavuk : pièce d'argent à pans coupés, cœur bleu, T.
+// Scopes : pièce ronde en or, cœur violet, S, et 4 repères de viseur. Péris (« tavuk » dans le code et les sauvegardes) : pièce d'argent à pans coupés, cœur bleu, P.
 const COINS = {
   scope: { d: (x, y) => Math.hypot(x, y), rim: ['#fff3a8', '#ffd23a', '#d98a12'], face: ['#5a1fae', '#3a0f7c'], edge: '#1d0742', ink: ['#fff6c2', '#ffc928'], ticks: true,
     g: ['.######.', '########', '###..###', '###.....', '#######.', '.#######', '.....###', '###..###', '########', '.######.'] },
   tavuk: { d: (x, y) => Math.max(Math.abs(x), Math.abs(y), (Math.abs(x) + Math.abs(y)) * 0.74), rim: ['#ffffff', '#c3cfe2', '#73809c'], face: ['#1769d8', '#0c3f94'], edge: '#051c48', ink: ['#ffffff', '#a9dcff'],
-    g: ['##########', '##########', '##..##..##', '....##....', '....##....', '....##....', '....##....', '....##....', '...####...', '...####...'] },
+    g: ['#######.', '########', '###..###', '###..###', '########', '#######.', '###.....', '###.....', '###.....', '###.....'] },
 };
 function drawCoin(g, name) {
   const C = COINS[name], k = g.canvas.width / 24, px = (x, y, c) => { g.fillStyle = c; g.fillRect(x * k, y * k, k, k); };
@@ -13464,11 +13480,12 @@ onTap($('pkTabB'), () => { if (pickLv) pickTab('bots'); });
 onTap($('pkSwap'), () => { if (pickLv) pickTab('bots'); });
 function openPick(l, tab = 'bots') { // tab : 'foes' (ennemis et faiblesses) ou 'bots' (choix du robot)
   LV = l; pickLv = l;
-  if (!owns(pickedRobot)) pickRobot(ownedKeys()[0]);
+  const keys = l.gq ? gqTeam() : ownedKeys(); if (!keys.length) { showGQ(); return; } // quête de guilde : seulement les 5 robots de l'équipe
+  if (!keys.includes(pickedRobot)) pickRobot(keys[0]);
   hideScreens(); toMenu(); menuBgOn(true);
   const foes = levelFoes(l), grid = $('pkGrid'), cards = {};
   const F = fltOf('pick', ['eff', ...BOT_SORTS]); fltReset(F); F.foes = foes.boss || foes.types; // nouvelle mission : on montre tous les robots
-  for (const k of ownedKeys()) {
+  for (const k of keys) {
     const R = ROBOTS[k], card = robotCardBase(k, l.power);
     if (k === pickedRobot) card.classList.add('on');
     const mu = mk('div', 'pk-mu'), vs = (t, m) => { const s = mk('span', 'pc-vs'); s.append(typeIcon(t), m); return s; };
@@ -13486,10 +13503,10 @@ function openPick(l, tab = 'bots') { // tab : 'foes' (ennemis et faiblesses) ou 
     onTap(card, () => { pickRobot(k); for (const q in cards) cards[q].classList.toggle('on', q === k); updatePick(); });
     cards[k] = card;
   }
-  const show = () => { const L = fltList(F, ownedKeys(), fltBot); grid.replaceChildren(...(L.length ? L.map(k => cards[k]) : [fltEmpty('Aucun robot')])); grid.scrollTop = 0; };
-  show(); fltBar($('pkFlt'), F, ownedKeys().map(fltBot), show);
+  const show = () => { const L = fltList(F, keys, fltBot); grid.replaceChildren(...(L.length ? L.map(k => cards[k]) : [fltEmpty('Aucun robot')])); grid.scrollTop = 0; };
+  show(); fltBar($('pkFlt'), F, keys.map(fltBot), show);
   foeCards($('pkFoes'), l);
-  const ds = mk('div', 'pk-ds', l.gq && l.gq.boss ? 'En ce moment : type ' + typeName(levelRoster(l).boss.types[gqForm(100 - gqPct())]) + '. À plusieurs dans la même arène : ses PV sont communs à toute la guilde : chaque assaut compte, 3 minutes au maximum.' : l.kind === 'boss' ? `3 vagues de monstres, puis ${levelRoster(l).boss.le}${levelRoster(l).boss.name}, qui change de type en cours de combat.` : l.desc); $('pkFoes').prepend(ds);
+  const ds = mk('div', 'pk-ds', l.gq && l.gq.boss ? 'En ce moment : type ' + typeName(levelRoster(l).boss.types[gqForm(100 - gqPct())]) + '. À plusieurs dans la même arène : ses PV sont communs à toute la guilde : chaque assaut compte, 3 minutes au maximum.' : l.kind === 'boss' ? `3 vagues de monstres, puis ${levelRoster(l).boss.le}${levelRoster(l).boss.name}, qui change de type en cours de combat.` : l.desc + (l.gq ? ` Victoire : ${gqPeris(l)} Péris et 1 équipement (${foes.types.filter(t => GEAR_TYPES.includes(t)).map(typeName).join(', ')}).` : '')); $('pkFoes').prepend(ds);
   $('pickScr').classList.remove('off'); $('pkFoes').scrollTop = 0;
   updatePick(); pickTab(tab);
 }
@@ -13512,7 +13529,7 @@ onTap($('pkBack'), () => { const l = pickLv; closePick(); lvBack(l); });
 onTap($('pkGo'), () => {
   const l = pickLv; if (!l) return;
   unlockAudio();
-  if (l.gq && (!gqStillOn() || !gqFree(l))) return;
+  if (l.gq && (!gqStillOn() || !gqFree(l) || !gqBot(l))) return;
   if (l.gq && l.gq.boss) { gqEnter(); return; } // boss de guilde : la salle d'attente d'abord
   if (!spendEnergy(l)) { updatePick(); return; }
   closePick(); startLevel(l);
@@ -14017,7 +14034,7 @@ requestAnimationFrame(frame);
 // =====================================================================
 // ---------- Objets, consommables et boutique ----------
 // =====================================================================
-// tab : shop (boutique), alli (alliance), price en Scopes. use : s'utilise depuis « Mes objets ».
+// tab : shop (boutique), alli (guilde). price en Scopes, ou en Péris si cur vaut « tavuk ». use : s'utilise depuis « Mes objets ».
 var ITEMS = [
   { key: 'pv',  tab: 'shop', name: 'Potion de PV',          desc: 'En combat : soigne 40 % des PV (1 par combat)',                    price: 60,  c: '#ff4a5e', ic: 'pot', sym: 'cross' },
   { key: 'def', tab: 'shop', name: 'Potion de défense',     desc: 'En combat : −50 % de dégâts pendant 5 s (1 par combat)',           price: 75,  c: '#3f8cff', ic: 'pot', sym: 'shield' },
@@ -14029,10 +14046,11 @@ var ITEMS = [
   { key: 'cap_epique',     tab: 'shop', cap: 'epique',     name: 'Capsule robot épique',      desc: 'Un robot au hasard (2 à 4★)',      price: 2500, c: '#b23cff', ic: 'caps' },
   { key: 'cap_legendaire', tab: 'shop', cap: 'legendaire', name: 'Capsule robot légendaire',  desc: 'Un robot au hasard (3 à 5★)',      price: 7500, c: '#ffd400', ic: 'caps' },
   { key: 'cap_patoche',    tab: 'shop', cap: 'patoche',    name: 'CAPSULE PATOCHE',           desc: '0,1 % de chance : un robot 5★. Sinon, rien', price: 30, c: '#ff2238', ic: 'caps' },
-  { key: 'anrj', tab: 'alli', name: "Énergie d'alliance",   desc: "Pour lancer des combats d'alliance",                price: 120, c: '#b06cff', ic: 'cell', soon: true },
-  { key: 'apv',  tab: 'alli', name: "PV d'alliance",        desc: "Soigne 40 % des PV, seulement en combat d'alliance", price: 60, c: '#ff4a5e', ic: 'pot', sym: 'cross', soon: true },
-  { key: 'adef', tab: 'alli', name: "Défense d'alliance",   desc: "−50 % de dégâts 5 s, seulement en combat d'alliance", price: 75, c: '#3f8cff', ic: 'pot', sym: 'shield', soon: true },
-  { key: 'avit', tab: 'alli', name: "Vitesse d'alliance",   desc: "+40 % de vitesse 5 s, seulement en combat d'alliance", price: 75, c: '#ffd34d', ic: 'pot', sym: 'bolt', soon: true },
+  // onglet Guilde : payées en Péris, utilisables seulement dans la quête de guilde
+  { key: 'apv',  tab: 'alli', cur: 'tavuk', name: 'Soin de guilde',    desc: 'Quête de guilde : soigne 40 % des PV (1 par combat)',            price: 40,  c: '#ff4a5e', ic: 'pot', sym: 'cross' },
+  { key: 'adef', tab: 'alli', cur: 'tavuk', name: 'Défense de guilde', desc: 'Quête de guilde : −50 % de dégâts pendant 5 s (1 par combat)',   price: 50,  c: '#3f8cff', ic: 'pot', sym: 'shield' },
+  { key: 'avit', tab: 'alli', cur: 'tavuk', name: 'Vitesse de guilde', desc: 'Quête de guilde : +40 % de vitesse pendant 5 s (1 par combat)',  price: 50,  c: '#ffd34d', ic: 'pot', sym: 'bolt' },
+  { key: 'ares', tab: 'alli', cur: 'tavuk', name: 'Potion de résurrection',      desc: 'Quête de guilde : relève ton robot détruit avec 50 % des PV (1 par quête)', price: 250, c: '#ff6ad5', ic: 'pill' },
 ];
 var ITEM = Object.fromEntries(ITEMS.map(i => [i.key, i]));
 var itemN = k => (save.items && save.items[k]) || 0;
@@ -14054,7 +14072,7 @@ function drawItem(g, it) {
     if (it.sym === 'cross') { r(15, 14, 3, 9, W); r(12, 17, 9, 3, W); }
     else if (it.sym === 'shield') { r(13, 14, 7, 6, W); r(14, 20, 5, 2, W); r(15, 22, 3, 1, W); r(15, 15, 3, 4, c); }
     else if (it.sym === 'bolt' || it.ic === 'cell') { r(16, 13, 3, 3, W); r(15, 16, 3, 2, W); r(14, 18, 6, 1, W); r(16, 19, 3, 2, W); r(15, 21, 2, 2, W); }
-    if (it.tab === 'alli') { r(22, 21, 9, 9, K); r(23, 22, 7, 7, '#b06cff'); r(25, 23, 3, 1, W); r(24, 24, 1, 4, W); r(28, 24, 1, 4, W); r(25, 25, 3, 1, W); } // badge « A »
+    if (it.tab === 'alli') { r(22, 21, 9, 9, K); r(23, 22, 7, 7, '#b06cff'); r(25, 23, 4, 1, W); r(24, 24, 1, 3, W); r(25, 27, 4, 1, W); r(28, 25, 1, 2, W); r(27, 25, 1, 1, W); } // badge « G »
   } else if (it.ic === 'pill') { // gélule dorée de résurrection, avec une aura
     r(12, 1, 8, 30, 'rgba(255,211,77,.18)'); r(9, 4, 14, 24, 'rgba(255,211,77,.12)');
     r(11, 3, 10, 26, K); r(12, 2, 8, 1, K); r(12, 29, 8, 1, K);
@@ -14268,11 +14286,10 @@ function showShop() {
   menuBgOn(true); fillPx($('shop')); renderShop();
 }
 function buyItem(it) {
-  if (it.soon) { sfx('deny'); toast("Les combats d'alliance arrivent bientôt"); return; }
-  if (save.acct.scopes < it.price) { sfx('deny'); toast('Pas assez de Scopes'); return; }
-  save.acct.scopes -= it.price;
+  const cur = it.cur || 'scopes'; if (save.acct[cur] < it.price) { sfx('deny'); toast(it.cur ? 'Pas assez de Péris' : 'Pas assez de Scopes'); return; }
+  save.acct[cur] -= it.price;
   if (it.cap) save.caps[it.cap] = (save.caps[it.cap] || 0) + 1; else save.items[it.key] = itemN(it.key) + 1;
-  persist(); sfx('charge'); toast(`${it.name} achetée`); renderTopbar();
+  persist(); sfx('charge'); toast(`Acheté : ${it.name}`); renderTopbar();
   if (it.key === 'typecap') goTypeCap(); else renderShop(); // elle s'ouvre au menu Capsule
 }
 function useItem(it) {
@@ -14282,18 +14299,18 @@ function useItem(it) {
   } else if (it.key === 'typecap') goTypeCap();
 }
 function renderShop() {
-  $('shopScopes').replaceChildren(iconCv('scope', 'scoin'), `${fmtNum(save.acct.scopes)} Scopes`);
+  $('shopScopes').replaceChildren(...(shopTab === 'alli' ? [iconCv('tavuk', 'scoin'), `${fmtNum(save.acct.tavuk)} Péris`] : [iconCv('scope', 'scoin'), `${fmtNum(save.acct.scopes)} Scopes`]));
   const tabs = $('shopTabs'); tabs.innerHTML = '';
-  for (const [k, n] of [['shop', 'Boutique'], ['alli', 'Alliance'], ['mine', 'Mes objets']]) {
+  for (const [k, n] of [['shop', 'Boutique'], ['alli', 'Guilde'], ['mine', 'Mes objets']]) {
     const b = el('button', k === shopTab ? 'on' : '', n); b.type = 'button';
     onTap(b, () => { shopTab = k; renderShop(); }); tabs.appendChild(b);
   }
   const grid = $('shopGrid'); grid.innerHTML = ''; grid.scrollTop = 0;
-  if (shopTab === 'alli') grid.appendChild(el('div', 'shint', "Objets pour les combats d'alliance : ils seront en vente quand les alliances arriveront."));
+  if (shopTab === 'alli') grid.appendChild(el('div', 'shint', "Ces potions marchent seulement dans la quête de guilde. Gagne des Péris en terminant ses missions."));
   const list = shopTab === 'mine' ? ITEMS.filter(i => !i.cap && itemN(i.key) > 0) : ITEMS.filter(i => i.tab === shopTab);
   if (shopTab === 'mine' && !list.length) grid.appendChild(el('div', 'shint', 'Tu n\'as encore aucun objet. Achète-les dans l\'onglet Boutique.'));
   for (const it of list) {
-    const card = el('div', 'sitem' + (it.soon ? ' lock' : '')); card.style.setProperty('--kc', it.c);
+    const card = el('div', 'sitem'); card.style.setProperty('--kc', it.c);
     const n = it.cap ? save.caps[it.cap] || 0 : itemN(it.key);
     card.append(itemCanvas(it), el('b', '', it.name), el('p', '', it.desc), el('span', 'own', n ? `Tu en as ${n}` : ' '));
     let btn;
@@ -14302,8 +14319,8 @@ function renderShop() {
       if (it.use) onTap(btn, () => useItem(it)); else btn.disabled = true;
     } else {
       btn = el('button', 'pxb ye sbuy'); btn.type = 'button';
-      const coin = iconCv('scope', 'scoin'); btn.append(coin, document.createTextNode(it.soon ? 'Bientôt' : String(it.price)));
-      if (!it.soon && save.acct.scopes < it.price) btn.classList.add('poor');
+      const coin = iconCv(it.cur || 'scope', 'scoin'); btn.append(coin, document.createTextNode(String(it.price)));
+      if (save.acct[it.cur || 'scopes'] < it.price) btn.classList.add('poor');
       onTap(btn, () => buyItem(it));
     }
     card.appendChild(btn); grid.appendChild(card);
@@ -14583,7 +14600,7 @@ async function guildDo(btn, fn) {
   try { await fn(); }
   catch (e) {
     const m = e && e.message;
-    sfx('deny'); toast(m === 'pris' ? 'Ce nom de guilde est déjà pris' : m === 'pleine' ? `Cette guilde est pleine (${GUILD_MAX} membres)` : m === 'hors ligne' ? 'Pas de connexion : réessaie dans un moment' : 'Impossible pour l\'instant, réessaie', 2600);
+    sfx('deny'); toast(m === 'pris' ? 'Ce nom de guilde est déjà pris' : m === 'pleine' ? `Cette guilde est pleine (${GUILD_MAX} membres)` : m === 'hors ligne' ? 'Pas de connexion : réessaie dans un moment' : m === 'refus' ? 'Lancement refusé : réessaie, ou demande au chef de la guilde' : 'Impossible pour l\'instant, réessaie', 2600);
     btn.textContent = txt;
   }
   finally { guildBusy = false; btn.classList.remove('busy'); }
@@ -14832,12 +14849,12 @@ var gqLeft = ms => { const m = Math.max(0, Math.ceil(ms / 60000)), h = Math.floo
 function gqRefresh(jump) {
   if (!gqShown()) return;
   const G = save.guild, on = gqOn(); $('gqSub').textContent = G ? G.name : 'Sans guilde';
-  $('gqTime').textContent = on ? `⏳ ${gqLeft(gqEnd() - gqNow())}` : '';
+  $('gqTime').textContent = on ? `⏳ ${gqLeft(gqEnd() - gqNow())}` : ''; gqFaces();
   $('gqMap').classList.toggle('off', !on); $('gqFoot').classList.toggle('off', !on); $('gqInfo').classList.toggle('off', on);
   if (jump) gqRefresh.j = true; // la carte se place sur ma dernière mission dès que la quête est reçue
-  if (on) { const j = gqRefresh.j; gqRefresh.j = false; gqMap(j); gqFoot(); } else { gqInfo(); gqNav(); }
+  if (on) { const j = gqRefresh.j; gqRefresh.j = false; gqMap(j); gqFoot(); gqWelcome(); } else { gqInfo(); gqNav(); }
 }
-setInterval(() => { if (gqShown() && !document.hidden) { if (GQ.q && GQ.ready && gqOn() === $('gqMap').classList.contains('off')) gqRefresh(); else if (gqOn()) { $('gqTime').textContent = `⏳ ${gqLeft(gqEnd() - gqNow())}`; if (gqLob) gqLobby(); } } }, 1000);
+setInterval(() => { if (gqShown() && !document.hidden) { if (GQ.q && GQ.ready && gqOn() === $('gqMap').classList.contains('off')) gqRefresh(); else if (gqOn()) { $('gqTime').textContent = `⏳ ${gqLeft(gqEnd() - gqNow())}`; if (gqLob) gqLobby(); else gqWelcome(); } } }, 1000);
 function gqBtn(txt, cls, fn) { const b = el('button', 'pxb ' + cls, txt); b.type = 'button'; onTap(b, fn); return b; }
 function gqCard(c, title, ...kids) { const d = el('div', 'advcard'); d.style.setProperty('--kc', c); d.append(el('b', '', title), ...kids); return d; }
 // pas de quête en cours : lancer (chef), attendre (membre), ou voir le résultat de la dernière
@@ -14852,10 +14869,9 @@ function gqInfo() {
     const bt = R ? [1, 2, 3].filter(t => gqReady(t)).map(t => gqBtn(`Palier ${t} ★`, 'ye', () => gqPrize(t))) : []; if (gqReady('b')) bt.push(gqBtn('Récompense du boss', 'ye', () => gqPrize('b')));
     const row = el('div', 'gqrow'); row.append(...bt); B.append(gqCard('#ffe14a', 'Quête terminée', w, row));
   }
-  const M = GQ.guild.members, boss = GQ.guild.chief === GQ.me || !M[GQ.guild.chief];
-  if (!boss) { B.append(gqCard('#9b5cff', GQ.q ? 'Prochaine quête' : 'Quête de guilde', el('p', '', `${M[GQ.guild.chief].name}, chef de la guilde, peut lancer la quête. Elle reste ouverte 72 heures.`))); return; }
+  const M = GQ.guild.members; if (!M[GQ.me]) { B.append(gqCard('#9b5cff', 'Quête de guilde', el('p', '', 'Tu ne fais plus partie de cette guilde.'))); return; } // n'importe quel membre peut la lancer
   const L = el('div', 'gqlv'); GQ_LV.forEach((D, i) => { const b = el('button', i === GQ.sel ? 'on' : ''); b.type = 'button'; b.style.setProperty('--kc', D.c); b.append(el('b', '', D.name), el('small', '', `⚡ ${D.p[0]} à ${D.p[1]}`), el('small', '', `Récompenses ×${String(D.gain).replace('.', ',')}`)); onTap(b, () => { GQ.sel = i; sfx('auto'); gqInfo(); }); L.append(b); });
-  const go = gqBtn('Lancer la quête · 72 h', 'gr', () => guildDo(go, async () => { const n = Object.keys(M).length; await GQN.launch(GQ.gid, (GQ.q ? GQ.q.n : 0) + 1, GQ.sel, n); sfx('win'); toast('Quête lancée : préviens ta guilde !'); }));
+  const go = gqBtn('Lancer la quête · 72 h', 'gr', () => guildDo(go, async () => { const n = Object.keys(M).length; try { await GQN.launch(GQ.gid, (GQ.q ? GQ.q.n : 0) + 1, GQ.sel, n); } catch (e) { throw e && e.code === 'permission-denied' ? new Error('refus') : e; } sfx('win'); toast('Quête lancée : préviens ta guilde !'); }));
   B.append(gqCard('#3dff8a', 'Lancer une quête', el('p', '', '5 chemins, 10 missions chacun, et un boss énorme au bout. Une mission gagnée par un membre est validée pour toute la guilde. Choisis la difficulté :'), L, go));
 }
 
@@ -14930,7 +14946,7 @@ function gqNav() { const i = gqIsle(); document.querySelectorAll('#gqFoot .gqDot
 function gqFoot() {
   const F = $('gqFoot'), st = gqStarsAll(), hp = gqHp(), pc = 100 * hp / gqMax(); F.innerHTML = '';
   const dots = el('div', 'chDots'); [...'12345', '☠'].forEach((t, i) => { const d = el('button', 'gqDot', t); d.type = 'button'; if (i === GQ_STEPS) d.style.setProperty('--ncy', '#ff3b5c'); d.addEventListener('click', () => gqGoIsle(i, true)); dots.append(d); }); F.append(dots, el('span', 'glab', `★ ${st} / 150`));
-  GQ_TIERS.forEach((T, i) => { const t = i + 1, R = gqRec(), done = !!(R && R.got[t]), rdy = gqReady(t), b = el('button', 'goal tier' + (done ? ' ok' : rdy ? ' rdy' : '')); b.type = 'button'; const cv = itemCanvas(ITEM[T.cap.legendaire ? 'cap_legendaire' : 'cap_epique']); cv.className = 'tg-ic'; b.append(cv, el('span', '', done ? `${T.need} ★ ✓` : rdy ? `${T.need} ★ · Ouvrir !` : `${T.need} ★`)); b.addEventListener('click', () => gqPrize(t)); F.append(b); });
+  GQ_TIERS.forEach((T, i) => { const t = i + 1, R = gqRec(), done = !!(R && R.got[t]), rdy = gqReady(t), b = el('button', 'goal tier' + (done ? ' ok' : rdy ? ' rdy' : '')); b.type = 'button'; const cv = itemCanvas(ITEM[T.cap.legendaire ? 'cap_legendaire' : 'cap_epique']); cv.className = 'tg-ic'; b.append(cv, el('span', '', done ? `${T.need} ★ ✓` : rdy ? (GQ_TIERS.filter((_, j) => gqReady(j + 1)).length > 1 ? 'Ouvrir !' : `${T.need} ★ · Ouvrir !`) : `${T.need} ★`)); b.addEventListener('click', () => gqPrize(t)); F.append(b); });
   const b = el('button', 'gqhp'); b.type = 'button'; const f = el('i'); f.style.width = pc + '%'; b.append(f, el('span', '', hp ? `Boss · ${pc < 1 ? '< 1' : Math.ceil(pc)} % de PV` : 'Boss vaincu !')); b.addEventListener('click', () => gqPrize('b')); F.append(b); gqNav();
 }
 
@@ -14979,6 +14995,51 @@ function gqGo(l) { // une mission démarre : la guilde voit où je suis
 }
 function gqWon(id, n) { const r = gqRec(true); if (n > (r.d[id] || 0)) r.d[id] = n; r.last = id; gqPut(); }
 var gqFree = l => { if (!l.gq || l.gq.boss || !gqDone(l.id)) return true; sfx('deny'); toast(gqBy(l.id) === 'Toi' ? 'Tu as déjà validé cette mission' : `${gqBy(l.id)} vient de valider cette mission`); showGQ(); return false; }; // pas déjà validée ?
+// ---- Entrée dans la quête : explication (la toute première fois), puis choix de 5 robots (à chaque nouvelle quête) ----
+var GQ_TEAM = 5, gqTeam = () => ((gqRec() || {}).team || []).filter(owns), gqTeamOk = () => gqTeam().length >= Math.min(GQ_TEAM, ownedKeys().length);
+function gqHelp() {
+  const L = el('div', 'gqhow'), add = (ic, t, p) => { const d = el('div'); d.append(el('i', '', ic), el('b', '', t), el('span', '', p)); L.append(d); };
+  add('⚔', '5 chemins, 10 missions', 'Une mission gagnée par un membre est validée pour toute la guilde.');
+  add('🤖', '5 robots', 'Tu les choisis au début de chaque quête : eux seuls pourront la jouer.');
+  add('🎁', 'Récompenses', 'Chaque mission gagnée donne des Péris et 1 équipement, selon les monstres présents.');
+  add('🧪', 'Potions de guilde', 'Achète-les avec tes Péris : Boutique, onglet Guilde. La résurrection relève ton robot, 1 fois par quête.');
+  add('☠', 'Le boss', 'Un chemin terminé y mène. Ses PV sont communs : attaquez-le ensemble, autant de fois que vous voulez.');
+  add('⏳', '72 heures', 'Les étoiles de la guilde et les PV enlevés au boss donnent des récompenses à tous.');
+  const row = el('div', 'tw-row'), b = el('button', 'tw-go', 'Fermer'); b.type = 'button'; onTap(b, () => { save.gqSeen = true; persist(); $('gqDlg').classList.add('off'); gqWelcome(); }); row.append(b); gqDlg(el('h3', '', 'La quête de guilde'), L, row);
+}
+function gqWelcome() { if (!gqShown() || !gqOn() || gqLob || !$('gqDlg').classList.contains('off') || !$('tmScr').classList.contains('off')) return; if (!save.gqSeen) gqHelp(); else if (!gqTeamOk()) openTeam(); }
+function openTeam() {
+  const R = gqRec(true), kept = gqTeam(), sel = kept.slice(), need = Math.min(GQ_TEAM, ownedKeys().length), F = fltOf('team', BOT_SORTS), cards = {}; fltReset(F);
+  const draw = () => {
+    for (const k in cards) cards[k].classList.toggle('on', sel.includes(k)); $('tmN').textContent = `${sel.length} / ${need}`; $('tmGo').classList.toggle('poor', sel.length < need);
+    $('tmSel').replaceChildren(...Array.from({ length: need }, (_, i) => { const d = el('span', sel[i] ? 'on' : ''); if (sel[i]) d.append(avCv('r:' + sel[i], ROBOTS[sel[i]].name, 'sm')); return d; }));
+  };
+  for (const k of ownedKeys()) { const c = cards[k] = robotCardBase(k, GQ_LV[R.lv].p[0]); onTap(c, () => { const i = sel.indexOf(k); if (i >= 0) { if (kept.includes(k)) { sfx('deny'); toast('Ce robot est déjà engagé dans la quête'); return; } sel.splice(i, 1); } else if (sel.length >= need) { sfx('deny'); toast(`${need} robots au maximum : retires-en un d'abord`); return; } else sel.push(k); sfx('auto'); draw(); }); }
+  const show = () => { const L = fltList(F, ownedKeys(), fltBot), g = $('tmGrid'); g.replaceChildren(...(L.length ? L.map(k => cards[k]) : [fltEmpty('Aucun robot')])); g.scrollTop = 0; };
+  openTeam.ok = () => { if (sel.length < need) { sfx('deny'); toast(`Choisis encore ${need - sel.length} robot${need - sel.length > 1 ? 's' : ''}`); return; } R.team = sel.slice(); persist(); sfx('win'); toast('Équipe validée : bonne quête !'); $('tmScr').classList.add('off'); gqRefresh(); };
+  $('tmTitle').textContent = `Choisis tes ${need} robots`; show(); fltBar($('tmFlt'), F, ownedKeys().map(fltBot), show); draw(); $('tmScr').classList.remove('off');
+}
+onTap($('tmGo'), () => openTeam.ok()); onTap($('tmBack'), () => { $('tmScr').classList.add('off'); gqLeave(); showActList(); }); onTap($('gqHow'), gqHelp);
+function gqFaces() { const T = gqOn() ? gqTeam() : [], k = T.join(); if (gqFaces.k === k) return; gqFaces.k = k; $('gqTeam').replaceChildren(...T.map(b => avCv('r:' + b, ROBOTS[b].name, 'sm'))); }
+var gqBot = l => { // le robot choisi fait-il partie de l'équipe ?
+  if (!l.gq) return true; if (!gqTeamOk()) { showGQ(); return false; } if (gqTeam().includes(pickedRobot)) return true;
+  sfx('deny'); toast(`${ROBOTS[pickedRobot].name} n'est pas dans ton équipe pour cette quête`); openPick(l, 'bots'); return false;
+};
+// ---- Péris gagnés : selon les monstres de la mission (les plus costauds rapportent plus), sa place sur le chemin et la difficulté ----
+var gqPeris = l => Math.round((l.trio.reduce((a, k) => a + GQ_COST[k], 0) * 9 + l.gq.c * 2 + (l.elite ? 12 : 0)) * GQ_LV[GQ.q ? GQ.q.lv : 0].gain);
+// ---- Résurrection : 1 fois par quête et par joueur ; le combat s'arrête le temps de répondre ----
+function gqDown() {
+  if (game.down) return true; const R = LV.gq && gqRec(); if (!R || R.res || !itemN('ares')) return false;
+  game.down = true; $('hpfill').style.width = '0%'; $('hptxt').textContent = `0 / ${curStats.hp}`; resetInputs(); sfx('hurt'); if (gqF) { gqF.j = gqNow(); gqJoin(); } // un autre joueur mène le boss en attendant
+  let s = 10; const end = yes => {
+    if (!game.down) return; clearInterval(gqDown.t); game.down = false; $('gqDlg').classList.add('off'); if (!yes) { endGame(false); return; }
+    save.items.ares--; R.res = 1; persist(); if (gqF) gqF.todo = null; player.hp = Math.round(curStats.hp * 0.5); player.invT = 3;
+    texts.push({ x: player.x, y: player.y - 70, v: 'RÉSURRECTION', c: '#ffd34d', t: 0, size: 22 }); fx.push({ kind: 'ring', x: player.x, y: player.y, r: 220, t: 0, life: 0.8, c: '#ffd34d' }); burst(player.x, player.y, 40, '#ffd34d', 320, 6); sfx('phase');
+  };
+  const row = el('div', 'tw-row'), b = el('button', 'tw-go', 'Réanimer'), x = el('button', 'tw-x', `Abandonner (${s})`), ic = itemCanvas(ITEM.ares); b.type = x.type = 'button'; ic.className = 'gqres-ic'; onTap(b, () => end(true)); onTap(x, () => end(false)); row.append(b, x);
+  clearInterval(gqDown.t); gqDown.t = setInterval(() => { if (!game.down) { clearInterval(gqDown.t); return; } if (document.hidden) return; x.textContent = `Abandonner (${--s})`; if (s <= 0) end(false); }, 1000);
+  gqDlg(el('h3', '', 'Ton robot est détruit !'), ic, el('p', 'gqnt', 'Utiliser ta potion de résurrection ? Il revient avec 50 % de ses PV. 1 seule fois par quête.'), row); return true;
+}
 var gqStillOn = () => { if (gqOn()) return true; sfx('deny'); toast('La quête est terminée'); showGQ(); return false; };
 
 // ---- Salle d'attente du boss ----
@@ -15352,9 +15413,9 @@ $('chIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 
 var POT_CD = 1.5, potReady = 0;
 function usePot(k) {
   if (player.potUsed[k]) { sfx('deny'); toast('Une seule potion de chaque par combat'); return; }
-  if (!itemN(k) || game.paused || ['title', 'lose', 'win'].includes(game.state) || time < potReady) { sfx('deny'); return; }
-  save.items[k]--; persist(); potReady = time + POT_CD; player.potUsed[k] = true;
-  const it = ITEM[k];
+  const key = potKey(k); if (!itemN(key) || game.paused || game.down || ['title', 'lose', 'win'].includes(game.state) || time < potReady) { sfx('deny'); return; }
+  save.items[key]--; persist(); potReady = time + POT_CD; player.potUsed[k] = true;
+  const it = ITEM[key];
   if (k === 'pv') heal(curStats.hp * 0.4);
   else if (k === 'def') applyBuff({ reduce: [0.5, 5] }, robot.type);
   else if (k === 'vit') applyBuff({ haste: 5 }, robot.type);
