@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="271410399">
+<meta name="olin-build" content="984273974">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -14834,7 +14834,8 @@ function gqRefresh(jump) {
   const G = save.guild, on = gqOn(); $('gqSub').textContent = G ? G.name : 'Sans guilde';
   $('gqTime').textContent = on ? `⏳ ${gqLeft(gqEnd() - gqNow())}` : '';
   $('gqMap').classList.toggle('off', !on); $('gqFoot').classList.toggle('off', !on); $('gqInfo').classList.toggle('off', on);
-  if (on) { gqMap(jump); gqFoot(); } else { gqInfo(); gqNav(); }
+  if (jump) gqRefresh.j = true; // la carte se place sur ma dernière mission dès que la quête est reçue
+  if (on) { const j = gqRefresh.j; gqRefresh.j = false; gqMap(j); gqFoot(); } else { gqInfo(); gqNav(); }
 }
 setInterval(() => { if (gqShown() && !document.hidden) { if (GQ.q && GQ.ready && gqOn() === $('gqMap').classList.contains('off')) gqRefresh(); else if (gqOn()) { $('gqTime').textContent = `⏳ ${gqLeft(gqEnd() - gqNow())}`; if (gqLob) gqLobby(); } } }, 1000);
 function gqBtn(txt, cls, fn) { const b = el('button', 'pxb ' + cls, txt); b.type = 'button'; onTap(b, fn); return b; }
