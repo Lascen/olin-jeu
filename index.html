@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="423578298">
+<meta name="olin-build" content="271410399">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -732,8 +732,8 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 #actMap.nosnap,#actMap.drag{scroll-snap-type:none}
 .snapA{position:absolute;top:0;width:2px;height:100%;margin-left:-1px;scroll-snap-align:center;pointer-events:none}
 .mapArrow{position:absolute!important;z-index:3!important;top:50%;width:44px;height:64px;margin-top:-20px;font:900 26px var(--mono)!important;padding:0}
-#mapPrev,#gqPrev{left:max(8px,env(safe-area-inset-left))}
-#mapNext,#gqNext{right:max(8px,env(safe-area-inset-right))}
+#mapPrev{left:max(8px,env(safe-area-inset-left))}
+#mapNext{right:max(8px,env(safe-area-inset-right))}
 .mapArrow.off,#acts:has(#lvWin:not(.off)) .mapArrow{display:none}
 .chDots{display:flex;gap:4px;margin-right:6px}
 .chDot{width:28px;height:26px;border:0;clip-path:var(--ch);background:rgba(41,231,255,.12);color:#cfe;font:900 11px var(--mono);cursor:pointer}
@@ -1006,10 +1006,11 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 #gqTime{margin-left:auto;font:900 13px var(--mono);color:var(--nye);white-space:nowrap}
 #gqMap{flex:1;min-height:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior:contain;margin:4px -8px;scrollbar-width:none;clip-path:var(--ch)} #gqMap::-webkit-scrollbar{display:none}
 #gqMap.off,#gqFoot.off,#gqInfo.off,#gqDlg.off{display:none!important}
-#gqMap{scroll-snap-type:x mandatory;cursor:grab} #gqMap.drag{scroll-snap-type:none;cursor:grabbing}
+#gqMap{cursor:grab} #gqMap.drag{cursor:grabbing}
 #gqIn{position:relative;height:100%} #gqCv{position:absolute;left:0;top:0;image-rendering:pixelated} #gqNodes{position:absolute;inset:0}
-#gqNodes .mnode,.gqx button{touch-action:pan-x} .mnode .gqok{font-size:17px!important;color:#3dff8a!important} .mnode.gqbig{transform:translate(-50%,-50%) scale(calc(var(--s,1)*1.45))} #gqNodes .ilabel{z-index:1}
-.gqx{position:absolute;transform:translate(-50%,-100%);display:flex;gap:3px;z-index:2} .gqx button{border:0;padding:0 4px;height:17px;border-radius:4px;background:#0c0818;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--kc) 55%,#0c0818);color:color-mix(in srgb,var(--kc) 65%,#0c0818);font:900 10px/17px var(--mono)} .gqx button.on{background:var(--kc);color:#0a0716}
+#gqNodes>*{position:absolute;transform:translate(-50%,-50%)} #gqNodes .mnode{touch-action:pan-x} .mnode .gqok{font-size:17px!important;color:#3dff8a!important} .mnode.gqbig{transform:translate(-50%,-50%) scale(calc(var(--s,1)*1.45))} #gqNodes .ilabel{z-index:1;transform:translateX(-50%) scale(var(--s,1))} #gqNodes .mnode:not(.gqbig){transform:translate(-50%,-50%) scale(var(--s,1))} #gqNodes .gqbig{transform:translate(-50%,-50%) scale(calc(var(--s,1)*1.45))}
+#gqNodes .mn-gem::after{content:'';position:absolute;inset:-6px} #gqNodes .mnode:not(.boss)::after{content:'';position:absolute;inset:-5px -9px -4px} #gqNodes .mnode:not(.boss) .mn-st{font-size:9px;line-height:10px;margin-top:-5px;letter-spacing:0;position:relative} #gqNodes .mnode.lock:not(.boss) .mn-st{display:none} #gqNodes .mnode.done{filter:none}
+.gqlt{width:24px;height:24px;border-radius:6px;background:var(--kc);color:#0a0716;font:900 15px/24px var(--mono);text-align:center;box-shadow:0 0 10px var(--kc)}
 .gqav{position:absolute;right:-9px;top:-5px;display:flex;pointer-events:none;z-index:2} .gqav canvas{width:18px!important;height:18px!important;border-radius:50%;box-shadow:0 0 0 1.5px #cfd8ea;margin-left:-7px} .gqav canvas.me{box-shadow:0 0 0 2px #ffe14a} .gqav span{font:900 9px/18px var(--mono);color:#fff;padding-left:3px}
 #gqFoot{display:flex;align-items:center;gap:8px;flex:none;min-height:38px} #gqFoot .goal{white-space:nowrap;flex:none} #gqFoot .chDots{flex:none;margin:0} .gqDot{width:28px;height:26px;border:0;clip-path:var(--ch);background:rgba(41,231,255,.12);color:#cfe;font:900 11px var(--mono)} .gqDot.on{background:var(--ncy);color:#08071a} @media (max-width:760px){#gqFoot{gap:5px} .gqDot{width:25px} #gqFoot .chDots{gap:3px} #gqFoot:has(.rdy) .glab{display:none}} #gqFoot .glab{font:900 12px var(--mono);color:var(--nye);white-space:nowrap}
 .gqhp{position:relative;flex:1;min-width:120px;height:30px;border:0;padding:0;background:#1a0a18;box-shadow:inset 0 0 0 1.5px #ff3b5c;overflow:hidden;border-radius:5px} .gqhp i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ff5a78,#a3122e)} .gqhp span{position:relative;font:900 11px var(--mono);color:#fff;text-shadow:0 1px 2px #000}
@@ -1366,7 +1367,6 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 <div id="gq" class="scr off">
   <div class="stop"><button id="gqBack" class="pxb" type="button">‹ Aventures</button><div class="stitle"><span class="pxl glx" data-t="QUÊTE DE GUILDE" data-s="3" data-c="cy"></span><small id="gqSub"></small></div><div id="gqTime"></div></div>
   <div id="gqMap" class="off"><div id="gqIn"><canvas id="gqCv"></canvas><div id="gqNodes"></div></div></div>
-  <button id="gqPrev" class="mapArrow pxb vi off" type="button" aria-label="Île précédente">‹</button><button id="gqNext" class="mapArrow pxb vi off" type="button" aria-label="Île suivante">›</button>
   <div id="gqFoot" class="off"></div>
   <div id="gqInfo"></div>
 </div>
@@ -5219,7 +5219,7 @@ function drawIsland(g, I, ch, i, open, lvPts) {
     for (const s of seeds) { const d = ((x - s[0]) / 1.6) ** 2 + (y - s[1]) ** 2; if (d < d1) { d2 = d1; d1 = d; s1 = s; } else if (d < d2) d2 = d; }
     const seam = Math.sqrt(d2) - Math.sqrt(d1) < 0.9, tn = tint[side(x)];
     const base = mixRgb([20, 15, 36], [34, 26, 58], s1[2]), lightK = y < cy - ry * 0.35 ? 0.16 : 0.08;
-    if (seam) { g.fillStyle = s1[3] ? neon[side(x)] : '#0a0714'; if (s1[3]) g.globalAlpha = 0.55; }
+    if (seam) { g.fillStyle = s1[3] && !I.calm ? neon[side(x)] : '#0a0714'; if (s1[3] && !I.calm) g.globalAlpha = 0.55; }
     else g.fillStyle = rgbCss(mixRgb(base, tn, lightK + ((x + y) % 9 === 0 ? 0.08 : 0)));
     g.fillRect(x, y, 1, 1); g.globalAlpha = 1;
   }
@@ -5231,7 +5231,7 @@ function drawIsland(g, I, ch, i, open, lvPts) {
   }
   g.globalAlpha = 1;
   // fissures lumineuses sur le dessus
-  for (let s = 0; s < 3; s++) {
+  for (let s = 0; s < (I.calm ? 0 : 3); s++) {
     let x = cx - rx * 0.6 + R() * rx * 1.2, y = cy - ry * 0.4 + R() * ry * 0.8;
     g.fillStyle = neon[side(x)]; g.globalAlpha = 0.5;
     for (let k = 0; k < 5 + R() * 7; k++) { if (inTop(Math.round(x), Math.round(y))) g.fillRect(Math.round(x), Math.round(y), 1, 1); x += R() < 0.65 ? 1 : -1; y += R() < 0.4 ? 1 : 0; }
@@ -5251,7 +5251,7 @@ function drawIsland(g, I, ch, i, open, lvPts) {
   }
   // bâtiments : loin des niveaux
   const spots = [[-0.86, -0.05], [0.12, 0.62], [0.92, 0.32]];
-  DECO[i % DECO.length].forEach((kind, s) => {
+  if (!I.calm) DECO[i % DECO.length].forEach((kind, s) => {
     const x = Math.round(cx + spots[s][0] * rx), y = Math.round(cy + spots[s][1] * ry);
     drawDeco(g, kind, x, y, open ? neon[side(x)] : '#4a4566', open ? neon2[side(x)] : '#5e587a', R);
   });
@@ -14858,71 +14858,77 @@ function gqInfo() {
   B.append(gqCard('#3dff8a', 'Lancer une quête', el('p', '', '5 chemins, 10 missions chacun, et un boss énorme au bout. Une mission gagnée par un membre est validée pour toute la guilde. Choisis la difficulté :'), L, go));
 }
 
-// ---- Carte : comme le mode histoire, une île par chemin, puis l'île du boss ----
-var gqGeo = null;
+// ---- Carte : à chaque étape deux îles, une avec les chemins A et B, l'autre avec C, D et E ; des faisceaux de lumière les relient jusqu'au boss ----
+var gqGeo = null, GQ_STEPS = GQ_C / 2;
 function gqLayout(bw, bh) {
-  const k = Math.max(0.8, Math.min(2.2, bh / 200, bw / 560)), rx = Math.min(bw * 0.4, 300 * k), ry = 62 * k, gap = rx * 2 + bw * 0.13, x0 = bw / 2, extra = Math.max(0, bh - 200 * k) * 0.45;
-  const isl = [0, 1, 2, 3, 4, 5].map(i => ({ x: x0 + i * gap, y: 74 * k + extra, rx: i < GQ_P ? rx : 130 * k, ry, col: i < GQ_P ? GQ_COL[i] : null }));
-  const lv = isl.map((I, i) => i < GQ_P ? Array.from({ length: GQ_C }, (_, c) => [I.x + (c / (GQ_C - 1) - 0.5) * 1.6 * rx, I.y + (c % 2 ? -0.42 : 0.3) * ry * (c === 0 || c === GQ_C - 1 ? 0.6 : 1)]) : [[I.x, I.y + 18 * k]]);
-  return { k, bw, bh, W: Math.ceil(x0 * 2 + gap * GQ_P), isl, lv };
+  const lh = Math.min(58, bh / 6.2), s = lh / 39, d = 92 * s + 10, rx = (d * 0.75 + 22 * s) / 0.78, pitch = rx * 2 + 74 * s + 26, x0 = 62 + rx, k = Math.max(0.8, Math.min(2.2, bh / 200, bw / 560));
+  const row = [0, 1, 2, 3, 4].map(p => lh * (p < 2 ? 0.82 + p : 1.42 + p)), isl = [], lv = Array.from({ length: GQ_P }, () => []), cx = [];
+  for (let e = 0; e < GQ_STEPS; e++) {
+    const x = x0 + e * pitch; cx.push(x);
+    isl.push({ x, y: (row[0] + row[1]) / 2 + 3 * s, rx, ry: lh * 1.16, col: '#8a6cff', calm: true, n: [0, 1] }, { x, y: row[3] + 3 * s, rx, ry: lh * 1.62, col: '#8a6cff', calm: true, n: [2, 3, 4] });
+    for (let p = 0; p < GQ_P; p++) { const o = (p % 2 ? 0.25 : -0.25) * d; lv[p].push([x - d / 2 + o, row[p]], [x + d / 2 + o, row[p]]); }
+  }
+  const bx = x0 + (GQ_STEPS - 1) * pitch + rx + 90 * s + 130 * k, B = { x: bx, y: bh * 0.43, rx: 130 * k, ry: 62 * k }; cx.push(bx); isl.push(B);
+  return { k, s, bw, bh, cx, row, W: Math.ceil(Math.max(bx + 150 * k, bx + bw * 0.3)), isl, lv, B };
 }
 function gqMap(jump) {
   if (gqMap.touch && !jump) { gqMap.late = true; return; } // un doigt fait glisser la carte : on la redessine juste après
   const key = JSON.stringify([GQ.q.n, innerWidth, innerHeight, Object.entries(GQ.m).map(([u, m]) => [u, m.name, m.av, m.last, m.d, m.dmg]), gqRec() && [gqRec().d, gqRec().last], gqThere().map(p => p.id + p.s)]);
   if (key === gqRefresh.at && !jump) return; gqRefresh.at = key;
-  const M = $('gqMap'), bw = M.clientWidth, bh = M.clientHeight, PX = STORY_PX, was = gqIsle(), open = i => i < GQ_P || gqOpen(GQ_BOSS); let moved = false;
-  if (!gqGeo || gqGeo.bw !== bw || gqGeo.bh !== bh || gqGeo.op !== open(GQ_P)) { // ciel et îles : dessinés une seule fois
-    moved = !!gqGeo && (gqGeo.bw !== bw || gqGeo.bh !== bh); gqGeo = gqLayout(bw, bh); gqGeo.op = open(GQ_P); const b = gqGeo.bg = mk('canvas'); b.width = Math.ceil(gqGeo.W / PX); b.height = Math.ceil(bh / PX); const g = b.getContext('2d'); drawSpace(g, b.width, b.height, 21, GQ_COL);
-    gqGeo.isl.forEach((I, i) => drawIsland(g, I, { arena: 24 }, i, open(i), gqGeo.lv[i]));
+  const M = $('gqMap'), bw = M.clientWidth, bh = M.clientHeight, PX = STORY_PX, was = gqIsle(), bossOn = gqOpen(GQ_BOSS); let moved = false;
+  if (!gqGeo || gqGeo.bw !== bw || gqGeo.bh !== bh || gqGeo.op !== bossOn) { // ciel et îles : dessinés une seule fois
+    moved = !!gqGeo && (gqGeo.bw !== bw || gqGeo.bh !== bh); gqGeo = gqLayout(bw, bh); gqGeo.op = bossOn; const b = gqGeo.bg = mk('canvas'); b.width = Math.ceil(gqGeo.W / PX); b.height = Math.ceil(bh / PX); const g = b.getContext('2d'); drawSpace(g, b.width, b.height, 21, GQ_COL);
+    gqGeo.isl.forEach((I, i) => { const e = i >> 1; drawIsland(g, I, { arena: 24 }, i, I.calm || bossOn, I.calm ? I.n.flatMap(p => [gqGeo.lv[p][e * 2], gqGeo.lv[p][e * 2 + 1]]) : [[I.x, I.y + 18 * gqGeo.k]]); });
   }
   const G = gqGeo, cv = $('gqCv'), g = cv.getContext('2d'); $('gqIn').style.width = G.W + 'px'; cv.width = G.bg.width; cv.height = G.bg.height; cv.style.width = cv.width * PX + 'px'; cv.style.height = cv.height * PX + 'px'; g.drawImage(G.bg, 0, 0);
-  // chemin entre les missions : doré quand la guilde est passée, pointillé gris ensuite
-  for (let p = 0; p < GQ_P; p++) for (let c = 1; c < GQ_C; c++) {
-    const [a, b] = [G.lv[p][c - 1], G.lv[p][c]].map(v => v.map(n => n / PX)), lit = gqDone('ABCDE'[p] + c), n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1]) * 1.2);
-    for (let s = 0; s <= n; s++) { const t = s / n, x = Math.round(a[0] + (b[0] - a[0]) * t), y = Math.round(a[1] + (b[1] - a[1]) * t); if (lit) { g.fillStyle = '#6a3a10'; g.fillRect(x, y + 1, 2, 1); g.fillStyle = '#ffe14a'; g.fillRect(x, y, 2, 1); } else if (s % 4 < 2) { g.fillStyle = '#6a6490'; g.fillRect(x, y, 1, 1); } }
-  }
-  const N = $('gqNodes'); N.innerHTML = ''; N.style.setProperty('--s', (G.k * 0.85).toFixed(2));
+  // faisceaux : allumés dans la couleur du chemin quand la guilde peut passer, éteints sinon
+  const beam = (a, b, c, lit, side) => {
+    const [x, y, u, v] = [a[0], a[1], b[0], b[1]].map(n => n / PX), k = (u - x) * 0.5; g.lineCap = 'round';
+    for (const [col, w, al] of lit ? [[c, side ? 7 : 10, 0.16], [c, side ? 4 : 6, 0.35], [c, side ? 2 : 3, 1], ['#ffffff', side ? 0.7 : 1.2, 0.9]] : [['#05040f', side ? 2 : 4, 0.55], [c, side ? 1 : 2, side ? 0.32 : 0.5]]) {
+      g.strokeStyle = col; g.lineWidth = w; g.globalAlpha = al; g.setLineDash(side && !lit ? [3, 4] : []); g.beginPath(); g.moveTo(x, y); if (Math.abs(y - v) < 1) g.lineTo(u, v); else g.bezierCurveTo(x + k, y, u - k, v, u, v); g.stroke();
+    } g.globalAlpha = 1; g.setLineDash([]);
+  };
+  { const W = []; for (let p = 0; p < GQ_P; p++) {
+      const K = GQ_COL[p], ok = c => gqDone('ABCDE'[p] + (c + 1)); W.push([[30, G.row[p]], G.lv[p][0], K, true]); W.push([G.lv[p][GQ_C - 1], [G.B.x - 24 * G.k, G.B.y + (p - 2) * 8], K, ok(GQ_C - 1)]);
+      for (let c = 1; c < GQ_C; c++) { W.push([G.lv[p][c - 1], G.lv[p][c], K, ok(c - 1)]); if (gqCross(c)) for (const q of [p - 1, p + 1]) if (q >= 0 && q < GQ_P) W.push([G.lv[p][c - 1], G.lv[q][c], K, ok(c - 1), true]); } // ponts vers les chemins voisins
+    } W.sort((a, b) => (a[3] - b[3]) || (!!b[4] - !!a[4])).forEach(w => beam(...w)); }
+  const N = $('gqNodes'); N.innerHTML = ''; N.style.setProperty('--s', G.s.toFixed(2));
   const who = {}, sit = (u, name, av, k) => (who[k] || (who[k] = [])).push({ u, name, av }), R = gqRec(), mates = {};
   for (const u in GQ.m) if (u !== GQ.me) { mates[GQ.m[u].name] = GQ.m[u]; if (!gqDone(GQ.m[u].last)) sit(u, GQ.m[u].name, GQ.m[u].av, GQ.m[u].last); } if (R && !gqDone(R.last)) sit(GQ.me, 'Toi', myAv(), R.last);
   for (const l of GQ_LIST) if (gqDone(l.id)) { const n = gqBy(l.id); sit(n === 'Toi' ? GQ.me : n, n, n === 'Toi' ? myAv() : (mates[n] || {}).av, l.id); } // mission validée : l'image de celui qui l'a faite
   const faces = k => { const L = who[k]; if (!L) return null; const d = el('div', 'gqav'); L.sort((a, b) => (b.u === GQ.me) - (a.u === GQ.me)).slice(0, 3).forEach(p => { const c = avCv(p.av, p.name, 'sm'); c.title = p.name; if (p.u === GQ.me) c.classList.add('me'); d.append(c); }); if (L.length > 3) d.append(el('span', '', '+' + (L.length - 3))); return d; };
-  G.isl.forEach((I, i) => {
-    const boss = i === GQ_P, on = open(i), snap = el('div', 'snapA'); snap.style.left = I.x + 'px'; N.append(snap);
-    let st = 0, n = 0; if (!boss) for (let c = 1; c <= GQ_C; c++) { const b = gqBest('ABCDE'[i] + c); st += b; if (b) n++; }
-    const hp = gqHp(), lab = el('div', 'ilabel pxp' + (on ? ' cy' : ' lock')); lab.style.left = I.x + 'px'; lab.style.top = I.y + I.ry + 10 * G.k + 'px';
-    lab.append(pxText(boss ? ARENAS[24].boss.name : 'Chemin ' + 'ABCDE'[i], 2, on ? '#ffffff' : '#8a8aa8'), el('small', '', boss ? (hp <= 0 ? 'Vaincu !' : on ? `${Math.ceil(100 - gqPct())} % de PV` : '🔒 Termine un chemin') : `${n} / ${GQ_C} missions · ★ ${st} / ${GQ_C * 3}`)); N.append(lab);
-  });
+  for (let p = 0; p < GQ_P; p++) { const t = el('div', 'gqlt', 'ABCDE'[p]); t.style.left = '22px'; t.style.top = G.row[p] + 'px'; t.style.setProperty('--kc', GQ_COL[p]); N.append(t); }
+  { const I = G.B, hp = gqHp(), lab = el('div', 'ilabel pxp' + (bossOn ? ' cy' : ' lock')); lab.style.left = I.x + 'px'; lab.style.top = I.y + I.ry + 10 * G.k + 'px'; lab.style.setProperty('--s', (G.k * 0.85).toFixed(2));
+    lab.append(pxText(ARENAS[24].boss.name, 2, bossOn ? '#ffffff' : '#8a8aa8'), el('small', '', hp <= 0 ? 'Vaincu !' : bossOn ? `${Math.ceil(100 - gqPct())} % de PV` : '🔒 Termine un chemin')); N.append(lab); }
   const node = (cls, x, y) => { const b = el('button', 'mnode' + cls); b.type = 'button'; b.style.left = x + 'px'; b.style.top = y + 'px'; N.append(b); return b; };
   for (const l of GQ_LIST) {
     const { p, c } = l.gq, [x, y] = G.lv[p][c], best = gqBest(l.id), op = gqOpen(l), b = node(best ? ' done' : op ? ' next' : ' lock', x, y), gem = el('div', 'mn-gem'); b.dataset.id = l.id;
-    gem.append(el('b', best ? 'gqok' : '', best ? '✓' : op ? l.id : '🔒')); if (best) gem.style.setProperty('--c', '#ffe14a'); else if (op) gem.style.setProperty('--c', GQ_COL[p]); b.append(gem);
+    gem.append(el('b', best ? 'gqok' : '', best ? '✓' : op ? l.id : '🔒')); gem.style.setProperty('--c', best || op ? GQ_COL[p] : `color-mix(in srgb, ${GQ_COL[p]} 38%, #171226)`); b.append(gem);
     const s = el('span', 'mn-st'); for (let k = 0; k < 3; k++) s.append(k < best ? '★' : el('i', '', '★')); b.append(s); const f = faces(l.id); if (f) b.append(f);
     b.addEventListener('click', () => { if (gqMap.drag) return; unlockAudio(); if (gqDone(l.id)) { sfx('deny'); toast(`Mission déjà validée par ${gqBy(l.id) === 'Toi' ? 'toi' : gqBy(l.id)}`); return; } if (!gqOpen(l)) { sfx('deny'); toast(`Il faut d'abord terminer ${gqPrev(l).join(' ou ')}`); return; } openPick(l, 'foes'); });
-    // passages : cette mission s'ouvre aussi depuis les chemins voisins ; toucher la lettre y emmène
-    if (gqCross(c)) { const w = el('div', 'gqx'); w.style.left = x + 'px'; w.style.top = y - 24 * G.k * 0.85 + 'px'; for (const q of [p - 1, p + 1]) if (q >= 0 && q < GQ_P) { const t = el('button', gqDone('ABCDE'[q] + c) ? 'on' : '', q < p ? '‹' + 'ABCDE'[q] : 'ABCDE'[q] + '›'); t.type = 'button'; t.style.setProperty('--kc', GQ_COL[q]); t.addEventListener('click', () => { if (!gqMap.drag) gqGoIsle(q, true); }); w.append(t); } N.append(w); }
   }
-  { const [x, y] = G.lv[GQ_P][0], on = open(GQ_P), A = ARENAS[24].boss, b = node(' boss gqbig' + (on ? ' next' : ' lock'), x, y - 34 * G.k), sh = el('div', 'mn-shield'), pc = mk('canvas'); pc.width = 324; pc.height = 354; bossPortrait(pc, A, 0.4, gqForm(100 - gqPct()));
+  { const x = G.B.x, y = G.B.y + 18 * G.k, on = bossOn, A = ARENAS[24].boss, b = node(' boss gqbig' + (on ? ' next' : ' lock'), x, y - 34 * G.k), sh = el('div', 'mn-shield'), pc = mk('canvas'); b.style.setProperty('--s', (G.k * 0.85).toFixed(2)); pc.width = 324; pc.height = 354; bossPortrait(pc, A, 0.4, gqForm(100 - gqPct()));
     const T = A.types.map(t => tc(t)); sh.style.setProperty('--c', `linear-gradient(90deg, ${T[0].c} 33%, ${T[1].c} 33% 66%, ${T[2].c} 66%)`); sh.style.setProperty('--bg', `linear-gradient(180deg, rgba(${T[0].rgb},.35), #0a0614 70%)`); sh.append(pc);
     const th = gqThere().length; b.append(sh, el('span', 'mn-tag', !on ? '🔒 Boss' : gqHp() <= 0 ? 'Vaincu' : th ? `${th} sur place` : 'Combattre')); const f = faces('BOSS'); if (f) b.append(f);
     b.addEventListener('click', () => { if (gqMap.drag) return; unlockAudio(); if (!gqOpen(GQ_BOSS)) { sfx('deny'); toast('La guilde doit terminer un chemin jusqu\'à la 10e mission pour atteindre le boss'); return; } if (gqHp() <= 0) { sfx('deny'); toast('Le boss est déjà vaincu : récompense à la fin de la quête'); return; } openPick(GQ_BOSS, 'foes'); }); }
-  if (jump) { const l = R && gqById[R.last]; gqGoIsle(R && R.last === 'BOSS' ? GQ_P : l ? l.gq.p : 0); } else if (moved) gqGoIsle(was);
+  if (jump) { const l = R && gqById[R.last]; gqGoIsle(R && R.last === 'BOSS' ? GQ_STEPS : l ? l.gq.c >> 1 : 0); } else if (moved) gqGoIsle(was);
 }
-function gqIsle() { if (!gqGeo) return 0; const m = $('gqMap'), c = m.scrollLeft + gqGeo.bw / 2; let b = 0; gqGeo.isl.forEach((I, i) => { if (Math.abs(I.x - c) < Math.abs(gqGeo.isl[b].x - c)) b = i; }); return b; } // l'île au centre de l'écran
-function gqGoIsle(i, smooth) { if (!gqGeo) return; i = Math.max(0, Math.min(GQ_P, i)); $('gqMap').scrollTo({ left: gqGeo.isl[i].x - gqGeo.bw / 2, behavior: smooth ? 'smooth' : 'auto' }); gqNav(); }
-function gqNav() { const i = gqIsle(), on = !$('gqMap').classList.contains('off'); $('gqPrev').classList.toggle('off', !on || i < 1); $('gqNext').classList.toggle('off', !on || i >= GQ_P); document.querySelectorAll('#gqFoot .gqDot').forEach((d, j) => d.classList.toggle('on', j === i)); }
+function gqIsle() { if (!gqGeo) return 0; const m = $('gqMap'), c = m.scrollLeft + gqGeo.bw / 2; if (m.scrollLeft < 8) return 0; if (m.scrollLeft > gqGeo.W - gqGeo.bw - 8) return GQ_STEPS; let b = 0; gqGeo.cx.forEach((x, i) => { if (Math.abs(x - c) < Math.abs(gqGeo.cx[b] - c)) b = i; }); return b; } // l'étape au centre de l'écran
+function gqGoIsle(i, smooth) { if (!gqGeo) return; i = Math.max(0, Math.min(GQ_STEPS, i)); $('gqMap').scrollTo({ left: gqGeo.cx[i] - gqGeo.bw / 2, behavior: smooth ? 'smooth' : 'auto' }); gqNav(); }
+function gqNav() { const i = gqIsle(); document.querySelectorAll('#gqFoot .gqDot').forEach((d, j) => d.classList.toggle('on', j === i)); }
 {
-  let d = null, wheelT = 0; const m = $('gqMap'); m.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') d = { x: e.clientX, s: m.scrollLeft, i: gqIsle() }; gqMap.drag = false; }); // à la souris (au doigt, le navigateur s'en charge)
+  let d = null; const m = $('gqMap'); m.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') d = { x: e.clientX, s: m.scrollLeft }; gqMap.drag = false; }); // à la souris (au doigt, le navigateur s'en charge)
   addEventListener('pointermove', e => { if (!d) return; const q = e.clientX - d.x; if (Math.abs(q) > 5) { gqMap.drag = true; m.classList.add('drag'); } if (gqMap.drag) m.scrollLeft = d.s - q; });
-  addEventListener('pointerup', e => { if (!d) return; const q = e.clientX - d.x; m.classList.remove('drag'); if (gqMap.drag) gqGoIsle(Math.abs(q) > 40 ? d.i + (q < 0 ? 1 : -1) : d.i, true); d = null; setTimeout(() => { gqMap.drag = false; }, 0); });
+  addEventListener('pointerup', () => { if (!d) return; m.classList.remove('drag'); d = null; setTimeout(() => { gqMap.drag = false; }, 0); });
   const free = () => { clearTimeout(gqMap.t); gqMap.finger = false; gqMap.t = setTimeout(() => { gqMap.touch = false; if (gqMap.late) { gqMap.late = false; gqRefresh(); } }, 500); };
   m.addEventListener('touchstart', () => { clearTimeout(gqMap.t); gqMap.touch = gqMap.finger = true; }, { passive: true }); for (const k of ['touchend', 'touchcancel']) m.addEventListener(k, free, { passive: true });
   m.addEventListener('scroll', () => { gqNav(); if (gqMap.touch && !gqMap.finger) free(); }, { passive: true });
-  m.addEventListener('wheel', e => { e.preventDefault(); const q = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX; if (Math.abs(q) < 4 || performance.now() - wheelT < 380) return; wheelT = performance.now(); gqGoIsle(gqIsle() + (q > 0 ? 1 : -1), true); }, { passive: false });
-  onTap($('gqPrev'), () => gqGoIsle(gqIsle() - 1, true)); onTap($('gqNext'), () => gqGoIsle(gqIsle() + 1, true)); addEventListener('resize', () => gqRefresh());
+  m.addEventListener('wheel', e => { e.preventDefault(); const q = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX; m.scrollLeft += q; }, { passive: false });
+  addEventListener('resize', () => gqRefresh());
 }
 function gqFoot() {
   const F = $('gqFoot'), st = gqStarsAll(), hp = gqHp(), pc = 100 * hp / gqMax(); F.innerHTML = '';
-  const dots = el('div', 'chDots'); [...'ABCDE', '☠'].forEach((t, i) => { const d = el('button', 'gqDot', t); d.type = 'button'; d.style.setProperty('--ncy', GQ_COL[i] || '#ff3b5c'); d.addEventListener('click', () => gqGoIsle(i, true)); dots.append(d); }); F.append(dots, el('span', 'glab', `★ ${st} / 150`));
+  const dots = el('div', 'chDots'); [...'12345', '☠'].forEach((t, i) => { const d = el('button', 'gqDot', t); d.type = 'button'; if (i === GQ_STEPS) d.style.setProperty('--ncy', '#ff3b5c'); d.addEventListener('click', () => gqGoIsle(i, true)); dots.append(d); }); F.append(dots, el('span', 'glab', `★ ${st} / 150`));
   GQ_TIERS.forEach((T, i) => { const t = i + 1, R = gqRec(), done = !!(R && R.got[t]), rdy = gqReady(t), b = el('button', 'goal tier' + (done ? ' ok' : rdy ? ' rdy' : '')); b.type = 'button'; const cv = itemCanvas(ITEM[T.cap.legendaire ? 'cap_legendaire' : 'cap_epique']); cv.className = 'tg-ic'; b.append(cv, el('span', '', done ? `${T.need} ★ ✓` : rdy ? `${T.need} ★ · Ouvrir !` : `${T.need} ★`)); b.addEventListener('click', () => gqPrize(t)); F.append(b); });
   const b = el('button', 'gqhp'); b.type = 'button'; const f = el('i'); f.style.width = pc + '%'; b.append(f, el('span', '', hp ? `Boss · ${pc < 1 ? '< 1' : Math.ceil(pc)} % de PV` : 'Boss vaincu !')); b.addEventListener('click', () => gqPrize('b')); F.append(b); gqNav();
 }
