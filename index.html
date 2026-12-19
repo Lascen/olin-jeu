@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2411483593">
+<meta name="olin-build" content="142799882">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -375,6 +375,9 @@ canvas.px{display:block}
 .bitem b{font:800 10px var(--mono);color:#dfe7f5}
 .bitem i{position:absolute;top:4px;left:5px;font:900 8.5px var(--mono);font-style:normal;color:#16121e;background:var(--oc);padding:0 3px}
 .bitem.sel{outline:none;filter:drop-shadow(0 0 6px var(--rc)) brightness(1.2)}
+#bagSellB{margin-left:auto;position:relative;z-index:1} #bagSellB:disabled{opacity:.4} #bag .stop::before{display:none}
+.bitem.worn{opacity:.35} .bitem.pick{filter:drop-shadow(0 0 6px #ffd34d) brightness(1.15);background:#ffd34d} .bitem.pick::after{content:'✓';position:absolute;right:3px;bottom:3px;width:17px;height:17px;background:#ffd34d;color:#16121e;font:900 13px/17px var(--mono);text-align:center}
+#gqDlgIn .rwt.sl{min-width:74px!important}
 #bagInfo{width:min(250px,36vw);flex:none;padding:10px 12px;overflow-y:auto;font-size:12px;color:#cfd8ea}
 #bagInfo h4{font:900 13px var(--mono);text-transform:uppercase;margin:2px 0 4px;letter-spacing:.03em}
 #bagInfo .bi-head{display:flex;gap:10px;align-items:center;margin-bottom:6px}
@@ -1345,7 +1348,7 @@ canvas.gbx{display:block;width:104px;height:104px;margin:14px auto;image-renderi
 </div>
 <!-- Sac : tout l'équipement récupéré -->
 <div id="bag" class="scr off">
-  <div class="stop"><button id="bagBack" class="pxb" type="button">‹ Accueil</button><div class="stitle"><span class="pxl glx" data-t="SAC" data-s="3" data-c="ye"></span><small id="bagCount"></small></div></div>
+  <div class="stop"><button id="bagBack" class="pxb" type="button">‹ Accueil</button><div class="stitle"><span class="pxl glx" data-t="SAC" data-s="3" data-c="ye"></span><small id="bagCount"></small></div><button id="bagSellB" class="pxb ye" type="button">Vendre</button></div>
   <div id="bagFilters"></div>
   <div id="bagFlt" class="fbar"></div>
   <div id="bagBody"><div id="bagGrid"></div><div id="bagInfo" class="pxp"></div></div>
@@ -11081,7 +11084,42 @@ function showBag() {
   toMenu(); hideScreens(); $('title').classList.add('off'); $('bag').classList.remove('off');
   menuBgOn(true); fillPx($('bag'));
   if (bagSel && !itemById(bagSel)) bagSel = null;
-  renderBag();
+  bagSell = null; renderBag();
+}
+// ---------- Vendre des pièces contre des Scopes ----------
+// prix selon la rareté, plus la moitié des Scopes mis à la forge pour atteindre son niveau
+const SELL = { rar: [10, 25, 80, 250, 1000], forge: 0.5 };
+const sellPrice = it => SELL.rar[it.rarity] + Math.round(FORGE.cost.slice(0, upOf(it)).reduce((a, c) => a + c, 0) * SELL.forge);
+let bagSell = null; // en mode vente : les numéros des pièces choisies (Set), sinon null
+// fenêtre de confirmation, puis vente ; une pièce portée par un robot n'est jamais vendue
+function sellAsk(ids) {
+  const L = ids.map(itemById).filter(i => i && !ownerOf(i.id)); if (!L.length) return;
+  const sum = L.reduce((a, i) => a + sellPrice(i), 0), tl = el('div', 'rwtiles gbr'), row = el('div', 'tw-row');
+  if (L.length === 1) { const c = el('div', 'rwt gear r' + L[0].rarity); c.style.setProperty('--rc', RARITY[L[0].rarity].c); c.append(gearIcon(L[0], 56), el('b', '', itemName(L[0]) + (upOf(L[0]) ? ` +${upOf(L[0])}` : '')), el('small', '', itemText(L[0]))); tl.append(c); }
+  else for (let r = RARITY.length - 1; r >= 0; r--) { const n = L.filter(i => i.rarity === r).length; if (!n) continue; const c = el('div', 'rwt sl'); c.style.setProperty('--rc', RARITY[r].c); c.append(el('b', '', '×' + n), el('small', '', RARITY[r].name)); tl.append(c); }
+  const x = el('button', 'tw-x', 'Annuler'), a = el('button', 'tw-go'); x.type = a.type = 'button'; a.append(iconCv('scope', 'scoin'), `Vendre · +${fmtNum(sum)}`); row.append(x, a);
+  onTap(x, () => $('gqDlg').classList.add('off'));
+  onTap(a, () => {
+    if ($('gqDlg').classList.contains('off')) return;
+    $('gqDlg').classList.add('off');
+    const out = new Set(L.filter(i => itemById(i.id) && !ownerOf(i.id)).map(i => i.id)); if (!out.size) return;
+    if (save.inv.length >= 10) save.eq10 = true; // le succès « Bien équipé » reste acquis
+    save.inv = save.inv.filter(i => !out.has(i.id)); save.acct.scopes += sum; persist();
+    sfx('win'); toast(`+${fmtNum(sum)} Scopes`); renderTopbar(); bagSell = null; renderBag();
+  });
+  gqDlg(el('h3', '', L.length > 1 ? `Vendre ${L.length} pièces ?` : 'Vendre cette pièce ?'), tl, el('p', 'gqnt', 'Une pièce vendue est perdue pour toujours.'), row);
+}
+// panneau de droite en mode vente
+function renderSellInfo(list) {
+  const box = $('bagInfo'), ids = [...bagSell], n = ids.length, sum = ids.reduce((a, i) => a + sellPrice(itemById(i)), 0), eq = el('div', 'bi-eq'); box.innerHTML = '';
+  const free = list.filter(i => !ownerOf(i.id)), all = free.length > 0 && free.every(i => bagSell.has(i.id));
+  const b1 = el('button', '', n ? `Vendre · +${fmtNum(sum)} Scopes` : 'Vendre'), b2 = el('button', '', all ? 'Tout enlever' : 'Tout choisir'), b3 = el('button', '', 'Annuler');
+  for (const b of [b1, b2, b3]) b.type = 'button'; b1.disabled = !n; b2.disabled = !free.length; b1.style.background = '#ffd34d'; b2.style.background = '#5ab0ff'; b3.style.background = '#8f9cc4';
+  onTap(b1, () => { if (!b1.disabled) sellAsk([...bagSell]); });
+  onTap(b2, () => { if (b2.disabled) return; for (const i of free) if (all) bagSell.delete(i.id); else bagSell.add(i.id); renderBag(); });
+  onTap(b3, () => { bagSell = null; renderBag(); });
+  eq.append(b1, b2, b3);
+  box.append(el('h4', '', n ? `${n} pièce${n > 1 ? 's' : ''} choisie${n > 1 ? 's' : ''}` : 'Vendre'), el('div', 'empty', 'Touche les pièces à vendre. « Tout choisir » prend celles affichées : sers-toi des filtres. Les pièces portées sont gardées.'), eq);
 }
 // une pièce dans son cadre (Sac et Forge) : niveau en haut à droite, robot qui la porte en haut à gauche, puissance en bas
 function itemFrame(it, sel, fn) {
@@ -11103,16 +11141,28 @@ function renderBag() {
     fb.appendChild(b);
   }
   // pièces : les plus rares et les plus puissantes d'abord
-  const grid = $('bagGrid'); grid.innerHTML = '';
+  const grid = $('bagGrid'), top = grid.scrollTop; grid.innerHTML = '';
+  $('bagSellB').textContent = bagSell ? 'Annuler' : 'Vendre'; $('bagSellB').disabled = !save.inv.length;
   const F = fltOf('bag', ITEM_SORTS); fltBar($('bagFlt'), F, save.inv.map(fltItem), renderBag);
   const list = fltList(F, save.inv.filter(i => bagFilter === 'all' || i.slot === bagFilter), fltItem);
   if (list.length !== save.inv.length) $('bagCount').textContent = `${list.length} / ${save.inv.length} pièces`;
   if (!list.length) grid.appendChild(el('div', 'bempty', save.inv.length ? 'Aucune pièce avec ces filtres.' : 'Ton sac est vide. Gagne des combats pour récupérer de l\'équipement.'));
   if (list.length && !list.some(i => i.id === bagSel)) bagSel = list[0].id;
+  if (bagSell) { // mode vente : on touche les pièces pour les choisir
+    const seen = new Set(list.map(i => i.id)); for (const i of bagSell) if (!seen.has(i)) bagSell.delete(i); // une pièce cachée par un filtre n'est jamais vendue
+    for (const it of list) {
+      const own = ownerOf(it.id), b = itemFrame(it, false, () => {
+        if (own) { sfx('deny'); toast(`Portée par ${ROBOTS[own].name}`); return; }
+        if (!bagSell.delete(it.id)) bagSell.add(it.id); b.classList.toggle('pick', bagSell.has(it.id)); sfx('auto'); renderSellInfo(list);
+      });
+      b.classList.toggle('pick', bagSell.has(it.id)); if (own) b.classList.add('worn'); grid.appendChild(b);
+    }
+    grid.scrollTop = top; renderSellInfo(list); return;
+  }
   for (const it of list) {
     grid.appendChild(itemFrame(it, it.id === bagSel, () => { bagSel = it.id; renderBag(); }));
   }
-  renderBagInfo();
+  grid.scrollTop = top; renderBagInfo();
 }
 function renderBagInfo() {
   const box = $('bagInfo'); box.innerHTML = '';
@@ -11135,6 +11185,7 @@ function renderBagInfo() {
   // équiper directement sur un robot
   const eq = el('div', 'bi-eq');
   { const b = el('button', '', upOf(it) >= FORGE.max ? 'Niveau max' : 'Améliorer à la forge'); b.type = 'button'; b.style.background = '#ff8a2a'; b.disabled = upOf(it) >= FORGE.max; onTap(b, () => { if (!b.disabled) showForge(it.id); }); eq.appendChild(b); }
+  { const b = el('button', '', own ? 'Vendre : retire-la d\'abord' : `Vendre · +${fmtNum(sellPrice(it))} Scopes`); b.type = 'button'; b.style.background = '#ffd34d'; b.disabled = !!own; onTap(b, () => { if (!b.disabled) sellAsk([it.id]); }); eq.appendChild(b); }
   const wear = ownedKeys().filter(k => canWear(it, k)); // seulement les robots de la classe de la pièce
   if (!wear.length) eq.appendChild(el('div', 'bi-own', `Pour un robot ${typeName(it.type)} de la classe ${CLS_LABEL[it.cls]} : tu n'en as pas encore.`));
   for (const k of wear) {
@@ -11208,7 +11259,7 @@ function codexTab(tab, box) {
     });
   } else if (tab === 'conso') {
     const pix = name => iconCv(name, 'cx-pix');
-    codexCard(box, { name: 'Scopes', c: '#ffd34d', sub: 'Monnaie', img: pix('scope'), lines: [`Victoire de mission : ${ACCT.scopes.mission} · de boss : ${ACCT.scopes.boss(0)} et plus · nouvelle étoile : ${ACCT.scopes.star}`, 'Coffres d\'étoiles des chapitres.', 'Sert à acheter à la Boutique.'] });
+    codexCard(box, { name: 'Scopes', c: '#ffd34d', sub: 'Monnaie', img: pix('scope'), lines: [`Vente d'une pièce au Sac : ${SELL.rar.join(', ')} selon sa rareté.`, `Victoire de mission : ${ACCT.scopes.mission} · de boss : ${ACCT.scopes.boss(0)} et plus · nouvelle étoile : ${ACCT.scopes.star}`, 'Coffres d\'étoiles des chapitres.', 'Sert à acheter à la Boutique.'] });
     codexCard(box, { name: 'Péris', c: '#5ab0ff', sub: 'Monnaie de guilde', img: pix('tavuk'), lines: ['Chaque mission gagnée dans la quête de guilde en donne, selon ses monstres.', 'Servent à acheter les potions de guilde à la Boutique.'] });
     codexCard(box, { name: 'Énergie', c: '#ffe14a', sub: 'Pour combattre', img: pix('energy'), lines: [`Mission : ${ACCT.cost.mission} · boss : ${ACCT.cost.boss}`, `Se recharge seule : 1 toutes les ${ACCT.enEvery / 60} min, jusqu'à ${ACCT.enMax}.`, `Une victoire rend ${ACCT.winEnergy} énergie.`] });
     codexCard(box, { name: 'Fragments', c: '#c58cff', sub: 'Pour les étoiles des robots', img: pix('frag'), lines: ['Gagnés contre les boss, et avec un robot déjà obtenu en capsule.', 'Servent à monter les étoiles d\'un robot au Garage.'] });
@@ -11708,6 +11759,7 @@ onTap($('capOpen'), openCapsule);
 $('hbag').addEventListener('click', () => { unlockAudio(); showBag(); });
 $('hroster').addEventListener('click', () => { unlockAudio(); showRoster(); });
 onTap($('bagBack'), showTitle);
+onTap($('bagSellB'), () => { if ($('bagSellB').disabled) return; bagSell = bagSell ? null : new Set(); renderBag(); });
 onTap($('rosBack'), showTitle);
 
 // =====================================================================
@@ -13780,7 +13832,7 @@ const ACHIEVEMENTS = [
   { n: 'Codex complet', d: `Avoir les ${playKeys().length} robots`, ok: () => ownedKeys().length >= playKeys().length },
   { n: 'Promotion', d: 'Un robot à 3 étoiles', ok: () => ownedKeys().some(k => save.robots[k].stars >= 3) },
   { n: 'Au sommet', d: `Un robot à ${PROG.maxStars} étoiles`, ok: () => ownedKeys().some(k => save.robots[k].stars >= PROG.maxStars) },
-  { n: 'Bien équipé', d: "10 pièces d'équipement", ok: () => save.inv.length >= 10 },
+  { n: 'Bien équipé', d: "10 pièces d'équipement", ok: () => save.eq10 || save.inv.length >= 10 },
   { n: 'Pilote confirmé', d: 'Pilote niveau 10', ok: () => save.acct.lvl >= 10 },
   { n: 'Puissance 5 000', d: 'Puissance totale du compte', ok: () => acctPower() >= 5000 },
   { n: 'Acte 3 terminé', d: "Gagner tous les niveaux de l'acte 3", ok: () => ACTS[2].levels.every(lvMust) },
