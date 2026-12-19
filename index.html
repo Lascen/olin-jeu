@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="897341367">
+<meta name="olin-build" content="2642766884">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1015,8 +1015,12 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 #gqFoot{display:flex;align-items:center;gap:8px;flex:none;min-height:38px} #gqFoot .goal{white-space:nowrap;flex:none} #gqFoot .chDots{flex:none;margin:0} .gqDot{width:28px;height:26px;border:0;clip-path:var(--ch);background:rgba(41,231,255,.12);color:#cfe;font:900 11px var(--mono)} .gqDot.on{background:var(--ncy);color:#08071a} @media (max-width:760px){#gqFoot{gap:5px} .gqDot{width:25px} #gqFoot .chDots{gap:3px} #gqFoot:has(.rdy) .glab{display:none}} #gqFoot .glab{font:900 12px var(--mono);color:var(--nye);white-space:nowrap}
 .gqhp{position:relative;flex:1;min-width:120px;height:30px;border:0;padding:0;background:#1a0a18;box-shadow:inset 0 0 0 1.5px #ff3b5c;overflow:hidden;border-radius:5px} .gqhp i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ff5a78,#a3122e)} .gqhp span{position:relative;font:900 11px var(--mono);color:#fff;text-shadow:0 1px 2px #000}
 #tmScr{z-index:60;background:rgba(6,4,16,.985)} #tmScr.off{display:none} #tmN{margin-left:auto;font:900 18px var(--mono);color:var(--nye)} #tmFoot{flex:none;display:flex;gap:10px;align-items:center} #tmSel{flex:1;display:flex;gap:6px} #tmSel span{width:38px;height:38px;border-radius:8px;background:rgba(20,14,34,.9);box-shadow:inset 0 0 0 1.5px #3a3358} #tmSel span.on{box-shadow:0 0 0 2px #3dff8a} #tmSel canvas{width:38px!important;height:38px!important;border-radius:8px} #tmGo{min-height:40px;padding:8px 26px} #tmGo.poor{filter:grayscale(1) brightness(.7)}
-#gqHow{width:26px;height:26px;border:0;border-radius:50%;background:rgba(41,231,255,.18);color:#29e7ff;font:900 14px var(--mono);flex:none} #gqTeam{display:flex;gap:4px;margin-left:auto} #gqTeam canvas{width:24px!important;height:24px!important;border-radius:6px;box-shadow:0 0 0 1.5px #3dff8a} #gqTeam+#gqTime{margin-left:12px}
-@media (max-width:760px){#gqSub{display:none} #gqTeam+#gqTime{margin-left:8px}}
+#gqHow{width:26px;height:26px;border:0;border-radius:50%;background:rgba(41,231,255,.18);color:#29e7ff;font:900 14px var(--mono);flex:none} #gqTeam{display:flex;gap:5px;margin-left:auto;padding:5px 7px;border:0;border-radius:9px;background:rgba(41,231,255,.14);box-shadow:inset 0 0 0 1.5px #29e7ff;cursor:pointer} #gqTeam.off{display:none} #gqTeam span{display:block} #gqTeam canvas{display:block;width:24px!important;height:24px!important;border-radius:6px} #gqTeam .gqlife{height:4px;margin-top:3px;width:24px} #gqTeam .gqlife span{display:none} #gqTeam .ko canvas,.gqcrew .ko canvas.av,.gqcrew .ko>canvas{filter:grayscale(1) brightness(.5)}
+.gqlife{position:relative;height:13px;border-radius:4px;overflow:hidden;background:#2a1530} .gqlife i{position:absolute;left:0;top:0;bottom:0} .gqlife span{position:relative;display:block;font:900 9px/13px var(--mono);text-align:center;color:#fff;text-shadow:0 1px 2px #000,0 0 2px #000} .pk .gqlife{margin-top:5px;align-self:stretch} .pk.ko{filter:grayscale(1) brightness(.6)}
+.gqcrew{display:flex;gap:7px;justify-content:center} .gqcrew>div{flex:1;min-width:92px;max-width:112px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 6px;background:rgba(10,7,22,.85);border-radius:8px;box-shadow:inset 0 0 0 1.5px #3a3358} .gqcrew>div>canvas{width:42px!important;height:42px!important;border-radius:8px} .gqcrew b{font:900 10px var(--mono);color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .gqcrew .gqlife{width:100%} .gqcrew button{display:flex;align-items:center;justify-content:center;gap:3px;width:100%;min-height:34px;border:0;border-radius:6px;background:#1f9d58;color:#fff;font:900 10px var(--mono);cursor:pointer} .gqcrew .ko button{background:#c2348f} .gqcrew button.no{background:#2b2740;color:#8a8aa8} .gqcrew button canvas{flex:none;width:20px;height:20px;image-rendering:pixelated}
+.mnode.away .mn-gem b{opacity:.75} .mnode.away .mn-st{opacity:.5}
+ #gqTeam+#gqTime{margin-left:12px}
+@media (max-width:760px){#gqSub{display:none} #gqTeam{gap:3px;padding:5px} #gqTeam+#gqTime{margin-left:6px}}
 .gqhow{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left} .gqhow div{display:grid;grid-template-columns:26px 1fr;align-items:center;column-gap:6px;padding:6px 8px;background:rgba(10,7,22,.85);border-radius:7px} .gqhow i{grid-row:1 / 3;font-style:normal;font-size:17px;text-align:center} .gqhow b{font:900 11.5px var(--mono);color:#ffe14a} .gqhow span{font:700 10.5px/1.35 var(--mono);color:#cfd8ea} .gqres-ic{width:64px;height:64px;image-rendering:pixelated}
 #gqInfo{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;align-content:safe center;gap:10px;padding:6px 0} #gqInfo .advcard{max-width:470px;padding:12px 16px;gap:8px}
 #gqInfo .pxb{min-height:38px;padding:8px 18px} .gqres{display:flex;gap:14px;font:900 14px var(--mono);color:#fff} .gqrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
@@ -1369,7 +1373,7 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 </div>
 <!-- Quête de guilde : carte aux 5 chemins, salle d'attente du boss, récompenses -->
 <div id="gq" class="scr off">
-  <div class="stop"><button id="gqBack" class="pxb" type="button">‹ Aventures</button><div class="stitle"><span class="pxl glx" data-t="QUÊTE DE GUILDE" data-s="3" data-c="cy"></span><small id="gqSub"></small><button id="gqHow" type="button" aria-label="Comment ça marche">?</button></div><div id="gqTeam"></div><div id="gqTime"></div></div>
+  <div class="stop"><button id="gqBack" class="pxb" type="button">‹ Aventures</button><div class="stitle"><span class="pxl glx" data-t="QUÊTE DE GUILDE" data-s="3" data-c="cy"></span><small id="gqSub"></small><button id="gqHow" type="button" aria-label="Comment ça marche">?</button></div><button id="gqTeam" type="button" class="off" aria-label="Ton équipe"></button><div id="gqTime"></div></div>
   <div id="gqMap" class="off"><div id="gqIn"><canvas id="gqCv"></canvas><div id="gqNodes"></div></div></div>
   <div id="gqFoot" class="off"></div>
   <div id="gqInfo"></div>
@@ -4486,7 +4490,7 @@ function spawnBoss() {
 }
 
 function endGame(win) {
-  game.state = win ? 'win' : 'lose'; const gqB = LV.gq && LV.gq.boss; if (gqB) gqBossDone(win);
+  game.state = win ? 'win' : 'lose'; gqKeep(true); const gqB = LV.gq && LV.gq.boss; if (gqB) gqBossDone(win);
   aim.id = null; aim.spell = null; joy.id = null; joy.dx = 0; joy.dy = 0;
   setPx('otitle', win ? 'Victoire !' : gqB ? 'Assaut terminé' : 'Défaite', 4, win ? ['#ffffff', '#ffe14a', '#ffe14a', '#ffb03d'] : ['#ffffff', '#ff3b5c', '#ff3b5c', '#a3122e']);
   const tag = `${LV.id} · ${LV.name}`;
@@ -4496,6 +4500,7 @@ function endGame(win) {
     : obj ? (obj.kind === 'capture' ? `Ton robot a été détruit : capture à ${Math.floor(objProgress() * 100)} %.` : `Ton robot a été détruit : ${obj.done} / ${obj.n} caisses livrées.`)
     : LV.survive ? `Ton robot a été détruit : il restait ${Math.ceil(game.survT)} s à tenir.`
     : `Ton robot a été détruit pendant la vague ${game.wave + 1} / ${WAVES.length}.`;
+  if (LV.gq) { const v = gqPc(pickedRobot); $('otext').textContent += v ? ` Vie restante de ${ROBOTS[pickedRobot].name} : ${v} %.` : ` ${ROBOTS[pickedRobot].name} est hors combat.`; }
   // étoiles : victoire, au moins la moitié des PV, sous le temps (survie : au moins 75 % des PV)
   const hpPct = 100 * Math.max(0, player.hp) / curStats.hp;
   const conds = starConds(LV);
@@ -4896,7 +4901,7 @@ function toast(txt, ms = 1800) { const t = $('toast'); t.textContent = txt; t.cl
 // tant que le joueur n'a aucun robot, il doit d'abord ouvrir son cristal
 function needRobot() { if (ownedKeys().length) return false; sfx('deny'); toast(capTotal() ? 'Ouvre d\'abord ton cristal à la machine CAPSULE' : 'Il te faut un robot : passe par la machine CAPSULE', 2600); return true; }
 function hideScreens() { for (const id of ['actList', 'acts', 'bag', 'roster', 'caps', 'shop', 'forge', 'rank', 'guild', 'gq', 'tmScr']) $(id).classList.add('off'); $('gqDlg').classList.add('off'); menuBgOn(false); }
-function gqAbort() { if (gqF) gqBossDone(); } // boss de guilde quitté en route : les dégâts déjà faits comptent
+function gqAbort() { gqKeep(true); if (gqF) gqBossDone(); } // boss de guilde quitté en route : les dégâts déjà faits comptent
 function toMenu() { // remet le jeu en pause derrière les menus
   gqAbort(); restart(); game.state = 'title';
   $('hud').style.visibility = 'hidden'; $('over').classList.remove('on');
@@ -13481,7 +13486,8 @@ onTap($('pkSwap'), () => { if (pickLv) pickTab('bots'); });
 function openPick(l, tab = 'bots') { // tab : 'foes' (ennemis et faiblesses) ou 'bots' (choix du robot)
   LV = l; pickLv = l;
   const keys = l.gq ? gqTeam() : ownedKeys(); if (!keys.length) { showGQ(); return; } // quête de guilde : seulement les 5 robots de l'équipe
-  if (!keys.includes(pickedRobot)) pickRobot(keys[0]);
+  const up = l.gq ? gqUp() : keys; if (!up.length) { sfx('deny'); toast('Tous tes robots sont hors combat', 2600); if (!gqShown()) showGQ(); gqTeamDlg(); return; }
+  if (!up.includes(pickedRobot)) pickRobot(up[0]);
   hideScreens(); toMenu(); menuBgOn(true);
   const foes = levelFoes(l), grid = $('pkGrid'), cards = {};
   const F = fltOf('pick', ['eff', ...BOT_SORTS]); fltReset(F); F.foes = foes.boss || foes.types; // nouvelle mission : on montre tous les robots
@@ -13500,7 +13506,8 @@ function openPick(l, tab = 'bots') { // tab : 'foes' (ennemis et faiblesses) ou 
       mu.append(...foes.types.map(t => vs(t, multSpan(typeMult(R.type, t))))); // tes dégâts contre chaque type de la mission
       card.append(mu);
     }
-    onTap(card, () => { pickRobot(k); for (const q in cards) cards[q].classList.toggle('on', q === k); updatePick(); });
+    if (l.gq) { card.append(gqLife(k)); if (!gqVie(k)) card.classList.add('ko'); }
+    onTap(card, () => { if (l.gq && !gqVie(k)) { sfx('deny'); toast('Robot hors combat : touche ton équipe sur la carte pour le relever', 2600); return; } pickRobot(k); for (const q in cards) cards[q].classList.toggle('on', q === k); updatePick(); });
     cards[k] = card;
   }
   const show = () => { const L = fltList(F, keys, fltBot); grid.replaceChildren(...(L.length ? L.map(k => cards[k]) : [fltEmpty('Aucun robot')])); grid.scrollTop = 0; };
@@ -14281,7 +14288,8 @@ onTap($('fgGo'), forgeItem);
 // ---------- Écran boutique ----------
 var shopTab = 'shop';
 const goTypeCap = () => { capKind = 'type'; showCapsules(); }; // au menu Capsule, sur la capsule de type
-function showShop() {
+function showShop(from) {
+  showShop.gq = from === 'gq'; $('shopBack').textContent = showShop.gq ? '‹ Quête' : '‹ Accueil';
   toMenu(); hideScreens(); $('title').classList.add('off'); $('shop').classList.remove('off');
   menuBgOn(true); fillPx($('shop')); renderShop();
 }
@@ -14326,7 +14334,7 @@ function renderShop() {
     card.appendChild(btn); grid.appendChild(card);
   }
 }
-onTap($('shopBack'), showTitle);
+onTap($('shopBack'), () => { if (showShop.gq) { showGQ(); gqTeamDlg(); } else showTitle(); });
 // =====================================================================
 // ---------- Classement et guildes ----------
 // =====================================================================
@@ -14747,6 +14755,20 @@ var gqBest = id => { let b = gqMyStars(id); for (const u in GQ.m) b = Math.max(b
 // une mission gagnée par un membre est validée pour toute la guilde : elle se ferme et ouvre la suite pour tout le monde
 var gqDone = id => gqBest(id) > 0;
 var gqOpen = l => { if (l.kind === 'boss') return GQ_LIST.some(x => x.gq.c === GQ_C - 1 && gqDone(x.id)); return !gqDone(l.id) && (!l.gq.c || gqPrev(l).some(gqDone)); };
+// Chaque joueur est engagé sur un chemin : il avance tout droit et n'en change qu'aux ponts (gqCross). Les missions déjà validées par la guilde se traversent.
+var gqPos = () => { // dernière mission où je me suis engagé
+  const r = gqRec(); if (!r) return null; if (gqById[r.pos]) return gqById[r.pos]; if (gqById[r.last]) return gqById[r.last];
+  return Object.keys(r.d).map(k => gqById[k]).filter(Boolean).sort((a, b) => b.gq.c - a.gq.c)[0] || gqById[(GQ.m[GQ.me] || {}).last] || null;
+};
+function gqReach() { // toutes les missions que je peux atteindre depuis ma place (pas encore engagé : les 5 départs)
+  const P = gqPos(), T = P ? [P.id] : [...'ABCDE'].map(p => p + 1), S = new Set(T);
+  while (T.length) { const id = T.pop(); if (!gqDone(id)) continue; const { p, c } = gqById[id].gq; if (c + 1 >= GQ_C) continue; for (const q of gqCross(c + 1) ? [p - 1, p, p + 1] : [p]) { const k = 'ABCDE'[q] + (c + 2); if (gqById[k] && !S.has(k)) { S.add(k); T.push(k); } } }
+  return S;
+}
+var gqLane = l => { // pourquoi cette mission m'est fermée : je suis sur un autre chemin
+  const P = gqPos(), c = P.gq.c + (gqDone(P.id) ? 1 : 0); let b = c; while (b < GQ_C && !gqCross(b)) b++;
+  return `Tu es sur le chemin ${P.ch.n} : ` + (b < GQ_C ? `prochain pont après ${P.ch.n}${b}` : 'il n\'y a plus de pont avant le boss');
+};
 var gqBy = id => { let n = 'Toi', b = gqMyStars(id); for (const u in GQ.m) if (u !== GQ.me && (GQ.m[u].d[id] || 0) > b) { b = GQ.m[u].d[id]; n = GQ.m[u].name; } return n; }; // qui l'a validée
 var gqStarsAll = () => GQ_LIST.reduce((a, l) => a + gqBest(l.id), 0);
 var gqMax = (Q = GQ.q) => GQ_LV[Q.lv].per * Math.max(3, Math.min(10, Q.size));
@@ -14890,7 +14912,7 @@ function gqLayout(bw, bh) {
 }
 function gqMap(jump) {
   if (gqMap.touch && !jump) { gqMap.late = true; return; } // un doigt fait glisser la carte : on la redessine juste après
-  const key = JSON.stringify([GQ.q.n, innerWidth, innerHeight, Object.entries(GQ.m).map(([u, m]) => [u, m.name, m.av, m.last, m.d, m.dmg]), gqRec() && [gqRec().d, gqRec().last], gqThere().map(p => p.id + p.s)]);
+  const key = JSON.stringify([GQ.q.n, innerWidth, innerHeight, Object.entries(GQ.m).map(([u, m]) => [u, m.name, m.av, m.last, m.d, m.dmg]), gqRec() && [gqRec().d, gqRec().last, gqRec().pos], gqThere().map(p => p.id + p.s)]);
   if (key === gqRefresh.at && !jump) return; gqRefresh.at = key;
   const M = $('gqMap'), bw = M.clientWidth, bh = M.clientHeight, PX = STORY_PX, was = gqIsle(), bossOn = gqOpen(GQ_BOSS); let moved = false;
   if (!gqGeo || gqGeo.bw !== bw || gqGeo.bh !== bh || gqGeo.op !== bossOn) { // ciel et îles : dessinés une seule fois
@@ -14909,7 +14931,7 @@ function gqMap(jump) {
       const K = GQ_COL[p], ok = c => gqDone('ABCDE'[p] + (c + 1)); W.push([[30, G.row[p]], G.lv[p][0], K, true]); W.push([G.lv[p][GQ_C - 1], [G.B.x - 24 * G.k, G.B.y + (p - 2) * 8], K, ok(GQ_C - 1)]);
       for (let c = 1; c < GQ_C; c++) { W.push([G.lv[p][c - 1], G.lv[p][c], K, ok(c - 1)]); if (gqCross(c)) for (const q of [p - 1, p + 1]) if (q >= 0 && q < GQ_P) W.push([G.lv[p][c - 1], G.lv[q][c], K, ok(c - 1), true]); } // ponts vers les chemins voisins
     } W.sort((a, b) => (a[3] - b[3]) || (!!b[4] - !!a[4])).forEach(w => beam(...w)); }
-  const N = $('gqNodes'); N.innerHTML = ''; N.style.setProperty('--s', G.s.toFixed(2));
+  const N = $('gqNodes'); N.innerHTML = ''; N.style.setProperty('--s', G.s.toFixed(2)); const reach = gqReach();
   const who = {}, sit = (u, name, av, k) => (who[k] || (who[k] = [])).push({ u, name, av }), R = gqRec(), mates = {};
   for (const u in GQ.m) if (u !== GQ.me) { mates[GQ.m[u].name] = GQ.m[u]; if (!gqDone(GQ.m[u].last)) sit(u, GQ.m[u].name, GQ.m[u].av, GQ.m[u].last); } if (R && !gqDone(R.last)) sit(GQ.me, 'Toi', myAv(), R.last);
   for (const l of GQ_LIST) if (gqDone(l.id)) { const n = gqBy(l.id); sit(n === 'Toi' ? GQ.me : n, n, n === 'Toi' ? myAv() : (mates[n] || {}).av, l.id); } // mission validée : l'image de celui qui l'a faite
@@ -14919,10 +14941,10 @@ function gqMap(jump) {
     lab.append(pxText(ARENAS[24].boss.name, 2, bossOn ? '#ffffff' : '#8a8aa8'), el('small', '', hp <= 0 ? 'Vaincu !' : bossOn ? `${Math.ceil(100 - gqPct())} % de PV` : '🔒 Termine un chemin')); N.append(lab); }
   const node = (cls, x, y) => { const b = el('button', 'mnode' + cls); b.type = 'button'; b.style.left = x + 'px'; b.style.top = y + 'px'; N.append(b); return b; };
   for (const l of GQ_LIST) {
-    const { p, c } = l.gq, [x, y] = G.lv[p][c], best = gqBest(l.id), op = gqOpen(l), b = node(best ? ' done' : op ? ' next' : ' lock', x, y), gem = el('div', 'mn-gem'); b.dataset.id = l.id;
-    gem.append(el('b', best ? 'gqok' : '', best ? '✓' : op ? l.id : '🔒')); gem.style.setProperty('--c', best || op ? GQ_COL[p] : `color-mix(in srgb, ${GQ_COL[p]} 38%, #171226)`); b.append(gem);
+    const { p, c } = l.gq, [x, y] = G.lv[p][c], best = gqBest(l.id), op = gqOpen(l), my = op && reach.has(l.id), b = node(best ? ' done' : my ? ' next' : op ? ' away' : ' lock', x, y), gem = el('div', 'mn-gem'); b.dataset.id = l.id;
+    gem.append(el('b', best ? 'gqok' : '', best ? '✓' : op ? l.id : '🔒')); gem.style.setProperty('--c', best || my ? GQ_COL[p] : `color-mix(in srgb, ${GQ_COL[p]} 38%, #171226)`); b.append(gem);
     const s = el('span', 'mn-st'); for (let k = 0; k < 3; k++) s.append(k < best ? '★' : el('i', '', '★')); b.append(s); const f = faces(l.id); if (f) b.append(f);
-    b.addEventListener('click', () => { if (gqMap.drag) return; unlockAudio(); if (gqDone(l.id)) { sfx('deny'); toast(`Mission déjà validée par ${gqBy(l.id) === 'Toi' ? 'toi' : gqBy(l.id)}`); return; } if (!gqOpen(l)) { sfx('deny'); toast(`Il faut d'abord terminer ${gqPrev(l).join(' ou ')}`); return; } openPick(l, 'foes'); });
+    b.addEventListener('click', () => { if (gqMap.drag) return; unlockAudio(); if (gqDone(l.id)) { sfx('deny'); toast(`Mission déjà validée par ${gqBy(l.id) === 'Toi' ? 'toi' : gqBy(l.id)}`); return; } if (!gqOpen(l)) { sfx('deny'); toast(`Il faut d'abord terminer ${gqPrev(l).join(' ou ')}`); return; } if (!my) { sfx('deny'); toast(gqLane(l), 2600); return; } openPick(l, 'foes'); });
   }
   { const x = G.B.x, y = G.B.y + 18 * G.k, on = bossOn, A = ARENAS[24].boss, b = node(' boss gqbig' + (on ? ' next' : ' lock'), x, y - 34 * G.k), sh = el('div', 'mn-shield'), pc = mk('canvas'); b.style.setProperty('--s', (G.k * 0.85).toFixed(2)); pc.width = 324; pc.height = 354; bossPortrait(pc, A, 0.4, gqForm(100 - gqPct()));
     const T = A.types.map(t => tc(t)); sh.style.setProperty('--c', `linear-gradient(90deg, ${T[0].c} 33%, ${T[1].c} 33% 66%, ${T[2].c} 66%)`); sh.style.setProperty('--bg', `linear-gradient(180deg, rgba(${T[0].rgb},.35), #0a0614 70%)`); sh.append(pc);
@@ -14991,19 +15013,19 @@ async function gqOld() {
 
 // ---- Missions : départ et résultat ----
 function gqGo(l) { // une mission démarre : la guilde voit où je suis
-  const r = gqRec(true); if (r.last !== l.id) { r.last = l.id; gqPut(); }
+  const r = gqRec(true); r.pos = l.id; if (r.last !== l.id) { r.last = l.id; gqPut(); } gqFit();
 }
 function gqWon(id, n) { const r = gqRec(true); if (n > (r.d[id] || 0)) r.d[id] = n; r.last = id; gqPut(); }
-var gqFree = l => { if (!l.gq || l.gq.boss || !gqDone(l.id)) return true; sfx('deny'); toast(gqBy(l.id) === 'Toi' ? 'Tu as déjà validé cette mission' : `${gqBy(l.id)} vient de valider cette mission`); showGQ(); return false; }; // pas déjà validée ?
+var gqFree = l => { if (!l.gq || l.gq.boss) return true; if (!gqDone(l.id)) { if (gqReach().has(l.id)) return true; sfx('deny'); toast(gqLane(l), 2600); showGQ(); return false; } sfx('deny'); toast(gqBy(l.id) === 'Toi' ? 'Tu as déjà validé cette mission' : `${gqBy(l.id)} vient de valider cette mission`); showGQ(); return false; }; // pas déjà validée ?
 // ---- Entrée dans la quête : explication (la toute première fois), puis choix de 5 robots (à chaque nouvelle quête) ----
 var GQ_TEAM = 5, gqTeam = () => ((gqRec() || {}).team || []).filter(owns), gqTeamOk = () => gqTeam().length >= Math.min(GQ_TEAM, ownedKeys().length);
 function gqHelp() {
   const L = el('div', 'gqhow'), add = (ic, t, p) => { const d = el('div'); d.append(el('i', '', ic), el('b', '', t), el('span', '', p)); L.append(d); };
-  add('⚔', '5 chemins, 10 missions', 'Une mission gagnée par un membre est validée pour toute la guilde.');
-  add('🤖', '5 robots', 'Tu les choisis au début de chaque quête : eux seuls pourront la jouer.');
+  add('⚔', '5 chemins, 10 missions', 'Tu restes sur ton chemin et tu en changes seulement aux ponts. Une mission gagnée est validée pour toute la guilde.');
+  add('🤖', '5 robots', 'Eux seuls jouent la quête. Leur vie ne remonte pas entre les missions : touche ton équipe pour les soigner.');
   add('🎁', 'Récompenses', 'Chaque mission gagnée donne des Péris et 1 équipement, selon les monstres présents.');
   add('🧪', 'Potions de guilde', 'Achète-les avec tes Péris : Boutique, onglet Guilde. La résurrection relève ton robot, 1 fois par quête.');
-  add('☠', 'Le boss', 'Un chemin terminé y mène. Ses PV sont communs : attaquez-le ensemble, autant de fois que vous voulez.');
+  add('☠', 'Le boss', 'Un chemin terminé y mène. Ses PV sont communs : attaquez-le ensemble, tant qu\'il vous reste des robots.');
   add('⏳', '72 heures', 'Les étoiles de la guilde et les PV enlevés au boss donnent des récompenses à tous.');
   const row = el('div', 'tw-row'), b = el('button', 'tw-go', 'Fermer'); b.type = 'button'; onTap(b, () => { save.gqSeen = true; persist(); $('gqDlg').classList.add('off'); gqWelcome(); }); row.append(b); gqDlg(el('h3', '', 'La quête de guilde'), L, row);
 }
@@ -15020,26 +15042,48 @@ function openTeam() {
   $('tmTitle').textContent = `Choisis tes ${need} robots`; show(); fltBar($('tmFlt'), F, ownedKeys().map(fltBot), show); draw(); $('tmScr').classList.remove('off');
 }
 onTap($('tmGo'), () => openTeam.ok()); onTap($('tmBack'), () => { $('tmScr').classList.add('off'); gqLeave(); showActList(); }); onTap($('gqHow'), gqHelp);
-function gqFaces() { const T = gqOn() ? gqTeam() : [], k = T.join(); if (gqFaces.k === k) return; gqFaces.k = k; $('gqTeam').replaceChildren(...T.map(b => avCv('r:' + b, ROBOTS[b].name, 'sm'))); }
+function gqFaces() { const T = gqOn() ? gqTeam() : [], k = T.map(b => b + gqPc(b)).join(); if (gqFaces.k === k) return; gqFaces.k = k; $('gqTeam').replaceChildren(...T.map(b => { const d = el('span', gqVie(b) > 0 ? '' : 'ko'); d.append(avCv('r:' + b, ROBOTS[b].name, 'sm'), gqLife(b)); return d; })); $('gqTeam').classList.toggle('off', !T.length); }
 var gqBot = l => { // le robot choisi fait-il partie de l'équipe ?
-  if (!l.gq) return true; if (!gqTeamOk()) { showGQ(); return false; } if (gqTeam().includes(pickedRobot)) return true;
-  sfx('deny'); toast(`${ROBOTS[pickedRobot].name} n'est pas dans ton équipe pour cette quête`); openPick(l, 'bots'); return false;
+  if (!l.gq) return true; if (!gqTeamOk()) { showGQ(); return false; } const mine = gqTeam().includes(pickedRobot); if (mine && gqVie(pickedRobot) > 0) return true;
+  sfx('deny'); toast(`${ROBOTS[pickedRobot].name} ${mine ? 'est hors combat' : 'n\'est pas dans ton équipe pour cette quête'}`); openPick(l, 'bots'); return false;
 };
 // ---- Péris gagnés : selon les monstres de la mission (les plus costauds rapportent plus), sa place sur le chemin et la difficulté ----
 var gqPeris = l => Math.round((l.trio.reduce((a, k) => a + GQ_COST[k], 0) * 9 + l.gq.c * 2 + (l.elite ? 12 : 0)) * GQ_LV[GQ.q ? GQ.q.lv : 0].gain);
 // ---- Résurrection : 1 fois par quête et par joueur ; le combat s'arrête le temps de répondre ----
 function gqDown() {
   if (game.down) return true; const R = LV.gq && gqRec(); if (!R || R.res || !itemN('ares')) return false;
-  game.down = true; $('hpfill').style.width = '0%'; $('hptxt').textContent = `0 / ${curStats.hp}`; resetInputs(); sfx('hurt'); if (gqF) { gqF.j = gqNow(); gqJoin(); } // un autre joueur mène le boss en attendant
+  game.down = true; $('hpfill').style.width = '0%'; $('hptxt').textContent = `0 / ${curStats.hp}`; gqKeep(); resetInputs(); sfx('hurt'); if (gqF) { gqF.j = gqNow(); gqJoin(); } // un autre joueur mène le boss en attendant
   let s = 10; const end = yes => {
     if (!game.down) return; clearInterval(gqDown.t); game.down = false; $('gqDlg').classList.add('off'); if (!yes) { endGame(false); return; }
-    save.items.ares--; R.res = 1; persist(); if (gqF) gqF.todo = null; player.hp = Math.round(curStats.hp * 0.5); player.invT = 3;
+    save.items.ares--; R.res = 1; if (gqF) gqF.todo = null; player.hp = Math.round(curStats.hp * 0.5); player.invT = 3; gqKeep(); persist();
     texts.push({ x: player.x, y: player.y - 70, v: 'RÉSURRECTION', c: '#ffd34d', t: 0, size: 22 }); fx.push({ kind: 'ring', x: player.x, y: player.y, r: 220, t: 0, life: 0.8, c: '#ffd34d' }); burst(player.x, player.y, 40, '#ffd34d', 320, 6); sfx('phase');
   };
   const row = el('div', 'tw-row'), b = el('button', 'tw-go', 'Réanimer'), x = el('button', 'tw-x', `Abandonner (${s})`), ic = itemCanvas(ITEM.ares); b.type = x.type = 'button'; ic.className = 'gqres-ic'; onTap(b, () => end(true)); onTap(x, () => end(false)); row.append(b, x);
   clearInterval(gqDown.t); gqDown.t = setInterval(() => { if (!game.down) { clearInterval(gqDown.t); return; } if (document.hidden) return; x.textContent = `Abandonner (${--s})`; if (s <= 0) end(false); }, 1000);
   gqDlg(el('h3', '', 'Ton robot est détruit !'), ic, el('p', 'gqnt', 'Utiliser ta potion de résurrection ? Il revient avec 50 % de ses PV. 1 seule fois par quête.'), row); return true;
 }
+// ---- Vie des robots : gardée d'un combat à l'autre (gqRec().hp, de 0 à 1) ; à 0, le robot est hors combat jusqu'à une résurrection ----
+var gqRun = null; // { r, k, max } : le combat de quête en cours
+var gqVie = k => { const h = ((gqRec() || {}).hp || {})[k]; return h == null ? 1 : h; }, gqPc = k => { const v = gqVie(k); return v > 0 ? Math.max(1, Math.round(v * 100)) : 0; }, gqUp = () => gqTeam().filter(k => gqVie(k) > 0);
+function gqFit() { const r = gqRec(true); gqRun = { r, k: pickedRobot, max: curStats.hp }; player.hp = Math.max(1, Math.round(curStats.hp * gqVie(pickedRobot))); } // début du combat
+function gqKeep(end) { const N = gqRun; if (!N) return; const v = Math.max(0, Math.min(1, player.hp / N.max)), H = N.r.hp || (N.r.hp = {}); if (end) gqRun = null; if (H[N.k] !== v) { H[N.k] = v; persist(); } }
+setInterval(() => { if (gqRun && PLAYING[game.state]) gqKeep(); }, 2000); // même si l'appli se ferme en plein combat
+function gqLife(k) { const v = gqPc(k), d = el('div', 'gqlife'), i = el('i'); i.style.width = v + '%'; i.style.background = v > 50 ? '#3dff8a' : v > 25 ? '#ffd34d' : '#ff3b5c'; d.append(i, el('span', '', v ? v + ' %' : 'Hors combat')); return d; }
+function gqTeamDlg() { // touche l'équipe : soigner ou relever ses robots entre deux missions
+  if (!gqOn() || !gqTeam().length) return; const R = gqRec(true), L = el('div', 'gqcrew'), row = el('div', 'tw-row'), H = R.hp || (R.hp = {});
+  const use = (it, k, v, txt) => { save.items[it]--; H[k] = v; if (it === 'ares') R.res = 1; persist(); sfx('charge'); toast(`${ROBOTS[k].name} : ${txt}`); gqFaces(); gqTeamDlg(); };
+  for (const k of gqTeam()) {
+    const v = gqVie(k), dead = v <= 0, it = dead ? 'ares' : 'apv', n = itemN(it), ok = n > 0 && (dead ? !R.res : v < 1), d = el('div', dead ? 'ko' : ''), b = el('button', ok ? '' : 'no'), ic = itemCanvas(ITEM[it]); b.type = 'button';
+    b.append(ic, el('span', '', dead ? 'Réanimer' : v < 1 ? 'Soigner' : 'En forme')); onTap(b, () => {
+      if (!dead && v >= 1) { sfx('deny'); toast('Ce robot a déjà toute sa vie'); return; } if (dead && R.res) { sfx('deny'); toast('Résurrection déjà utilisée pour cette quête'); return; }
+      if (!itemN(it)) { sfx('deny'); toast(`Tu n'as plus de ${dead ? 'potion de résurrection' : 'soin de guilde'} : va à la Boutique`, 2600); return; }
+      if (dead) use('ares', k, 0.5, 'de retour avec 50 % de vie'); else use('apv', k, Math.min(1, v + 0.4), '+40 % de vie'); });
+    d.append(avCv('r:' + k, ROBOTS[k].name, 'sm'), el('b', '', ROBOTS[k].name), gqLife(k), b); L.append(d);
+  }
+  const x = el('button', 'tw-x', 'Fermer'), s = el('button', 'tw-go', 'Boutique'); x.type = s.type = 'button'; onTap(x, () => $('gqDlg').classList.add('off')); onTap(s, () => { shopTab = 'alli'; showShop('gq'); }); row.append(s, x);
+  gqDlg(el('h3', '', 'Ton équipe'), el('p', 'gqnt', `Soin : ${itemN('apv')} (+40 % de vie) · Résurrection : ${itemN('ares')} (${R.res ? 'déjà utilisée cette quête' : '1 par quête'})`), L, row);
+}
+onTap($('gqTeam'), gqTeamDlg);
 var gqStillOn = () => { if (gqOn()) return true; sfx('deny'); toast('La quête est terminée'); showGQ(); return false; };
 
 // ---- Salle d'attente du boss ----
@@ -15073,7 +15117,7 @@ var gqForm = pc => pc > 70 ? 0 : pc > 40 ? 1 : 2; // type du boss selon ses PV
 function gqBegin() { // appelé par startLevel
   const r = gqRec(true); r.hits++; r.last = 'BOSS'; gqF = { base: r.dmg, r, j: gqNow(), mates: {}, host: true, last: '', n: 0, send: 0, save: 25, tg: null, warn: 0, orbs: [], why: '' };
   const a = GQ.room.a; if (a) gqF.last = a.i; const m = gqThere('f')[0]; if (m) { const q = Math.random() * 6.28; gqF.drop = [(+m.x || 0) + Math.cos(q) * 120, (+m.y || 0) + Math.sin(q) * 120]; } else { const q = Math.random() * 6.28; gqF.drop = [Math.cos(q) * 110, 300 + Math.sin(q) * 60]; }
-  player.x = gqF.drop[0]; player.y = gqF.drop[1]; keepOut(player); cam.x = player.x; cam.y = player.y; gqPut(); gqJoin(); $('gqHud').classList.add('on');
+  player.x = gqF.drop[0]; player.y = gqF.drop[1]; keepOut(player); cam.x = player.x; cam.y = player.y; gqPut(); gqJoin(); $('gqHud').classList.add('on'); gqFit();
 }
 function gqBossDone(win) { // fin de l'assaut (mort, temps écoulé, boss vaincu, abandon)
   const F = gqF; if (!F) return; gqF = null; if (boss) F.r.dmg = F.base + (boss.mine || 0); F.dealt = F.r.dmg - F.base; gqBossDone.n = F.dealt; gqBossDone.why = F.why; gqPut(); gqLeave(); $('gqHud').classList.remove('on');
