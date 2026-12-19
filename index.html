@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2642766884">
+<meta name="olin-build" content="2407809808">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1028,6 +1028,8 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 #gqDlg{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(4,2,12,.74)}
 #gqDlgIn{min-width:min(400px,90vw);max-width:min(560px,94vw);max-height:calc(100vh - 16px);overflow-y:auto;touch-action:pan-y;padding:12px 16px;text-align:center;color:#dfe8ff;font-family:var(--mono)}
 #gqDlgIn h3{font:900 14px var(--mono);text-transform:uppercase;margin:0 0 2px;color:#fff} #gqDlgIn .tw-need{font:900 12px var(--mono);color:var(--nye);margin:0 0 6px} #gqDlgIn .rwtiles{justify-content:center} #gqDlgIn .rwt{animation:none;min-width:96px} #gqDlgIn .rwt canvas{width:38px;height:38px}
+canvas.gbx{display:block;width:104px;height:104px;margin:14px auto;image-rendering:pixelated;animation:gbx .75s linear} @keyframes gbx{0%,100%{transform:none}15%{transform:rotate(-5deg)}30%{transform:rotate(5deg)}45%{transform:rotate(-8deg)}60%{transform:rotate(8deg) scale(1.05)}80%{transform:rotate(-10deg) scale(1.12)}}
+#gqDlgIn .gbr .rwt{animation:rwIn .35s cubic-bezier(.3,1.6,.5,1) both;min-width:150px;max-width:210px;margin-top:8px!important} #gqDlgIn .gbr .rwt canvas{width:64px;height:64px} #gqDlgIn .gbr .rwt b{font-size:12px} #gqDlgIn .tw-go canvas{vertical-align:middle;margin-right:5px}
 #gqDlgIn .tw-row{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:8px} #gqDlgIn .tw-row button{min-height:38px;padding:0 18px;border:0;clip-path:var(--ch);font:900 12px var(--mono);text-transform:uppercase} #gqDlgIn .tw-go{background:linear-gradient(180deg,#ffe14a,#ff9f1a);color:#1a0f00} #gqDlgIn .tw-x{background:#2e3650;color:#dfe8ff} #gqDlgIn .tw-lock{font:700 11px var(--mono);color:#93a4c7}
 .gqbr div{display:flex;gap:10px;align-items:center;padding:4px 10px;margin:3px 0;background:rgba(10,7,22,.8);border-radius:5px;font:700 11px var(--mono);color:#93a4c7;text-align:left} .gqbr div.on{color:#fff;box-shadow:inset 0 0 0 1.5px #ffe14a} .gqbr b{min-width:46px;color:#ffe14a} .gqnt{font:700 10.5px/1.4 var(--mono);color:#93a4c7;margin:6px 0 0}
 .gqroom{display:flex;flex-wrap:wrap;gap:6px;justify-content:center} .gqroom div{display:flex;flex-direction:column;align-items:center;gap:1px;width:92px;padding:6px 4px;background:rgba(10,7,22,.85);border-radius:7px;box-shadow:inset 0 0 0 1.5px #5c8bff} .gqroom div.me{box-shadow:inset 0 0 0 2px #ffe14a} .gqroom canvas{width:34px!important;height:34px!important} .gqroom b{font:900 11px var(--mono);color:#fff;max-width:86px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .gqroom small{font:700 9px var(--mono);color:#93a4c7} .gqroom i{font:800 9px var(--mono);font-style:normal;color:#3dff8a}
@@ -2856,7 +2858,7 @@ const ACTS = [{
     ] },
   ],
 }];
-const MISSION_REWARD = { xpWin: 15, fragWin: 0, loot1: 0.25, loot2: 0, killMult: 0.5 };
+const MISSION_REWARD = { xpWin: 15, fragWin: 0, loot1: 0.45, loot2: 0, killMult: 0.5 };
 const TWIST_LABEL = { mix: 'Mélange', mono: 'Un seul type', elite: 'Monstre d\'élite', survive: 'Survie', capture: 'Capture', transport: 'Transport' };
 const TWIST_COL = { mix: '#ff4fa8', mono: '#29e7ff', elite: '#ffd34d', survive: '#3dff8a', capture: '#ff9a3d', transport: '#c58cff' };
 // chaque niveau sait de quel acte (ai), de quel chapitre (ci) il vient ; ACT = l'acte affiché, allLevels = ses niveaux
@@ -2944,8 +2946,8 @@ const PROG = {
   xpKill: { drone: 5, liane: 8, blinde: 12, loup: 8, crapaud: 10, sentinelle: 14, cogneur: 13, oeil: 10, ombre: 10, boss: 100 },
   xpWin: 50,
   fragWave: 2, fragWin: 10,                       // fragments : 2 par vague finie, 10 pour la victoire
-  loot1: 0.50, loot2: 0.20,                       // victoire : 50 % d'avoir 1 pièce, 20 % d'en avoir 2 (défaite : rien)
-  invMax: 60,
+  loot1: 0.55, loot2: 0.35,                       // boss vaincu : 55 % d'avoir 1 pièce, 35 % d'en avoir 2 (défaite : rien). Missions : MISSION_REWARD
+  invMax: 200,
 };
 const STAT = {
   hp:   { name: 'PV',       roll: 25,  fmt: v => `+${v} PV`,      sfmt: v => `+${v} PV` },
@@ -3370,7 +3372,7 @@ function grantRewards(win, wavesDone, newStars = 0) {
   if (r.lvl >= lvlCap(r)) r.xp = Math.min(r.xp, PROG.xpNeed(r.lvl));
   out.lvlTo = r.lvl; out.capped = r.lvl >= lvlCap(r);
   r.frags += out.frags;
-  // défaite : rien. Victoire : 50 % → 1 pièce, 20 % → 2 pièces, 30 % → rien
+  // défaite : rien. Victoire : loot1 = chance d'avoir 1 pièce, loot2 = chance d'en avoir 2
   let n = 0;
   if (win) { const t = Math.random(); n = t < RW.loot2 ? 2 : t < RW.loot2 + RW.loot1 ? 1 : 0; }
   const gqm = win && LV.gq && !LV.gq.boss; if (gqm) { n = 1; out.peris = gqPeris(LV); save.acct.tavuk += out.peris; } // mission de guilde : toujours 1 pièce du type d'un monstre présent, et des Péris
@@ -5472,7 +5474,7 @@ function renderLevelWin() {
   foeCards($('lvFoes'), l);
   // récompenses
   const Rw = $('lvRewards'); Rw.innerHTML = '';
-  const RW = isBoss ? { xp: A.xpWin, fr: A.fragWin, loot: '50 % · 1 pièce, 20 % · 2 pièces' } : { xp: MISSION_REWARD.xpWin, fr: 0, loot: '25 % · 1 pièce' };
+  const RW = isBoss ? { xp: A.xpWin, fr: A.fragWin, loot: `${Math.round(PROG.loot1 * 100)} % · 1 pièce, ${Math.round(PROG.loot2 * 100)} % · 2 pièces` } : { xp: MISSION_REWARD.xpWin, fr: 0, loot: l.gq ? '1 pièce à chaque victoire' : `${Math.round(MISSION_REWARD.loot1 * 100)} % · 1 pièce` };
   const sc = isBoss ? ACCT.scopes.boss(l.ci) : ACCT.scopes.mission;
   Rw.append(mk('span', 'chip', `XP + ${RW.xp}`), mk('span', 'chip', `${sc} Scopes`), mk('span', 'chip', isBoss ? `Fragments ${6 + RW.fr}` : 'Pas de fragments'), mk('span', 'chip', `Équipement : ${RW.loot}`));
   // étoiles du niveau
@@ -11196,7 +11198,7 @@ function codexTab(tab, box) {
         `<b>Panoplie</b> : 3 pièces du même type = ${PANOPLY[0].txt} ; 6 pièces = ${PANOPLY[1].txt}.`,
       ] });
     codexCard(box, { name: 'Raretés', c: '#ffd400', sub: 'Chance de tomber · bonus',
-      lines: RARITY.map(R => `${chip(R.name, R.c)} ${R.w} % · stats ×${R.m} · ${R.n} bonus`) });
+      lines: RARITY.map(R => `${chip(R.name, R.c)} ${R.w} % · stats ×${R.m} · ${R.n} bonus`).concat(`<b>Chances</b> : mission gagnée = ${Math.round(MISSION_REWARD.loot1 * 100)} % d'avoir 1 pièce ; boss vaincu = ${Math.round(PROG.loot1 * 100)} % d'en avoir 1, ${Math.round(PROG.loot2 * 100)} % d'en avoir 2 ; mission de guilde = toujours 1.`) });
     SLOTS.forEach((S, i) => {
       // un tableau : une ligne par type, une colonne par classe : chaque pièce est unique
       const G = el('div', 'cx-tab'); G.append(el('span'));
@@ -11213,8 +11215,8 @@ function codexTab(tab, box) {
     for (const it of ITEMS) {
       const where = it.cap ? (CAPS.find(k => k.key === it.cap) || {}).how : POT_KEYS.includes(it.key) ? 'Coffres d\'étoiles des chapitres.' : '';
       const odds = it.cap ? (CAPS.find(k => k.key === it.cap) || { odds: [] }).odds.map(([s, p]) => `${s}★ ${String(p).replace('.', ',')} %`).join(' · ') : '';
-      codexCard(box, { name: it.name, c: it.c, sub: it.cap ? 'Capsule robot' : it.ic === 'pot' ? 'Potion de combat' : 'Objet', img: itemCanvas(it),
-        lines: [it.desc, odds && 'Chances : ' + odds, `Boutique : <b>${it.price} ${it.cur ? 'Péris' : 'Scopes'}</b>`, where].filter(Boolean) });
+      codexCard(box, { name: it.name, c: it.c, sub: it.cap ? 'Capsule robot' : it.ic === 'pot' ? 'Potion de combat' : it.ic === 'gbox' ? 'Équipement' : 'Objet', img: itemCanvas(it),
+        lines: [it.desc, odds && 'Chances : ' + odds, it.ic === 'gbox' && RARITY.map(R => `${R.name} ${String(R.w).replace('.', ',')} %`).join(' · '), `Boutique : <b>${it.price} ${it.cur ? 'Péris' : 'Scopes'}</b>`, where].filter(Boolean) });
     }
   } else if (tab === 'foes') {
     ARENAS.forEach((A, i) => {
@@ -14047,6 +14049,7 @@ var ITEMS = [
   { key: 'def', tab: 'shop', name: 'Potion de défense',     desc: 'En combat : −50 % de dégâts pendant 5 s (1 par combat)',           price: 75,  c: '#3f8cff', ic: 'pot', sym: 'shield' },
   { key: 'vit', tab: 'shop', name: 'Potion de vitesse',     desc: 'En combat : +40 % de vitesse pendant 5 s (1 par combat)',          price: 75,  c: '#ffd34d', ic: 'pot', sym: 'bolt' },
   { key: 'nrj', tab: 'shop', name: "Potion d'énergie",      desc: '+50 énergie pour lancer des combats (peut dépasser 100)', price: 120, c: '#29e7ff', ic: 'cell', use: true },
+  { key: 'gbox', tab: 'shop', name: "Boîte d'équipement", desc: 'Une pièce au hasard : emplacement, rareté, type et classe', price: 300, c: '#ff8a2a', ic: 'gbox' },
   { key: 'typecap', tab: 'shop', name: 'Capsule de type',   desc: 'Donne à un de tes robots le 2e type de ton choix', price: 50000, c: '#3dff8a', ic: 'caps', crys: 'type', use: true },
   { key: 'cap_normal',     tab: 'shop', cap: 'normal',     name: 'Capsule robot normale',     desc: 'Un robot au hasard (1★)',          price: 250,  c: '#a9b1bd', ic: 'caps' },
   { key: 'cap_rare',       tab: 'shop', cap: 'rare',       name: 'Capsule robot rare',        desc: 'Un robot au hasard (1 à 2★)',      price: 600, c: '#1e90ff', ic: 'caps' },
@@ -14087,6 +14090,13 @@ function drawItem(g, it) {
     r(12, 15, 8, 2, K); r(12, 17, 8, 12, c); r(12, 17, 2, 11, cl); r(18, 17, 1, 11, cd);
     r(14, 7, 4, 1, c); r(15, 6, 2, 3, c); // étincelle
     r(15, 20, 2, 6, '#ffffff'); r(13, 22, 6, 2, '#ffffff');
+  } else if (it.ic === 'gbox') { // caisse de métal, lumière sous le couvercle, casque gravé
+    r(2, 7, 28, 23, K); r(4, 5, 24, 3, K);
+    r(5, 6, 22, 1, ML); r(3, 8, 26, 5, M); r(4, 7, 24, 2, ML); r(3, 12, 26, 1, MD);
+    r(3, 13, 26, 2, c); r(5, 13, 22, 1, cl);
+    r(3, 16, 26, 13, M); r(3, 16, 26, 1, ML); r(3, 27, 26, 2, MD); r(3, 16, 3, 13, MD); r(26, 16, 3, 13, MD); r(4, 18, 1, 2, c); r(27, 18, 1, 2, c); r(4, 24, 1, 2, c); r(27, 24, 1, 2, c);
+    r(10, 16, 12, 12, K); r(12, 17, 8, 2, cl); r(11, 19, 10, 3, c); r(11, 22, 10, 2, K); r(12, 22, 3, 1, '#ffffff'); r(17, 22, 3, 1, '#ffffff'); r(11, 24, 3, 3, c); r(18, 24, 3, 3, c); r(14, 24, 4, 1, cd);
+    r(13, 9, 6, 3, K); r(14, 10, 4, 1, cl);
   } else if (it.ic === 'cube') { // cube de type : chaque face a la couleur d'un type
     r(5, 9, 22, 20, K); r(9, 4, 18, 6, K);
     r(6, 10, 14, 18, '#1f6a35'); r(20, 8, 6, 19, '#14482a'); r(10, 5, 16, 5, '#3dff8a'); r(7, 9, 13, 1, '#8affb8');
@@ -14294,11 +14304,31 @@ function showShop(from) {
   menuBgOn(true); fillPx($('shop')); renderShop();
 }
 function buyItem(it) {
+  if (it.key === 'gbox') { buyGearBox(it); return; }
   const cur = it.cur || 'scopes'; if (save.acct[cur] < it.price) { sfx('deny'); toast(it.cur ? 'Pas assez de Péris' : 'Pas assez de Scopes'); return; }
   save.acct[cur] -= it.price;
   if (it.cap) save.caps[it.cap] = (save.caps[it.cap] || 0) + 1; else save.items[it.key] = itemN(it.key) + 1;
   persist(); sfx('charge'); toast(`Acheté : ${it.name}`); renderTopbar();
   if (it.key === 'typecap') goTypeCap(); else renderShop(); // elle s'ouvre au menu Capsule
+}
+// Boîte d'équipement : payée, la pièce va tout de suite dans le sac ; la fenêtre montre ensuite ce qui est sorti.
+function buyGearBox(B) {
+  if (save.acct.scopes < B.price) { sfx('deny'); toast('Pas assez de Scopes'); return; }
+  if (save.inv.length >= PROG.invMax) { sfx('deny'); toast('Ton sac est plein'); return; }
+  save.acct.scopes -= B.price; const it = rollItem(); save.inv.push(it); persist(); renderTopbar();
+  const top = $('shopGrid').scrollTop; renderShop(); $('shopGrid').scrollTop = top;
+  sfx('charge'); const cv = itemCanvas(B, 'gbx'); gqDlg(el('h3', '', B.name), cv);
+  clearTimeout(buyGearBox.t); buyGearBox.t = setTimeout(() => {
+    if (!cv.isConnected || $('gqDlg').classList.contains('off')) return; // menu quitté entre-temps
+    const R = RARITY[it.rarity], card = el('div', 'rwt gear r' + it.rarity), ic = document.createElement('canvas'), row = el('div', 'tw-row');
+    card.style.setProperty('--rc', R.c); ic.width = ic.height = 32; drawGear(ic.getContext('2d'), it.slot, gearCol(it), 0, 0, it.cls);
+    card.append(ic, el('b', '', itemName(it)), el('small', '', `${typeName(it.type)} · ${CLS_LABEL[it.cls]}`));
+    const tl = el('div', 'rwtiles gbr'), who = ownedKeys().filter(k => canWear(it, k)).map(k => ROBOTS[k].name); tl.append(card);
+    const x = el('button', 'tw-x', 'Fermer'), a = el('button', 'tw-go'); x.type = a.type = 'button';
+    a.append(iconCv('scope', 'scoin'), document.createTextNode(`Encore · ${B.price}`)); a.disabled = save.acct.scopes < B.price; if (a.disabled) a.style.opacity = '.45';
+    onTap(x, () => $('gqDlg').classList.add('off')); onTap(a, () => { if (!a.disabled) buyGearBox(B); }); row.append(x, a);
+    sfx('win'); gqDlg(el('h3', '', 'Dans ton sac !'), tl, el('p', 'gqnt', itemText(it)), el('p', 'gqnt', who.length ? 'Va sur : ' + who.join(', ') : `Aucun de tes robots ne peut la porter pour l'instant.`), row);
+  }, 750);
 }
 function useItem(it) {
   if (!itemN(it.key)) return;
