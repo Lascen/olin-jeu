@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="4092825211">
+<meta name="olin-build" content="1147293926">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -989,7 +989,8 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 #galPlanets[style*="hidden"]{position:absolute;pointer-events:none}
 .advcard{max-width:440px;margin:0 12px;padding:16px 20px;text-align:center;clip-path:var(--ch);background:linear-gradient(180deg,color-mix(in srgb,var(--kc) 20%,rgba(14,10,28,.9)),rgba(10,7,22,.94));box-shadow:inset 0 0 0 1px var(--kc),inset 0 -4px 0 var(--kc);display:flex;flex-direction:column;align-items:center;gap:8px}
 #twBox{position:relative;z-index:1;flex:1;min-height:0;display:flex;align-items:stretch;justify-content:center;gap:16px;padding:8px 0 6px} #twBox.off{display:none} #twBox>.advcard{align-self:center}
-.twcol{position:relative;width:310px;flex:none;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 14px),transparent)} .twcol::-webkit-scrollbar{display:none}
+.twcw{position:relative;flex:none;display:flex;min-height:0} .twbk{position:absolute;left:142px;bottom:10px;transform:translateX(-50%);display:none;min-height:34px;padding:0 14px;border:0;clip-path:var(--ch);background:#ffe14a;color:#120a1e;font:900 11px var(--mono);text-transform:uppercase;white-space:nowrap} .twbk.on{display:block}
+.twcol{position:relative;width:310px;flex:none;overscroll-behavior:contain;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;scrollbar-width:none;-webkit-mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 14px),transparent);mask-image:linear-gradient(transparent,#000 14px,#000 calc(100% - 14px),transparent)} .twcol::-webkit-scrollbar{display:none}
 .twf{display:flex;align-items:center;gap:6px} .twf>canvas{width:208px;height:auto;image-rendering:pixelated;flex:none;display:block} .twf>b{width:32px;text-align:right;font:900 12px var(--mono);color:#6f6a92} .twf.ok>b{color:#29e7ff} .twf.cur>b{color:#ffe14a;font-size:17px}
 .twz{display:flex;gap:3px;width:56px} .twz canvas{width:25px;height:25px;image-rendering:pixelated} .twz i{font:900 12px var(--mono);font-style:normal;color:#3dff8a}
 .twinf{width:300px;display:flex;flex-direction:column;justify-content:safe center;gap:7px;min-height:0;overflow-y:auto;touch-action:pan-y;padding:8px 14px;clip-path:var(--ch);background:linear-gradient(180deg,rgba(60,16,70,.92),rgba(10,7,22,.95));box-shadow:inset 0 0 0 1px #ff2bd6,inset 0 -4px 0 #ff2bd6} .twinf>*{flex:none}
@@ -997,7 +998,7 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 .twt{display:flex;align-items:center;gap:5px;font:800 10px var(--mono);color:#ffd34d} .twt canvas{width:20px;height:20px} .twt span{margin-left:4px} .twl{font:700 9.5px var(--mono);color:#a9a4c8}
 .twps{display:flex;align-items:center;flex-wrap:wrap;gap:5px 9px} .twps small{font:800 9px var(--mono);color:#ff8ae8;text-transform:uppercase;width:100%} .twp{display:flex;align-items:center;gap:4px;font:800 10px var(--mono);color:#fff} .twp canvas{width:24px;height:24px;image-rendering:pixelated}
 .twr{display:flex;align-items:center;gap:8px} .twr .pxb{min-height:36px;padding:6px 16px;font-size:12px} .twq{width:28px;height:28px;border:0;border-radius:50%;background:rgba(255,43,214,.25);color:#ff8ae8;font:900 14px var(--mono);flex:none}
-@media (max-width:700px){#twBox{gap:10px}.twcol{width:290px}.twf>canvas{width:192px}.twinf{gap:5px;padding:5px 12px}#advTabs button{padding:6px 10px}}
+@media (max-width:700px){#twBox{gap:10px}.twcol{width:290px}.twbk{left:134px}.twf>canvas{width:192px}.twinf{gap:5px;padding:5px 12px}#advTabs button{padding:6px 10px}}
 .advcard b{font:900 18px var(--mono);color:var(--kc);text-transform:uppercase;text-shadow:0 0 10px color-mix(in srgb,var(--kc) 60%,transparent)}
 .advcard p{font:700 11px/1.45 var(--mono);color:#cfd8ea;margin:0}
 .advsoon{font:900 10px var(--mono);background:#ffe14a;color:#16121e;padding:3px 10px;text-transform:uppercase;letter-spacing:.08em}
@@ -3900,7 +3901,7 @@ function resetInputs() {
 addEventListener('blur', resetInputs);
 document.addEventListener('visibilitychange', () => { if (document.hidden) resetInputs(); });
 // on bloque le défilement de la page (joystick, zoom), sauf dans les listes qui défilent au doigt
-const TOUCH_SCROLL = '#ocols, .fbar,#gleft,#gright,#rnL,#rnGrid,#rnInfo,#skGrid,#spellCard .sw-r,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gqInfo,#gqDlgIn,#shopGrid,#qstList,#nwList,#netList,#pbL,#pbG,#pbR,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
+const TOUCH_SCROLL = '#ocols,.twcol,.twinf,.fbar,#gleft,#gright,#rnL,#rnGrid,#rnInfo,#skGrid,#spellCard .sw-r,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gqInfo,#gqDlgIn,#shopGrid,#qstList,#nwList,#netList,#pbL,#pbG,#pbR,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
 // Champs de texte : un seul appui suffit pour ouvrir le clavier, même si le doigt glisse un peu
 const textField = t => t && t.closest ? t.closest('input:not([type=range])') : null;
 let tapField = null;
@@ -16066,8 +16067,8 @@ function showTower() { showActList(); if ($('actList').classList.contains('off')
 function renderTower() {
   const B = $('twBox'); B.innerHTML = '';
   if (!twOpen()) { const c = el('div', 'advcard'); c.style.setProperty('--kc', '#ff2bd6'); c.append(el('b', '', 'Tour infinie'), el('p', '', 'Des étages de plus en plus durs, un boss tous les 10 étages et un classement chaque semaine.'), el('span', 'advsoon', 'Bats le boss du chapitre 2 pour l\'ouvrir')); B.append(c); return; }
-  const R = twRec(), n = R.f + 1, l = twLevel(n), up = twUp(), all = ownedKeys(), top = Math.ceil((n + 6) / 10) * 10, col = el('div', 'twcol'); let cur;
-  for (let i = top; i >= Math.max(1, n - 12); i--) {
+  const R = twRec(), n = R.f + 1, l = twLevel(n), up = twUp(), all = ownedKeys(), top = Math.ceil((n + 50) / 10) * 10, col = el('div', 'twcol'); let cur;
+  for (let i = top; i >= 1; i--) {
     const st = i < n ? 'ok' : i === n ? 'cur' : '', d = el('div', 'twf ' + st), pz = el('span', 'twz');
     if (i >= n) for (const p of twPrize(i)) pz.append(p.rune ? iconRune(p.rune) : p.scopes ? iconCv('scope') : itemCanvas(ITEM[p.it])); else pz.append(el('i', '', '✓'));
     d.append(el('b', '', String(i)), twFloorCv(i, st), pz); col.append(d); if (i === n) cur = d;
@@ -16082,7 +16083,11 @@ function renderTower() {
   onTap(rk, () => { rankTab = 'tour'; showRank(); }); onTap(q, twHelp); row.append(go, rk, q);
   I.append(hd, el('p', '', l.kind === 'boss' ? l.name : l.desc), ty, pz, el('small', 'twl', `Robots debout : ${up.length} / ${all.length} · Record : ${R.best}`), row);
   $('alSub').textContent = `Nouvelle tour dans ${dd ? dd + ' j ' : ''}${hh} h`;
-  B.append(col, I); col.scrollTop = cur.offsetTop - col.clientHeight / 2 + cur.offsetHeight / 2;
+  // la tour défile au doigt ; loin de l'étage à venir, un bouton y ramène
+  const T = el('div', 'twcw'), bk = el('button', 'twbk'); bk.type = 'button'; T.append(col, bk); B.append(T, I);
+  const mid = () => cur.offsetTop - col.clientHeight / 2 + cur.offsetHeight / 2, seen = () => { const d = mid() - col.scrollTop, far = Math.abs(d) > col.clientHeight / 2; bk.classList.toggle('on', far); if (far) bk.textContent = `${d > 0 ? '▼' : '▲'} Étage ${n}`; };
+  col.scrollTop = mid(); col.addEventListener('scroll', seen, { passive: true }); onTap(bk, () => { sfx('auto'); col.scrollTo({ top: mid(), behavior: 'smooth' }); });
+
   if (!R.seen) { R.seen = 1; if (!save.twSeen) { save.twSeen = true; twHelp(); } persist(); }
 }
 function twHelp() {
