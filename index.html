@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="3358233021">
+<meta name="olin-build" content="588955959">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -392,6 +392,7 @@ canvas.px{display:block}
 .gslot,.gcard{position:relative}
 .lvt{position:absolute;top:3px;right:3px;z-index:1;font:900 9.5px var(--mono);line-height:1.2;text-transform:uppercase;white-space:nowrap;padding:1px 4px;color:var(--lc);background:#08071a;box-shadow:inset 0 0 0 1px var(--lc)}
 .gcard .lvt{top:27px;right:7px}
+.gdot{position:absolute;top:3px;right:5px;z-index:2;min-width:14px;height:14px;font:900 10px/14px var(--mono);text-align:center;text-decoration:none;color:#fff;background:#ff2238} .gslot.can .lvt{top:18px!important;font-size:8px;line-height:1;padding:1px 2px} @media (max-height:330px){.sitem>canvas{width:46px!important;height:46px!important}}
 .gslot:not(.empty) .sicon{transform:translateX(-15px)} .gslot .lvt{font-size:9px;padding:1px 3px}
 #fgMode{margin-left:auto;display:flex;gap:6px} #fgMode button{border:0;clip-path:var(--ch);min-height:36px;padding:0 13px;font:900 11px var(--mono);text-transform:uppercase;color:#cfd8ea;background:rgba(255,255,255,.09)} #fgMode button.on{background:#ff8a2a;color:#16121e} #forge .stop::before{display:none}
 #forge.fuse :is(#fgFilters,#fgFlt){display:none} #forge.fuse #fgInfo{gap:8px} #forge.fuse #fgInfo .fg-n{white-space:normal;font-size:10.5px;line-height:1.15;max-width:96px} #fgInfo .fg-fz{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;font:900 14px var(--mono);color:#ffe14a} #fgInfo .fg-s{flex:1;font:700 11px/1.4 var(--mono);color:#fff}
@@ -485,6 +486,7 @@ canvas.px{display:block}
 .sitem p{margin:0;flex:1;color:#aab4cc}
 .sitem .own{color:#8f9cc4;font-size:9px;min-height:11px}
 .sitem .pxb{padding:6px 12px;min-height:30px;font-size:11px}
+.sqty{display:flex;align-items:center;justify-content:center;gap:4px;margin-bottom:4px} .sqty button{border:0;clip-path:var(--ch);min-width:32px;height:30px;padding:0 5px;font:900 15px var(--mono);color:#fff;background:color-mix(in srgb,var(--kc) 32%,#1a1230)} .sqty button:last-child{font-size:9.5px;text-transform:uppercase} .sqty button:disabled{opacity:.35} .sqty span{min-width:22px;font:900 13px var(--mono);color:#fff}
 .sitem.lock{filter:grayscale(.85) brightness(.8)}
 .sitem.pick{cursor:pointer;min-height:64px;justify-content:center}
 .sitem .tys{display:flex;gap:4px}.sitem .tys i{font:900 9px var(--mono);font-style:normal;color:#fff;padding:2px 5px}
@@ -1064,7 +1066,7 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 #gqDlgIn{min-width:min(400px,90vw);max-width:min(560px,94vw);max-height:calc(100vh - 16px);overflow-y:auto;touch-action:pan-y;padding:12px 16px;text-align:center;color:#dfe8ff;font-family:var(--mono)}
 #gqDlgIn h3{font:900 14px var(--mono);text-transform:uppercase;margin:0 0 2px;color:#fff} #gqDlgIn .tw-need{font:900 12px var(--mono);color:var(--nye);margin:0 0 6px} #gqDlgIn .rwtiles{justify-content:center} #gqDlgIn .rwt{animation:none;min-width:96px} #gqDlgIn .rwt canvas{width:38px;height:38px}
 canvas.gbx{display:block;width:104px;height:104px;margin:14px auto;image-rendering:pixelated;animation:gbx .75s linear} @keyframes gbx{0%,100%{transform:none}15%{transform:rotate(-5deg)}30%{transform:rotate(5deg)}45%{transform:rotate(-8deg)}60%{transform:rotate(8deg) scale(1.05)}80%{transform:rotate(-10deg) scale(1.12)}}
-#gqDlgIn .gbr .rwt{animation:rwIn .35s cubic-bezier(.3,1.6,.5,1) both;min-width:150px;max-width:210px;margin-top:8px!important} #gqDlgIn .gbr .rwt canvas{width:64px;height:64px} #gqDlgIn .gbr .rwt b{font-size:12px} #gqDlgIn .tw-go canvas{vertical-align:middle;margin-right:5px}
+#gqDlgIn .gbr .rwt{animation:rwIn .35s cubic-bezier(.3,1.6,.5,1) both;min-width:150px;max-width:210px;margin-top:8px!important} #gqDlgIn .gbr .rwt canvas{width:64px;height:64px} #gqDlgIn .gbr .rwt b{font-size:12px} #gqDlgIn .gbn{justify-content:center;gap:6px} #gqDlgIn .gbn .rwt{min-width:98px;max-width:98px} #gqDlgIn .tw-go canvas{vertical-align:middle;margin-right:5px}
 #gqDlgIn .tw-row{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:8px} #gqDlgIn .tw-row button{min-height:38px;padding:0 18px;border:0;clip-path:var(--ch);font:900 12px var(--mono);text-transform:uppercase} #gqDlgIn .tw-go{background:linear-gradient(180deg,#ffe14a,#ff9f1a);color:#1a0f00} #gqDlgIn .tw-x{background:#2e3650;color:#dfe8ff} #gqDlgIn .tw-lock{font:700 11px var(--mono);color:#93a4c7}
 .gqbr div{display:flex;gap:10px;align-items:center;padding:4px 10px;margin:3px 0;background:rgba(10,7,22,.8);border-radius:5px;font:700 11px var(--mono);color:#93a4c7;text-align:left} .gqbr div.on{color:#fff;box-shadow:inset 0 0 0 1.5px #ffe14a} .gqbr b{min-width:46px;color:#ffe14a} .gqnt{font:700 10.5px/1.4 var(--mono);color:#93a4c7;margin:6px 0 0}
 .gqroom{display:flex;flex-wrap:wrap;gap:6px;justify-content:center} .gqroom div{display:flex;flex-direction:column;align-items:center;gap:1px;width:92px;padding:6px 4px;background:rgba(10,7,22,.85);border-radius:7px;box-shadow:inset 0 0 0 1.5px #5c8bff} .gqroom div.me{box-shadow:inset 0 0 0 2px #ffe14a} .gqroom canvas{width:34px!important;height:34px!important} .gqroom b{font:900 11px var(--mono);color:#fff;max-width:86px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .gqroom small{font:700 9px var(--mono);color:#93a4c7} .gqroom i{font:800 9px var(--mono);font-style:normal;color:#3dff8a}
@@ -11059,6 +11061,11 @@ function renderGarageList() {
   };
   show(); fltBar($('glFlt'), F, keys.map(fltBot), show);
 }
+// une pièce que personne ne porte irait-elle mieux ici ? (case vide, ou pièce plus puissante que celle portée)
+function slotBetter(key, slot) {
+  const cur = itemById(save.robots[key].gear[slot]), p = cur ? itemPower(cur) : -1, worn = new Set(Object.values(save.robots).flatMap(r => Object.values(r.gear)));
+  return save.inv.some(i => i.slot === slot && !worn.has(i.id) && canWear(i, key) && itemPower(i) > p);
+}
 function renderGarage() {
   $('garage').classList.toggle('runes', gTab === 'runes'); $('gtG').classList.toggle('on', gTab !== 'runes'); $('gtR').classList.toggle('on', gTab === 'runes'); $('gtR').classList.toggle('new', runeTodo(gKey));
   if (gTab === 'runes') { renderRunes(); return; }
@@ -11092,6 +11099,7 @@ function renderGarage() {
       s.style.color = RARITY[it.rarity].c; b.appendChild(s);
     } else { b.classList.add('empty'); b.appendChild(el('small', '', '+ vide')); }
     if (it) b.appendChild(lvTag(it));
+    if (slotBetter(gKey, S.key)) { b.classList.add('can'); b.appendChild(el('u', 'gdot', '1')); }
     onTap(b, () => openSlot(S.key));
     $(i < 3 ? 'gslotsL' : 'gslotsR').appendChild(b);
   });
@@ -14590,18 +14598,35 @@ function showShop(from) {
   toMenu(); hideScreens(); $('title').classList.add('off'); $('shop').classList.remove('off');
   menuBgOn(true); fillPx($('shop')); renderShop();
 }
-function buyItem(it) {
-  if (it.key === 'gbox') { openBox(it, false); return; }
-  const cur = it.cur || 'scopes'; if (save.acct[cur] < it.price) { sfx('deny'); toast(it.cur ? 'Pas assez de Péris' : 'Pas assez de Scopes'); return; }
-  save.acct[cur] -= it.price;
-  if (it.cap) save.caps[it.cap] = (save.caps[it.cap] || 0) + 1; else save.items[it.key] = itemN(it.key) + 1;
-  persist(); sfx('charge'); toast(`Acheté : ${it.name}`); renderTopbar();
-  if (it.key === 'typecap') goTypeCap(); else renderShop(); // elle s'ouvre au menu Capsule
+// combien on peut en acheter d'un coup : selon l'argent, et la place dans le sac pour les boîtes (ouvertes tout de suite)
+const buyMax = it => Math.max(0, Math.min(it.key === 'gbox' ? Math.min(20, PROG.invMax - save.inv.length) : 99, Math.floor(save.acct[it.cur || 'scopes'] / it.price)));
+function buyItem(it, n = 1) {
+  if (it.key === 'gbox') { openBox(it, false, n); return; }
+  const cur = it.cur || 'scopes'; if (save.acct[cur] < it.price * n) { sfx('deny'); toast(it.cur ? 'Pas assez de Péris' : 'Pas assez de Scopes'); return; }
+  save.acct[cur] -= it.price * n;
+  if (it.cap) save.caps[it.cap] = (save.caps[it.cap] || 0) + n; else save.items[it.key] = itemN(it.key) + n;
+  persist(); sfx('charge'); toast(`Acheté : ${it.name}${n > 1 ? ' ×' + n : ''}`); renderTopbar();
+  if (it.key === 'typecap') goTypeCap(); else { const top = $('shopGrid').scrollTop; renderShop(); $('shopGrid').scrollTop = top; } // elle s'ouvre au menu Capsule
+}
+// choix de la quantité sous un article : − n + et Max ; garder le doigt sur + ou − fait défiler
+function qtyRow(it, change) {
+  let n = 1; const row = el('div', 'sqty'), v = el('span', '', '1'), max = Math.max(1, buyMax(it)), B = {};
+  const set = k => { n = Math.max(1, Math.min(max, k)); v.textContent = n; B.m.disabled = n <= 1; B.p.disabled = B.x.disabled = n >= max; change(n); };
+  for (const [k, lab, t] of [['m', '−', 'Moins'], ['p', '+', 'Plus'], ['x', 'Max', 'Maximum']]) { const b = B[k] = el('button', '', lab); b.type = 'button'; b.title = t; }
+  for (const [k, d] of [['m', -1], ['p', 1]]) {
+    let t = 0, held = false; const b = B[k], stop = () => { clearTimeout(t); t = 0; };
+    b.addEventListener('pointerdown', () => { held = false; let i = 0; stop(); const go = () => { if (!b.isConnected || b.disabled) return; held = true; set(n + d * (++i > 12 ? 5 : 1)); t = setTimeout(go, 90); }; t = setTimeout(go, 400); });
+    for (const ev of ['pointerup', 'pointercancel', 'pointerleave']) b.addEventListener(ev, stop);
+    onTap(b, () => { if (held) { held = false; return; } if (!b.disabled) { set(n + d); sfx('auto'); } });
+  }
+  onTap(B.x, () => { if (!B.x.disabled) { set(max); sfx('auto'); } });
+  row.append(B.m, v, B.p, B.x); set(1); return { row, get n() { return n; } };
 }
 // Ouvre une boîte (achetée : free = false, on paie) ou un coffre gagné (free = true, on en retire un du stock).
 // La pièce va tout de suite dans le sac ; la fenêtre montre ensuite ce qui est sorti.
 const openBoxOk = (B, free) => free ? itemN(B.key) > 0 : save.acct.scopes >= B.price;
-function openBox(B, free) {
+function openBox(B, free, n = 1) {
+  if (n > 1) { openBoxes(B, n); return; }
   if (!openBoxOk(B, free)) { sfx('deny'); toast(free ? 'Tu n\'en as plus' : 'Pas assez de Scopes'); return; }
   if (save.inv.length >= PROG.invMax) { sfx('deny'); toast('Ton sac est plein'); return; }
   if (free) save.items[B.key]--; else save.acct.scopes -= B.price;
@@ -14620,6 +14645,23 @@ function openBox(B, free) {
     if (free) a.textContent = `Encore · ×${itemN(B.key)}`; else a.append(iconCv('scope', 'scoin'), document.createTextNode(`Encore · ${B.price}`)); a.disabled = !openBoxOk(B, free); if (a.disabled) a.style.opacity = '.45';
     onTap(x, () => $('gqDlg').classList.add('off')); onTap(a, () => { if (!a.disabled) openBox(B, free); }); row.append(x); if (!free || !a.disabled) row.append(a);
     sfx('win'); gqDlg(el('h3', '', 'Dans ton sac !'), tl, el('p', 'gqnt', itemText(it)), el('p', 'gqnt', who.length ? 'Va sur : ' + who.join(', ') : `Aucun de tes robots ne peut la porter pour l'instant.`), row);
+  }, 750);
+}
+// plusieurs boîtes achetées d'un coup : toutes les pièces s'affichent ensemble, les plus rares d'abord
+function openBoxes(B, n) {
+  if (save.acct.scopes < B.price * n) { sfx('deny'); toast('Pas assez de Scopes'); return; }
+  if (save.inv.length + n > PROG.invMax) { sfx('deny'); toast('Pas assez de place dans ton sac'); return; }
+  save.acct.scopes -= B.price * n; const L = Array.from({ length: n }, () => { const it = rollItem({ rarity: B.rar }); save.inv.push(it); return it; }); persist(); renderTopbar();
+  const top = $('shopGrid').scrollTop; renderShop(); $('shopGrid').scrollTop = top;
+  sfx('charge'); const cv = itemCanvas(B, 'gbx'); gqDlg(el('h3', '', `${B.name} ×${n}`), cv);
+  clearTimeout(openBox.t); openBox.t = setTimeout(() => {
+    if (!cv.isConnected || $('gqDlg').classList.contains('off')) return;
+    const tl = el('div', 'rwtiles gbn'), row = el('div', 'tw-row'), x = el('button', 'tw-x', 'Fermer'); x.type = 'button'; onTap(x, () => $('gqDlg').classList.add('off')); row.append(x);
+    for (const it of L.sort((a, b) => b.rarity - a.rarity || itemPower(b) - itemPower(a))) {
+      const d = el('div', 'rwt gear r' + it.rarity), ic = document.createElement('canvas'); d.style.setProperty('--rc', RARITY[it.rarity].c); ic.width = ic.height = 32; drawGear(ic.getContext('2d'), it.slot, gearCol(it), 0, 0, it.cls);
+      d.append(ic, el('b', '', itemName(it)), el('small', '', `${typeName(it.type)} · ${CLS_LABEL[it.cls]}`)); tl.append(d);
+    }
+    sfx('win'); gqDlg(el('h3', '', `${n} pièces dans ton sac !`), tl, row);
   }, 750);
 }
 function useItem(it) {
@@ -14649,9 +14691,10 @@ function renderShop() {
       if (it.use) onTap(btn, () => useItem(it)); else btn.disabled = true;
     } else {
       btn = el('button', 'pxb ye sbuy'); btn.type = 'button';
-      const coin = iconCv(it.cur || 'scope', 'scoin'); btn.append(coin, document.createTextNode(String(it.price)));
-      if (save.acct[it.cur || 'scopes'] < it.price) btn.classList.add('poor');
-      onTap(btn, () => buyItem(it));
+      const cur = it.cur || 'scopes', price = document.createTextNode(''); btn.append(iconCv(it.cur || 'scope', 'scoin'), price);
+      if (save.acct[cur] < it.price) btn.classList.add('poor');
+      const Q = qtyRow(it, n => { price.data = fmtNum(it.price * n); }); card.appendChild(Q.row);
+      onTap(btn, () => buyItem(it, Q.n));
     }
     card.appendChild(btn); grid.appendChild(card);
   }
