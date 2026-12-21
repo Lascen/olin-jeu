@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="3505483699">
+<meta name="olin-build" content="1737305382">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1102,7 +1102,7 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 .gqlt{width:24px;height:24px;border-radius:6px;background:var(--kc);color:#0a0716;font:900 15px/24px var(--mono);text-align:center;box-shadow:0 0 10px var(--kc)}
 .gqav{position:absolute;right:-9px;top:-5px;display:flex;pointer-events:none;z-index:2} .gqav canvas{width:18px!important;height:18px!important;border-radius:50%;box-shadow:0 0 0 1.5px #cfd8ea;margin-left:-7px} .gqav canvas.me{box-shadow:0 0 0 2px #ffe14a} .gqav span{font:900 9px/18px var(--mono);color:#fff;padding-left:3px}
 #gqFoot{display:flex;align-items:center;gap:8px;flex:none;min-height:38px} #gqFoot .goal{white-space:nowrap;flex:none} #gqFoot .chDots{flex:none;margin:0} .gqDot{width:28px;height:26px;border:0;clip-path:var(--ch);background:rgba(41,231,255,.12);color:#cfe;font:900 11px var(--mono)} .gqDot.on{background:var(--ncy);color:#08071a} @media (max-width:760px){#gqFoot{gap:5px} .gqDot{width:25px} #gqFoot .chDots{gap:3px} #gqFoot:has(.rdy) .glab{display:none}} #gqFoot .glab{font:900 12px var(--mono);color:var(--nye);white-space:nowrap}
-.gqhp{position:relative;flex:1;min-width:120px;height:30px;border:0;padding:0;background:#1a0a18;box-shadow:inset 0 0 0 1.5px #ff3b5c;overflow:hidden;border-radius:5px} .gqhp i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ff5a78,#a3122e)} .gqhp span{position:relative;font:900 11px var(--mono);color:#fff;text-shadow:0 1px 2px #000}
+.gqhp.rdy{background:linear-gradient(180deg,#ffe14a,#ff9f1a)!important;animation:tgPulse 1s ease-in-out infinite alternate} .gqhp.rdy span{color:#1a0f00!important;text-shadow:none!important} .gqhp{position:relative;flex:1;min-width:120px;height:30px;border:0;padding:0;background:#1a0a18;box-shadow:inset 0 0 0 1.5px #ff3b5c;overflow:hidden;border-radius:5px} .gqhp i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ff5a78,#a3122e)} .gqhp span{position:relative;font:900 11px var(--mono);color:#fff;text-shadow:0 1px 2px #000}
 #tmScr{z-index:60;background:rgba(6,4,16,.985)} #tmScr.off{display:none} #tmN{margin-left:auto;font:900 18px var(--mono);color:var(--nye)} #tmFoot{flex:none;display:flex;gap:10px;align-items:center} #tmSel{flex:1;display:flex;gap:6px} #tmSel span{width:38px;height:38px;border-radius:8px;background:rgba(20,14,34,.9);box-shadow:inset 0 0 0 1.5px #3a3358} #tmSel span.on{box-shadow:0 0 0 2px #3dff8a} #tmSel canvas{width:38px!important;height:38px!important;border-radius:8px} #tmGo{min-height:40px;padding:8px 26px} #tmGo.poor{filter:grayscale(1) brightness(.7)}
 #gqHow{width:26px;height:26px;border:0;border-radius:50%;background:rgba(41,231,255,.18);color:#29e7ff;font:900 14px var(--mono);flex:none} #gqTeam{display:flex;gap:5px;margin-left:auto;padding:5px 7px;border:0;border-radius:9px;background:rgba(41,231,255,.14);box-shadow:inset 0 0 0 1.5px #29e7ff;cursor:pointer} #gqTeam.off{display:none} #gqTeam span{display:block} #gqTeam canvas{display:block;width:24px!important;height:24px!important;border-radius:6px} #gqTeam .gqlife{height:4px;margin-top:3px;width:24px} #gqTeam .gqlife span{display:none} #gqTeam .ko canvas,.gqcrew .ko canvas.av,.gqcrew .ko>canvas{filter:grayscale(1) brightness(.5)}
 .gqlife{position:relative;height:13px;border-radius:4px;overflow:hidden;background:#2a1530} .gqlife i{position:absolute;left:0;top:0;bottom:0} .gqlife span{position:relative;display:block;font:900 9px/13px var(--mono);text-align:center;color:#fff;text-shadow:0 1px 2px #000,0 0 2px #000} .pk .gqlife{margin-top:5px;align-self:stretch} .pk.ko{filter:grayscale(1) brightness(.6)}
@@ -4759,7 +4759,7 @@ function endGame(win) {
   aim.id = null; aim.spell = null; joy.id = null; joy.dx = 0; joy.dy = 0;
   setPx('otitle', win ? 'Victoire !' : gqB ? 'Assaut terminé' : 'Défaite', 4, win ? ['#ffffff', '#ffe14a', '#ffe14a', '#ffb03d'] : ['#ffffff', '#ff3b5c', '#ff3b5c', '#a3122e']);
   const tag = `${LV.id} · ${LV.name}`;
-  $('otext').textContent = gqB ? `${win ? `Ta guilde a vaincu ${BOSS.le}${BOSS.name} !` : gqBossDone.why === 'time' ? 'Les 3 minutes sont écoulées.' : 'Ton robot a été détruit.'} Tu as enlevé ${fmtNum(Math.round(gqBossDone.n))} PV (${(100 * gqBossDone.n / gqMax()).toFixed(1).replace('.', ',')} %).${win ? '' : ` Il reste ${Math.ceil(100 - gqPct())} % au boss.`}` : win
+  $('otext').textContent = gqB ? `${win ? `Ta guilde a vaincu ${BOSS.le}${BOSS.name} !` : gqBossDone.why === 'time' ? 'Les 3 minutes sont écoulées.' : 'Ton robot a été détruit.'} Tu as enlevé ${fmtNum(Math.round(gqBossDone.n))} PV (${(100 * gqBossDone.n / gqMax()).toFixed(1).replace('.', ',')} %).${win ? ' Ta récompense t\'attend dans la quête de guilde !' : ` Il reste ${Math.ceil(100 - gqPct())} % au boss.`}` : win
     ? (BOSS ? `${tag} : tu as vaincu ${BOSS.le}${BOSS.name}.` : `${tag} : mission réussie.${LV.gq ? ' Elle est validée pour toute la guilde !' : ''}`)
     : boss ? `Ton robot a été détruit par ${BOSS.le}${BOSS.name} (il lui restait ${Math.ceil(100 * Math.max(0, boss.hp) / boss.max)} % de vie).`
     : obj ? (obj.kind === 'capture' ? `Ton robot a été détruit : capture à ${Math.floor(objProgress() * 100)} %.` : `Ton robot a été détruit : ${obj.done} / ${obj.n} caisses livrées.`)
@@ -15839,7 +15839,7 @@ var gqThere = st => Object.entries(GQ.room.p || {}).filter(([u, p]) => u !== GQ.
 function showGQ() {
   if (needRobot()) return;
   toMenu(); hideScreens(); closePick(); $('title').classList.add('off'); $('gq').classList.remove('off'); menuBgOn(true);
-  gqLob = false; fillPx($('gq')); gqRefresh.at = ''; gqConnect(); gqRefresh(true); gqOld();
+  gqLob = gqWelcome.b = false; fillPx($('gq')); gqRefresh.at = ''; gqConnect(); gqRefresh(true); gqOld();
 }
 var gqShown = () => !$('gq').classList.contains('off');
 var gqLeft = ms => { const m = Math.max(0, Math.ceil(ms / 60000)), h = Math.floor(m / 60); return h ? `${h} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
@@ -15924,7 +15924,7 @@ function gqMap(jump) {
   { const x = G.B.x, y = G.B.y + 18 * G.k, on = bossOn, A = ARENAS[24].boss, b = node(' boss gqbig' + (on ? ' next' : ' lock'), x, y - 34 * G.k), sh = el('div', 'mn-shield'), pc = mk('canvas'); b.style.setProperty('--s', (G.k * 0.85).toFixed(2)); pc.width = 324; pc.height = 354; bossPortrait(pc, A, 0.4, gqForm(100 - gqPct()));
     const T = A.types.map(t => tc(t)); sh.style.setProperty('--c', `linear-gradient(90deg, ${T[0].c} 33%, ${T[1].c} 33% 66%, ${T[2].c} 66%)`); sh.style.setProperty('--bg', `linear-gradient(180deg, rgba(${T[0].rgb},.35), #0a0614 70%)`); sh.append(pc);
     const th = gqThere().length; b.append(sh, el('span', 'mn-tag', !on ? '🔒 Boss' : gqHp() <= 0 ? 'Vaincu' : th ? `${th} sur place` : 'Combattre')); const f = faces('BOSS'); if (f) b.append(f);
-    b.addEventListener('click', () => { if (gqMap.drag) return; unlockAudio(); if (!gqOpen(GQ_BOSS)) { sfx('deny'); toast('La guilde doit terminer un chemin jusqu\'à la 10e mission pour atteindre le boss'); return; } if (gqHp() <= 0) { sfx('deny'); toast('Le boss est déjà vaincu : récompense à la fin de la quête'); return; } openPick(GQ_BOSS, 'foes'); }); }
+    b.addEventListener('click', () => { if (gqMap.drag) return; unlockAudio(); if (!gqOpen(GQ_BOSS)) { sfx('deny'); toast('La guilde doit terminer un chemin jusqu\'à la 10e mission pour atteindre le boss'); return; } if (gqHp() <= 0) { sfx('auto'); gqPrize('b'); return; } openPick(GQ_BOSS, 'foes'); }); }
   if (jump) { const l = R && gqById[R.last]; gqGoIsle(R && R.last === 'BOSS' ? GQ_STEPS : l ? l.gq.c >> 1 : 0); } else if (moved) gqGoIsle(was);
 }
 function gqIsle() { if (!gqGeo) return 0; const m = $('gqMap'), c = m.scrollLeft + gqGeo.bw / 2; if (m.scrollLeft < 8) return 0; if (m.scrollLeft > gqGeo.W - gqGeo.bw - 8) return GQ_STEPS; let b = 0; gqGeo.cx.forEach((x, i) => { if (Math.abs(x - c) < Math.abs(gqGeo.cx[b] - c)) b = i; }); return b; } // l'étape au centre de l'écran
@@ -15944,13 +15944,13 @@ function gqFoot() {
   const F = $('gqFoot'), st = gqStarsAll(), hp = gqHp(), pc = 100 * hp / gqMax(); F.innerHTML = '';
   const dots = el('div', 'chDots'); [...'12345', '☠'].forEach((t, i) => { const d = el('button', 'gqDot', t); d.type = 'button'; if (i === GQ_STEPS) d.style.setProperty('--ncy', '#ff3b5c'); d.addEventListener('click', () => gqGoIsle(i, true)); dots.append(d); }); F.append(dots, el('span', 'glab', `★ ${st} / 150`));
   GQ_TIERS.forEach((T, i) => { const t = i + 1, R = gqRec(), done = !!(R && R.got[t]), rdy = gqReady(t), b = el('button', 'goal tier' + (done ? ' ok' : rdy ? ' rdy' : '')); b.type = 'button'; const cv = itemCanvas(ITEM[T.cap.legendaire ? 'cap_legendaire' : 'cap_epique']); cv.className = 'tg-ic'; b.append(cv, el('span', '', done ? `${T.need} ★ ✓` : rdy ? (GQ_TIERS.filter((_, j) => gqReady(j + 1)).length > 1 ? 'Ouvrir !' : `${T.need} ★ · Ouvrir !`) : `${T.need} ★`)); b.addEventListener('click', () => gqPrize(t)); F.append(b); });
-  const b = el('button', 'gqhp'); b.type = 'button'; const f = el('i'); f.style.width = pc + '%'; b.append(f, el('span', '', hp ? `Boss · ${pc < 1 ? '< 1' : Math.ceil(pc)} % de PV` : 'Boss vaincu !')); b.addEventListener('click', () => gqPrize('b')); F.append(b); gqNav();
+  const br = gqReady('b'), b = el('button', 'gqhp' + (br ? ' rdy' : '')); b.type = 'button'; const f = el('i'); f.style.width = pc + '%'; b.append(f, el('span', '', hp ? `Boss · ${pc < 1 ? '< 1' : Math.ceil(pc)} % de PV` : br ? 'Boss vaincu · Ouvrir !' : (gqRec() || { got: {} }).got.b ? 'Boss vaincu ✓' : 'Boss vaincu !')); b.addEventListener('click', () => gqPrize('b')); F.append(b); gqNav();
 }
 
 // ---- Récompenses ----
 function gqReady(t, R = gqRec(), st = gqStarsAll(), pc = GQ.q ? gqPct() : 0) {
   if (!R || R.got[t]) return false;
-  if (t === 'b') return R.hits > 0 && gqNow() >= R.t + GQ_MS && pc >= GQ_BOSS_RW[0].need;
+  if (t === 'b') return R.hits > 0 && (pc >= 100 || gqNow() >= R.t + GQ_MS && pc >= GQ_BOSS_RW[0].need); // boss tué : tout de suite ; sinon à la fin des 72 h
   return Object.keys(R.d).length > 0 && st >= GQ_TIERS[t - 1].need;
 }
 var gqBracket = pc => GQ_BOSS_RW.filter(T => pc >= T.need - 1e-6).pop();
@@ -15967,7 +15967,7 @@ function gqPrize(t, past) { // t = 1, 2, 3 (étoiles) ou 'b' (boss) ; past : anc
   if (t === 'b') {
     body.push(el('h3', '', 'Récompense du boss'), el('p', 'tw-need', `PV enlevés par la guilde : ${Math.floor(pc)} %`));
     if (done || rdy) body.push(gqTiles(T, lv));
-    else { const L = el('div', 'gqbr'); for (const X of GQ_BOSS_RW) { const r = el('div', pc >= X.need ? 'on' : ''), g = gqGain(X, lv); r.append(el('b', '', X.need + ' %'), el('span', '', [`${fmtNum(g.sc)} Scopes`, ...Object.keys(g.cap).map(k => `${g.cap[k]} capsule${g.cap[k] > 1 ? 's' : ''} ${CAPS.find(c => c.key === k).name.toLowerCase()}${g.cap[k] > 1 ? 's' : ''}`), ...(gqRune(X) ? ['1 rune'] : [])].join(' + '))); L.append(r); } body.push(L, el('p', 'gqnt', 'À la fin des 72 h, chaque membre qui a attaqué le boss reçoit la plus haute ligne atteinte.')); }
+    else { const L = el('div', 'gqbr'); for (const X of GQ_BOSS_RW) { const r = el('div', pc >= X.need ? 'on' : ''), g = gqGain(X, lv); r.append(el('b', '', X.need + ' %'), el('span', '', [`${fmtNum(g.sc)} Scopes`, ...Object.keys(g.cap).map(k => `${g.cap[k]} capsule${g.cap[k] > 1 ? 's' : ''} ${CAPS.find(c => c.key === k).name.toLowerCase()}${g.cap[k] > 1 ? 's' : ''}`), ...(gqRune(X) ? ['1 rune'] : [])].join(' + '))); L.append(r); } body.push(L, el('p', 'gqnt', R && R.hits || pc < 100 ? 'Boss tué : la récompense s\'ouvre tout de suite. Sinon, à la fin des 72 h, chaque membre qui l\'a attaqué reçoit la plus haute ligne atteinte.' : 'Boss vaincu ! La récompense est pour les membres qui l\'ont attaqué.')); }
   } else body.push(el('h3', '', `Palier ${t} de la guilde`), el('p', 'tw-need', `${Math.min(st, T.need)} / ${T.need} ★` + (done ? ' · récupéré' : '')), gqTiles(T, lv));
   if (rdy) { const b = el('button', 'tw-go', 'Récupérer'); b.type = 'button'; onTap(b, () => { if (!gqReady(t, R, st, pc)) return; gqTake(R, t, T); b.remove(); row.prepend(el('span', 'tw-lock', 'Récupéré !')); gqRefresh.at = ''; gqRefresh(); }); row.append(b); }
   else if (!done && t !== 'b') row.append(el('span', 'tw-lock', st < T.need ? `Encore ${T.need - st} ★` : 'Gagne au moins une mission pour y avoir droit'));
@@ -16002,10 +16002,10 @@ function gqHelp() {
   add('🎁', 'Récompenses', 'Chaque mission gagnée donne des Péris et 1 équipement, selon les monstres présents.');
   add('🧪', 'Potions de guilde', 'Achète-les avec tes Péris : Boutique, onglet Guilde. La résurrection relève ton robot, 1 fois par quête.');
   add('☠', 'Le boss', 'Un chemin terminé y mène. Ses PV sont communs : attaquez-le ensemble, tant qu\'il vous reste des robots.');
-  add('⏳', '72 heures', 'Les étoiles de la guilde et les PV enlevés au boss donnent des récompenses à tous.');
+  add('⏳', '72 heures', 'Les étoiles de la guilde et les PV enlevés au boss donnent des récompenses. Boss tué : elles s\'ouvrent tout de suite.');
   const row = el('div', 'tw-row'), b = el('button', 'tw-go', 'Fermer'); b.type = 'button'; onTap(b, () => { save.gqSeen = true; persist(); $('gqDlg').classList.add('off'); gqWelcome(); }); row.append(b); gqDlg(el('h3', '', 'La quête de guilde'), L, row);
 }
-function gqWelcome() { if (!gqShown() || !gqOn() || gqLob || !$('gqDlg').classList.contains('off') || !$('tmScr').classList.contains('off')) return; if (!save.gqSeen) gqHelp(); else if (!gqTeamOk()) openTeam(); }
+function gqWelcome() { if (!gqShown() || !gqOn() || gqLob || !$('gqDlg').classList.contains('off') || !$('tmScr').classList.contains('off')) return; if (!gqWelcome.b && gqReady('b')) { gqWelcome.b = true; gqPrize('b'); return; } if (!save.gqSeen) gqHelp(); else if (!gqTeamOk()) openTeam(); }
 function openTeam() {
   const R = gqRec(true), kept = gqTeam(), sel = kept.slice(), need = Math.min(GQ_TEAM, ownedKeys().length), F = fltOf('team', BOT_SORTS), cards = {}; fltReset(F);
   const draw = () => {
@@ -16065,7 +16065,7 @@ var gqStillOn = () => { if (gqOn()) return true; sfx('deny'); toast('La quête e
 // ---- Salle d'attente du boss ----
 var gqLob = false;
 function gqEnter() { // bouton Combattre du boss
-  if (!gqStillOn()) return; if (gqHp() <= 0) { sfx('deny'); toast('Le boss est déjà vaincu : récompense à la fin de la quête'); if (!gqShown()) showGQ(); return; } regenEnergy(); if (save.acct.en < levelCost(GQ_BOSS)) { spendEnergy(GQ_BOSS, gqEnter); return; }
+  if (!gqStillOn()) return; if (gqHp() <= 0) { sfx('deny'); toast('Le boss est déjà vaincu !'); if (!gqShown()) showGQ(); return; } regenEnergy(); if (save.acct.en < levelCost(GQ_BOSS)) { spendEnergy(GQ_BOSS, gqEnter); return; }
   showGQ(); gqLob = true; gqLobby.go = 0; gqJoin(); gqLobby();
 }
 function gqJoin() { if (!GQ.rid || !GQ.live) return; const r = gqRec(true); gqTry(() => GQN.join(GQ.rid, { n: save.acct.name.slice(0, 16) || 'Pilote', v: myAv(), r: pickedRobot, k: save.robots[pickedRobot].skin, s: gqF ? 'f' : 'l', j: gqF ? gqF.j : gqNow(), b: Math.round(r.dmg), x: Math.round(player.x), y: Math.round(player.y), a: 0, h: 100 })); }
