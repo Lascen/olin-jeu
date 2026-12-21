@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="3926615943">
+<meta name="olin-build" content="3505483699">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1760,7 +1760,7 @@ ROBOTS.recif = { ...TANK, name: 'Récif-21', type: 'eau',
     s3: { name: 'Geyser', kind: 'erupt', cd: 12, n: 6, reach: 380, delay: 0.55, r: 85, dmg: 95, stun: 1.2 },
   } };
 ROBOTS.chene = { ...TANK, name: 'Chêne-22', type: 'plante',
-  body: '#6a4a2a', core: '#e6ff8a', shoulder: '#2a1c10', edge: '#86e57a',
+  body: '#3f9448', core: '#e6ff8a', shoulder: '#2a1c10', edge: '#ffcf5a',
   spells: {
     s1: { name: 'Poing-racine', kind: 'arc',  cd: 1.8, dmg: 40, range: 130, width: 0.9, root: 0.8 },
     s2: { name: 'Écorce',       kind: 'buff', cd: 11,  buff: { shield: 0.25, regen: [0.15, 5] } },
@@ -5938,7 +5938,7 @@ function nearestTarget(range) {
   let best = null, bd = range;
   for (const e of enemies) {
     if (!alive(e)) continue;
-    const dist = Math.hypot(e.x - player.x, e.y - player.y);
+    const dist = Math.hypot(e.x - player.x, e.y - player.y) - Math.max(0, e.r - 30); // les très gros ennemis se mesurent depuis leur bord : sinon le corps à corps ne les atteint jamais
     if (dist < bd) { bd = dist; best = e; }
   }
   return best;
@@ -6125,7 +6125,7 @@ function autoShot(t) {
   const a0 = Math.atan2(t.y - player.y, t.x - player.x);
   player.autoT2 = 0.7; player.autoA = a0; if (!(player.lockT > 0)) player.angle = a0; // il se tourne vers sa cible pour tirer avec son arme
   const m = muzzle(a0), a = Math.atan2(t.y - m.y, t.x - m.x);
-  sfx('auto'); muzzleFlash(m, robot.type);
+  sfx('auto'); muzzleFlash(m, robot.type); if (robot.role === 'soigneur') player.swingT = 0.22; // le soigneur donne un coup de bâton
   const gn = robot.gun, style = ['pistol', 'dual', 'smg', 'rifle', 'shotgun', 'cannon'].includes(gn) ? 'slug' : 'laser'; // vraie balle ou petit laser
   bullets.push({ style, h: m.h, x: m.ox ? m.x : player.x + Math.cos(a) * 28, y: m.ox ? m.y : player.y + Math.sin(a) * 28, vx: Math.cos(a) * 850, vy: Math.sin(a) * 850, r: 6, dmg: AUTO.dmg, life: 0.7, big: false, type: robot.type });
 }
@@ -10040,7 +10040,7 @@ function drawEnemy(e) {
 const SPR34 = 1.7; // taille d'un pixel du robot, en unités de l'arène
 function blitRobot34(x, y, R, o, alpha = 1, S = SPR34) {
   ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, y); ctx.scale(S, S);
-  if (o.cacheKey) drawRobot34Cached(o.cacheKey, 10, ctx, R, 0, 0, { ...o, noShadow: true }); // traînées : image réutilisée
+  if (o.cacheKey) drawRobot34Cached(o.cacheKey, o.fps || 10, ctx, R, 0, 0, { ...o, noShadow: true }); // traînées : image réutilisée
   else drawRobot34(ctx, R, 0, 0, { ...o, noShadow: true });
   ctx.restore();
 }
@@ -12240,7 +12240,7 @@ const CH = {
   ampere:    { legs: 'biped',  torso: 'barrel', head: 'antenna', back: 'tanks',   sh: 'vents',  paint: '#1a1a2e', metal: 'blue' },
   fournaise: { legs: 'heavy',  torso: 'block',  head: 'mono',    back: 'exhaust', sh: 'big',    paint: '#3a2a2a', metal: 'black' },
   recif:     { legs: 'quad',   torso: 'block',  head: 'crest',   back: 'fins',    sh: 'std',    paint: '#ff8a6a', metal: 'white' },
-  chene:     { legs: 'tread',  torso: 'barrel', head: 'crest',   back: 'fins',    sh: 'big',    paint: '#5a3a1a', metal: 'bronze' },
+  chene:     { legs: 'heavy',  torso: 'barrel', head: 'knight',  back: 'cape',    sh: 'big',    paint: '#7a4f2a', metal: 'bronze' },
   rempart:   { legs: 'biped',  torso: 'block',  head: 'knight',  back: 'tanks',   sh: 'big',    paint: '#c8c8d0', metal: 'steel' },
   monolithe: { legs: 'heavy',  torso: 'block',  head: 'sensor',  back: 'fins',    sh: 'spikes', paint: '#8a8a96', metal: 'steel' },
   egide:     { legs: 'hover',  torso: 'block',  head: 'beak',    back: 'wings',   sh: 'big',    paint: '#ffffff', metal: 'white' },
@@ -12578,8 +12578,13 @@ function drawRobotBody(g, R, x, y, o = {}) {
     // --- Tanks ---
     case 'bastion': // boulet de pierre hérissé
       pole(-19, 8, F, FL, E); for (let i = 0; i < 8; i++) spun(0, -24, i * 0.785, () => poly([[-2, -6], [2, -6], [0, -11]], M1)); disc(0, -24, 7.4, '#6e5a42'); disc(-1.6, -25.8, 4.4, '#a08862'); disc(0, -24, 2.4, FD); disc(0, -24, 1.4, GL); break;
-    case 'chene': // gourdin : un tronc avec ses anneaux et une jeune pousse
-      poly([[-1.8, 8], [2, 8], [2.6, -8], [6, -27], [-6, -28], [-2.4, -8]], '#6b4324'); poly([[-1.8, 8], [-0.4, 8], [-0.6, -8], [-3, -27], [-6, -28], [-2.4, -8]], '#a06a3a'); poly([[-6, -28], [-3, -31], [3, -30.6], [6, -27], [0, -25.6]], '#dcb078'); ring(0, -28.2, 1.4, 0.8, '#8a5a30'); r(-2.6, -17, 3, 2.4, '#3f2614'); leaf(5, -20, 1.1, 8, A, AL); leaf(-4.4, -13, -1, 6, A, AL); r(-2, 0, 4.4, 1.6, E); break;
+    case 'chene': // masse-gland : un gros gland doré sur un manche de bois où s'enroule une liane
+      pole(-17, 9, '#5a3820', '#9a6a3c', '#ffcf5a'); for (let i = 0; i < 4; i++) limb(-2, 5 - i * 5.4, 2.2, 2.6 - i * 5.4, 1.3, 1.3, A);
+      poly([[-6.6, -22], [6.6, -22], [6.2, -28], [3.4, -33.4], [0, -37], [-3.4, -33.4], [-6.2, -28]], '#e0962c'); poly([[-6.6, -22], [-1.4, -22], [-2.2, -30], [0, -37], [-3.4, -33.4], [-6.2, -28]], '#ffd070'); poly([[4, -22], [6.6, -22], [6.2, -28], [3.4, -33.4], [4.4, -28]], '#a8641a');
+      poly([[-1, -23], [1.6, -26], [0, -28.6], [1.4, -32], [2.6, -28.4], [1.4, -26], [2, -23]], GL);
+      poly([[-8.6, -21], [-7.4, -17], [-3, -14.4], [3, -14.4], [7.4, -17], [8.6, -21], [6, -23.4], [-6, -23.4]], '#6b4324'); poly([[-8.6, -21], [-6, -23.4], [6, -23.4], [8.6, -21], [6.6, -20.6], [-6.6, -20.6]], '#b07c46'); for (const [X, Y] of [[-5, -18.6], [-1.6, -18], [1.8, -18], [5.2, -18.6], [-3, -16], [0.4, -15.8], [3.6, -16.2]]) disc(X, Y, 0.9, '#a06a3a');
+      leaf(3, -14, 1.9, 8, A, AL); leaf(-3, -14, -1.9, 7, A, AL); break;
+
     case 'prisme': // masse de cristal tenue par deux griffes
       pole(-17, 8, F, FL, E); poly([[-2, -15], [-8, -21], [-7, -29], [-5, -21], [0, -17]], E); poly([[2, -15], [8, -21], [7, -29], [5, -21], [0, -17]], E); poly([[0, -35], [5.4, -25], [0, -16], [-5.4, -25]], '#ff9ad8'); poly([[0, -35], [0, -16], [-5.4, -25]], '#ffe0f4'); poly([[0, -35], [2, -25], [0, -16], [-2, -25]], GL); break;
     case 'iceberg': // masse de glaçons soudés
@@ -12638,7 +12643,12 @@ function drawRobotBody(g, R, x, y, o = {}) {
     case 'bastion': poly([[-9, -7], [-4, -13], [5, -12.6], [10, -5], [9, 7], [2, 13], [-6, 11.6], [-10, 3]], '#6e5a42'); poly([[-9, -7], [-4, -13], [5, -12.6], [2, -7], [-6, -3], [-10, 3]], '#b39a72'); poly([[10, -5], [9, 7], [2, 13], [4, 4]], '#43352a'); limb(-3, -3, 1, 2, 1.4, 1.4, G); limb(1, 2, -2, 8, 1.4, 1, G); limb(1, 2, 6, 0, 1.4, 1, G); break; // rocher fendu
     case 'fournaise': r(-9, -12, 18, 24, '#5a4242'); r(-9, -12, 18, 2.4, '#8a6a6a'); r(-6.4, -7, 12.8, 13, '#1a0808'); flame(-2.4, 6, 3, 10); flame(3, 6, 2.6, 8); for (const X of [-4.6, -0.6, 3.4]) r(X, -7, 1.4, 13, '#5a4040'); for (const [X, Y] of [[-8, -10], [6.6, -10], [-8, 9.4], [6.6, 9.4]]) r(X, Y, 1.6, 1.6, E); r(-4, 8, 8, 1.6, E); break; // porte de fourneau
     case 'recif': { const p = [[0, 12]]; for (let i = 0; i <= 8; i++) { const a = Math.PI * (1.02 + i / 8 * 0.96), q = i % 2 ? 12 : 10.6; p.push([Math.cos(a) * q, Math.sin(a) * q + 0.5]); } poly(p, P); poly([[0, 12], p[1], p[2], p[3]], '#ffc4b0'); for (const a of [-0.8, -0.4, 0, 0.4, 0.8]) spun(0, 11, a, () => r(-0.5, -20, 1, 18, '#c8503a')); disc(0, 9.6, 2.8, M0); disc(-0.8, 8.8, 1, '#ffe0d4'); break; } // coquillage et sa perle
-    case 'chene': disc(0, 0, 11.6, '#5a3a20'); disc(0, 0, 9.8, '#c9955a'); for (const q of [7.6, 5.4, 3.2]) ring(0, 0, q, 0.9, '#8a5a30'); poly([[-9, -3], [-3, -9], [-2, -7], [-7, -2]], '#ecc894'); disc(0, 0, 1.6, '#5a3a20'); leaf(3, 5, 2.2, 9, A, AL); leaf(1, 6, -2.6, 8, A, AL); break; // rondelle de tronc
+    case 'chene': // grand écu de bois cerclé d'or, un chêne lumineux au centre
+      poly([[-11, -12], [-5, -13.4], [0, -16], [5, -13.4], [11, -12], [11, 1], [7, 9], [0, 16], [-7, 9], [-11, 1]], '#c98a2c'); poly([[-11, -12], [-5, -13.4], [0, -16], [0, -13.6], [-9, -10.2], [-9, 1], [-5.6, 8], [0, 13.4], [0, 16], [-7, 9], [-11, 1]], '#ffdc86');
+      poly([[-9, -10.4], [-4, -11.4], [0, -13.4], [4, -11.4], [9, -10.4], [9, 0.6], [5.6, 7.8], [0, 13.2], [-5.6, 7.8], [-9, 0.6]], '#4a2e1a'); poly([[-9, -10.4], [-4, -11.4], [0, -13.4], [0, 13.2], [-5.6, 7.8], [-9, 0.6]], '#6e4628'); for (const X of [-5.4, 4.6]) r(X, -10, 0.8, 16, '#38210f');
+      poly([[-1.3, 1], [1.3, 1], [1.5, 6], [4, 8.4], [0.8, 7.6], [0, 11], [-0.8, 7.6], [-4, 8.4], [-1.5, 6]], G); disc(-3.4, -1.6, 3.4, A); disc(3.4, -1.6, 3.4, A); disc(0, -5, 4.2, A); disc(-3.8, -2.4, 2, AL); disc(-0.8, -6, 2.6, AL); disc(2.8, -2.6, 1.5, AL); for (const [X, Y] of [[-2, -1], [2.2, -4.4], [4.4, -0.4]]) disc(X, Y, 0.8, GL);
+      for (const [X, Y] of [[-10, -11], [10, -11], [0, -14.8], [0, 14.6]]) disc(X, Y, 1.3, '#fff0c0'); break;
+
     case 'rempart': poly([[-10, -13], [-6, -13], [-6, -10], [-2, -10], [-2, -13], [2, -13], [2, -10], [6, -10], [6, -13], [10, -13], [10, 5], [0, 13], [-10, 5]], '#9a9aa8'); poly([[-10, -13], [-6, -13], [-6, -10], [-7.6, -8], [-7.6, 5], [0, 11], [0, 13], [-10, 5]], '#dcdce6'); for (const [X, Y] of [[-6, -6], [1, -6], [-3, -1.6], [-6, 3], [1, 3]]) r(X, Y, 5.4, 1, '#6a6a78'); poly([[0, -6], [4, -1], [0, 6], [-4, -1]], A); disc(0, -0.6, 1.6, GL); break; // mur de château
     case 'monolithe': poly([[-7, -14], [6, -15], [8, 12], [-8, 13]], '#6d6d7c'); poly([[-7, -14], [6, -15], [5.4, -12.4], [-5, -11.4], [-5.6, 13], [-8, 13]], '#b4b4c4'); for (let i = 0; i < 3; i++) { const c = Math.sin(t * 3 - i) > -0.2 ? G : '#3f3f4c', y = -9 + i * 7; r(-3, y, 6, 1.3, c); r(i % 2 ? 1.6 : -3, y, 1.3, 4.6, c); r(-1, y + 3, 3, 1.3, c); } break; // stèle à runes
     case 'egide': for (const s of [-1, 1]) { poly([[s * 5, -9], [s * 14, -14], [s * 12, -7], [s * 14, -5], [s * 11, -1], [s * 12, 2], [s * 5, 6]], M0); poly([[s * 5, 6], [s * 12, 2], [s * 10, 0.4], [s * 5, 2]], S2); } poly([[-7.4, -11], [0, -13], [7.4, -11], [7, 3], [0, 12], [-7, 3]], '#ffd34d'); poly([[-5.4, -9], [0, -10.6], [5.4, -9], [5, 2], [0, 9], [-5, 2]], S2); poly([[-5.4, -9], [0, -10.6], [0, 9], [-5, 2]], '#e8fdff'); disc(0, -2, 2.6, GL); break; // écu ailé
@@ -12695,7 +12705,10 @@ function drawRobotBody(g, R, x, y, o = {}) {
     case 'bastion': r(-7, -4, 14, 4.4, '#8a7452'); for (const X of [-7, -2, 3.4]) { r(X, -8, 3.8, 4.4, '#6e5a42'); r(X, -8, 3.8, 1.4, '#c0a87c'); } break; // tourelle de pierre
     case 'fournaise': r(-5, -9, 6, 10, F); r(-6, -10, 8, 2.4, FL); disc(-2, -10, 2, '#ff7a2a'); if (blink) r(1, -15, 1.4, 1.4, '#ffd34d'); r(-3, -14, 1.2, 1.2, '#ff7a2a'); break; // cheminée
     case 'recif': for (const [x1, y1, x2, y2] of [[0, 1, -1, -9], [-1, -4, -7, -8], [0, -3, 5, -9], [-4, 1, -8, -2]]) { limb(x1, y1, x2, y2, 2.4, 1.8, P); disc(x2, y2, 1.7, '#ffc4b0'); } break; // corail
-    case 'chene': disc(-4, -3, 5, AD); disc(4, -2.6, 4.6, AD); disc(-3, -4.6, 4.4, A); disc(3.4, -4, 4, A); disc(0, -7.4, 4.6, A); disc(-1.4, -8.4, 2.6, AL); disc(-5, -5.4, 1.8, AL); disc(4, -4, 1.3, '#ff5a4a'); disc(-1, -4.4, 1.2, '#ff5a4a'); break; // feuillage et baies
+    case 'chene': // ramure de bois et couronne de feuilles
+      for (const s of [-1, 1]) { limb(s * 4, 1, s * 9, -5, 3, 2.4, '#7a4f2a', '#b07c46'); limb(s * 9, -5, s * 8.4, -13, 2.4, 1.2, '#7a4f2a', '#b07c46'); limb(s * 8.8, -6, s * 13.4, -10, 2, 1, '#7a4f2a', '#b07c46'); leaf(s * 13, -9.4, s * 0.8, 5.4, A, AL); leaf(s * 8.4, -12, s * 0.1, 5.4, A, AL); leaf(s * 8, -5, s * -0.7, 4.4, A, AL); }
+      r(-6.4, 0.4, 12.8, 2.2, '#ffcf5a'); r(-6.4, 0.4, 12.8, 0.7, '#fff0c0'); poly([[-2.4, 1], [0, -4], [2.4, 1], [0, 3.6]], '#ffcf5a'); disc(0, 0.6, 1.3, GL); break;
+
     case 'rempart': r(-7, -3, 14, 4, '#9a9aa8'); for (const X of [-7, -2, 3.4]) { r(X, -6.4, 3.6, 3.6, '#c8c8d4'); } r(-1, -16, 1.2, 11, FL); { const w = Math.sin(t * 5); poly([[0, -16], [-8, -14.6 + w], [0, -11]], A); } break; // créneaux et drapeau
     case 'monolithe': { const f = Math.sin(t * 1.8); poly([[-3, -4 + f], [-3.6, -12 + f], [0, -16 + f], [3.6, -12 + f], [3, -4 + f]], '#8a8a9a'); poly([[-3, -4 + f], [-3.6, -12 + f], [0, -16 + f], [-0.6, -4 + f]], '#c8c8d8'); r(-0.6, -12 + f, 1.4, 5, G); break; } // pierre qui lévite
     case 'egide': for (const s of [-1, 1]) { poly([[s * 4, 4], [s * 7, -4], [s * 13, -9], [s * 11, -4], [s * 13, -2], [s * 9, 2], [s * 6, 6]], '#ffd34d'); poly([[s * 7, -4], [s * 13, -9], [s * 8, -1]], '#fff0b0'); } break; // ailes d'or
@@ -15658,9 +15671,9 @@ var GQ_RTDB = 'https://olin-jeu-default-rtdb.europe-west1.firebasedatabase.app';
 var GQ_COL = ['#29e7ff', '#3dff8a', '#ffe14a', '#ff8a2a', '#ff4fa8'];
 // difficulté choisie par le chef : hp, dmg, tempo = monstres ; boss = dégâts du boss ; per = PV du boss par membre (de 3 à 10 membres comptés) ; gain = récompenses multipliées
 var GQ_LV = [
-  { name: 'Normale',   c: '#3dff8a', p: [420, 480], hp: 2.3, dmg: 2.1, tempo: 1.08, boss: 1.5, per: 45000, gain: 1 },
-  { name: 'Difficile', c: '#ffd34d', p: [650, 720], hp: 3.2, dmg: 2.7, tempo: 1.18, boss: 2.2, per: 90000, gain: 1.5 },
-  { name: 'Extrême',   c: '#ff3b5c', p: [880, 960], hp: 5.1, dmg: 4.2, tempo: 1.3,  boss: 3.0, per: 135000, gain: 2 },
+  { name: 'Normale',   c: '#3dff8a', p: [420, 480], hp: 2.3, dmg: 2.1, tempo: 1.08, boss: 1.5, per: 30000, gain: 1 },
+  { name: 'Difficile', c: '#ffd34d', p: [650, 720], hp: 3.2, dmg: 2.7, tempo: 1.18, boss: 2.2, per: 60000, gain: 1.5 },
+  { name: 'Extrême',   c: '#ff3b5c', p: [880, 960], hp: 5.1, dmg: 4.2, tempo: 1.3,  boss: 3.0, per: 90000, gain: 2 },
 ];
 // paliers d'étoiles de la guilde (150 au total), puis récompense selon les % de PV enlevés au boss (on reçoit la plus haute atteinte)
 var GQ_TIERS = [{ need: 30, sc: 2000, cap: { epique: 1 } }, { need: 70, sc: 4000, cap: { epique: 2 } }, { need: 100, sc: 8000, cap: { epique: 2, legendaire: 1 } }];
@@ -16098,7 +16111,7 @@ function gqTick(dt) { // à chaque image du combat
   const here = {}; for (const p of gqThere('f')) {
     here[p.id] = 1; const m = F.mates[p.id] || (F.mates[p.id] = { x: +p.x || 0, y: +p.y || 0, b: +p.b || 0, step: 0, a: 0, vx: 0 }); Object.assign(m, { n: String(p.n).slice(0, 16), R: ROBOTS[p.r] || ROBOTS.feu, sk: SKIN[p.k] ? p.k : '', tx: +p.x || 0, ty: +p.y || 0, a: (+p.a || 0) / 100, h: Math.max(0, Math.min(100, +p.h || 0)) });
     const k = 1 - Math.exp(-dt * 9), ox = m.x, oy = m.y; if (Math.hypot(m.tx - m.x, m.ty - m.y) > 500) { m.x = m.tx; m.y = m.ty; } m.x += (m.tx - m.x) * k; m.y += (m.ty - m.y) * k; m.v = Math.hypot(m.x - ox, m.y - oy) / Math.max(dt, 0.001); m.step += m.v * dt * 0.045;
-    const d = (+p.b || 0) - m.b; if (d > 0) { m.b = +p.b; if (boss && !boss.dead) F.orbs.push({ x: m.x, y: m.y, t: 0, d, c: tc(m.R.type) }); }
+    const d = (+p.b || 0) - m.b; m.sw = Math.max(0, (m.sw || 0) - dt); m.re = (m.re || 0) - dt; if (d > 0) { if (m.re <= 0) { m.sw = 0.22; m.re = 0.45; } m.b = +p.b; if (boss && !boss.dead) F.orbs.push({ x: m.x, y: m.y, t: 0, d, c: tc(m.R.type) }); }
   }
   for (const u in F.mates) if (!here[u]) { const m = F.mates[u]; burst(m.x, m.y, 16, tc(m.R.type).c2, 220, 5); delete F.mates[u]; }
   for (let i = F.orbs.length - 1; i >= 0; i--) { const o = F.orbs[i]; o.t += dt * 3.4; if (o.t >= 1) { if (boss) { texts.push({ x: boss.x + (Math.random() - .5) * 90, y: boss.y - boss.r - Math.random() * 30, v: Math.round(o.d), t: 0, c: o.c.c2, size: 15 }); burst(boss.x, boss.y - 30, 4, o.c.c2, 160, 5); } F.orbs.splice(i, 1); } }
@@ -16144,7 +16157,7 @@ function gqCast(e, A) { // même hasard et même cible chez tout le monde : les 
 function gqItems() { return gqF ? Object.entries(gqF.mates).map(([u, m]) => ({ y: m.y, d: () => at34(m.y, () => gqMate(u, m)) })) : []; }
 function gqMate(u, m) {
   const T = tc(m.R.type), f = { ...facing34(m.a), ...diagOpts(m.a) }, mv = m.v > 25; ctx.strokeStyle = `rgba(${T.rgb},.7)`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(m.x, m.y + 6, 32, 32 * K34, 0, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(m.x, m.y + 8, 22, 13, 0, 0, Math.PI * 2); ctx.fill();
-  blitRobot34(m.x, m.y + 8, m.R, { t: time, back: f.back, lean: f.lean, diag: f.diag, aim: f.aim, moving: mv, step: m.step, skin: m.sk, cacheKey: 'mate' + u });
+  blitRobot34(m.x, m.y + 8, m.R, { t: time, back: f.back, lean: f.lean, diag: f.diag, aim: f.aim, moving: mv, step: m.step, skin: m.sk, swing: m.sw > 0 ? 1 - m.sw / 0.22 : 0, kick: m.sw > 0.08 ? (m.sw - 0.08) / 0.14 : 0, cacheKey: 'mate' + u, fps: m.sw > 0 ? 30 : 10 });
   const y = m.y - 104; ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(m.x - 31, y, 62, 8); ctx.fillStyle = m.h > 35 ? '#3dff8a' : '#ff5a4a'; ctx.fillRect(m.x - 30, y + 1, 60 * m.h / 100, 6); ctx.font = '800 15px ' + UI_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineWidth = 4; ctx.strokeStyle = '#05030a'; ctx.strokeText(m.n, m.x, y - 5); ctx.fillStyle = '#ffffff'; ctx.fillText(m.n, m.x, y - 5);
 }
 function gqDrawOrbs() { if (gqF && boss) for (const o of gqF.orbs) { const x = o.x + (boss.x - o.x) * o.t, y = o.y + (boss.y - 30 - o.y) * o.t; disc(x, y, 13, 13, o.c.c); disc(x, y, 7, 7, '#ffffff'); } }
