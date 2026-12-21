@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="693252998">
+<meta name="olin-build" content="4221753812">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -561,6 +561,8 @@ canvas.scoin{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5
 .tbr b{font:900 13px var(--mono);color:#fff}
 .tbr small{font:700 9px var(--mono);color:#a9b4da;margin-left:2px}
 #tbEn.full{color:#ffe14a}
+#tbNrj{cursor:pointer;padding-right:7px} #tbNrj i{font:900 14px/18px var(--mono);width:18px;height:18px;text-align:center;color:#0b0818;background:var(--ngr);clip-path:polygon(15% 0,85% 0,100% 15%,100% 85%,85% 100%,15% 100%,0 85%,0 15%)} #tbNrj:active{filter:brightness(1.4)}
+.nrI{display:flex;align-items:center;justify-content:center;gap:12px;text-align:left;margin:6px 0} .nrI canvas{width:54px;height:54px;image-rendering:pixelated;flex:none} .nrI b{display:block;font:900 13px var(--mono);color:#29e7ff} .nrI span{font:700 11px var(--mono);color:#cfd8ea}
 @media (max-height:430px){#title #tbox{padding-top:34px}}
 /* fenêtre « Ton pseudo » */
 #nameDlg{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:rgba(6,4,16,.8)}
@@ -1353,7 +1355,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
     <div id="tbRes">
       <div class="tbr pxp"><canvas class="coin" data-ic="scope" width="96" height="96"></canvas><b id="tbScopes">0</b></div>
       <div class="tbr pxp"><canvas class="coin" data-ic="tavuk" width="96" height="96"></canvas><b id="tbTavuk">0</b></div>
-      <div class="tbr pxp"><canvas data-ic="energy" width="12" height="12"></canvas><b id="tbEn">100/100</b><small id="tbEnT"></small></div>
+      <div id="tbNrj" class="tbr pxp" role="button" aria-label="Énergie : utiliser une potion"><canvas data-ic="energy" width="12" height="12"></canvas><b id="tbEn">100/100</b><small id="tbEnT"></small><i>+</i></div>
     </div>
   </div>
 </div>
@@ -3204,19 +3206,37 @@ function regenEnergy() {
   const n = Math.floor((now - a.enT) / step);
   if (n > 0) { a.en = Math.min(ACCT.enMax, a.en + n); a.enT = a.en >= ACCT.enMax ? now : a.enT + n * step; }
 }
-// dépense l'énergie d'un combat ; false (et un message) s'il n'y en a pas assez
-function spendEnergy(l) {
+// dépense l'énergie d'un combat ; false (et la fenêtre Énergie) s'il n'y en a pas assez. again : relance le combat après une potion
+function spendEnergy(l, again) {
   regenEnergy();
   const a = save.acct, cost = levelCost(l);
   if (a.en < cost) {
-    const wait = Math.ceil(((cost - a.en - 1) * ACCT.enEvery * 1000 + (ACCT.enEvery * 1000 - (Date.now() - a.enT))) / 60000);
-    toast(`Pas assez d'énergie : ${a.en} / ${cost} · encore ${wait} min`);
+    sfx('deny'); nrjDlg(l, again);
     return false;
   }
   if (a.en >= ACCT.enMax && a.en - cost < ACCT.enMax) a.enT = Date.now(); // la recharge démarre quand on passe sous 100
   a.en -= cost;
   persist();
   return true;
+}
+// Fenêtre Énergie : ouverte par le compteur du vaisseau, ou quand il en manque pour un combat (l = le niveau, again = relancer le combat)
+const nrjWait = goal => { const a = save.acct, s = Math.max(0, (goal - a.en) * ACCT.enEvery - Math.floor((Date.now() - a.enT) / 1000)), m = Math.ceil(s / 60); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
+function nrjUse() { if (!itemN('nrj')) return false; regenEnergy(); save.items.nrj--; save.acct.en += 50; persist(); sfx('wave'); toast('+50 énergie'); renderTopbar(); return true; }
+function nrjDlg(l, again) {
+  regenEnergy();
+  const a = save.acct, it = ITEM.nrj, n = itemN('nrj'), cost = l ? levelCost(l) : 0, buy = !n, poor = buy && a.scopes < it.price, close = () => $('gqDlg').classList.add('off');
+  const im = el('div', 'nrI'), tx = el('div'), row = el('div', 'tw-row'), x = el('button', 'tw-x', 'Fermer'), go = el('button', 'tw-go'); x.type = go.type = 'button'; onTap(x, close);
+  tx.append(el('b', '', `${it.name} : +50`), el('span', '', n ? `Tu en as ${n}` : `Tu n'en as pas · prix : ${it.price} Scopes (tu en as ${fmtNum(a.scopes)})`)); im.append(itemCanvas(it), tx);
+  go.textContent = poor ? 'Pas assez de Scopes' : (buy ? 'Acheter et ' : 'Utiliser') + (buy ? l ? 'combattre' : 'utiliser' : l ? ' et combattre' : ''); go.disabled = poor; if (poor) go.style.opacity = '.45';
+  onTap(go, () => {
+    if (poor) return;
+    if (buy) { if (itemN('nrj') || a.scopes < it.price) { nrjDlg(l, again); return; } a.scopes -= it.price; save.items.nrj = 1; }
+    if (!nrjUse()) { nrjDlg(l, again); return; }
+    if (l) { close(); if (again) again(); } else nrjDlg();
+  });
+  row.append(x, go);
+  gqDlg(el('h3', '', l ? 'Pas assez d\'énergie' : 'Énergie'), el('p', 'tw-need', l ? `Il en faut ${cost}, tu en as ${a.en}` : `${a.en} / ${ACCT.enMax}`), im,
+    el('p', 'gqnt', l ? `Sinon, attends ${nrjWait(cost)} : elle se recharge toute seule.` : a.en >= ACCT.enMax ? 'Ta barre est pleine. Une potion peut dépasser 100.' : `+1 toutes les ${ACCT.enEvery / 60} min · pleine dans ${nrjWait(ACCT.enMax)}`), row);
 }
 function addAcctXp(xp) {
   const a = save.acct, from = a.lvl;
@@ -3985,7 +4005,8 @@ addEventListener('keydown', e => {
   keys[k] = true;
 });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
-$('again').addEventListener('click', () => { unlockAudio(); if (LV.tw) { openPick(twNext(), 'bots'); return; } if (LV.gq && (!gqStillOn() || !gqFree(LV) || !gqBot(LV))) return; if (LV.gq && LV.gq.boss) { gqEnter(); return; } if (spendEnergy(LV)) startLevel(LV); });
+const againGo = () => { unlockAudio(); if (LV.tw) { openPick(twNext(), 'bots'); return; } if (LV.gq && (!gqStillOn() || !gqFree(LV) || !gqBot(LV))) return; if (LV.gq && LV.gq.boss) { gqEnter(); return; } if (spendEnergy(LV, againGo)) startLevel(LV); };
+$('again').addEventListener('click', againGo);
 $('menu').addEventListener('click', () => lvBack(LV));
 document.querySelectorAll('.rb').forEach(b => b.addEventListener('click', () => pickRobot(b.dataset.robot)));
 $('play').addEventListener('click', () => { unlockAudio(); openPick(LV); });
@@ -11102,7 +11123,8 @@ onTap(pauseBtn, () => { unlockAudio(); pauseGame(); });
 onTap($('presume'), closePause);
 onTap($('tuSkip'), () => tutoEnd(true));
 onTap($('psettings'), () => openSettings());
-onTap($('prestart'), () => { if (LV.tw && !twLive(LV)) { closePause(); showTower(); return; } if (LV.gq && !gqBot(LV)) { closePause(); return; } if (LV.gq && LV.gq.boss) { closePause(); gqEnter(); return; } if (!gqFree(LV)) { closePause(); return; } if (spendEnergy(LV)) { closePause(); startLevel(LV); } });
+const prestartGo = () => { if (LV.tw && !twLive(LV)) { closePause(); showTower(); return; } if (LV.gq && !gqBot(LV)) { closePause(); return; } if (LV.gq && LV.gq.boss) { closePause(); gqEnter(); return; } if (!gqFree(LV)) { closePause(); return; } if (spendEnergy(LV, prestartGo)) { closePause(); startLevel(LV); } };
+onTap($('prestart'), prestartGo);
 onTap($('pquit'), () => { closePause(); lvBack(LV); });
 function lvBack(l) { if (l.tw) showTower(); else if (l.gq) showGQ(); else showChapter(l.ci, l.li); }
 // le jeu se met aussi en pause tout seul quand on quitte l'appli (notification, autre appli)
@@ -13953,6 +13975,7 @@ function renderTopbar() {
   }
   drawTbIcons();
 }
+onTap($('tbNrj'), () => { sfx('auto'); nrjDlg(); });
 // coût en énergie sous le bouton Combattre
 function updatePlayCost() {
   if (!LV) return;
@@ -14077,15 +14100,16 @@ function updatePick() {
 }
 function closePick() { $('pickScr').classList.add('off'); pickLv = null; }
 onTap($('pkBack'), () => { const l = pickLv; closePick(); lvBack(l); });
-onTap($('pkGo'), () => {
+const pickGo = () => {
   const l = pickLv; if (!l) return;
   unlockAudio();
   if (l.gq && (!gqStillOn() || !gqFree(l) || !gqBot(l))) return;
   if (l.gq && l.gq.boss) { gqEnter(); return; } // boss de guilde : la salle d'attente d'abord
   if (l.tw && (!twLive(l) || !twVie(pickedRobot))) { closePick(); showTower(); return; }
-  if (!spendEnergy(l)) { updatePick(); return; }
+  if (!spendEnergy(l, pickGo)) { updatePick(); return; }
   closePick(); startLevel(l);
-});
+};
+onTap($('pkGo'), pickGo);
 setInterval(() => { if (pickLv) updatePick(); }, 1000);
 
 // pseudo : un appui sur le profil ouvre la fenêtre
@@ -15083,7 +15107,7 @@ function openBoxes(B, n) {
 function useItem(it) {
   if (!itemN(it.key)) return;
   if (it.key === 'nrj') {
-    save.items.nrj--; save.acct.en += 50; persist(); sfx('wave'); toast('+50 énergie'); renderTopbar(); renderShop();
+    nrjUse(); renderShop();
   } else if (it.ic === 'mat') matTrade(null, it.type); else if (it.key === 'typecap') goTypeCap(); else if (it.ic === 'gbox') openBox(it, true);
 }
 function renderShop() {
@@ -15877,7 +15901,7 @@ var gqStillOn = () => { if (gqOn()) return true; sfx('deny'); toast('La quête e
 // ---- Salle d'attente du boss ----
 var gqLob = false;
 function gqEnter() { // bouton Combattre du boss
-  if (!gqStillOn()) return; if (gqHp() <= 0) { sfx('deny'); toast('Le boss est déjà vaincu : récompense à la fin de la quête'); if (!gqShown()) showGQ(); return; } regenEnergy(); if (save.acct.en < levelCost(GQ_BOSS)) { spendEnergy(GQ_BOSS); return; }
+  if (!gqStillOn()) return; if (gqHp() <= 0) { sfx('deny'); toast('Le boss est déjà vaincu : récompense à la fin de la quête'); if (!gqShown()) showGQ(); return; } regenEnergy(); if (save.acct.en < levelCost(GQ_BOSS)) { spendEnergy(GQ_BOSS, gqEnter); return; }
   showGQ(); gqLob = true; gqLobby.go = 0; gqJoin(); gqLobby();
 }
 function gqJoin() { if (!GQ.rid || !GQ.live) return; const r = gqRec(true); gqTry(() => GQN.join(GQ.rid, { n: save.acct.name.slice(0, 16) || 'Pilote', v: myAv(), r: pickedRobot, k: save.robots[pickedRobot].skin, s: gqF ? 'f' : 'l', j: gqF ? gqF.j : gqNow(), b: Math.round(r.dmg), x: Math.round(player.x), y: Math.round(player.y), a: 0, h: 100 })); }
@@ -15896,7 +15920,7 @@ function gqLobby() {
 }
 function gqFight() {
   if (!gqStillOn()) return; clearTimeout(gqLobby.t); gqLob = false; $('gqDlg').classList.add('off');
-  if (!spendEnergy(GQ_BOSS)) { gqLeave(); return; }
+  if (!spendEnergy(GQ_BOSS, gqEnter)) { gqLeave(); return; }
   startLevel(GQ_BOSS);
 }
 
