@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="1737305382">
+<meta name="olin-build" content="2948737853">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1090,10 +1090,13 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 #gq .stop{position:relative;z-index:2} #gq .stop .pxb{padding:8px 14px;min-height:38px;flex:none;white-space:nowrap}
 #gq .stitle{display:flex;align-items:center;gap:12px} #gqSub{font:700 10.5px var(--mono);color:#8f9cc4;text-transform:uppercase}
 #gqTR{margin-left:auto;display:flex;flex-direction:column;align-items:center;gap:3px;flex:none} #gqWho{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;min-height:25px;padding:0 9px;border:0;border-radius:7px;background:rgba(41,231,255,.18);box-shadow:inset 0 0 0 1.5px #29e7ff;color:#dff9ff;font:900 10.5px var(--mono);text-transform:uppercase;cursor:pointer} #gqWho.off{display:none} #gqWho svg{width:17px;height:12px} #gqWho::after{content:"";position:absolute;inset:-4px -8px -10px}
-.gqvL{display:flex;flex-direction:column;gap:7px;text-align:left;margin-top:8px} #gqDlgIn:has(.gqvL){width:min(640px,94vw);max-width:none} #gqDlgIn .gqvL+.tw-row{position:sticky;bottom:-8px;margin:8px -10px -8px;padding:6px 0;background:#0d0f1e} .gqv{display:flex;align-items:center;gap:9px;padding:7px 9px;background:rgba(10,7,22,.85);border-radius:8px;box-shadow:inset 0 0 0 1.5px #3a3358} .gqv.me{box-shadow:inset 0 0 0 1.5px #ffe14a} .gqv>canvas{flex:none;width:36px!important;height:36px!important;border-radius:8px} .gqvN{flex:none;width:112px;display:flex;flex-direction:column;gap:2px} .gqvN b{font:900 12px var(--mono);color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .gqvN small{font:700 9.5px/1.3 var(--mono);color:#93a4c7} .gqvN i{font:800 9.5px var(--mono);color:#7a80a0} .gqvN i.on{color:#3dff8a}
+.gqvL{display:flex;flex-direction:column;gap:7px;text-align:left;margin-top:8px} #gqDlgIn:has(.gqvL){width:min(640px,94vw);max-width:none;display:flex;flex-direction:column;overflow:hidden} .gqvL{flex:0 1 auto;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;padding-right:4px} .gqvL>*{flex:none} #gqDlgIn .gqvL+.tw-row{flex:none} .gqv{display:flex;align-items:center;gap:9px;padding:7px 9px;background:rgba(10,7,22,.85);border-radius:8px;box-shadow:inset 0 0 0 1.5px #3a3358} .gqv.me{box-shadow:inset 0 0 0 1.5px #ffe14a} .gqv>canvas{flex:none;width:36px!important;height:36px!important;border-radius:8px} .gqvN{flex:none;width:112px;display:flex;flex-direction:column;gap:2px} .gqvN b{font:900 12px var(--mono);color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .gqvN small{font:700 9.5px/1.3 var(--mono);color:#93a4c7} .gqvN i{font:800 9.5px var(--mono);color:#7a80a0} .gqvN i.on{color:#3dff8a}
 .gqvT{flex:1;min-width:0;display:grid;grid-template-columns:repeat(5,1fr);gap:6px} .gqvT>div{min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px} .gqvT canvas{width:32px!important;height:32px!important;border-radius:7px} .gqvT b{font:800 9px var(--mono);color:#cfd8ea;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .gqvT .gqlife{width:100%} .gqvT .ko canvas{filter:grayscale(1) brightness(.5)} .gqvT .ko b{color:#ff6a80} .gqvT .ko .gqlife span{font-size:8px;white-space:nowrap} .gqvT p{grid-column:1/-1;margin:0;font:700 10.5px/1.4 var(--mono);color:#93a4c7}
 #gqTime{font:900 13px var(--mono);color:var(--nye);white-space:nowrap}
 #gqMap{flex:1;min-height:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior:contain;margin:4px -8px;scrollbar-width:none;clip-path:var(--ch)} #gqMap::-webkit-scrollbar{display:none}
+.gqrB{gap:9px} .gqrI{display:grid;grid-template-columns:repeat(4,1fr);gap:6px} .gqrI div{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px;background:rgba(10,7,22,.85);border-radius:8px;box-shadow:inset 0 0 0 1.5px var(--kc)} .gqrI b{font:900 13px var(--mono);color:var(--kc);white-space:nowrap} .gqrI small{font:700 9.5px var(--mono);color:#93a4c7}
+.gqrP{display:flex;justify-content:center;align-items:flex-end;gap:6px} .gqrP>div{width:112px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0} .gqrP canvas.avS{border-radius:9px;box-shadow:0 0 0 2px var(--pc)} .gqrP .p1 canvas.avS{width:48px;height:48px} .gqrP span{font:900 11px var(--mono);color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .gqrP .me span{color:#ffe14a} .gqrP .st{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:6px 6px 0 0;background:linear-gradient(var(--pc),color-mix(in srgb,var(--pc) 45%,#120c24));color:#140c22} .gqrP .st b{font:900 17px/1 var(--mono)} .gqrP .st small{font:900 10px var(--mono)} .gqrP .p1{--pc:#ffd34d} .gqrP .p2{--pc:#c8d4e8} .gqrP .p3{--pc:#e09a5a} .gqrP .p1 .st{height:52px} .gqrP .p2 .st{height:42px} .gqrP .p3 .st{height:34px}
+.gqrL{display:flex;flex-direction:column;gap:5px} .gqr{display:flex;align-items:center;gap:8px;padding:6px 9px;background:rgba(10,7,22,.85);border-radius:8px;box-shadow:inset 0 0 0 1.5px #3a3358} .gqr.me{box-shadow:inset 0 0 0 1.5px #ffe14a} .gqr em{flex:none;width:20px;text-align:center;font:900 13px var(--mono);color:#ffe14a} .gqr canvas{flex:none} .gqr .n{flex:1;min-width:0} .gqr .n>b{display:block;font:900 12px var(--mono);color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .gqr .ti{display:flex;flex-wrap:wrap;gap:3px;margin-top:3px} .gqr .ti i{font:800 9px var(--mono);color:#ffd9f4;background:rgba(255,79,168,.28);border-radius:4px;padding:2px 5px;white-space:nowrap} .gqr .c{flex:none;width:74px;display:flex;flex-direction:column;align-items:center;gap:1px} .gqr .c:nth-of-type(2){width:112px} .gqr .c:last-child{width:52px} .gqr .c b{font:900 12px var(--mono);color:#fff} .gqr .c:last-child b{color:#ffe14a} .gqr .c small{font:700 9.5px var(--mono);color:#93a4c7;white-space:nowrap}
 #gqMap.off,#gqFoot.off,#gqInfo.off,#gqDlg.off{display:none!important}
 #gqMap{cursor:grab} #gqMap.drag{cursor:grabbing}
 #gqIn{position:relative;height:100%} #gqCv{position:absolute;left:0;top:0;image-rendering:pixelated} #gqNodes{position:absolute;inset:0}
@@ -3984,7 +3987,7 @@ function resetInputs() {
 addEventListener('blur', resetInputs);
 document.addEventListener('visibilitychange', () => { if (document.hidden) resetInputs(); });
 // on bloque le défilement de la page (joystick, zoom), sauf dans les listes qui défilent au doigt
-const TOUCH_SCROLL = '#ocols,.twcol,.twinf,.fbar,#gleft,#gright,#rnL,#rnGrid,#rnInfo,#skGrid,#spellCard .sw-s,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gqInfo,#gqDlgIn,#shopGrid,#qstList,#nwList,#netList,#pbL,#pbG,#pbR,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
+const TOUCH_SCROLL = '#ocols,.twcol,.twinf,.fbar,#gleft,#gright,#rnL,#rnGrid,#rnInfo,#skGrid,#spellCard .sw-s,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gqInfo,#gqDlgIn,.gqvL,#shopGrid,#qstList,#nwList,#netList,#pbL,#pbG,#pbR,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
 // Champs de texte : un seul appui suffit pour ouvrir le clavier, même si le doigt glisse un peu
 const textField = t => t && t.closest ? t.closest('input:not([type=range])') : null;
 let tapField = null;
@@ -15808,14 +15811,14 @@ function gqStop() { // retour au vaisseau : plus rien n'écoute le réseau
 }
 async function gqConnect() {
   const G = save.guild; if (!G || GQ.gid === G.id && (GQ.off || GQ.load)) return;
-  gqStop(); Object.assign(GQ, { gid: G.id, guild: null, q: null, m: {}, err: '', seen: {}, load: true, ready: false }); const my = ++GQ.seq;
+  gqStop(); Object.assign(GQ, { gid: G.id, guild: null, q: null, m: {}, mOk: false, err: '', seen: {}, load: true, ready: false }); const my = ++GQ.seq;
   const cb = p => {
     if (my !== GQ.seq) return;
     if (p.err) { GQ.err = p.err; GQ.load = false; }
     if (p.me) GQ.me = p.me; if (p.guild) GQ.guild = p.guild;
-    if ('q' in p) { if (!GQ.q || !p.q || GQ.q.n !== p.q.n) { GQ.m = {}; GQ.seen = {}; } GQ.q = p.q; GQ.ready = true; GQ.load = false; gqTune(); if (gqOn()) gqWatch(); }
+    if ('q' in p) { if (!GQ.q || !p.q || GQ.q.n !== p.q.n) { GQ.m = {}; GQ.seen = {}; GQ.mOk = false; } GQ.q = p.q; GQ.ready = true; GQ.load = false; gqTune(); if (gqOn()) gqWatch(); }
     if (p.m && GQ.q && p.n === GQ.q.n) {
-      GQ.m = gqClean(p.m); const mine = GQ.m[GQ.me];
+      GQ.m = gqClean(p.m); GQ.mOk = true; const mine = GQ.m[GQ.me];
       if (mine) { const r = gqRec(true); let up = r.dmg > mine.dmg; for (const k in mine.d) r.d[k] = Math.max(r.d[k] || 0, mine.d[k]); r.dmg = Math.max(r.dmg, mine.dmg); r.hits = Math.max(r.hits, mine.hits); if (!r.last) r.last = mine.last; for (const k in r.d) if (r.d[k] > (mine.d[k] || 0)) up = true; if (up) gqPut(); }
     }
     gqRefresh();
@@ -15849,7 +15852,8 @@ function gqRefresh(jump) {
   $('gqTime').textContent = on ? `⏳ ${gqLeft(gqEnd() - gqNow())}` : ''; gqFaces();
   $('gqMap').classList.toggle('off', !on); $('gqWho').classList.toggle('off', !on); $('gqFoot').classList.toggle('off', !on); $('gqInfo').classList.toggle('off', on);
   if (jump) gqRefresh.j = true; // la carte se place sur ma dernière mission dès que la quête est reçue
-  if (on) { const R = gqRec(); if (R && R.vie === 2) { R.vie = 1; persist(); sfx('win'); toast('Ton équipe est réparée : tous tes robots sont de retour !', 4000); } const j = gqRefresh.j; gqRefresh.j = false; gqMap(j); gqFoot(); gqWelcome(); } else { gqInfo(); gqNav(); }
+  if (on) { const R = gqRec(); if (R && R.vie === 2) { R.vie = 1; persist(); sfx('win'); toast('Ton équipe est réparée : tous tes robots sont de retour !', 4000); } const j = gqRefresh.j; gqRefresh.j = false; gqMap(j); gqFoot(); gqWelcome(); } else { gqInfo(); gqNav(); gqRecapAuto(); }
+  if (gqRecapOpen()) gqRecapDraw();
 }
 setInterval(() => { if (gqShown() && !document.hidden) { if (GQ.q && GQ.ready && gqOn() === $('gqMap').classList.contains('off')) gqRefresh(); else if (gqOn()) { $('gqTime').textContent = `⏳ ${gqLeft(gqEnd() - gqNow())}`; if (gqLob) gqLobby(); else gqWelcome(); } } }, 1000);
 function gqBtn(txt, cls, fn) { const b = el('button', 'pxb ' + cls, txt); b.type = 'button'; onTap(b, fn); return b; }
@@ -15864,7 +15868,7 @@ function gqInfo() {
   if (GQ.q) { // la dernière quête, terminée
     const pc = Math.floor(gqPct()), w = el('div', 'gqres'); w.append(el('span', '', `★ ${gqStarsAll()} / 150`), el('span', '', `Boss : −${pc} %`)); const R = gqRec();
     const bt = R ? [1, 2, 3].filter(t => gqReady(t)).map(t => gqBtn(`Palier ${t} ★`, 'ye', () => gqPrize(t))) : []; if (gqReady('b')) bt.push(gqBtn('Récompense du boss', 'ye', () => gqPrize('b')));
-    const row = el('div', 'gqrow'); row.append(...bt); B.append(gqCard('#ffe14a', 'Quête terminée', w, row));
+    const row = el('div', 'gqrow'); row.append(...bt, gqBtn('Récap et classement', 'cy', gqRecap)); B.append(gqCard('#ffe14a', 'Quête terminée', w, row));
   }
   const M = GQ.guild.members; if (!M[GQ.me]) { B.append(gqCard('#9b5cff', 'Quête de guilde', el('p', '', 'Tu ne fais plus partie de cette guilde.'))); return; } // n'importe quel membre peut la lancer
   const L = el('div', 'gqlv'); GQ_LV.forEach((D, i) => { const b = el('button', i === GQ.sel ? 'on' : ''); b.type = 'button'; b.style.setProperty('--kc', D.c); b.append(el('b', '', D.name), el('small', '', `⚡ ${D.p[0]} à ${D.p[1]}`), el('small', '', `Récompenses ×${String(D.gain).replace('.', ',')}`)); onTap(b, () => { GQ.sel = i; sfx('auto'); gqInfo(); }); L.append(b); });
@@ -15961,6 +15965,39 @@ function gqTiles(T, lv) {
   tile(iconCv('scope'), '+' + fmtNum(g.sc), 'Scopes', '#ffd34d'); for (const k in g.cap) { const K = CAPS.find(c => c.key === k); tile(itemCanvas(ITEM['cap_' + k]), '×' + g.cap[k], 'Capsule ' + K.name.toLowerCase(), K.c); } if (gqRune(T)) tile(runeCv('chasseur', 1 + lv), '×1', `Rune niv. ${1 + lv} au hasard`, '#ff5ce0'); return w;
 }
 function gqDlg(...kids) { const c = $('gqDlgIn'); c.innerHTML = ''; c.append(...kids); $('gqDlg').classList.remove('off'); }
+// ---- Récap et classement : 1 000 points partagés entre les joueurs, une moitié selon les dégâts au boss, l'autre selon les étoiles ----
+function gqBoard() {
+  const me = GQ.me || 'moi', M = { ...GQ.m }, r = gqRec(); if (r) M[me] = { name: save.acct.name || 'Pilote', av: myAv(), d: r.d, dmg: r.dmg, hits: r.hits };
+  const L = Object.keys(M).map(u => { const m = M[u], v = Object.values(m.d).filter(x => x > 0); return { u, me: u === me, name: m.name, av: m.av, dmg: Math.max(m.dmg, GQ.seen[u] || 0), hits: m.hits, stars: v.reduce((a, b) => a + b, 0), mis: v.length, top: v.filter(x => x >= 3).length, ti: [] }; }).filter(p => p.dmg || p.hits || p.mis);
+  const D = L.reduce((a, p) => a + p.dmg, 0), E = L.reduce((a, p) => a + p.stars, 0), hf = D && E ? 500 : 1000; // un seul des deux : il compte pour tout
+  for (const p of L) p.pts = Math.round((D ? hf * p.dmg / D : 0) + (E ? hf * p.stars / E : 0));
+  L.sort((a, b) => b.pts - a.pts || b.dmg - a.dmg || a.name.localeCompare(b.name));
+  for (const [k, n, min] of [['dmg', 'Tueur de boss', 1], ['mis', 'Éclaireur', 1], ['top', 'Perfectionniste', 1], ['hits', 'Acharné', 2]]) { const b = L.reduce((a, p) => !a || p[k] > a[k] ? p : a, null); if (b && b[k] >= min) b.ti.push(n); }
+  return L;
+}
+function gqRecapDraw() {
+  const B = gqRecap.box, L = gqBoard(), hp = gqHp(), lv = GQ_LV[GQ.q.lv], y = B.scrollTop, fin = !gqOn() || hp <= 0, ms = n => `${n} mission${n > 1 ? 's' : ''}`;
+  $('gqRcT').textContent = fin ? 'Récap de la quête' : 'Classement de la quête';
+  const inf = el('div', 'gqrI'), cell = (v, n, c) => { const d = el('div'); d.style.setProperty('--kc', c); d.append(el('b', '', v), el('small', '', n)); inf.append(d); };
+  cell(hp ? (gqPct() >= 1 ? '−' : '') + `${Math.floor(gqPct())} %` : 'Vaincu !', 'Boss', '#ff5a78'); cell(`★ ${gqStarsAll()}`, 'sur 150', '#ffe14a'); cell(`${GQ_LIST.filter(l => gqDone(l.id)).length} / 50`, 'Missions', '#29e7ff'); cell(lv.name, 'Difficulté', lv.c);
+  const pod = el('div', 'gqrP'); for (const i of [1, 0, 2]) { const p = L[i]; if (!p) continue; const d = el('div', 'p' + (i + 1) + (p.me ? ' me' : '')), s = el('div', 'st'); s.append(el('b', '', String(i + 1)), el('small', '', `${fmtNum(p.pts)} pts`)); d.append(avCv(p.av, p.name, 'lg'), el('span', '', p.name), s); pod.append(d); }
+  const T = el('div', 'gqrL'); L.forEach((p, i) => {
+    const d = el('div', 'gqr' + (p.me ? ' me' : '')), n = el('div', 'n'), c = (v, t) => { const q = el('div', 'c'); q.append(el('b', '', v), el('small', '', t)); return q; };
+    n.append(el('b', '', p.name + (p.me ? ' (toi)' : ''))); if (p.ti.length) { const w = el('div', 'ti'); for (const t of p.ti) w.append(el('i', '', t)); n.append(w); }
+    d.append(el('em', '', String(i + 1)), avCv(p.av, p.name, 'sm'), n, c(fmtNum(Math.round(p.dmg)), `dégâts · ${p.hits} assaut${p.hits > 1 ? 's' : ''}`), c(`★ ${p.stars}`, ms(p.mis)), c(fmtNum(p.pts), 'points')); T.append(d);
+  });
+  B.replaceChildren(inf, ...(L.length ? [pod, T, el('p', 'gqnt', '1 000 points à partager : la moitié selon les dégâts au boss, l\'autre moitié selon les étoiles gagnées.')] : [el('p', 'gqnt', 'Personne n\'a encore joué cette quête.')])); B.scrollTop = y;
+}
+function gqRecap() {
+  if (!GQ.q) return; gqvStop(); gqRecap.box = el('div', 'gqvL gqrB'); const h = el('h3'), row = el('div', 'tw-row'), x = el('button', 'tw-x', 'Fermer'); h.id = 'gqRcT'; x.type = 'button'; row.append(x);
+  onTap(x, () => { $('gqDlg').classList.add('off'); gqRecap.box = null; }); gqDlg(h, gqRecap.box, row); gqRecapDraw(); $('gqDlgIn').scrollTop = 0;
+}
+var gqRecapOpen = () => !!gqRecap.box && gqRecap.box.isConnected && !$('gqDlg').classList.contains('off');
+function gqRecapAuto() { // s'ouvre seul une fois : boss tué, ou fin des 72 h
+  const R = gqRec(); if (!R || R.recap || !GQ.mOk || gqOn() && gqHp() > 0 || !$('gqDlg').classList.contains('off') || !gqBoard().length) return false;
+  R.recap = 1; persist(); sfx('win'); gqRecap(); return true;
+}
+function gqRecapBtn() { const b = el('button', 'tw-x', 'Classement'); b.type = 'button'; onTap(b, () => { sfx('auto'); gqRecap(); }); return b; }
 function gqPrize(t, past) { // t = 1, 2, 3 (étoiles) ou 'b' (boss) ; past : ancienne quête { R, st, pc }
   const R = past ? past.R : gqRec(), lv = R ? R.lv : GQ.q.lv, st = past ? past.st : gqStarsAll(), pc = past ? past.pc : gqPct(), row = el('div', 'tw-row'), close = el('button', 'tw-x', 'Fermer'); close.type = 'button'; onTap(close, () => { $('gqDlg').classList.add('off'); if (past) gqOld(); }); const rdy = gqReady(t, R, st, pc), done = R && R.got[t];
   const T = t === 'b' ? gqBracket(pc) || GQ_BOSS_RW[0] : GQ_TIERS[t - 1], body = [];
@@ -15971,7 +16008,7 @@ function gqPrize(t, past) { // t = 1, 2, 3 (étoiles) ou 'b' (boss) ; past : anc
   } else body.push(el('h3', '', `Palier ${t} de la guilde`), el('p', 'tw-need', `${Math.min(st, T.need)} / ${T.need} ★` + (done ? ' · récupéré' : '')), gqTiles(T, lv));
   if (rdy) { const b = el('button', 'tw-go', 'Récupérer'); b.type = 'button'; onTap(b, () => { if (!gqReady(t, R, st, pc)) return; gqTake(R, t, T); b.remove(); row.prepend(el('span', 'tw-lock', 'Récupéré !')); gqRefresh.at = ''; gqRefresh(); }); row.append(b); }
   else if (!done && t !== 'b') row.append(el('span', 'tw-lock', st < T.need ? `Encore ${T.need - st} ★` : 'Gagne au moins une mission pour y avoir droit'));
-  row.append(close); gqDlg(...body, row);
+  if (t === 'b' && !past) row.append(gqRecapBtn()); row.append(close); gqDlg(...body, row);
 }
 // quêtes finies dont je n'ai pas pris les récompenses (même si une nouvelle a commencé depuis)
 async function gqOld() {
@@ -16005,7 +16042,7 @@ function gqHelp() {
   add('⏳', '72 heures', 'Les étoiles de la guilde et les PV enlevés au boss donnent des récompenses. Boss tué : elles s\'ouvrent tout de suite.');
   const row = el('div', 'tw-row'), b = el('button', 'tw-go', 'Fermer'); b.type = 'button'; onTap(b, () => { save.gqSeen = true; persist(); $('gqDlg').classList.add('off'); gqWelcome(); }); row.append(b); gqDlg(el('h3', '', 'La quête de guilde'), L, row);
 }
-function gqWelcome() { if (!gqShown() || !gqOn() || gqLob || !$('gqDlg').classList.contains('off') || !$('tmScr').classList.contains('off')) return; if (!gqWelcome.b && gqReady('b')) { gqWelcome.b = true; gqPrize('b'); return; } if (!save.gqSeen) gqHelp(); else if (!gqTeamOk()) openTeam(); }
+function gqWelcome() { if (!gqShown() || !gqOn() || gqLob || !$('gqDlg').classList.contains('off') || !$('tmScr').classList.contains('off')) return; if (!gqWelcome.b && gqReady('b')) { gqWelcome.b = true; gqPrize('b'); return; } if (gqRecapAuto()) return; if (!save.gqSeen) gqHelp(); else if (!gqTeamOk()) openTeam(); }
 function openTeam() {
   const R = gqRec(true), kept = gqTeam(), sel = kept.slice(), need = Math.min(GQ_TEAM, ownedKeys().length), F = fltOf('team', BOT_SORTS), cards = {}; fltReset(F);
   const draw = () => {
@@ -16481,6 +16518,9 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 12, d: '21 décembre · Récap de guilde', L: [
+    { ic: () => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 48; for (const [x, h, k] of [[3, 19, '#c8d4e8'], [18, 29, '#ffd34d'], [33, 13, '#e09a5a']]) { g.fillStyle = k; g.fillRect(x, 45 - h, 13, h); g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(x, 45 - h, 13, 3); } g.fillStyle = '#ffe14a'; g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, r = i % 2 ? 3 : 7; g.lineTo(24.5 + Math.cos(a) * r, 8 + Math.sin(a) * r); } g.fill(); return c; }, t: 'Classement de la quête', x: 'À la fin de la quête de guilde : podium, points et titres de chaque joueur.' },
+    { ic: () => { const c = document.createElement('canvas'); skDraw(c, 'chene', '', 1, 1); return c; }, t: 'Récompense du boss', x: 'Boss de guilde tué : la récompense s\'ouvre tout de suite.' }] },
   { id: 11, d: '21 décembre · Nouvelles armes', L: [
     { ic: () => { const c = document.createElement('canvas'); skDraw(c, 'floreal', '', 1, 1); return c; }, t: 'Une arme par robot', x: 'Les 49 robots ont chacun leur arme. Les soigneurs ont de nouveaux sceptres.' },
     { ic: () => { const c = document.createElement('canvas'); skDraw(c, 'boreal', '', 1, 1); return c; }, t: 'Des robots tous différents', x: 'Couronnes, cornes, chapeaux, écharpes : chacun a son style. Va les voir au Garage !' }] },
@@ -16839,7 +16879,7 @@ function gqvRead(v) { // la ligne vient d'un autre appareil : tout est vérifié
 var gqvOpen = () => GQV.box && GQV.box.isConnected && !$('gqDlg').classList.contains('off');
 function gqvStop() { if (GQV.off) gqTry(GQV.off); GQV.off = null; GQV.box = null; }
 function gqvDraw() {
-  const B = GQV.box, M = (GQ.guild || {}).members || {}, me = GQ.me || FB.uid, ids = new Set([...Object.keys(GQ.m), ...Object.keys(GQV.all)].filter(u => u !== me && M[u])), y = $('gqDlgIn').scrollTop;
+  const B = GQV.box, M = (GQ.guild || {}).members || {}, me = GQ.me || FB.uid, ids = new Set([...Object.keys(GQ.m), ...Object.keys(GQV.all)].filter(u => u !== me && M[u])), y = B.scrollTop;
   const L = [...ids].map(u => ({ u, c: gqvRead(GQV.all[u]), m: GQ.m[u], on: NET.all[u] })).map(p => ({ ...p, name: p.c ? p.c.name : p.m ? p.m.name : 'Pilote', av: p.c && p.c.av || p.m && p.m.av || '' })).sort((a, b) => a.name.localeCompare(b.name));
   if (gqTeam().length || gqRec()) L.unshift({ u: me, me: true, name: 'Toi', av: myAv(), m: gqRec(), c: gqTeam().length ? { T: gqTeam().map(k => ({ k, v: gqPc(k), s: save.robots[k].stars, l: save.robots[k].lvl })) } : null });
   B.replaceChildren(...L.map(p => {
@@ -16850,10 +16890,10 @@ function gqvDraw() {
     d.append(avCv(p.av, p.name, 'sm'), w, t); return d;
   }));
   const no = Object.keys(M).filter(u => u !== me && !ids.has(u)).map(u => String(M[u].name || 'Pilote').slice(0, 16)); if (no.length) B.append(el('p', 'gqnt', 'Pas encore dans la quête : ' + no.join(', ')));
-  if (!L.length) B.append(el('p', 'gqnt', 'Personne n\'a encore commencé cette quête.')); $('gqvT').textContent = `Joueurs de la quête · ${L.length}`; $('gqDlgIn').scrollTop = y;
+  if (!L.length) B.append(el('p', 'gqnt', 'Personne n\'a encore commencé cette quête.')); $('gqvT').textContent = `Joueurs de la quête · ${L.length}`; B.scrollTop = y;
 }
 function gqvShow() { // bouton sous le temps restant
-  if (!gqOn()) return; sfx('auto'); gqvStop(); GQV.all = {}; GQV.box = el('div', 'gqvL'); const h = el('h3', ''), row = el('div', 'tw-row'), x = el('button', 'tw-x', 'Fermer'); h.id = 'gqvT'; x.type = 'button'; row.append(x);
+  if (!gqOn()) return; sfx('auto'); gqvStop(); GQV.all = {}; GQV.box = el('div', 'gqvL'); const h = el('h3', ''), row = el('div', 'tw-row'), x = el('button', 'tw-x', 'Fermer'); h.id = 'gqvT'; x.type = 'button'; row.append(gqRecapBtn(), x);
   onTap(x, () => { $('gqDlg').classList.add('off'); gqvStop(); }); gqDlg(h, GQV.box, row); gqvDraw(); $('gqDlgIn').scrollTop = 0;
   if (GQN.rdb && GQN.D) gqTry(() => { GQV.off = GQN.D.onValue(GQN.at(gqvRoom(GQ.gid, GQ.q.n), 'p'), s => { if (!gqvOpen()) { setTimeout(gqvStop); return; } GQV.all = s.val() || {}; gqvDraw(); }, e => console.warn('Olin équipe :', e && e.code)); });
 }
