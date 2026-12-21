@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="142799882">
+<meta name="olin-build" content="332081923">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -22,7 +22,7 @@ input:not([type=range]){-webkit-user-select:text;user-select:text;touch-action:m
 html,body{width:100%;height:100%;overflow:hidden;background:#07090f;touch-action:none;overscroll-behavior:none}
 body{font:600 15px/1.3 system-ui,-apple-system,sans-serif;color:#e9f1ff}
 #c{position:fixed;inset:0;width:100%;height:100%;display:block}
-.st-off{color:rgba(255,255,255,.18)}
+.st-off{color:rgba(255,255,255,.18)} .st-red{color:#ff2a3d!important;text-shadow:0 0 6px rgba(255,42,61,.8)}
 #hud{position:fixed;inset:0;pointer-events:none;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
 #top{display:flex;align-items:center;gap:10px}
 #tag{background:#e8402a;color:#fff;padding:3px 10px;border-radius:4px;font-size:14px;letter-spacing:.02em}
@@ -393,6 +393,10 @@ canvas.px{display:block}
 .lvt{position:absolute;top:3px;right:3px;z-index:1;font:900 9.5px var(--mono);line-height:1.2;text-transform:uppercase;white-space:nowrap;padding:1px 4px;color:var(--lc);background:#08071a;box-shadow:inset 0 0 0 1px var(--lc)}
 .gcard .lvt{top:27px;right:7px}
 .gslot:not(.empty) .sicon{transform:translateX(-15px)} .gslot .lvt{font-size:9px;padding:1px 3px}
+#fgMode{margin-left:auto;display:flex;gap:6px} #fgMode button{border:0;clip-path:var(--ch);min-height:36px;padding:0 13px;font:900 11px var(--mono);text-transform:uppercase;color:#cfd8ea;background:rgba(255,255,255,.09)} #fgMode button.on{background:#ff8a2a;color:#16121e} #forge .stop::before{display:none}
+#forge.fuse :is(#fgFilters,#fgFlt){display:none} #forge.fuse #fgInfo{gap:8px} #forge.fuse #fgInfo .fg-n{white-space:normal;font-size:10.5px;line-height:1.15;max-width:96px} #fgInfo .fg-fz{flex:1;display:flex;align-items:center;justify-content:center;gap:5px;font:900 14px var(--mono);color:#ffe14a} #fgInfo .fg-s{flex:1;font:700 11px/1.4 var(--mono);color:#fff}
+.bitem u.bq{text-decoration:none;position:absolute;right:3px;bottom:3px;padding:1px 4px;background:#ffd34d;color:#16121e;font:900 10px var(--mono);font-style:normal} .bbox canvas{width:44px;height:44px;image-rendering:pixelated} .bitem.bbox u.bq{bottom:auto;top:3px}
+.tw-act{margin:7px 0 0;font:700 10px/1.35 var(--mono);color:#a9b4da}
 #fgBody{flex:1;min-height:0;display:flex;gap:12px}
 #fgL{flex:1.15;min-width:0;display:flex;flex-direction:column;gap:5px}
 #fgL.shk{animation:fgShk .45s linear}
@@ -629,8 +633,8 @@ canvas.scoin{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5
 /* ---------- Profil d'un autre joueur ---------- */
 #pfRight,#pfAchList,#ppRight,#avCard{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .toP{cursor:pointer}
-#ppDlg,#calDlg{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:rgba(6,4,16,.85);padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));font-family:var(--mono)}
-#ppDlg.on,#calDlg.on{display:flex}
+#ppDlg,#calDlg,#qstDlg{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:rgba(6,4,16,.85);padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));font-family:var(--mono)}
+#ppDlg.on,#calDlg.on,#qstDlg.on{display:flex}
 #ppCard{width:min(720px,100%);height:100%;max-height:420px;display:flex;flex-direction:column;gap:8px;padding:10px 14px 12px;box-sizing:border-box}
 #ppBody{display:flex;gap:12px;flex:1;min-height:0}
 #ppLeft{width:32%;flex:none;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;overflow:auto}
@@ -641,9 +645,17 @@ canvas.scoin{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5
 #ppBoss,#ppAch{display:grid;grid-template-columns:1fr 1fr;gap:4px}
 .ppB{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 8px;background:rgba(155,92,255,.1);font:800 11px var(--mono);color:#fff} .ppB small{display:block;font:700 9px var(--mono);color:#a9b4da} .ppB b{color:#ffe14a;white-space:nowrap}
 /* ---------- Calendrier de récompenses ---------- */
+#title #hubQst{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 86px);right:max(14px,env(safe-area-inset-right));z-index:2;padding:0!important;margin:0;min-width:40px;min-height:36px!important;display:flex;align-items:center;justify-content:center}
 #title #hubCal{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 44px);right:max(14px,env(safe-area-inset-right));z-index:2;padding:0!important;margin:0;min-width:40px;min-height:36px!important;display:flex;align-items:center;justify-content:center}
-#hubCal svg{width:20px;height:20px;display:block} #hubCal i{position:absolute;right:5px;top:5px;width:8px;height:8px;background:#ff3b5c;display:none} #hubCal.new i{display:block}
+:is(#hubCal,#hubQst) svg{width:20px;height:20px;display:block} :is(#hubCal,#hubQst) i{position:absolute;right:5px;top:5px;width:8px;height:8px;background:#ff3b5c;display:none} :is(#hubCal,#hubQst).new i{display:block}
 #calCard{width:min(680px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:10px 14px 14px;box-sizing:border-box}
+#qstCard{width:min(700px,100%);height:100%;max-height:430px;display:flex;flex-direction:column;gap:6px;padding:10px 14px 12px;box-sizing:border-box} #qstP{margin:0;font:700 11px/14px var(--mono);color:#cfd8ea}
+#qstList{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start;padding-right:6px}
+.qsR{display:flex;align-items:center;gap:8px;min-width:0;padding:5px 8px;background:#140c28;box-shadow:inset 0 0 0 2px #35264f,inset 4px 0 0 var(--c);font-family:var(--mono)} .qsR.all{grid-column:1/-1} .qsR.rdy{background:#12301f;box-shadow:inset 0 0 0 2px #3dff8a} .qsR.ok{opacity:.5}
+.qsI{width:74px;flex:none;display:flex;flex-direction:column;align-items:center;gap:1px;text-align:center} .qsI canvas{width:32px;height:32px;image-rendering:pixelated} .qsI small{font:800 9px/10px var(--mono);color:#ffe14a}
+.qsT{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px} .qsT b{font:800 11px/13px var(--mono);color:#fff} .qsT em{font:900 8.5px var(--mono);font-style:normal;text-transform:uppercase;color:var(--c);margin-left:6px;white-space:nowrap}
+.qsB{position:relative;height:13px;background:#0a0716;box-shadow:inset 0 0 0 1px #35264f} .qsB i{position:absolute;left:0;top:0;bottom:0;background:color-mix(in srgb,var(--c) 65%,#140c28)} .qsB span{position:absolute;inset:0;font:900 9px/13px var(--mono);color:#fff;text-align:center;text-shadow:0 1px 2px #000}
+.qsR .pxb{flex:none;min-height:36px;padding:0 9px;font-size:10px} .qsR u{flex:none;text-decoration:none;font:900 18px var(--mono);color:#3dff8a;padding:0 6px}
 #calP{margin:0;font:700 12px/16px var(--mono);color:#cfd8ea}
 #calGrid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .calD{--c:#9b5cff;position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:4px;padding:6px 2px 7px;background:#140c28;box-shadow:inset 0 0 0 2px #35264f;text-align:center;font:800 10px/12px var(--mono);color:#cfd8ea}
@@ -1238,6 +1250,7 @@ canvas.gbx{display:block;width:104px;height:104px;margin:14px auto;image-renderi
   <button id="snd" class="pxb vi" type="button" aria-label="Paramètres" title="Paramètres"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.4 7.4 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.4 7.4 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.7 1.7 1l.4 2.6h4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
 </div>
   <button id="hubCal" class="pxb vi" type="button" aria-label="Récompenses de la semaine" title="Récompenses"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 1h2v2h6V1h2v2h3v15H2V3h3zM4 8v8h12V8zM6 10h2v2H6zm3 0h2v2H9zm3 0h2v2h-2zM6 13h2v2H6zm3 0h2v2H9z"/></svg><i></i></button>
+  <button id="hubQst" class="pxb vi" type="button" aria-label="Quêtes de la semaine" title="Quêtes de la semaine"><svg viewBox="0 0 20 20" fill="currentColor" fill-rule="evenodd"><path d="M3 1h14v18H3zM5 3v14h10V3zM6 5h2v2H6zm3 0h5v2H9zM6 9h2v2H6zm3 0h5v2H9zM6 13h2v2H6zm3 0h5v2H9z"/></svg><i></i></button>
   <div id="hubTip"></div>
   <button id="hubChat" type="button"><span>Tchat</span><div id="hcMsgs"></div></button>
   <div id="topbar">
@@ -1294,6 +1307,7 @@ canvas.gbx{display:block;width:104px;height:104px;margin:14px auto;image-renderi
 <!-- Profil d'un autre joueur (appui sur son nom) -->
 <div id="ppDlg"><div id="ppCard" class="pxp cy"><div class="dlgHd"><b>Profil du joueur</b><button id="ppX" class="pxb vi" type="button">✕</button></div><div id="ppBody"><div id="ppLeft"></div><div id="ppRight"></div></div></div></div>
 <!-- Calendrier de récompenses -->
+<div id="qstDlg"><div id="qstCard" class="pxp cy"><div class="dlgHd"><b>Quêtes de la semaine</b><button id="qstX" class="pxb vi" type="button">✕</button></div><p id="qstP"></p><div id="qstList"></div></div></div>
 <div id="calDlg"><div id="calCard" class="pxp cy"><div class="dlgHd"><b>Récompenses de la semaine</b><button id="calX" class="pxb vi" type="button">✕</button></div><p id="calP"></p><div id="calGrid"></div><button id="calGo" class="pxb gr" type="button"></button></div></div>
 <!-- Social : chercher un joueur, liste d'amis -->
 <div id="soDlg"><div id="soCard" class="pxp cy"><div class="dlgHd"><b>Social</b><button id="soX" class="pxb vi" type="button">✕</button></div>
@@ -1355,7 +1369,7 @@ canvas.gbx{display:block;width:104px;height:104px;margin:14px auto;image-renderi
 </div>
 <!-- Forge : monter le niveau des équipements -->
 <div id="forge" class="scr off">
-  <div class="stop"><button id="fgBack" class="pxb" type="button">‹ Accueil</button><div class="stitle"><span class="pxl glx" data-t="FORGE" data-s="3" data-c="ye"></span><small id="fgScopes"></small></div></div>
+  <div class="stop"><button id="fgBack" class="pxb" type="button">‹ Accueil</button><div class="stitle"><span class="pxl glx" data-t="FORGE" data-s="3" data-c="ye"></span><small id="fgScopes"></small></div><div id="fgMode"><button id="fgMUp" type="button">Améliorer</button><button id="fgMFu" type="button">Fusionner</button></div></div>
   <div id="fgBody">
     <div id="fgL"><canvas id="fgCv"></canvas><div id="fgInfo" class="pxp"></div><div id="fgRow"><span id="fgNote"></span><button id="fgGo" class="pxb" type="button">Forger</button></div></div>
     <div id="fgR" class="pxp"><h4>Mes équipements</h4><div id="fgFilters"></div><div id="fgFlt" class="fbar"></div><div id="fgGrid"></div></div>
@@ -2940,12 +2954,12 @@ const fmtTime = s => `${Math.floor(s / 60)} min ${String(Math.floor(s % 60)).pad
 // ---------- Progression : niveaux, étoiles, équipement (faciles à changer) ----------
 // =====================================================================
 const PROG = {
-  maxStars: 5,
+  maxStars: 10,                                   // de 6 à 10 : les étoiles deviennent rouges une par une
   lvlPerStar: 10,                                 // niveau max = 10 × étoiles (1★ → niv. 10, 2★ → niv. 20…)
   xpNeed: lvl => 40 + 30 * lvl,                   // XP pour passer du niveau lvl au suivant
   lvlBonus: 0.01,                                 // +1 % PV et attaque par niveau
   starBonus: 0.10,                                // +10 % PV et attaque par étoile
-  fragNeed: { 1: 20, 2: 40, 3: 70, 4: 120 },      // fragments pour passer à l'étoile suivante
+  fragNeed: { 1: 20, 2: 40, 3: 70, 4: 120, 5: 180, 6: 250, 7: 340, 8: 450, 9: 600 },      // fragments pour passer à l'étoile suivante
   xpKill: { drone: 5, liane: 8, blinde: 12, loup: 8, crapaud: 10, sentinelle: 14, cogneur: 13, oeil: 10, ombre: 10, boss: 100 },
   xpWin: 50,
   fragWave: 2, fragWin: 10,                       // fragments : 2 par vague finie, 10 pour la victoire
@@ -3155,7 +3169,8 @@ const gearCol = it => tc(it.type || 'feu').c;
 function rollItem(o = {}) {
   let t = Math.random() * RARITY.reduce((a, r) => a + r.w, 0), ri = 0;
   for (; ri < RARITY.length - 1; ri++) { t -= RARITY[ri].w; if (t < 0) break; }
-  const R = RARITY[ri], S = SLOTS[Math.floor(Math.random() * SLOTS.length)];
+  if (o.rarity >= 0) ri = o.rarity; // coffre garanti, fusion
+  const R = RARITY[ri], S = (o.slot && SLOTS.find(s => s.key === o.slot)) || SLOTS[Math.floor(Math.random() * SLOTS.length)];
   const val = (st, f) => { const v = STAT[st].roll * R.m * f * (0.85 + Math.random() * 0.3); return st === 'crit' ? Math.round(v * 10) / 10 : Math.round(v); };
   const stats = { [S.main]: val(S.main, 1) };
   const alts = S.alt.slice().sort(() => Math.random() - .5);
@@ -3750,7 +3765,7 @@ function resetInputs() {
 addEventListener('blur', resetInputs);
 document.addEventListener('visibilitychange', () => { if (document.hidden) resetInputs(); });
 // on bloque le défilement de la page (joystick, zoom), sauf dans les listes qui défilent au doigt
-const TOUCH_SCROLL = '.fbar,#gleft,#gright,#spellCard .sw-r,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gqInfo,#gqDlgIn,#shopGrid,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
+const TOUCH_SCROLL = '.fbar,#gleft,#gright,#spellCard .sw-r,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gqInfo,#gqDlgIn,#shopGrid,#qstList,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
 // Champs de texte : un seul appui suffit pour ouvrir le clavier, même si le doigt glisse un peu
 const textField = t => t && t.closest ? t.closest('input:not([type=range])') : null;
 let tapField = null;
@@ -4534,6 +4549,8 @@ function endGame(win) {
   $('again').style.display = LV.gq && !gqB && win ? 'none' : ''; // mission de guilde gagnée : validée, on ne la rejoue pas
   $('onext').style.display = !LV.gq && win && nxt && lvOpen(nxt) ? '' : 'none';
   if (newStars && nStars === 3) setTimeout(() => sfx('win'), 900);
+  wkAdd('kills', stats.kills); wkAdd('dash', stats.dashes);
+  if (win) { wkAdd('win'); if (LV.kind === 'boss') wkAdd('boss'); if (nStars === 3) wkAdd('perf'); }
   const rw = grantRewards(win, wavesDone, gainedStars);
   // récompenses : une tuile avec une image par gain, qui apparaissent l'une après l'autre
   const box = $('rewards'); box.innerHTML = '';
@@ -5386,7 +5403,7 @@ function renderActMap() {
     dots.append(d);
   });
   const tg = mk('div', ''); tg.id = 'tierGoals';
-  gl.append(dots, tg, mk('span', 'goal act' + (got >= total ? ' ok' : ''), `Acte ${total} ★ · ${save.gifts['act' + (ACT.ai + 1)] ? 'Capsule ✓' : 'Capsule épique'}`));
+  gl.append(dots, tg, mk('span', 'goal act' + (got >= total ? ' ok' : ''), `Acte ${total} ★ · ${save.gifts['act' + (ACT.ai + 1)] ? 'Coffre ✓' : ITEM[ACT_BOX[ACT.ai]].name}`));
   tierCi = -1;
   if (!$('lvWin').classList.contains('off')) markSel();
   updateIsleNav();
@@ -5570,7 +5587,7 @@ function updateRobotCards() {
 // étoiles pleines (jaunes) et vides (grisées)
 function starsInto(node, n) {
   node.textContent = '';
-  for (let i = 0; i < PROG.maxStars; i++) { const s = document.createElement('span'); s.textContent = '★'; if (i >= n) s.className = 'st-off'; node.appendChild(s); }
+  for (let i = 0; i < 5; i++) { const s = document.createElement('span'); s.textContent = '★'; if (i >= n) s.className = 'st-off'; else if (i < n - 5) s.className = 'st-red'; node.appendChild(s); } // 6★ = 1 rouge … 10★ = 5 rouges
 }
 
 function restart() {
@@ -5581,7 +5598,7 @@ function restart() {
   curStats = robotStats(pickedRobot);
   player.speed = curStats.spd;
   const r = save.robots[pickedRobot];
-  $('name').textContent = `${robot.name} · Niv. ${r.lvl} ${'★'.repeat(r.stars)}`;
+  $('name').textContent = `${robot.name} · Niv. ${r.lvl} `; { const s = el('span'); starsInto(s, r.stars); s.querySelectorAll('.st-off').forEach(e => e.remove()); $('name').append(s); }
   Object.assign(player, { x: 0, y: 0, vx: 0, vy: 0, hp: curStats.hp, dashT: 0, invT: 0, shieldT: 0, hurtT: 0, lockT: 0, autoT: 0, autoT2: 0, absorb: 0, absorbT: 0, potUsed: {}, hideT: 0, iceT: 0 });
   robotT2 = save.robots[pickedRobot] && save.robots[pickedRobot].type2 || null; potReady = 0;
   for (const k in player.buf) player.buf[k] = 0;
@@ -10973,9 +10990,9 @@ function renderGarage() {
   const cap = lvlCap(r), need = PROG.xpNeed(r.lvl), capped = r.lvl >= cap;
   $('glvl').textContent = `${r.lvl} / ${cap}`;
   $('gxp').style.width = (capped ? 100 : 100 * r.xp / need) + '%';
-  $('gxptxt').textContent = capped ? `Niveau max · promouvoir pour monter` : `${r.xp} / ${need} XP`;
+  $('gxptxt').textContent = capped ? (r.stars < 5 ? 'Niveau max · promouvoir pour monter' : 'Niveau maximum') : `${r.xp} / ${need} XP`;
   $('glvlnote').textContent = capped
-    ? (r.stars < PROG.maxStars ? 'Il faut plus d\'étoiles' : 'Niveau maximum atteint')
+    ? (r.stars < 5 ? 'Il faut plus d\'étoiles' : 'Niveau maximum atteint')
     : `Chaque niveau : +${Math.round(PROG.lvlBonus * 100)} % PV et attaque`;
   // emplacements d'équipement (3 à gauche, 3 à droite du robot)
   $('gslotsL').innerHTML = ''; $('gslotsR').innerHTML = '';
@@ -11008,7 +11025,7 @@ function renderGarage() {
   // texte foncé quand la partie jaune passe sous le texte (à droite), clair sinon
   $('gfrtxt').classList.toggle('ondark', !(maxed || r.frags / fNeed > 0.55));
   $('gpromo').disabled = maxed || r.frags < fNeed;
-  $('gpromo').textContent = maxed ? '5 étoiles' : `Promouvoir ${r.stars + 1}★`;
+  $('gpromo').textContent = maxed ? `${PROG.maxStars} étoiles` : `Promouvoir ${r.stars + 1}★`;
   drawGaragePreview();
 }
 // le robot en grand au centre, dessiné avec la même fonction que dans le jeu
@@ -11104,7 +11121,7 @@ function sellAsk(ids) {
     $('gqDlg').classList.add('off');
     const out = new Set(L.filter(i => itemById(i.id) && !ownerOf(i.id)).map(i => i.id)); if (!out.size) return;
     if (save.inv.length >= 10) save.eq10 = true; // le succès « Bien équipé » reste acquis
-    save.inv = save.inv.filter(i => !out.has(i.id)); save.acct.scopes += sum; persist();
+    save.inv = save.inv.filter(i => !out.has(i.id)); save.acct.scopes += sum; wkAdd('sell', out.size); persist();
     sfx('win'); toast(`+${fmtNum(sum)} Scopes`); renderTopbar(); bagSell = null; renderBag();
   });
   gqDlg(el('h3', '', L.length > 1 ? `Vendre ${L.length} pièces ?` : 'Vendre cette pièce ?'), tl, el('p', 'gqnt', 'Une pièce vendue est perdue pour toujours.'), row);
@@ -11148,6 +11165,10 @@ function renderBag() {
   if (list.length !== save.inv.length) $('bagCount').textContent = `${list.length} / ${save.inv.length} pièces`;
   if (!list.length) grid.appendChild(el('div', 'bempty', save.inv.length ? 'Aucune pièce avec ces filtres.' : 'Ton sac est vide. Gagne des combats pour récupérer de l\'équipement.'));
   if (list.length && !list.some(i => i.id === bagSel)) bagSel = list[0].id;
+  if (!bagSell) for (const B of ITEMS) if (B.ic === 'gbox' && itemN(B.key)) { // coffres gagnés, à ouvrir ici
+    const b = el('button', 'bitem bbox'), inner = el('div'); b.type = 'button'; b.title = B.name; b.style.setProperty('--rc', B.c);
+    inner.append(itemCanvas(B), el('b', '', 'Ouvrir')); b.append(inner, el('u', 'bq', '×' + itemN(B.key))); onTap(b, () => openBox(B, true)); grid.appendChild(b);
+  }
   if (bagSell) { // mode vente : on touche les pièces pour les choisir
     const seen = new Set(list.map(i => i.id)); for (const i of bagSell) if (!seen.has(i)) bagSell.delete(i); // une pièce cachée par un filtre n'est jamais vendue
     for (const it of list) {
@@ -11185,6 +11206,7 @@ function renderBagInfo() {
   // équiper directement sur un robot
   const eq = el('div', 'bi-eq');
   { const b = el('button', '', upOf(it) >= FORGE.max ? 'Niveau max' : 'Améliorer à la forge'); b.type = 'button'; b.style.background = '#ff8a2a'; b.disabled = upOf(it) >= FORGE.max; onTap(b, () => { if (!b.disabled) showForge(it.id); }); eq.appendChild(b); }
+  { const p = fuseOf(it); if (p && p.ok) { const b = el('button', '', `Fusionner : tu en as ${p.n}`); b.type = 'button'; b.style.background = RARITY[it.rarity + 1].c; onTap(b, () => showForge(p.A.id, 'fuse')); eq.appendChild(b); } }
   { const b = el('button', '', own ? 'Vendre : retire-la d\'abord' : `Vendre · +${fmtNum(sellPrice(it))} Scopes`); b.type = 'button'; b.style.background = '#ffd34d'; b.disabled = !!own; onTap(b, () => { if (!b.disabled) sellAsk([it.id]); }); eq.appendChild(b); }
   const wear = ownedKeys().filter(k => canWear(it, k)); // seulement les robots de la classe de la pièce
   if (!wear.length) eq.appendChild(el('div', 'bi-own', `Pour un robot ${typeName(it.type)} de la classe ${CLS_LABEL[it.cls]} : tu n'en as pas encore.`));
@@ -11249,7 +11271,7 @@ function codexTab(tab, box) {
         `<b>Panoplie</b> : 3 pièces du même type = ${PANOPLY[0].txt} ; 6 pièces = ${PANOPLY[1].txt}.`,
       ] });
     codexCard(box, { name: 'Raretés', c: '#ffd400', sub: 'Chance de tomber · bonus',
-      lines: RARITY.map(R => `${chip(R.name, R.c)} ${R.w} % · stats ×${R.m} · ${R.n} bonus`).concat(`<b>Chances</b> : mission gagnée = ${Math.round(MISSION_REWARD.loot1 * 100)} % d'avoir 1 pièce ; boss vaincu = ${Math.round(PROG.loot1 * 100)} % d'en avoir 1, ${Math.round(PROG.loot2 * 100)} % d'en avoir 2 ; mission de guilde = toujours 1.`) });
+      lines: RARITY.map(R => `${chip(R.name, R.c)} ${R.w} % · stats ×${R.m} · ${R.n} bonus`).concat(`<b>Chances</b> : mission gagnée = ${Math.round(MISSION_REWARD.loot1 * 100)} % d'avoir 1 pièce ; boss vaincu = ${Math.round(PROG.loot1 * 100)} % d'en avoir 1, ${Math.round(PROG.loot2 * 100)} % d'en avoir 2 ; mission de guilde = toujours 1.`, `<b>Fusion</b> (Forge) : 2 pièces identiques = 1 pièce de la rareté au-dessus.`) });
     SLOTS.forEach((S, i) => {
       // un tableau : une ligne par type, une colonne par classe : chaque pièce est unique
       const G = el('div', 'cx-tab'); G.append(el('span'));
@@ -11267,7 +11289,7 @@ function codexTab(tab, box) {
       const where = it.cap ? (CAPS.find(k => k.key === it.cap) || {}).how : POT_KEYS.includes(it.key) ? 'Coffres d\'étoiles des chapitres.' : '';
       const odds = it.cap ? (CAPS.find(k => k.key === it.cap) || { odds: [] }).odds.map(([s, p]) => `${s}★ ${String(p).replace('.', ',')} %`).join(' · ') : '';
       codexCard(box, { name: it.name, c: it.c, sub: it.cap ? 'Capsule robot' : it.ic === 'pot' ? 'Potion de combat' : it.ic === 'gbox' ? 'Équipement' : 'Objet', img: itemCanvas(it),
-        lines: [it.desc, odds && 'Chances : ' + odds, it.ic === 'gbox' && RARITY.map(R => `${R.name} ${String(R.w).replace('.', ',')} %`).join(' · '), `Boutique : <b>${it.price} ${it.cur ? 'Péris' : 'Scopes'}</b>`, where].filter(Boolean) });
+        lines: [it.desc, odds && 'Chances : ' + odds, it.key === 'gbox' && RARITY.map(R => `${R.name} ${String(R.w).replace('.', ',')} %`).join(' · '), it.price ? `Boutique : <b>${it.price} ${it.cur ? 'Péris' : 'Scopes'}</b>` : 'À gagner : paliers des chapitres, actes à 100 % des étoiles, quêtes de la semaine.', where].filter(Boolean) });
     }
   } else if (tab === 'foes') {
     ARENAS.forEach((A, i) => {
@@ -11347,21 +11369,33 @@ const capAll = () => capTotal() + capN('type'); // toutes les capsules ; capTota
 const capTotal = () => CAPS.reduce((a, k) => a + (save.caps[k.key] || 0), 0);
 // récompense d'acte : une capsule épique à 100 % des étoiles (une seule fois)
 function checkActRewards() {
-  for (const A of ACTS) { // chaque acte à 100 % des étoiles : une capsule épique
-    const k = 'act' + (A.ai + 1);
-    if (!save.gifts[k] && A.levels.every(l => lvSave(l.id).stars >= 3)) { save.gifts[k] = 1; save.caps.epique++; persist(); toast(`${A.name} terminé à 100 % : +1 capsule épique !`); }
+  if (typeof itemN !== 'function') return; // tout début du chargement
+  if (!save.items) save.items = {};
+  const got = [], box = k => { save.items[k] = itemN(k) + 1; got.push(ITEM[k].name.toLowerCase()); };
+  for (const A of ACTS) { // chaque acte à 100 % des étoiles : une capsule épique et un coffre garanti
+    const n = A.ai + 1, full = A.levels.every(l => lvSave(l.id).stars >= 3);
+    if (full && !save.gifts['act' + n]) { save.gifts['act' + n] = 1; save.caps.epique++; got.push('capsule épique'); }
+    if (full && !save.gifts['actb' + n]) { save.gifts['actb' + n] = 1; box(ACT_BOX[A.ai]); }
+    // derniers paliers récupérés avant l'arrivée des coffres : le coffre est donné quand même
+    for (const c of A.chapters) if (save.gifts.tiers && save.gifts.tiers[`ch${c.n}_3`] && !save.gifts['cb' + c.n]) { save.gifts['cb' + c.n] = 1; box(chapBox(c.n)); }
   }
+  if (got.length) { persist(); toast(got.length > 2 ? `Tu gagnes ${got.length} récompenses : regarde ton Sac !` : `Tu gagnes : ${got.join(' + ')} !`, 3600); }
 }
+setTimeout(() => { if (game.state === 'title') checkActRewards(); }, 2500);
 // ---------- Paliers d'étoiles de chaque chapitre : 3 coffres (1/3, 2/3 et toutes les étoiles du chapitre) ----------
 // Les récompenses montent avec le numéro du chapitre.
 const POT_KEYS = ['pv', 'def', 'vit'];
+const chapBox = n => n <= 6 ? 'gb_rare' : n <= 18 ? 'gb_epique' : 'gb_legendaire'; // coffre du dernier palier
+const ACT_BOX = ['gb_rare', 'gb_epique', 'gb_legendaire', 'gb_zinzo']; // coffre d'un acte à 100 % des étoiles
 function chapTier(ci, t) { // t = 1, 2 ou 3
   const c = ACT.chapters[ci], n = c.n, max = c.levels.filter(l => !l.opt).length * 3; // les étoiles des missions facultatives aident à remplir les paliers
   return {
     need: Math.ceil(max * t / 3),
     pots: t + Math.floor((n - 1) / 2),
     scopes: Math.round((30 + 30 * t) * (1 + 0.5 * (n - 1)) / 5) * 5,
-    cap: n <= 3 ? (t < 3 ? 'normal' : 'rare') : (t === 1 ? 'normal' : t === 2 ? 'rare' : 'epique'),
+    // paliers 1 et 2 : une capsule et un coffre d'équipement en alternance ; palier 3 : les deux
+    cap: t < 3 && (n + t) % 2 ? null : n <= 3 ? (t < 3 ? 'normal' : 'rare') : (t === 1 ? 'normal' : t === 2 ? 'rare' : 'epique'),
+    box: t < 3 ? ((n + t) % 2 ? (n <= 12 ? 'gb_rare' : 'gb_epique') : null) : chapBox(n),
   };
 }
 const tierKey = (ci, t) => `ch${ACT.chapters[ci].n}_${t}`;
@@ -11371,7 +11405,8 @@ function claimTier(ci, t) {
   if (!tierReady(ci, t)) return null;
   const T = chapTier(ci, t), got = {};
   for (let i = 0; i < T.pots; i++) { const k = POT_KEYS[Math.floor(Math.random() * 3)]; got[k] = (got[k] || 0) + 1; save.items[k] = itemN(k) + 1; }
-  save.acct.scopes += T.scopes; save.caps[T.cap] = (save.caps[T.cap] || 0) + 1;
+  save.acct.scopes += T.scopes; if (T.cap) save.caps[T.cap] = (save.caps[T.cap] || 0) + 1;
+  if (T.box) save.items[T.box] = itemN(T.box) + 1; if (t === 3) save.gifts['cb' + ACT.chapters[ci].n] = 1;
   (save.gifts.tiers || (save.gifts.tiers = {}))[tierKey(ci, t)] = 1;
   persist(); return got;
 }
@@ -11387,11 +11422,12 @@ function showTier(ci, t) {
     if (got) for (const k in got) tile(itemCanvas(ITEM[k]), '×' + got[k], ITEM[k].name, ITEM[k].c);
     else tile(itemCanvas(ITEM[POT_KEYS[(ci + t) % 3]]), '×' + T.pots, T.pots > 1 ? 'Potions au hasard' : 'Potion au hasard', '#ff8ad0');
     tile(pix('scope'), '+' + T.scopes, 'Scopes', '#ffd34d');
-    const K = CAPS.find(k => k.key === T.cap); tile(itemCanvas(ITEM['cap_' + T.cap]), '×1', 'Cristal ' + ({ normal: 'normal', rare: 'rare', epique: 'épique' }[T.cap] || ''), K.c);
+    if (T.box) tile(itemCanvas(ITEM[T.box]), '×1', ITEM[T.box].name, ITEM[T.box].c);
+    if (!T.cap) return; const K = CAPS.find(k => k.key === T.cap); tile(itemCanvas(ITEM['cap_' + T.cap]), '×1', 'Cristal ' + ({ normal: 'normal', rare: 'rare', epique: 'épique' }[T.cap] || ''), K.c);
   };
   fill(null);
   const have = chapStars(ci), done = tierDone(ci, t), ready = tierReady(ci, t);
-  card.append(el('h3', '', `Ch.${c.n} ${c.name} · palier ${t}`), el('p', 'tw-need', `${Math.min(have, T.need)} / ${T.need} ★` + (done ? ' · récupéré' : '')), tiles);
+  card.append(el('h3', '', `Ch.${c.n} ${c.name} · palier ${t}`), el('p', 'tw-need', `${Math.min(have, T.need)} / ${T.need} ★` + (done ? ' · récupéré' : '')), tiles, el('p', 'tw-act', `${ACTS[ACT.ai].name} à 100 % (${actStars()} / ${allLevels.length * 3} ★) : ${ITEM[ACT_BOX[ACT.ai]].name.toLowerCase()} + capsule épique` + (save.gifts['actb' + (ACT.ai + 1)] ? ' ✓' : '')));
   const row = el('div', 'tw-row');
   const close = el('button', 'tw-x', 'Fermer'); close.type = 'button'; onTap(close, () => box.classList.add('off'));
   if (ready) {
@@ -11419,7 +11455,7 @@ function renderTierGoals(force) {
     const T = chapTier(ci, t), done = tierDone(ci, t), ready = tierReady(ci, t);
     const b = el('button', 'goal tier' + (done ? ' ok' : ready ? ' rdy' : '') + (open ? '' : ' lock'));
     b.type = 'button';
-    const cv = itemCanvas(ITEM['cap_' + T.cap]); cv.className = 'tg-ic';
+    const cv = itemCanvas(ITEM[T.box || 'cap_' + T.cap]); cv.className = 'tg-ic';
     b.append(cv, el('span', '', done ? `${T.need} ★ ✓` : ready ? `${T.need} ★ · Ouvrir !` : `${T.need} ★`));
     b.addEventListener('click', () => showTier(ci, t));
     gl.append(b);
@@ -13831,12 +13867,13 @@ const ACHIEVEMENTS = [
   { n: 'Collectionneur', d: 'Avoir 15 robots', ok: () => ownedKeys().length >= 15 },
   { n: 'Codex complet', d: `Avoir les ${playKeys().length} robots`, ok: () => ownedKeys().length >= playKeys().length },
   { n: 'Promotion', d: 'Un robot à 3 étoiles', ok: () => ownedKeys().some(k => save.robots[k].stars >= 3) },
-  { n: 'Au sommet', d: `Un robot à ${PROG.maxStars} étoiles`, ok: () => ownedKeys().some(k => save.robots[k].stars >= PROG.maxStars) },
+  { n: 'Au sommet', d: 'Un robot à 5 étoiles', ok: () => ownedKeys().some(k => save.robots[k].stars >= 5) },
   { n: 'Bien équipé', d: "10 pièces d'équipement", ok: () => save.eq10 || save.inv.length >= 10 },
   { n: 'Pilote confirmé', d: 'Pilote niveau 10', ok: () => save.acct.lvl >= 10 },
   { n: 'Puissance 5 000', d: 'Puissance totale du compte', ok: () => acctPower() >= 5000 },
   { n: 'Acte 3 terminé', d: "Gagner tous les niveaux de l'acte 3", ok: () => ACTS[2].levels.every(lvMust) },
   { n: 'Acte 4 terminé', d: "Gagner tous les niveaux de l'acte 4", ok: () => ACTS[3].levels.every(lvMust) },
+  { n: 'Étoiles rouges', d: `Un robot à ${PROG.maxStars} étoiles`, ok: () => ownedKeys().some(k => save.robots[k].stars >= PROG.maxStars) }, // toujours ajouter à la fin : le profil en ligne garde le rang
 ];
 function profRobotBox(box, k, big, d) { // d : robot d'un autre joueur { stars, lvl, pw }
   const R = ROBOTS[k], r = d || save.robots[k], T = tc(R.type);
@@ -14101,7 +14138,12 @@ var ITEMS = [
   { key: 'def', tab: 'shop', name: 'Potion de défense',     desc: 'En combat : −50 % de dégâts pendant 5 s (1 par combat)',           price: 75,  c: '#3f8cff', ic: 'pot', sym: 'shield' },
   { key: 'vit', tab: 'shop', name: 'Potion de vitesse',     desc: 'En combat : +40 % de vitesse pendant 5 s (1 par combat)',          price: 75,  c: '#ffd34d', ic: 'pot', sym: 'bolt' },
   { key: 'nrj', tab: 'shop', name: "Potion d'énergie",      desc: '+50 énergie pour lancer des combats (peut dépasser 100)', price: 120, c: '#29e7ff', ic: 'cell', use: true },
-  { key: 'gbox', tab: 'shop', name: "Boîte d'équipement", desc: 'Une pièce au hasard : emplacement, rareté, type et classe', price: 300, c: '#ff8a2a', ic: 'gbox' },
+  { key: 'gbox', tab: 'shop', name: "Boîte d'équipement", desc: 'Une pièce au hasard : emplacement, rareté, type et classe', price: 300, c: '#ff8a2a', ic: 'gbox', use: true },
+  // coffres à rareté garantie : jamais vendus, gagnés dans les chapitres, les actes et les quêtes de la semaine (rar : rang dans RARITY)
+  { key: 'gb_rare',       tab: 'gift', rar: 1, name: 'Coffre rare',       desc: 'Une pièce rare garantie : emplacement, type et classe au hasard',       c: '#1e90ff', ic: 'gbox', use: true },
+  { key: 'gb_epique',     tab: 'gift', rar: 2, name: 'Coffre épique',     desc: 'Une pièce épique garantie : emplacement, type et classe au hasard',     c: '#b23cff', ic: 'gbox', use: true },
+  { key: 'gb_legendaire', tab: 'gift', rar: 3, name: 'Coffre légendaire', desc: 'Une pièce légendaire garantie : emplacement, type et classe au hasard', c: '#ffd400', ic: 'gbox', use: true },
+  { key: 'gb_zinzo',      tab: 'gift', rar: 4, name: 'Coffre Zinz',       desc: 'Une pièce Zinz garantie : emplacement, type et classe au hasard',       c: '#ff2626', ic: 'gbox', use: true },
   { key: 'typecap', tab: 'shop', name: 'Capsule de type',   desc: 'Donne à un de tes robots le 2e type de ton choix', price: 50000, c: '#3dff8a', ic: 'caps', crys: 'type', use: true },
   { key: 'cap_normal',     tab: 'shop', cap: 'normal',     name: 'Capsule robot normale',     desc: 'Un robot au hasard (1★)',          price: 250,  c: '#a9b1bd', ic: 'caps' },
   { key: 'cap_rare',       tab: 'shop', cap: 'rare',       name: 'Capsule robot rare',        desc: 'Un robot au hasard (1 à 2★)',      price: 600, c: '#1e90ff', ic: 'caps' },
@@ -14178,7 +14220,8 @@ function itemCanvas(it, cls) {
 // à gauche l'enclume et le bouton Forger, à droite toutes les pièces du joueur
 let fgSel = null, fgFilter = 'all', fgAnim = null, fgLoopOn = false, fgBits = [], fgConf = [], fgMsgT = 0;
 const FG_HITS = [0.45, 0.95, 1.45], FG_END = 1.8; // coups de marteau, puis le résultat (secondes)
-function showForge(id) {
+function showForge(id, mode) {
+  fgMode = mode === 'fuse' ? 'fuse' : 'up';
   toMenu(); hideScreens(); $('title').classList.add('off'); $('forge').classList.remove('off');
   menuBgOn(true); fillPx($('forge'));
   fgAnim = null; fgBits = []; fgConf = []; $('fgMsg').className = ''; $('fgFx').style.display = 'none';
@@ -14187,8 +14230,60 @@ function showForge(id) {
   renderForge();
   if (!fgLoopOn) { fgLoopOn = true; requestAnimationFrame(fgLoop); }
 }
+// ---------- Fusion : 2 pièces identiques (emplacement, type, classe, rareté) = 1 pièce de la rareté au-dessus ----------
+let fgMode = 'up'; // 'up' : améliorer, 'fuse' : fusionner
+const fuseKey = i => `${i.slot}|${i.type}|${i.cls}|${i.rarity}`;
+// toutes les paires possibles : A est gardée (celle d'un robot, sinon la meilleure), B disparaît (la moins bonne, jamais portée)
+function fusePairs() {
+  const G = {}; for (const i of save.inv) if (i.rarity < RARITY.length - 1) (G[fuseKey(i)] || (G[fuseKey(i)] = [])).push(i);
+  const worn = new Set(Object.values(save.robots).flatMap(r => Object.values(r.gear)));
+  return Object.values(G).filter(L => L.length > 1).map(L => {
+    L.sort((a, b) => worn.has(b.id) - worn.has(a.id) || upOf(b) - upOf(a) || itemPower(b) - itemPower(a));
+    const B = L[L.length - 1]; return { key: fuseKey(L[0]), A: L[0], B, n: L.length, ok: !worn.has(B.id) };
+  }).sort((a, b) => b.ok - a.ok || b.A.rarity - a.A.rarity || itemPower(b.A) - itemPower(a.A));
+}
+const fuseOf = it => it && it.rarity < RARITY.length - 1 ? fusePairs().find(p => p.key === fuseKey(it)) : null;
+function setForgeMode(m) {
+  if (fgAnim || m === fgMode) return; fgMode = m;
+  if (m === 'fuse') { const p = fuseOf(itemById(fgSel)); fgSel = p ? p.A.id : null; }
+  $('fgGrid').scrollTop = 0; renderForge();
+}
+function renderFuse() {
+  const grid = $('fgGrid'), top = grid.scrollTop, P = fusePairs(); grid.innerHTML = '';
+  if (!itemById(fgSel)) fgSel = P.length ? P[0].A.id : null;
+  if (!P.length) grid.appendChild(el('div', 'bempty', 'Aucune paire pour le moment. Il faut 2 pièces avec le même emplacement, le même type, la même classe et la même rareté.'));
+  for (const p of P) {
+    const b = itemFrame(p.A, p.A.id === fgSel, () => { if (fgAnim || fgSel === p.A.id) return; fgSel = p.A.id; renderForge(); });
+    b.append(el('u', 'bq', '×' + p.n)); if (!p.ok) b.classList.add('worn'); grid.appendChild(b);
+  }
+  grid.scrollTop = top;
+}
+function fuseInfo() {
+  const box = $('fgInfo'), go = $('fgGo'), it = itemById(fgSel), p = fuseOf(it); box.innerHTML = ''; go.classList.remove('poor'); go.disabled = true; $('fgNote').textContent = '';
+  if (fgAnim) { box.append(el('div', 'fg-note', 'Les deux pièces fusionnent…')); go.textContent = 'Fusion en cours…'; return; }
+  go.textContent = 'Fusionner';
+  if (!it) { box.append(el('div', 'fg-note', '2 pièces identiques donnent 1 pièce de la rareté au-dessus. Continue à gagner du stuff !')); return; }
+  const L = el('div', 'fg-l'), nm = el('b', 'fg-n', itemName(it)); nm.style.color = RARITY[it.rarity].c; L.append(nm, gearTags(it));
+  const own = ownerOf(it.id); if (own) L.append(el('small', 'fg-own', `Porté par ${ROBOTS[own].name}`));
+  if (!p) { box.append(gearIcon(it, 44), L, el('small', 'fg-s', itemText(it))); $('fgNote').textContent = 'Choisis une paire à droite.'; return; } // pièce qui vient d'être fusionnée
+  const N = RARITY[p.A.rarity + 1], z = el('div', 'fg-fz'), nx = slotIcon(p.A.slot, N.c, 44, gearCol(p.A), p.A.cls), r = el('div', 'fg-ch'), rb = el('b', '', N.name); rb.style.color = N.c; rb.style.fontSize = '14px';
+  z.append(gearIcon(p.A, 36), '+', gearIcon(p.B, 36), '➜', nx); r.append(el('small', '', 'Devient'), rb, el('small', '', `Forge : niv. ${Math.max(upOf(p.A), upOf(p.B))}`));
+  box.append(L, z, r); go.disabled = !p.ok;
+  $('fgNote').textContent = !p.ok ? 'Les deux sont portées : retire-en une au Garage.' : upOf(p.B) ? 'Seul le meilleur niveau de forge est gardé.' : '';
+}
+function fuseItem() {
+  const p = fuseOf(itemById(fgSel)); if (!p || !p.ok || fgAnim) return;
+  unlockAudio(); const { A, B } = p, N = rollItem({ slot: A.slot, type: A.type, cls: A.cls, rarity: A.rarity + 1 });
+  A.rarity = N.rarity; A.stats = N.stats; A.up = Math.max(upOf(A), upOf(B)); save.inv = save.inv.filter(i => i !== B); // A garde son numéro : elle reste sur son robot
+  fgSel = A.id; wkAdd('fuse'); persist();
+  fgAnim = { t0: performance.now(), from: A.up, ok: true, hit: 0 }; $('fgMsg').className = '';
+  sfx('charge'); renderForgeInfo();
+}
 function renderForge() {
+  const fu = fgMode === 'fuse'; $('forge').classList.toggle('fuse', fu); $('fgMUp').classList.toggle('on', !fu); $('fgMFu').classList.toggle('on', fu);
+  { const n = fusePairs().filter(p => p.ok).length; $('fgMFu').textContent = 'Fusionner' + (n ? ` · ${n}` : ''); } $('fgR').querySelector('h4').textContent = fu ? 'Paires à fusionner' : 'Mes équipements';
   $('fgScopes').replaceChildren(iconCv('scope', 'scoin'), `${fmtNum(save.acct.scopes)} Scopes`);
+  if (fu) { renderFuse(); renderForgeInfo(); return; }
   const fb = $('fgFilters'); fb.innerHTML = '';
   for (const S of [{ key: 'all', name: 'Tout' }, ...SLOTS]) {
     const b = el('button', fgFilter === S.key ? 'on' : ''); b.type = 'button'; b.title = S.name;
@@ -14205,6 +14300,7 @@ function renderForge() {
   renderForgeInfo();
 }
 function renderForgeInfo() {
+  if (fgMode === 'fuse') return fuseInfo();
   const box = $('fgInfo'), it = itemById(fgSel), go = $('fgGo'); box.innerHTML = '';
   if (!it) { box.append(el('div', 'fg-note', 'Choisis une pièce dans la liste.')); go.disabled = true; go.textContent = 'Forger'; return; }
   const n = fgAnim ? fgAnim.from : upOf(it), max = n >= FORGE.max, own = ownerOf(it.id), nm = el('b', 'fg-n', itemName(it)); nm.style.color = RARITY[it.rarity].c;
@@ -14232,7 +14328,7 @@ function forgeItem() {
   if (save.acct.scopes < FORGE.cost[n]) { sfx('deny'); toast('Pas assez de Scopes'); return; }
   unlockAudio();
   const ok = Math.random() * 100 < FORGE.ok[n];
-  save.acct.scopes -= FORGE.cost[n]; if (ok) it.up = n + 1;
+  save.acct.scopes -= FORGE.cost[n]; if (ok) it.up = n + 1; wkAdd('forge');
   persist(); // enregistré tout de suite : quitter pendant l'animation ne change rien
   fgAnim = { t0: performance.now(), from: n, ok, hit: 0 };
   $('fgMsg').className = '';
@@ -14345,7 +14441,8 @@ function fgDraw(t, A, s, dt) {
   g.globalAlpha = 1;
 }
 onTap($('fgBack'), showTitle);
-onTap($('fgGo'), forgeItem);
+onTap($('fgGo'), () => fgMode === 'fuse' ? fuseItem() : forgeItem());
+onTap($('fgMUp'), () => setForgeMode('up')); onTap($('fgMFu'), () => setForgeMode('fuse'));
 
 // ---------- Écran boutique ----------
 var shopTab = 'shop';
@@ -14356,29 +14453,34 @@ function showShop(from) {
   menuBgOn(true); fillPx($('shop')); renderShop();
 }
 function buyItem(it) {
-  if (it.key === 'gbox') { buyGearBox(it); return; }
+  if (it.key === 'gbox') { openBox(it, false); return; }
   const cur = it.cur || 'scopes'; if (save.acct[cur] < it.price) { sfx('deny'); toast(it.cur ? 'Pas assez de Péris' : 'Pas assez de Scopes'); return; }
   save.acct[cur] -= it.price;
   if (it.cap) save.caps[it.cap] = (save.caps[it.cap] || 0) + 1; else save.items[it.key] = itemN(it.key) + 1;
   persist(); sfx('charge'); toast(`Acheté : ${it.name}`); renderTopbar();
   if (it.key === 'typecap') goTypeCap(); else renderShop(); // elle s'ouvre au menu Capsule
 }
-// Boîte d'équipement : payée, la pièce va tout de suite dans le sac ; la fenêtre montre ensuite ce qui est sorti.
-function buyGearBox(B) {
-  if (save.acct.scopes < B.price) { sfx('deny'); toast('Pas assez de Scopes'); return; }
+// Ouvre une boîte (achetée : free = false, on paie) ou un coffre gagné (free = true, on en retire un du stock).
+// La pièce va tout de suite dans le sac ; la fenêtre montre ensuite ce qui est sorti.
+const openBoxOk = (B, free) => free ? itemN(B.key) > 0 : save.acct.scopes >= B.price;
+function openBox(B, free) {
+  if (!openBoxOk(B, free)) { sfx('deny'); toast(free ? 'Tu n\'en as plus' : 'Pas assez de Scopes'); return; }
   if (save.inv.length >= PROG.invMax) { sfx('deny'); toast('Ton sac est plein'); return; }
-  save.acct.scopes -= B.price; const it = rollItem(); save.inv.push(it); persist(); renderTopbar();
-  const top = $('shopGrid').scrollTop; renderShop(); $('shopGrid').scrollTop = top;
-  sfx('charge'); const cv = itemCanvas(B, 'gbx'); gqDlg(el('h3', '', B.name), cv);
-  clearTimeout(buyGearBox.t); buyGearBox.t = setTimeout(() => {
+  if (free) save.items[B.key]--; else save.acct.scopes -= B.price;
+  const it = rollItem({ rarity: B.rar }); save.inv.push(it); persist(); renderTopbar();
+  if (!$('shop').classList.contains('off')) { const top = $('shopGrid').scrollTop; renderShop(); $('shopGrid').scrollTop = top; }
+  if (!$('bag').classList.contains('off')) { bagSel = it.id; renderBag(); }
+  sfx('charge'); const cv = itemCanvas(B, 'gbx');
+ gqDlg(el('h3', '', B.name), cv);
+  clearTimeout(openBox.t); openBox.t = setTimeout(() => {
     if (!cv.isConnected || $('gqDlg').classList.contains('off')) return; // menu quitté entre-temps
     const R = RARITY[it.rarity], card = el('div', 'rwt gear r' + it.rarity), ic = document.createElement('canvas'), row = el('div', 'tw-row');
     card.style.setProperty('--rc', R.c); ic.width = ic.height = 32; drawGear(ic.getContext('2d'), it.slot, gearCol(it), 0, 0, it.cls);
     card.append(ic, el('b', '', itemName(it)), el('small', '', `${typeName(it.type)} · ${CLS_LABEL[it.cls]}`));
     const tl = el('div', 'rwtiles gbr'), who = ownedKeys().filter(k => canWear(it, k)).map(k => ROBOTS[k].name); tl.append(card);
     const x = el('button', 'tw-x', 'Fermer'), a = el('button', 'tw-go'); x.type = a.type = 'button';
-    a.append(iconCv('scope', 'scoin'), document.createTextNode(`Encore · ${B.price}`)); a.disabled = save.acct.scopes < B.price; if (a.disabled) a.style.opacity = '.45';
-    onTap(x, () => $('gqDlg').classList.add('off')); onTap(a, () => { if (!a.disabled) buyGearBox(B); }); row.append(x, a);
+    if (free) a.textContent = `Encore · ×${itemN(B.key)}`; else a.append(iconCv('scope', 'scoin'), document.createTextNode(`Encore · ${B.price}`)); a.disabled = !openBoxOk(B, free); if (a.disabled) a.style.opacity = '.45';
+    onTap(x, () => $('gqDlg').classList.add('off')); onTap(a, () => { if (!a.disabled) openBox(B, free); }); row.append(x); if (!free || !a.disabled) row.append(a);
     sfx('win'); gqDlg(el('h3', '', 'Dans ton sac !'), tl, el('p', 'gqnt', itemText(it)), el('p', 'gqnt', who.length ? 'Va sur : ' + who.join(', ') : `Aucun de tes robots ne peut la porter pour l'instant.`), row);
   }, 750);
 }
@@ -14386,7 +14488,7 @@ function useItem(it) {
   if (!itemN(it.key)) return;
   if (it.key === 'nrj') {
     save.items.nrj--; save.acct.en += 50; persist(); sfx('wave'); toast('+50 énergie'); renderTopbar(); renderShop();
-  } else if (it.key === 'typecap') goTypeCap();
+  } else if (it.key === 'typecap') goTypeCap(); else if (it.ic === 'gbox') openBox(it, true);
 }
 function renderShop() {
   $('shopScopes').replaceChildren(...(shopTab === 'alli' ? [iconCv('tavuk', 'scoin'), `${fmtNum(save.acct.tavuk)} Péris`] : [iconCv('scope', 'scoin'), `${fmtNum(save.acct.scopes)} Scopes`]));
@@ -14405,7 +14507,7 @@ function renderShop() {
     card.append(itemCanvas(it), el('b', '', it.name), el('p', '', it.desc), el('span', 'own', n ? `Tu en as ${n}` : ' '));
     let btn;
     if (shopTab === 'mine') {
-      btn = el('button', 'pxb ' + (it.use ? 'gr' : 'gy'), it.use ? 'Utiliser' : 'En combat'); btn.type = 'button';
+      btn = el('button', 'pxb ' + (it.use ? 'gr' : 'gy'), it.use ? it.ic === 'gbox' ? 'Ouvrir' : 'Utiliser' : 'En combat'); btn.type = 'button';
       if (it.use) onTap(btn, () => useItem(it)); else btn.disabled = true;
     } else {
       btn = el('button', 'pxb ye sbuy'); btn.type = 'button';
@@ -15453,11 +15555,12 @@ function calDraw() {
   $('calGo').textContent = ok ? 'Récupérer' : 'Reviens demain'; $('calGo').className = 'pxb ' + (ok ? 'gr' : 'gy');
   $('hubCal').classList.toggle('new', ok);
 }
+function giveRw(R) { const it = R.it && ITEM[R.it]; if (R.scopes) save.acct.scopes += R.scopes; else if (it.cap) save.caps[it.cap] = (save.caps[it.cap] || 0) + R.q; else save.items[R.it] = itemN(R.it) + R.q; }
 function dailyClaim() {
   if (!dailyReady()) { $('calDlg').classList.remove('on'); return; }
-  const D = save.daily, R = DAILY[D.n % 7], it = R.it && ITEM[R.it];
+  const D = save.daily, R = DAILY[D.n % 7];
   D.n++; D.last = dayKey();
-  if (R.scopes) save.acct.scopes += R.scopes; else if (it.cap) save.caps[it.cap] = (save.caps[it.cap] || 0) + R.q; else save.items[R.it] = itemN(R.it) + R.q;
+  giveRw(R);
   persist(); sfx('win'); toast(`Tu gagnes : ${dailyName(R)}`, 2400); calDraw(); renderTopbar();
 }
 function openCal() { calDraw(); $('calDlg').classList.add('on'); }
@@ -15466,7 +15569,7 @@ let calSeen = '';
 function calAuto() {
   const ok = dailyReady(); $('hubCal').classList.toggle('new', ok);
   if (!ok || calSeen === dayKey() || document.hidden || newbie() || !ownedKeys().length || $('title').classList.contains('off') || $('intro').style.display !== 'none') return;
-  if (['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'nameDlg', 'ppDlg', 'calDlg'].some(d => $(d).classList.contains('on'))) return;
+  if (['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'nameDlg', 'ppDlg', 'calDlg', 'qstDlg'].some(d => $(d).classList.contains('on'))) return;
   calSeen = dayKey(); openCal();
 }
 setInterval(calAuto, 1000);
@@ -15475,6 +15578,75 @@ onTap($('calX'), () => $('calDlg').classList.remove('on'));
 onTap($('calGo'), dailyClaim);
 $('calDlg').addEventListener('pointerdown', e => { if (e.target === $('calDlg')) $('calDlg').classList.remove('on'); });
 addEventListener('keydown', e => { if (e.key !== 'Escape') return; if ($('ppDlg').classList.contains('on')) { e.stopPropagation(); closePlayer(); } else if ($('calDlg').classList.contains('on')) { e.stopPropagation(); $('calDlg').classList.remove('on'); } }, true);
+
+// ---------- Quêtes de la semaine : 10 quêtes (4 faciles, 3 moyennes, 3 longues) du lundi au dimanche, et un bonus si tout est fini ----------
+// k : ce qui est compté (wkAdd), n : le but, r : la récompense. Chaque semaine, le jeu en tire 10 dans ces listes (les mêmes pour tout le monde).
+const WK_POOL = [
+  { take: 4, lab: 'Facile', c: '#3dff8a', L: [
+    { id: 'e1', k: 'win', n: 5, t: 'Gagne 5 combats', r: { scopes: 150 } },
+    { id: 'e2', k: 'days', n: 3, t: 'Connecte-toi 3 jours', r: { it: 'cap_normal', q: 1 } },
+    { id: 'e3', k: 'kills', n: 100, t: 'Détruis 100 ennemis', r: { it: 'pv', q: 3 } },
+    { id: 'e4', k: 'forge', n: 3, t: 'Améliore 3 fois à la forge', r: { it: 'nrj', q: 1 } },
+    { id: 'e5', k: 'dash', n: 50, t: 'Fais 50 dashs en combat', r: { it: 'vit', q: 3 } },
+    { id: 'e6', k: 'sell', n: 5, t: 'Vends 5 pièces au Sac', r: { it: 'def', q: 3 } }] },
+  { take: 3, lab: 'Moyenne', c: '#ffd34d', L: [
+    { id: 'm1', k: 'win', n: 20, t: 'Gagne 20 combats', r: { it: 'gbox', q: 2 } },
+    { id: 'm2', k: 'boss', n: 5, t: 'Bats 5 boss', r: { it: 'cap_rare', q: 1 } },
+    { id: 'm3', k: 'perf', n: 8, t: 'Gagne 8 combats avec 3 étoiles', r: { it: 'gb_rare', q: 1 } },
+    { id: 'm4', k: 'kills', n: 500, t: 'Détruis 500 ennemis', r: { scopes: 400 } },
+    { id: 'm5', k: 'fuse', n: 2, t: 'Fusionne 2 fois à la forge', r: { it: 'gb_rare', q: 1 } }] },
+  { take: 3, lab: 'Longue', c: '#ff5c7a', L: [
+    { id: 'l1', k: 'boss', n: 20, t: 'Bats 20 boss', r: { it: 'cap_epique', q: 1 } },
+    { id: 'l2', k: 'kills', n: 2000, t: 'Détruis 2000 ennemis', r: { scopes: 1200 } },
+    { id: 'l3', k: 'win', n: 60, t: 'Gagne 60 combats', r: { it: 'gb_epique', q: 1 } },
+    { id: 'l4', k: 'perf', n: 30, t: 'Gagne 30 combats avec 3 étoiles', r: { it: 'cap_epique', q: 1 } },
+    { id: 'l5', k: 'days', n: 6, t: 'Connecte-toi 6 jours', r: { it: 'gb_epique', q: 1 } }] },
+];
+const WK_ALL = { id: 'all', t: 'Termine les 10 quêtes', r: { it: 'gb_legendaire', q: 1 } };
+const wkMon = (add = 0) => { const d = new Date(); d.setHours(0, 0, 0, 0); d.setDate(d.getDate() - (d.getDay() + 6) % 7 + add); return d; }; // lundi de cette semaine
+const wkKey = () => { const d = wkMon(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
+function wkRec() { // la fiche de la semaine : remise à zéro le lundi
+  const w = wkKey(); let R = save.wk; if (!R || R.w !== w || !R.c || !R.got) R = save.wk = { w, c: {}, got: {}, day: '' }; return R;
+}
+function wkList() {
+  const w = wkKey(); if (wkList.w === w) return wkList.L;
+  let s = [...w].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 1000003, 7); const r = () => (s = (s * 48271 + 11) % 2147483647) / 2147483647, L = []; r(); r();
+  for (const P of WK_POOL) { const p = P.L.slice(); for (let i = 0; i < P.take; i++) L.push({ ...p.splice(Math.floor(r() * p.length), 1)[0], lab: P.lab, c: P.c }); }
+  wkList.w = w; return wkList.L = L;
+}
+function wkAdd(k, n = 1) { if (n > 0) { const R = wkRec(); R.c[k] = (R.c[k] || 0) + n; } } // la sauvegarde est faite par celui qui appelle
+const wkN = Q => Q.id === 'all' ? wkList().filter(q => wkRec().got[q.id]).length : Math.min(Q.n, wkRec().c[Q.k] || 0);
+const wkGoal = Q => Q.id === 'all' ? wkList().length : Q.n;
+const wkReady = Q => !wkRec().got[Q.id] && wkN(Q) >= wkGoal(Q);
+const wkNews = () => [...wkList(), WK_ALL].filter(wkReady).length;
+function wkRow(Q) {
+  const got = !!wkRec().got[Q.id], rdy = wkReady(Q), g = wkGoal(Q), n = got ? g : wkN(Q), d = mk('div', 'qsR' + (got ? ' ok' : rdy ? ' rdy' : '') + (Q.id === 'all' ? ' all' : '')), t = mk('div', 'qsT'), bar = mk('div', 'qsB'), f = mk('i'), ic = mk('div', 'qsI');
+  d.style.setProperty('--c', Q.c || '#ffe14a'); f.style.width = 100 * n / g + '%'; bar.append(f, mk('span', '', `${fmtNum(n)} / ${fmtNum(g)}`));
+  const h = mk('b', '', Q.t); if (Q.lab) h.append(mk('em', '', Q.lab)); t.append(h, bar);
+  ic.append(Q.r.scopes ? iconCv('scope') : itemCanvas(ITEM[Q.r.it]), mk('small', '', dailyName(Q.r)));
+  d.append(ic, t);
+  if (rdy) { const b = mk('button', 'pxb gr', 'Prendre'); b.type = 'button'; onTap(b, () => wkClaim(Q)); d.append(b); } else if (got) d.append(mk('u', '', '✓'));
+  return d;
+}
+function wkDraw() {
+  const L = wkList(), G = $('qstList'), top = G.scrollTop, s = Math.max(0, (wkMon(7) - Date.now()) / 1000), dd = Math.floor(s / 86400), hh = Math.floor(s % 86400 / 3600), rank = Q => wkReady(Q) ? 0 : wkRec().got[Q.id] ? 2 : 1;
+  G.replaceChildren(wkRow(WK_ALL), ...L.slice().sort((a, b) => rank(a) - rank(b)).map(wkRow)); G.scrollTop = top;
+  $('qstP').textContent = `Nouvelles quêtes dans ${dd ? dd + ' j ' : ''}${hh} h. Prends tes récompenses avant lundi.`;
+  $('hubQst').classList.toggle('new', wkNews() > 0);
+}
+function wkClaim(Q) {
+  if (!wkReady(Q)) { wkDraw(); return; }
+  wkRec().got[Q.id] = 1; giveRw(Q.r); persist(); sfx('win'); toast(`Tu gagnes : ${dailyName(Q.r)}`, 2400); wkDraw(); renderTopbar();
+}
+function wkTick() { // un jour de connexion compté par jour ; point rouge si une récompense attend
+  const R = wkRec(), d = dayKey(); if (R.day !== d) { R.day = d; wkAdd('days'); persist(); }
+  $('hubQst').classList.toggle('new', wkNews() > 0);
+}
+setInterval(() => { if (!document.hidden) wkTick(); }, 1000);
+onTap($('hubQst'), () => { wkTick(); wkDraw(); $('qstList').scrollTop = 0; $('qstDlg').classList.add('on'); });
+onTap($('qstX'), () => $('qstDlg').classList.remove('on'));
+$('qstDlg').addEventListener('pointerdown', e => { if (e.target === $('qstDlg')) $('qstDlg').classList.remove('on'); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('qstDlg').classList.contains('on')) { e.stopPropagation(); $('qstDlg').classList.remove('on'); } }, true);
 
 // ---------- Tchat général ----------
 const CHAT = { max: 120, n: 40, wait: 4000 }; // longueur d'un message, messages affichés, attente entre 2 messages
