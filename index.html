@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="1147293926">
+<meta name="olin-build" content="645886743">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1225,6 +1225,10 @@ canvas.gbx{display:block;width:104px;height:104px;margin:14px auto;image-renderi
 .gempty{grid-column:1/-1;font:700 11px var(--mono);color:#8f9cc4;padding:6px 2px}
 .gtags{display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:center}
 .gtags i{font:900 8.5px var(--mono);font-style:normal;text-transform:uppercase;color:#fff;padding:1px 5px;text-shadow:1px 1px 0 rgba(0,0,0,.5)}
+/* type, en haut à gauche du cadre de chaque pièce */
+canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;height:19px!important;min-width:0;min-height:0;z-index:1;margin:0;background:none;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000)!important;image-rendering:auto!important;pointer-events:none}
+.bitem i{top:25px!important} .bitem:has(.gft) .sicon{transform:translateX(5px)} .rwt{position:relative} .gslot canvas.gty{left:3px;top:3px;width:15px!important;height:15px!important} .gslot:not(.empty) .sicon{transform:translate(-7px,1px)} .gslot .lvt{font-size:8px;padding:1px 2px}
+.gcard .gc-top{gap:5px} .gcard canvas.gty{position:static!important;flex:none} .gcard .gc-r{margin-right:auto}
 /* classe et puissance, en bas du cadre de chaque pièce */
 .gft{--k:#8f9cc4;display:inline-flex;align-items:center;justify-content:center;gap:4px;padding:1px 5px;background:rgba(8,6,18,.88);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--k) 60%,transparent)} .gft .clsic{width:13px!important;height:13px!important;min-width:0;flex:none;image-rendering:pixelated;filter:none!important} .gft b{font:900 11px/14px var(--mono)!important;color:#ffe14a!important;white-space:nowrap}
 .bitem>div:has(.gft){justify-content:flex-start;padding-top:3px} .bitem .gft{position:absolute;left:4px;right:4px;bottom:4px;justify-content:space-between;padding:1px 4px} .bitem:has(.gft) .sicon{width:min(44px,62%);height:min(44px,62%);margin-top:3px} .bitem:has(.gft) u.bq{bottom:23px} .bitem.pick:has(.gft)::after{bottom:23px}
@@ -3491,6 +3495,12 @@ function slotIcon(slot, color, size, accent, cls) {
 }
 const gearIcon = (it, size) => slotIcon(it.slot, RARITY[it.rarity].c, size, gearCol(it), it.cls);
 // bande en bas du cadre d'une pièce : image de la classe et puissance
+// image du type, en haut à gauche du cadre d'une pièce (chaque type n'est dessiné qu'une fois, puis copié)
+const gtyCache = {};
+function gearType(it) {
+  const t = it.type || 'feu', s = gtyCache[t] || (gtyCache[t] = typeIcon(t)), c = document.createElement('canvas');
+  c.width = c.height = 60; c.className = 'gty'; c.title = typeName(t); c.getContext('2d').drawImage(s, 0, 0); return c;
+}
 function gearFoot(it) {
   const d = document.createElement('span'), p = document.createElement('b'); d.className = 'gft'; p.textContent = '⚡' + itemPower(it);
   if (CLS_PIX[it.cls]) { const c = clsPix(it.cls); c.title = CLS_LABEL[it.cls]; d.style.setProperty('--k', CLS_COL[it.cls]); d.append(c); }
@@ -4713,7 +4723,7 @@ function endGame(win) {
   if (rw.acctTo > rw.acctFrom) tile(pix('xp'), `Niv. ${rw.acctTo}`, 'Compte', '#3dff8a', 'up');
   for (const it of rw.items) {
     const R = RARITY[it.rarity], c = document.createElement('canvas'); c.width = c.height = 32; drawGear(c.getContext('2d'), it.slot, gearCol(it), 0, 0, it.cls);
-    tile(c, itemName(it), typeName(it.type), R.c, "gear r" + it.rarity).append(gearFoot(it));
+    tile(c, itemName(it), typeName(it.type), R.c, "gear r" + it.rarity).append(gearFoot(it), gearType(it));
   }
   for (const p of rw.prize || []) if (p.rune) tile(runeCv(p.rune.k, p.rune.l), RN[p.rune.k].name, `Rune niv. ${p.rune.l} · au Garage`, RN[p.rune.k].c, 'gear r3'); else tile(p.scopes ? pix('scope') : itemCanvas(ITEM[p.it]), p.scopes ? `+${p.scopes}` : `×${p.q}`, p.scopes ? 'Bonus d\'étage' : ITEM[p.it].name, '#ff2bd6');
   if (rw.rune) tile(runeCv(rw.rune.k, rw.rune.l), RN[rw.rune.k].name, 'Rune · au Garage', RN[rw.rune.k].c, 'gear r3');
@@ -11178,7 +11188,7 @@ function renderGarage() {
     b.appendChild(el('b', '', S.short || S.name));
     if (it) {
       b.style.borderColor = RARITY[it.rarity].c;
-      b.appendChild(gearFoot(it));
+      b.append(gearFoot(it), gearType(it));
     } else { b.classList.add('empty'); b.appendChild(el('small', '', '+ vide')); }
     if (it) b.appendChild(lvTag(it));
     if (slotBetter(gKey, S.key)) { b.classList.add('can'); b.appendChild(el('u', 'gdot', '1')); }
@@ -11321,7 +11331,7 @@ function openSlot(slotKey, keep) {
   // une pièce dans un cadre, comme les cartes des robots
   const card = (it, label, onBtn, btnCls) => {
     const R2 = RARITY[it.rarity], c = el('div', 'gcard' + (it === cur ? ' on' : '')); c.style.setProperty('--rc', R2.c);
-    const top = el('div', 'gc-top'); top.append(el('span', 'gc-r', R2.name), el('b', 'gc-p', '⚡ ' + itemPower(it)));
+    const top = el('div', 'gc-top'); top.append(gearType(it), el('span', 'gc-r', R2.name), el('b', 'gc-p', '⚡ ' + itemPower(it)));
     const nm = el('b', 'gc-n', itemName(it)); nm.style.color = R2.c;
     c.append(top, lvTag(it), gearIcon(it), nm, gearTags(it), el('small', 'gc-s', itemText(it)));
     const own = ownerOf(it.id);
@@ -11380,7 +11390,7 @@ let bagSell = null; // en mode vente : les numéros des pièces choisies (Set), 
 function sellAsk(ids) {
   const L = ids.map(itemById).filter(i => i && !ownerOf(i.id)); if (!L.length) return;
   const sum = L.reduce((a, i) => a + sellPrice(i), 0), tl = el('div', 'rwtiles gbr'), row = el('div', 'tw-row');
-  if (L.length === 1) { const c = el('div', 'rwt gear r' + L[0].rarity); c.style.setProperty('--rc', RARITY[L[0].rarity].c); c.append(gearIcon(L[0], 56), el('b', '', itemName(L[0]) + (upOf(L[0]) ? ` +${upOf(L[0])}` : '')), el('small', '', itemText(L[0])), gearFoot(L[0])); tl.append(c); }
+  if (L.length === 1) { const c = el('div', 'rwt gear r' + L[0].rarity); c.style.setProperty('--rc', RARITY[L[0].rarity].c); c.append(gearIcon(L[0], 56), el('b', '', itemName(L[0]) + (upOf(L[0]) ? ` +${upOf(L[0])}` : '')), el('small', '', itemText(L[0])), gearFoot(L[0]), gearType(L[0])); tl.append(c); }
   else for (let r = RARITY.length - 1; r >= 0; r--) { const n = L.filter(i => i.rarity === r).length; if (!n) continue; const c = el('div', 'rwt sl'); c.style.setProperty('--rc', RARITY[r].c); c.append(el('b', '', '×' + n), el('small', '', RARITY[r].name)); tl.append(c); }
   const x = el('button', 'tw-x', 'Annuler'), a = el('button', 'tw-go'); x.type = a.type = 'button'; a.append(iconCv('scope', 'scoin'), `Vendre · +${fmtNum(sum)}`); row.append(x, a);
   onTap(x, () => $('gqDlg').classList.add('off'));
@@ -11410,7 +11420,7 @@ function renderSellInfo(list) {
 function itemFrame(it, sel, fn) {
   const b = el('button', 'bitem' + (sel ? ' sel' : '')), inner = el('div'), own = ownerOf(it.id);
   b.type = 'button'; b.style.setProperty('--rc', RARITY[it.rarity].c);
-  inner.append(gearIcon(it), gearFoot(it)); b.append(inner, lvTag(it));
+  inner.append(gearIcon(it), gearFoot(it)); b.append(inner, gearType(it), lvTag(it));
   if (own) { const tag = el('i', '', ROBOTS[own].name.slice(0, 1)); tag.style.setProperty('--oc', tc(ROBOTS[own].type).c2); b.appendChild(tag); }
   onTap(b, fn); return b;
 }
@@ -14864,7 +14874,7 @@ function openBox(B, free, n = 1) {
     if (!cv.isConnected || $('gqDlg').classList.contains('off')) return; // menu quitté entre-temps
     const R = RARITY[it.rarity], card = el('div', 'rwt gear r' + it.rarity), ic = document.createElement('canvas'), row = el('div', 'tw-row');
     card.style.setProperty('--rc', R.c); ic.width = ic.height = 32; drawGear(ic.getContext('2d'), it.slot, gearCol(it), 0, 0, it.cls);
-    card.append(ic, el('b', '', itemName(it)), el('small', '', typeName(it.type)), gearFoot(it));
+    card.append(ic, el('b', '', itemName(it)), el('small', '', typeName(it.type)), gearFoot(it), gearType(it));
     const tl = el('div', 'rwtiles gbr'), who = ownedKeys().filter(k => canWear(it, k)).map(k => ROBOTS[k].name); tl.append(card);
     const x = el('button', 'tw-x', 'Fermer'), a = el('button', 'tw-go'); x.type = a.type = 'button';
     if (free) a.textContent = `Encore · ×${itemN(B.key)}`; else a.append(iconCv('scope', 'scoin'), document.createTextNode(`Encore · ${B.price}`)); a.disabled = !openBoxOk(B, free); if (a.disabled) a.style.opacity = '.45';
@@ -14884,7 +14894,7 @@ function openBoxes(B, n) {
     const tl = el('div', 'rwtiles gbn'), row = el('div', 'tw-row'), x = el('button', 'tw-x', 'Fermer'); x.type = 'button'; onTap(x, () => $('gqDlg').classList.add('off')); row.append(x);
     for (const it of L.sort((a, b) => b.rarity - a.rarity || itemPower(b) - itemPower(a))) {
       const d = el('div', 'rwt gear r' + it.rarity), ic = document.createElement('canvas'); d.style.setProperty('--rc', RARITY[it.rarity].c); ic.width = ic.height = 32; drawGear(ic.getContext('2d'), it.slot, gearCol(it), 0, 0, it.cls);
-      d.append(ic, el('b', '', itemName(it)), el('small', '', typeName(it.type)), gearFoot(it)); tl.append(d);
+      d.append(ic, el('b', '', itemName(it)), el('small', '', typeName(it.type)), gearFoot(it), gearType(it)); tl.append(d);
     }
     sfx('win'); gqDlg(el('h3', '', `${n} pièces dans ton sac !`), tl, row);
   }, 750);
@@ -16422,7 +16432,7 @@ function openBot(b, who) {
   A.replaceChildren(cv, nm, st, mk('em', '', '⚡ ' + fmtNum(b.pw)), mk('small', '', `Niveau ${b.lvl}`), ty); if (b.skin) A.append(mk('small', '', 'Skin ' + SKIN[b.skin].n));
   G.replaceChildren(...SLOTS.map(S => { const it = b.gear.find(i => i.slot === S.key), c = mk('div', 'pbS' + (it ? '' : ' no')), w = mk('div');
     c.append(it ? gearIcon(it) : slotIcon(S.key, '#4a5878', 0, '#4a5878', roleOf(b.k)));
-    if (it) { c.style.setProperty('--rc', RARITY[it.rarity].c); w.append(mk('b', '', itemName(it)), mk('small', '', itemText(it)), mk('small', 'pbT', typeName(it.type)), gearFoot(it)); c.append(w, lvTag(it)); } else { w.append(mk('b', '', S.name), mk('small', '', 'Vide')); c.append(w); }
+    if (it) { c.style.setProperty('--rc', RARITY[it.rarity].c); w.append(mk('b', '', itemName(it)), mk('small', '', itemText(it)), mk('small', 'pbT', typeName(it.type)), gearFoot(it)); c.append(w, gearType(it), lvTag(it)); } else { w.append(mk('b', '', S.name), mk('small', '', 'Vide')); c.append(w); }
     return c; }));
   Q.replaceChildren(mk('h5', '', 'Runes'), ...b.runes.map(q => { const c = mk('div', 'pbS' + (q ? '' : ' no')), w = mk('div'); if (q) { c.style.setProperty('--rc', RN[q.k].c); w.append(mk('b', '', `${RN[q.k].name} · niv. ${q.l}`), mk('small', '', RN[q.k].t(RN[q.k].v[q.l - 1]))); c.append(runeCv(q.k, q.l), w); } else { w.append(mk('b', '', 'Pas de rune')); c.append(mk('i', '', '–'), w); } return c; }));
   $('pbDlg').classList.add('on'); G.scrollTop = Q.scrollTop = 0;
