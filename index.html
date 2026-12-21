@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="332081923">
+<meta name="olin-build" content="2645387670">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -633,8 +633,8 @@ canvas.scoin{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5
 /* ---------- Profil d'un autre joueur ---------- */
 #pfRight,#pfAchList,#ppRight,#avCard{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .toP{cursor:pointer}
-#ppDlg,#calDlg,#qstDlg{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:rgba(6,4,16,.85);padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));font-family:var(--mono)}
-#ppDlg.on,#calDlg.on,#qstDlg.on{display:flex}
+#ppDlg,#calDlg,#qstDlg,#nwDlg{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:rgba(6,4,16,.85);padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));font-family:var(--mono)}
+#ppDlg.on,#calDlg.on,#qstDlg.on,#nwDlg.on{display:flex}
 #ppCard{width:min(720px,100%);height:100%;max-height:420px;display:flex;flex-direction:column;gap:8px;padding:10px 14px 12px;box-sizing:border-box}
 #ppBody{display:flex;gap:12px;flex:1;min-height:0}
 #ppLeft{width:32%;flex:none;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;overflow:auto}
@@ -649,6 +649,10 @@ canvas.scoin{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5
 #title #hubCal{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 44px);right:max(14px,env(safe-area-inset-right));z-index:2;padding:0!important;margin:0;min-width:40px;min-height:36px!important;display:flex;align-items:center;justify-content:center}
 :is(#hubCal,#hubQst) svg{width:20px;height:20px;display:block} :is(#hubCal,#hubQst) i{position:absolute;right:5px;top:5px;width:8px;height:8px;background:#ff3b5c;display:none} :is(#hubCal,#hubQst).new i{display:block}
 #calCard{width:min(680px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:10px 14px 14px;box-sizing:border-box}
+#nwCard{width:min(640px,100%);max-height:100%;display:flex;flex-direction:column;gap:8px;padding:10px 14px 12px;box-sizing:border-box} #nwGo{flex:none;min-height:38px;padding:0 26px;align-self:center}
+#nwList{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start;padding-right:6px} #nwList h5{grid-column:1/-1;margin:2px 0 0;font:900 11px var(--mono);color:#ffe14a;text-transform:uppercase;letter-spacing:.06em}
+.nwR{display:flex;align-items:center;gap:9px;min-width:0;padding:7px 9px;background:#140c28;box-shadow:inset 0 0 0 2px #35264f} .nwR b{display:block;font:900 12px/15px var(--mono);color:#fff} .nwR div>span{display:block;font:700 10.5px/14px var(--mono);color:#a9b4da}
+.nwI{width:36px;height:36px;flex:none;display:flex;align-items:center;justify-content:center} .nwI canvas{width:36px;height:36px;image-rendering:pixelated} .nwI svg{width:28px;height:28px;color:#29e7ff} .nwR .nwI .nwS{font:900 32px/36px var(--mono);color:#ff2a3d;text-shadow:0 0 8px rgba(255,42,61,.8)} .nwR .nwI .sicon{display:block}
 #qstCard{width:min(700px,100%);height:100%;max-height:430px;display:flex;flex-direction:column;gap:6px;padding:10px 14px 12px;box-sizing:border-box} #qstP{margin:0;font:700 11px/14px var(--mono);color:#cfd8ea}
 #qstList{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start;padding-right:6px}
 .qsR{display:flex;align-items:center;gap:8px;min-width:0;padding:5px 8px;background:#140c28;box-shadow:inset 0 0 0 2px #35264f,inset 4px 0 0 var(--c);font-family:var(--mono)} .qsR.all{grid-column:1/-1} .qsR.rdy{background:#12301f;box-shadow:inset 0 0 0 2px #3dff8a} .qsR.ok{opacity:.5}
@@ -714,7 +718,7 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 .setSw button{flex:1;border:0;clip-path:var(--ch);background:rgba(20,14,34,.92);color:#8a84a8;min-height:30px;font:800 9.5px var(--mono);text-transform:uppercase;letter-spacing:.04em;cursor:pointer}
 .setSw button.on{background:var(--ncy);color:#16121e}
 #setFoot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:8px}
-#setFoot small{font:700 9px var(--mono);color:#6a6488}
+#setNews{margin-left:auto;padding:6px 12px;min-height:30px;font-size:10px} #setFoot small{font:700 9px var(--mono);color:#6a6488}
 #setReset{padding:6px 12px;min-height:30px;font-size:10px}
 #fpsBox{position:fixed;left:max(2px,env(safe-area-inset-left));bottom:max(2px,env(safe-area-inset-bottom));z-index:999;font:900 10px var(--mono);color:#3dff8a;background:rgba(0,0,0,.6);padding:2px 6px;pointer-events:none;display:none}
 #fpsBox.on{display:block}
@@ -1307,6 +1311,7 @@ canvas.gbx{display:block;width:104px;height:104px;margin:14px auto;image-renderi
 <!-- Profil d'un autre joueur (appui sur son nom) -->
 <div id="ppDlg"><div id="ppCard" class="pxp cy"><div class="dlgHd"><b>Profil du joueur</b><button id="ppX" class="pxb vi" type="button">✕</button></div><div id="ppBody"><div id="ppLeft"></div><div id="ppRight"></div></div></div></div>
 <!-- Calendrier de récompenses -->
+<div id="nwDlg"><div id="nwCard" class="pxp cy"><div class="dlgHd"><b>Nouveautés</b><button id="nwX" class="pxb vi" type="button">✕</button></div><div id="nwList"></div><button id="nwGo" class="pxb gr" type="button">C'est parti !</button></div></div>
 <div id="qstDlg"><div id="qstCard" class="pxp cy"><div class="dlgHd"><b>Quêtes de la semaine</b><button id="qstX" class="pxb vi" type="button">✕</button></div><p id="qstP"></p><div id="qstList"></div></div></div>
 <div id="calDlg"><div id="calCard" class="pxp cy"><div class="dlgHd"><b>Récompenses de la semaine</b><button id="calX" class="pxb vi" type="button">✕</button></div><p id="calP"></p><div id="calGrid"></div><button id="calGo" class="pxb gr" type="button"></button></div></div>
 <!-- Social : chercher un joueur, liste d'amis -->
@@ -1320,7 +1325,7 @@ canvas.gbx{display:block;width:104px;height:104px;margin:14px auto;image-renderi
 <div id="setDlg"><div id="setCard" class="pxp cy">
   <div id="setHead"><span id="setHeadT"></span><button id="setX" class="pxb vi" type="button">✕</button></div>
   <div id="setBody"></div>
-  <div id="setFoot"><small id="setVer"></small><button id="setReset" class="pxb vi" type="button">Valeurs par défaut</button></div>
+  <div id="setFoot"><small id="setVer"></small><button id="setNews" class="pxb vi" type="button">Nouveautés</button><button id="setReset" class="pxb vi" type="button">Valeurs par défaut</button></div>
 </div></div>
 <div id="fpsBox"></div>
 <div id="toast"></div>
@@ -3015,7 +3020,7 @@ function newSave() { return { v: 1, robots: {}, inv: [], nextId: 1, bests: {}, c
 // Un nouveau joueur commence avec rien : juste 1 cristal normal (un robot 1 étoile). Les cadeaux donnés aux anciennes sauvegardes ne s'appliquent pas.
 function freshSave() {
   const s = newSave();
-  s.caps.normal = 1;
+  s.caps.normal = 1; s.news = -1; // nouveau joueur : pas de fenêtre pour les mises à jour d'avant son arrivée (fixé au premier passage)
   for (const g of ['welcome', 'robots2', 'caps4', 'shop1', 'roles']) s.gifts[g] = 1;
   for (const k in ROBOTS) s.robots[k] = Object.assign(newRobotSave(), { owned: false });
   return s;
@@ -3765,7 +3770,7 @@ function resetInputs() {
 addEventListener('blur', resetInputs);
 document.addEventListener('visibilitychange', () => { if (document.hidden) resetInputs(); });
 // on bloque le défilement de la page (joystick, zoom), sauf dans les listes qui défilent au doigt
-const TOUCH_SCROLL = '.fbar,#gleft,#gright,#spellCard .sw-r,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gqInfo,#gqDlgIn,#shopGrid,#qstList,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
+const TOUCH_SCROLL = '.fbar,#gleft,#gright,#spellCard .sw-r,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gqInfo,#gqDlgIn,#shopGrid,#qstList,#nwList,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
 // Champs de texte : un seul appui suffit pour ouvrir le clavier, même si le doigt glisse un peu
 const textField = t => t && t.closest ? t.closest('input:not([type=range])') : null;
 let tapField = null;
@@ -15566,14 +15571,41 @@ function dailyClaim() {
 function openCal() { calDraw(); $('calDlg').classList.add('on'); }
 // s'ouvre tout seul une fois par jour, dans le vaisseau, si une récompense attend (pas pendant les premiers pas d'un nouveau joueur)
 let calSeen = '';
+// ---------- Nouveautés : fenêtre ouverte une fois au lancement après une mise à jour (relisible dans les Paramètres) ----------
+// À CHAQUE MISE À JOUR visible : ajouter une entrée EN HAUT, avec un id plus grand. ic : objet (ITEM), image (iconCv) ou petit dessin.
+const NEWS = [
+  { id: 2, d: '21 décembre', L: [
+    { ic: () => slotIcon('casque', RARITY[2].c, 34, tc('feu').c, 'tireur'), t: 'Fusion à la Forge', x: '2 pièces identiques donnent 1 pièce de la rareté au-dessus.' },
+    { ic: () => mk('span', 'nwS', '★'), t: 'Robots jusqu\'à 10 étoiles', x: 'À partir de 6 étoiles, elles deviennent rouges une par une.' },
+    { ic: () => $('hubQst').querySelector('svg').cloneNode(true), t: 'Quêtes de la semaine', x: '10 quêtes chaque lundi. Le bouton est sous le calendrier.' },
+    { ic: () => itemCanvas(ITEM.gb_epique), t: 'Coffres à rareté garantie', x: 'Dans les chapitres, les actes et les quêtes. Ouvre-les dans ton Sac.' }] },
+  { id: 1, d: '19 décembre', L: [
+    { ic: () => itemCanvas(ITEM.gbox), t: 'Boîte d\'équipement', x: 'À la Boutique : 300 Scopes pour une pièce au hasard.' },
+    { ic: () => iconCv('scope'), t: 'Vends tes pièces', x: 'Au Sac, contre des Scopes, une par une ou plusieurs d\'un coup.' },
+    { ic: () => slotIcon('armeD', RARITY[3].c, 34, tc('electrique').c, 'guerrier'), t: 'Plus de stuff', x: 'Un boss vaincu donne toujours au moins 1 pièce.' },
+    { ic: () => itemCanvas(ITEM.ares), t: 'Quête de guilde', x: 'Tes robots gardent leur vie : soigne-les en touchant ton équipe.' }] },
+];
+const newsNew = () => { if (save.news === -1) save.news = NEWS[0].id; return NEWS.filter(N => N.id > (save.news || 0)); };
+function openNews(all) {
+  const G = $('nwList'); G.replaceChildren();
+  for (const N of all ? NEWS : newsNew()) {
+    G.append(mk('h5', '', N.d));
+    for (const l of N.L) { const r = mk('div', 'nwR'), i = mk('div', 'nwI'), t = mk('div'); i.append(l.ic()); t.append(mk('b', '', l.t), mk('span', '', l.x)); r.append(i, t); G.append(r); }
+  }
+  $('nwDlg').classList.add('on'); G.scrollTop = 0;
+}
+function closeNews() { $('nwDlg').classList.remove('on'); if (newsNew().length) { save.news = NEWS[0].id; persist(); } }
 function calAuto() {
-  const ok = dailyReady(); $('hubCal').classList.toggle('new', ok);
-  if (!ok || calSeen === dayKey() || document.hidden || newbie() || !ownedKeys().length || $('title').classList.contains('off') || $('intro').style.display !== 'none') return;
-  if (['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'nameDlg', 'ppDlg', 'calDlg', 'qstDlg'].some(d => $(d).classList.contains('on'))) return;
+  const ok = dailyReady(), news = newsNew().length > 0; $('hubCal').classList.toggle('new', ok);
+  if (!(news || (ok && calSeen !== dayKey())) || document.hidden || newbie() || !ownedKeys().length || $('title').classList.contains('off') || $('intro').style.display !== 'none') return;
+  if (['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'nameDlg', 'ppDlg', 'calDlg', 'qstDlg', 'nwDlg'].some(d => $(d).classList.contains('on'))) return;
+  if (news) { openNews(); return; } // d'abord les nouveautés, le calendrier vient quand la fenêtre est fermée
   calSeen = dayKey(); openCal();
 }
 setInterval(calAuto, 1000);
 onTap($('hubCal'), openCal);
+onTap($('nwGo'), closeNews); onTap($('nwX'), closeNews); onTap($('setNews'), () => { closeSettings(); openNews(true); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('nwDlg').classList.contains('on')) { e.stopPropagation(); closeNews(); } }, true);
 onTap($('calX'), () => $('calDlg').classList.remove('on'));
 onTap($('calGo'), dailyClaim);
 $('calDlg').addEventListener('pointerdown', e => { if (e.target === $('calDlg')) $('calDlg').classList.remove('on'); });
