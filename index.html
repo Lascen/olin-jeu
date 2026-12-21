@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2187967352">
+<meta name="olin-build" content="2318264897">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -14620,7 +14620,7 @@ function itemCanvas(it, cls) {
 // =====================================================================
 // Niveaux : save.robots[k].sp = { s1, s2, s3 }. Objets : save.items['m_' + type]. Le sort amélioré est une copie de la fiche du robot avec des
 // valeurs plus fortes (spellAt) : tout le combat s'en sert sans rien changer d'autre.
-var SP = { max: 5, cost: l => 2 * l, up: 0.08, cd: [1, 1, 1, 0.9, 0.9, 0.8], big: 1.12, two: 0.25, boss: 3, trade: 3 };
+var SP = { max: 5, cost: l => [5, 15, 30, 50][l - 1], up: 0.08, cd: [1, 1, 1, 0.9, 0.9, 0.8], big: 1.12, two: 0.25, boss: 3, trade: 3 };
 // ce qui grandit à chaque niveau : dégâts, soins, boucliers, parts de dégâts bloqués ou volés
 var SP_UP = ['dmg', 'dps', 'heal', 'hps', 'healHit', 'sdmg', 'tdmg', 'dmg2', 'back', 'steal', 'mult', 'per', 'guard', 'share', 'overload', 'weld'],
   SP_FIRST = ['burn', 'bleed', 'poison', 'lifesteal', 'regen', 'reduce'], SP_BIG = ['r', 'radius', 'width', 'healR', 'blast', 'boomR'];
@@ -14688,7 +14688,7 @@ function matDrop() {
 // ---- Améliorer ----
 var spCan = (key, id) => { const l = spLv(key, id); return owns(key) && l < SP.max && matN(ROBOTS[key].type) >= SP.cost(l); };
 var spTodo = key => ['s1', 's2', 's3'].some(id => spCan(key, id));
-// dans la liste des robots : seulement pour le robot utilisé ou un robot dont un sort est déjà amélioré (sinon 2 objets allumeraient tous les robots du type)
+// dans la liste des robots : seulement pour le robot utilisé ou un robot dont un sort est déjà amélioré (sinon 5 objets allumeraient tous les robots du type)
 var spMark = key => (key === pickedRobot || ['s1', 's2', 's3'].some(id => spLv(key, id) > 1)) && spTodo(key);
 function spUp(key, id) {
   if (!spCan(key, id)) { sfx('deny'); return; } const l = spLv(key, id), r = save.robots[key];
