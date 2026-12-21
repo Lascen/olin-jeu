@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="1500744674">
+<meta name="olin-build" content="3560695477">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -654,10 +654,15 @@ canvas.scoin{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5
 #calCard{width:min(680px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:10px 14px 14px;box-sizing:border-box}
 /* Runes */
 #gTabs{display:flex;gap:6px;position:relative;z-index:1} #gTabs button{position:relative;border:0;clip-path:var(--ch);min-height:36px;padding:0 13px;font:900 11px var(--mono);text-transform:uppercase;color:#cfd8ea;background:rgba(255,255,255,.09)} #gTabs button.on{background:var(--nmg);color:#16121e} #gTabs button.new{padding-right:30px} #gTabs button.new::after,.rnS.todo::after{content:'1';position:absolute;top:50%;right:8px;margin-top:-8px;width:16px;height:16px;font:900 11px/16px var(--mono);text-align:center;color:#fff;background:#ff2238} .rnS{position:relative} .rnS.todo::after{top:6px;margin:0}
-#garage.list #gTabs,#garage.list #grunes,#garage:not(.runes) #grunes,#garage.runes #gbody{display:none}
+#garage.list #gTabs,#garage.list #grunes,#garage.list #gskins,#garage:not(.skins) #gskins,#garage.skins #gbody,#garage:not(.runes) #grunes,#garage.runes #gbody{display:none}
 #grunes{flex:1;min-height:0;display:flex;gap:10px;padding-top:6px}
 .runeic{width:40px;height:40px;flex:none;image-rendering:pixelated}
 #rnL,#rnGrid,#rnInfo{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-y:auto;min-height:0}
+#gskins{flex:1;min-height:0;display:flex;gap:10px;padding-top:6px} #skL{width:min(250px,33%);flex:none;min-height:0;display:flex;flex-direction:column;gap:4px} #skL #skBig{flex:1;min-height:0;width:100%;object-fit:contain} #skL .pxb{flex:none;min-height:40px;font-size:12px} #skL .pxb.poor{opacity:.6}
+#skGrid{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(136px,1fr);gap:7px;overflow-y:auto;min-height:0;padding:2px 4px 2px 2px;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.skC{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:4px 7px 7px;border:0;clip-path:var(--ch);color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 20%,#130d24),#0b0818);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--rc) 45%,transparent)} .skC.on{box-shadow:inset 0 0 0 2px #fff} .skC canvas{flex:1;min-height:0;width:100%;object-fit:contain} .skC.no canvas{opacity:.75}
+.skC b{font:900 11.5px/14px var(--mono);text-transform:uppercase;color:var(--rc)} .skC small{font:700 10px/12px var(--mono);color:#cfd8ea;text-align:center} .skC u{font:900 10px/15px var(--mono);text-decoration:none;color:#3dff8a;text-transform:uppercase} .skC em{position:absolute;top:6px;right:8px;font:900 13px/18px var(--mono);width:18px;height:18px;text-align:center;color:#06120a;background:#3dff8a}
+.skB{position:relative;align-self:stretch;height:14px;margin-top:1px;background:#0c0818;box-shadow:inset 0 0 0 1px #3a2a55} .skB i{position:absolute;left:0;top:0;bottom:0;background:var(--rc);opacity:.55} .skB span{position:absolute;inset:0;font:900 9.5px/14px var(--mono);text-align:center;color:#fff}
 #rnL{width:min(210px,29%);flex:none;display:flex;flex-direction:column;gap:6px}
 .rnH{display:flex;align-items:center;gap:6px;flex:none} .rnH button{flex:none;width:34px;min-height:36px;border:0;background:none;color:var(--ncy);font:900 22px var(--mono)} .rnH canvas{width:30px;height:30px;flex:none} .rnH b{flex:1;min-width:0;font:900 10.5px var(--mono);text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rnS{display:flex;align-items:center;gap:9px;flex:1 1 0;min-height:50px;max-height:76px;padding:4px 9px;border:0;clip-path:var(--ch);text-align:left;color:#fff;background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 20%,#130d24),#0b0818);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--rc) 55%,transparent)} .rnS.on{box-shadow:inset 0 0 0 2px #fff} .rnS.lock{opacity:.55}
@@ -1241,7 +1246,7 @@ canvas.gbx{display:block;width:104px;height:104px;margin:14px auto;image-renderi
 </div></div>
 <div id="over"><div id="card" class="pxp mg dmg"><h1 id="otitle">Défaite</h1><p id="otext"></p><div id="ostars"></div><div id="ocols"><div id="stats"></div><div id="rewards"></div></div><button id="again" class="pxb mg" type="button">Rejouer</button><button id="onext" class="pxb" type="button">Suivant ›</button><button id="ogarage" class="btn2 pxb vi" type="button">Garage</button><button id="menu" class="btn2 pxb vi" type="button">Carte</button></div></div>
 <div id="garage" class="off">
-  <div id="gtop"><button id="gback" class="btn2 pxb vi" type="button">‹ Retour</button><div id="gtitle"><span class="pxl glx" data-t="GARAGE" data-s="3" data-c="cy"></span></div><div id="gTabs"><button id="gtG" type="button">Équipement</button><button id="gtR" type="button">Runes</button></div><span id="gcount"></span><div id="gsave"></div></div>
+  <div id="gtop"><button id="gback" class="btn2 pxb vi" type="button">‹ Retour</button><div id="gtitle"><span class="pxl glx" data-t="GARAGE" data-s="3" data-c="cy"></span></div><div id="gTabs"><button id="gtG" type="button">Équipement</button><button id="gtR" type="button">Runes</button><button id="gtS" type="button">Skins</button></div><span id="gcount"></span><div id="gsave"></div></div>
   <div id="glFlt" class="fbar"></div>
   <div id="glist"></div>
   <div id="gbody">
@@ -1265,6 +1270,7 @@ canvas.gbx{display:block;width:104px;height:104px;margin:14px auto;image-renderi
       <button id="gpromo" class="pxb ye" type="button">Promouvoir</button>
     </div>
   </div>
+  <div id="gskins"><div id="skL"></div><div id="skGrid"></div></div>
   <div id="grunes"><div id="rnL"></div><div id="rnGrid"></div><div id="rnInfo" class="pxp"></div></div>
   <div id="gpanel" class="off"><div id="gpcard" class="pxp cy"><div id="gphead"><span id="gptitle"></span><button id="gpclose" class="btn2 pxb vi" type="button">Fermer</button></div><div id="gpFlt" class="fbar"></div><div id="gplist"></div></div></div>
 </div>
@@ -3046,7 +3052,7 @@ function lvTag(it, n = upOf(it)) {
 }
 const BASE_STATS = { hp: 500, atk: 100, spd: 300, crit: 5 };
 
-function newRobotSave() { return { lvl: 1, xp: 0, stars: 1, frags: 0, gear: {}, runes: [null, null, null] }; }
+function newRobotSave() { return { lvl: 1, xp: 0, stars: 1, frags: 0, gear: {}, runes: [null, null, null], sk: { k: 0, b: 0, p: 0, t: 0 }, skin: '', skN: 0 }; }
 function newSave() { return { v: 1, robots: {}, inv: [], nextId: 1, bests: {}, cleared: {}, levels: {}, games: 0, capsules: 0, caps: { normal: 0, rare: 0, epique: 0, legendaire: 0, patoche: 0 }, gifts: {}, brec: {}, guild: null, daily: { n: 0, last: '' }, acct: newAcct() }; }
 // Un nouveau joueur commence avec rien : juste 1 cristal normal (un robot 1 étoile). Les cadeaux donnés aux anciennes sauvegardes ne s'appliquent pas.
 function freshSave() {
@@ -3075,6 +3081,31 @@ const RUNES = [
 ];
 const RN = Object.fromEntries(RUNES.map(R => [R.k, R]));
 const runeOk = q => !!(q && RN[q.k] && q.l >= 1 && q.l <= 5);
+// ---------- Skins : tenue du robot, sans effet en combat. Chaque robot gagne les siens avec ses propres défis ----------
+// mk : les couleurs ; pat : motif posé sur la coque, 64 × 64 cases qui se répètent ; glow : lueur autour ; spark : étincelles ; mv : le motif bouge
+const skHash = (x, y) => { const s = Math.sin(x * 127.1 + y * 311.7) * 43758.5; return s - Math.floor(s); };
+const skNoise = (x, y, n) => { // bruit doux qui se répète toutes les n cases
+  const X = Math.floor(x), Y = Math.floor(y), u = x - X, v = y - Y, h = (a, b) => skHash(((a % n) + n) % n, ((b % n) + n) % n);
+  return (h(X, Y) * (1 - u) + h(X + 1, Y) * u) * (1 - v) + (h(X, Y + 1) * (1 - u) + h(X + 1, Y + 1) * u) * v;
+};
+const skRgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)), skMix = (a, b, k) => { const p = skRgb(a), q = skRgb(b); return p.map((v, i) => v + (q[i] - v) * k); };
+const skShine = (x, y, a, b, line, c, d) => { const v = ((y * 2 + x) % 64) / 64; return v < 0.45 ? skMix(a, b, v / 0.45) : v < 0.52 ? skRgb(line) : skMix(c, d, (v - 0.52) / 0.48); }; // reflet de métal poli
+const SKINS = [
+  { k: '', n: 'Origine', c: '#a9b1bd' },
+  { k: 'camo', n: 'Camouflage', c: '#a8c25a', need: 3000, s: 'k', t: '3 000 ennemis détruits',
+    mk: R => ({ body: '#5d6a38', paint: '#8b8a50', shoulder: '#2c3320', edge: '#d3dba4', core: R.core, metal: 'black' }),
+    pat: (x, y) => { const v = skNoise(x / 8, y / 8, 8) * 0.7 + skNoise(x / 4 + 3, y / 4, 16) * 0.3; return skRgb(v < 0.4 ? '#3d4d2b' : v < 0.54 ? '#7a8a42' : v < 0.66 ? '#b8ab70' : '#262e1e'); } },
+  { k: 'neon', n: 'Néon', c: '#ff2bd6', need: 150, s: 'b', t: '150 boss vaincus',
+    mk: (R, T) => ({ body: '#221b3c', paint: T.c, shoulder: '#120d24', edge: T.c2, core: '#ffffff', metal: 'black' }), glow: (R, T) => T.c, ga: 0.2 },
+  { k: 'chrome', n: 'Chrome', c: '#bfe3ff', need: 300, s: 'p', t: '300 victoires 3 étoiles',
+    mk: (R, T) => ({ body: '#a9bfde', paint: '#c8daf0', shoulder: '#46536e', edge: '#ffffff', core: T.c2, metal: 'white' }), pat: (x, y) => skShine(x, y, '#6f8ab3', '#ffffff', '#4c6189', '#8ba5cc', '#e4effc') },
+  { k: 'or', n: 'Or', c: '#ffd34d', need: 3, s: 'or', t: 'Camouflage, Néon et Chrome',
+    mk: () => ({ body: '#f0b428', paint: '#ffe28a', shoulder: '#8a5a10', edge: '#fff6c8', core: '#ffffff', metal: 'gold' }), pat: (x, y) => skShine(x, y, '#eda51c', '#fff6c4', '#b87812', '#ffbe2e', '#ffe67a'), glow: () => '#ffc83c', ga: 0.09, spark: '#fff6c8' },
+  { k: 'galaxie', n: 'Galaxie', c: '#b98cff', need: 50, s: 't', t: 'Étage 50 de la Tour',
+    mk: () => ({ body: '#4a2a9a', paint: '#8a4ad8', shoulder: '#160c38', edge: '#d9b8ff', core: '#7ff4ff', metal: 'black' }), glow: () => '#8a4dff', ga: 0.13, spark: '#ffffff', mv: 1,
+    pat: (x, y) => { if (skHash(x, y + 5) > 0.978) return [255, 255, 255]; const v = skNoise(x / 8, y / 8, 8) * 0.75 + skNoise(x / 4 + 5, y / 4, 16) * 0.25; return v < 0.45 ? skMix('#24126a', '#7a2ad0', v / 0.45) : v < 0.62 ? skMix('#7a2ad0', '#f04ac8', (v - 0.45) / 0.17) : skMix('#f04ac8', '#38c8ff', Math.min(1, (v - 0.62) / 0.2)); } },
+];
+const SKIN = Object.fromEntries(SKINS.map(s => [s.k, s]));
 function fixRunes(s) { // s.runes : celles du stock { vampire: [n niv. 1, … n niv. 5] } ; robot.runes : les 3 qu'il porte { k, l }
   const o = s.runes && typeof s.runes === 'object' ? s.runes : {}; s.runes = {};
   for (const R of RUNES) if (Array.isArray(o[R.k])) s.runes[R.k] = [0, 1, 2, 3, 4].map(i => Math.max(0, Math.floor(+o[R.k][i] || 0)));
@@ -3177,7 +3208,7 @@ function fixSave(s) {
     if (!r.gear || typeof r.gear !== 'object') r.gear = {};
   }
   if (!s.items || typeof s.items !== 'object') s.items = {};
-  fixRunes(s);
+  fixRunes(s); fixSkins(s);
   for (const it of s.inv) { // anciennes pièces : un type, et la classe du robot qui les porte (sinon au hasard)
     if (!it.type) it.type = GEAR_TYPES[it.id % 3];
     if (!it.cls) { const k = Object.keys(s.robots).find(k => Object.values(s.robots[k].gear || {}).includes(it.id)); it.cls = k ? ((ROBOTS[k] && ROBOTS[k].role) || 'tireur') : GEAR_CLS[it.id % 4]; }
@@ -3844,7 +3875,7 @@ function resetInputs() {
 addEventListener('blur', resetInputs);
 document.addEventListener('visibilitychange', () => { if (document.hidden) resetInputs(); });
 // on bloque le défilement de la page (joystick, zoom), sauf dans les listes qui défilent au doigt
-const TOUCH_SCROLL = '.fbar,#gleft,#gright,#rnL,#rnGrid,#rnInfo,#spellCard .sw-r,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gqInfo,#gqDlgIn,#shopGrid,#qstList,#nwList,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
+const TOUCH_SCROLL = '.fbar,#gleft,#gright,#rnL,#rnGrid,#rnInfo,#skGrid,#spellCard .sw-r,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gqInfo,#gqDlgIn,#shopGrid,#qstList,#nwList,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
 // Champs de texte : un seul appui suffit pour ouvrir le clavier, même si le doigt glisse un peu
 const textField = t => t && t.closest ? t.closest('input:not([type=range])') : null;
 let tapField = null;
@@ -4635,7 +4666,7 @@ function endGame(win) {
   if (newStars && nStars === 3) setTimeout(() => sfx('win'), 900);
   wkAdd('kills', stats.kills); wkAdd('dash', stats.dashes);
   if (win) { wkAdd('win'); if (LV.kind === 'boss') wkAdd('boss'); if (nStars === 3) wkAdd('perf'); }
-  const rw = grantRewards(win, wavesDone, gainedStars);
+  const newSk = skCount(win, nStars), rw = grantRewards(win, wavesDone, gainedStars);
   // récompenses : une tuile avec une image par gain, qui apparaissent l'une après l'autre
   const box = $('rewards'); box.innerHTML = '';
   const line = (txt, cls, color) => { const d = document.createElement('div'); d.textContent = txt; if (cls) d.className = cls; if (color) d.style.color = color; box.appendChild(d); };
@@ -4660,6 +4691,7 @@ function endGame(win) {
   }
   for (const p of rw.prize || []) if (p.rune) tile(runeCv(p.rune.k, p.rune.l), RN[p.rune.k].name, `Rune niv. ${p.rune.l} · au Garage`, RN[p.rune.k].c, 'gear r3'); else tile(p.scopes ? pix('scope') : itemCanvas(ITEM[p.it]), p.scopes ? `+${p.scopes}` : `×${p.q}`, p.scopes ? 'Bonus d\'étage' : ITEM[p.it].name, '#ff2bd6');
   if (rw.rune) tile(runeCv(rw.rune.k, rw.rune.l), RN[rw.rune.k].name, 'Rune · au Garage', RN[rw.rune.k].c, 'gear r3');
+  for (const S of newSk) { const c = document.createElement('canvas'); skDraw(c, pickedRobot, S.k, 1); tile(c, `Skin ${S.n}`, 'Débloqué · au Garage', S.c, 'gear r3'); }
   if (rw.full) line('Inventaire plein : plus de place pour l\'équipement', '', '#ff8a6a');
   if (!rw.items.length && !rw.full && !rw.rune && !(rw.prize && rw.prize.length)) line(gqB && !win ? 'Le reste à la fin des 72 h' : win ? 'Pas d\'équipement cette fois…' : 'Pas d\'équipement en cas de défaite', '', '#93a4c7');
   const rows = [
@@ -10999,7 +11031,7 @@ function showGarageList() {
   renderGarageList();
 }
 function showGarageDetail() {
-  gView = 'detail'; $('garage').classList.remove('list'); rnSel = null;
+  gView = 'detail'; $('garage').classList.remove('list'); rnSel = skSel = null;
   $('gback').textContent = garageFrom === 'codex' ? '‹ Codex' : '‹ Robots';
   renderGarage();
 }
@@ -11073,7 +11105,7 @@ function renderGarageList() {
   const F = fltOf('garage', BOT_SORTS), cards = {};
   for (const k of keys) { // même carte que dans « Choisis ton robot » ; le robot utilisé a le cadre blanc
     const card = robotCardBase(k); if (k === pickedRobot) card.classList.add('on');
-    if (gearTodo(k) || runeTodo(k)) { card.classList.add('can'); card.append(el('u', 'gdot', '1')); } // une pièce ou une rune à mettre sur ce robot
+    if (gearTodo(k) || runeTodo(k) || save.robots[k].skN) { card.classList.add('can'); card.append(el('u', 'gdot', '1')); } // une pièce ou une rune à mettre sur ce robot, ou un nouveau skin
     onTap(card, () => { gKey = k; showGarageDetail(); });
     cards[k] = card;
   }
@@ -11091,8 +11123,9 @@ function slotBetter(key, slot) {
 const gearTodo = key => SLOTS.some(s => slotBetter(key, s.key));
 function renderGarage() {
   $('gtG').classList.toggle('new', gearTodo(gKey));
-  $('garage').classList.toggle('runes', gTab === 'runes'); $('gtG').classList.toggle('on', gTab !== 'runes'); $('gtR').classList.toggle('on', gTab === 'runes'); $('gtR').classList.toggle('new', runeTodo(gKey));
-  if (gTab === 'runes') { renderRunes(); return; }
+  $('garage').classList.toggle('runes', gTab === 'runes'); $('gtG').classList.toggle('on', gTab === 'gear'); $('gtR').classList.toggle('on', gTab === 'runes'); $('gtR').classList.toggle('new', runeTodo(gKey));
+  $('garage').classList.toggle('skins', gTab === 'skins'); $('gtS').classList.toggle('on', gTab === 'skins'); $('gtS').classList.toggle('new', !!save.robots[gKey].skN && gTab !== 'skins');
+  if (gTab === 'runes') { renderRunes(); return; } if (gTab === 'skins') { renderSkins(); return; }
   const R = ROBOTS[gKey], r = save.robots[gKey], st = robotStats(gKey), T = tc(R.type);
   $('gsave').textContent = 'Sauvegarde : ' + storeMode;
   // sorts
@@ -11195,6 +11228,49 @@ function renderRuneInfo() {
     p('rnNt', worn ? `Cette rune + 2 identiques (niveau ${q.l}) = niveau ${q.l + 1}.` : `3 identiques = 1 rune de niveau ${q.l + 1}.`);
   } else p('rnNt', 'Niveau maximum.');
 }
+// ---------- Onglet Skins du Garage : le robot en grand avec la tenue touchée, et les 6 tenues avec leur défi ----------
+const skRec = key => save.robots[key].sk;
+const skVal = (key, S) => S.s === 'or' ? SKINS.slice(1, 4).filter(q => skHas(key, q)).length : skRec(key)[S.s];
+const skHas = (key, S) => !S.k || skVal(key, S) >= S.need;
+function fixSkins(s) { // r.sk : ennemis, boss, victoires 3 étoiles, meilleur étage de la Tour ; r.skin : la tenue portée ; r.skN : nouvelle tenue pas encore vue
+  for (const k in s.robots) { const r = s.robots[k], o = r.sk && typeof r.sk === 'object' ? r.sk : {}; r.sk = {}; for (const q of ['k', 'b', 'p', 't']) r.sk[q] = Math.max(0, Math.floor(+o[q] || 0)); if (!SKIN[r.skin]) r.skin = ''; r.skN = r.skN ? 1 : 0; }
+}
+// fin d'une partie (la sauvegarde se fait juste après) : rend les skins qui viennent d'être débloqués
+function skCount(win, stars) {
+  const r = save.robots[pickedRobot]; if (!r || !r.sk) return []; const had = SKINS.map(S => skHas(pickedRobot, S));
+  r.sk.k += stats.kills; if (win) { if (LV.kind === 'boss') r.sk.b++; if (stars === 3) r.sk.p++; if (LV.tw) r.sk.t = Math.max(r.sk.t, LV.tw.n); }
+  const out = SKINS.filter((S, i) => !had[i] && skHas(pickedRobot, S)); if (out.length) r.skN = 1; return out;
+}
+function skDraw(c, key, skin, t, D = 2) { // robot sur son socle, avec la tenue demandée
+  const g = c.getContext('2d'), R = ROBOTS[key], T = tc(R.type), W = 110; if (c.width !== W * D) c.width = c.height = W * D;
+  g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, W);
+  const rgb = skin ? skRgb(SKIN[skin].c).join(',') : T.rgb, gl = g.createRadialGradient(55, 58, 5, 55, 58, 54); gl.addColorStop(0, `rgba(${rgb},.42)`); gl.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = gl; g.fillRect(0, 0, W, W);
+  g.fillStyle = 'rgba(6,4,16,.65)'; g.beginPath(); g.ellipse(55, 95, 34, 9, 0, 0, Math.PI * 2); g.fill(); g.strokeStyle = `rgba(${rgb},.9)`; g.lineWidth = 1.5; g.stroke();
+  g.translate(53, 97); g.scale(1.2, 1.2); drawRobot34(g, R, 0, 0, { t, lean: 1, diag: true, noShadow: true, skin });
+}
+let skSel = null, skLoop = 0, skAt = 0; // skSel : la tenue touchée (null : celle qu'il porte)
+const skShown = () => gTab === 'skins' && gView === 'detail' && !$('garage').classList.contains('off');
+function skTick(now) { // le grand robot bouge, 24 images par seconde, seulement quand l'onglet est à l'écran
+  if (!skShown()) { skLoop = 0; return; }
+  if (now - skAt > 40 && !document.hidden) { skAt = now; const c = $('skBig'); if (c) skDraw(c, gKey, skSel, now / 1000, 3); }
+  skLoop = requestAnimationFrame(skTick);
+}
+function renderSkins() {
+  const r = save.robots[gKey], L = $('skL'), G = $('skGrid'), y = G.scrollTop, hd = el('div', 'rnH'); if (skSel == null) skSel = r.skin; if (r.skN) { r.skN = 0; persist(); }
+  const go = d => { const k = gOrder(); gKey = k[(k.indexOf(gKey) + k.length + d) % k.length]; skSel = null; renderGarage(); }, a = el('button', '', '‹'), b = el('button', '', '›'), nm = el('b', '', ROBOTS[gKey].name); a.type = b.type = 'button'; a.title = 'Robot précédent'; b.title = 'Robot suivant'; nm.style.color = tc(ROBOTS[gKey].type).c2; onTap(a, () => go(-1)); onTap(b, () => go(1));
+  hd.append(a, nm, b); const big = el('canvas'); big.id = 'skBig';
+  const S = SKIN[skSel], ok = skHas(gKey, S), on = r.skin === S.k, bt = el('button', 'pxb ' + (on ? 'vi' : ok ? 'gr' : 'vi') + (ok && !on ? '' : ' poor'), on ? 'Tenue portée' : ok ? 'Porter' : 'À débloquer'); bt.type = 'button';
+  onTap(bt, () => { if (on) return; if (!ok) { sfx('deny'); toast(`${S.n} : ${S.t} avec ${ROBOTS[gKey].name}`, 2400); return; } r.skin = S.k; persist(); sfx('wave-start'); toast(S.k ? `${ROBOTS[gKey].name} porte ${S.n}` : `${ROBOTS[gKey].name} reprend sa tenue d'origine`, 1400); renderSkins(); });
+  L.replaceChildren(hd, big, bt); skDraw(big, gKey, skSel, performance.now() / 1000, 3);
+  G.replaceChildren(...SKINS.map(q => {
+    const has = skHas(gKey, q), v = q.k ? Math.min(q.need, skVal(gKey, q)) : 0, c = el('button', 'skC' + (skSel === q.k ? ' on' : '') + (has ? '' : ' no')), cv = el('canvas'); c.type = 'button'; c.style.setProperty('--rc', q.c); skDraw(cv, gKey, q.k, 1);
+    c.append(cv, el('b', '', q.n)); if (r.skin === q.k) c.append(el('em', '', '✓'));
+    if (!q.k) c.append(el('small', '', 'Sa tenue de base')); else { c.append(el('small', '', q.t)); if (has) c.append(el('u', '', 'Débloqué')); else { const B = el('div', 'skB'), i = el('i'); i.style.width = 100 * v / q.need + '%'; B.append(i, el('span', '', `${fmtNum(v)} / ${fmtNum(q.need)}`)); c.append(B); } }
+    onTap(c, () => { skSel = q.k; sfx('auto'); renderSkins(); }); return c;
+  })); G.scrollTop = y;
+  if (!skLoop) skLoop = requestAnimationFrame(skTick);
+}
+onTap($('gtS'), () => { skSel = null; setGTab('skins'); });
 // le robot en grand au centre, dessiné avec la même fonction que dans le jeu
 function drawGaragePreview() {
   const c = $('gcv'), D = 2, g = c.getContext('2d');
@@ -11413,7 +11489,7 @@ function drawRobotCard(c, key) {
   g.strokeStyle = `rgba(${T.rgb},.8)`; g.lineWidth = 3;
   g.beginPath(); g.ellipse(90, 122, 52, 15, 0, 0, Math.PI * 2); g.stroke();
   ctx = g; robot = ROBOTS[key];
-  try { blitRobot34(90, 130, robot, { t: time }, 1, 1.5); } // robot en 3/4, comme dans le jeu
+  try { blitRobot34(90, 130, robot, { t: time, skin: '' }, 1, 1.5); } // robot en 3/4, comme dans le jeu
   finally { ctx = old; robot = oldR; }
 }
 let rosTab = 'robots';
@@ -12061,11 +12137,42 @@ const CH = {
 };
 for (const k in CH) if (ROBOTS[k]) ROBOTS[k].ch = CH[k];
 const CH_DEF = CH.feu;
+const skinned = new Map(), skPats = {};
+const SK_SHADE = { A: [1, 0], AL: [1, 0.3], AD: [0.6, 0], ADD: [0.36, 0], P: [0.82, 0.1], PL: [1, 0.42], PD: [0.48, 0] }; // [lumière, blanc ajouté] de chaque nuance
+// les 7 nuances du motif, fabriquées une fois, au premier robot qui porte ce skin
+function skPattern(S) {
+  if (skPats[S.k]) return skPats[S.k];
+  const o = skPats[S.k] = {};
+  for (const n in SK_SHADE) {
+    const [L0, W] = SK_SHADE[n], L = S.k === 'or' ? Math.sqrt(L0) : L0, c = document.createElement('canvas'), g = c.getContext('2d'), I = g.createImageData(128, 128); c.width = c.height = 128;
+    for (let y = 0; y < 128; y++) for (let x = 0; x < 128; x++) { const p = S.pat(x >> 1, y >> 1), i = (y * 128 + x) * 4; for (let z = 0; z < 3; z++) I.data[i + z] = p[z] * L * (1 - W) + 255 * W; I.data[i + 3] = 255; }
+    g.putImageData(I, 0, 0); o[n] = g.createPattern(c, 'repeat'); o[n].setTransform(new DOMMatrix([0.5, 0, 0, 0.5, 0, 0]));
+  }
+  return o;
+}
+function skinnedR(R, k) { // le même robot, avec les couleurs du skin
+  const id = robotKeyOf(R) + ':' + k; let q = skinned.get(id); if (q) return q;
+  const S = SKIN[k], m = S.mk(R, tc(R.type)); q = { ...R, body: m.body, shoulder: m.shoulder, edge: m.edge, core: m.core, skin: S, ch: { ...(R.ch || CH_DEF), paint: m.paint, metal: m.metal } };
+  skinned.set(id, q); return q;
+}
+const mySkin = R => { const r = save && save.robots && save.robots[robotKeyOf(R)]; return r && r.skin || ''; }; // le skin choisi pour ce robot
+const skOf = (R, o) => { const k = o.skin != null ? o.skin : mySkin(R); return SKIN[k] ? k : ''; };
+// lueur autour du robot : sa silhouette, plusieurs fois, presque transparente (bien moins lourd qu'un vrai flou)
+function skGlow(g, S, R, x, y, w, h) {
+  const a = g.globalAlpha; rbBg.globalCompositeOperation = 'source-in'; rbBg.fillStyle = S.glow(R, tc(R.type)); rbBg.fillRect(0, 0, w, h); rbBg.globalCompositeOperation = 'source-over';
+  g.globalAlpha = a * S.ga; for (const [d, n] of SET.eco ? [[2, 4]] : [[1.6, 6], [3.2, 6]]) for (let i = 0; i < n; i++) { const q = i / n * Math.PI * 2 + d; g.drawImage(rbB, 0, 0, w, h, x - RB_X + Math.cos(q) * d, y - RB_Y + Math.sin(q) * d, RB_W, RB_H); }
+  g.globalAlpha = a;
+}
+function skSparks(g, S, x, y, t) { // petites étoiles qui s'allument et s'éteignent
+  g.fillStyle = S.spark;
+  for (let i = 0; i < 4; i++) { const u = t * 0.8 + i / 4, n = Math.floor(u), k = Math.sin((u - n) * Math.PI), X = x + (skHash(n, i) - 0.5) * 38, Y = y - 8 - skHash(i, n + 3) * 54, z = k * 3.2; if (z < 0.6) continue; g.fillRect(X - 0.5, Y - z, 1, z * 2); g.fillRect(X - z, Y - 0.5, z * 2, 1); }
+}
 // Le robot est dessiné sur une image à part, à la finesse de l'écran, puis entouré d'un fin contour sombre
 const RB_W = 180, RB_H = 140, RB_X = 90, RB_Y = 126;
 const rbA = document.createElement('canvas'), rbB = document.createElement('canvas');
 const rbAg = rbA.getContext('2d'), rbBg = rbB.getContext('2d');
 function drawRobot34(g, R, x, y, o = {}) {
+  const sk = R.skin ? R.skin.k : skOf(R, o), SKN = sk && !o.white ? SKIN[sk] : null; if (sk && !R.skin) R = skinnedR(R, sk);
   if (!o.noShadow) { g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(x, y, 15, 4, 0, 0, Math.PI * 2); g.fill(); }
   // finesse : combien de pixels de l'écran pour un pixel du robot (plafonnée pour rester fluide)
   const T = g.getTransform(), sc = Math.hypot(T.a, T.b);
@@ -12086,26 +12193,28 @@ function drawRobot34(g, R, x, y, o = {}) {
   const ow = Math.max(1, Math.round(res * 0.55));
   const dirs = res > 1 ? [[-1, 0], [1, 0], [0, -1], [0, 1], [-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.7, 0.7]] : [[-1, 0], [1, 0], [0, -1], [0, 1]];
   for (const [dx, dy] of dirs) rbBg.drawImage(rbA, 0, 0, w, h, Math.round(dx * ow), Math.round(dy * ow), w, h);
+  if (SKN && SKN.glow) skGlow(g, SKN, R, x, y, w, h);
   rbBg.globalCompositeOperation = 'source-in'; rbBg.fillStyle = o.white ? '#ffffff' : '#0b0812'; rbBg.fillRect(0, 0, w, h);
   rbBg.globalCompositeOperation = 'source-over';
   const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = res > 1;
   if (res > 1) { g.drawImage(rbB, 0, 0, w, h, x - RB_X, y - RB_Y, RB_W, RB_H); g.drawImage(rbA, 0, 0, w, h, x - RB_X, y - RB_Y, RB_W, RB_H); }
   else { x = Math.round(x); y = Math.round(y); g.drawImage(rbB, 0, 0, w, h, x - RB_X, y - RB_Y, w, h); g.drawImage(rbA, 0, 0, w, h, x - RB_X, y - RB_Y, w, h); }
   g.imageSmoothingEnabled = sm;
+  if (SKN && SKN.spark) skSparks(g, SKN, x, y, o.t || 0);
 }
 // Robots décoratifs (capsules du Codex, traînées du dash) : redessinés quelques fois par seconde seulement, puis réutilisés.
 // Un robot complet coûte cher à dessiner ; inutile de le refaire 60 fois par seconde quand il bouge à peine.
 const robotCache = {};
 function drawRobot34Cached(key, fps, g, R, x, y, o = {}) {
-  const T = g.getTransform(), sc = Math.hypot(T.a, T.b), now = performance.now() / 1000;
+  const T = g.getTransform(), sc = Math.hypot(T.a, T.b), now = performance.now() / 1000, sk = skOf(R, o);
   let C = robotCache[key];
-  if (!C || C.R !== R || C.sc !== sc || now - C.at > 1 / fps) {
+  if (!C || C.R !== R || C.sk !== sk || C.sc !== sc || now - C.at > 1 / fps) {
     if (!C) C = robotCache[key] = { cv: document.createElement('canvas') };
     const q = Math.max(1, sc), cw = Math.ceil(RB_W * q), ch = Math.ceil(RB_H * q);
     if (C.cv.width !== cw || C.cv.height !== ch) { C.cv.width = cw; C.cv.height = ch; }
     const cg = C.cv.getContext('2d'); cg.setTransform(1, 0, 0, 1, 0, 0); cg.clearRect(0, 0, cw, ch); cg.setTransform(q, 0, 0, q, 0, 0);
     drawRobot34(cg, R, RB_X, RB_Y, { ...o, noShadow: true });
-    Object.assign(C, { R, sc, at: now });
+    Object.assign(C, { R, sk, sc, at: now });
   }
   if (!o.noShadow) { g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(x, y, 15, 4, 0, 0, Math.PI * 2); g.fill(); }
   const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = sc >= 1.5;
@@ -12188,8 +12297,12 @@ function drawRobotBody(g, R, x, y, o = {}) {
   const role = R.role || 'tireur';
   const tank = role === 'tank', heal = role === 'soigneur', war = role === 'guerrier';
   const K = R.ch || CH_DEF, MT = METAL[K.metal] || METAL.steel;
-  const A = R.body, AL = sh(A, 0.38), AD = sh(A, -0.42), ADD = sh(A, -0.65), E = R.edge, G = R.core, S2 = R.shoulder;
-  const P = K.paint, PL = sh(P, 0.3), PD = sh(P, -0.4);
+  let A = R.body, AL = sh(A, 0.38), AD = sh(A, -0.42), ADD = sh(A, -0.65); const E = R.edge, G = R.core, S2 = R.shoulder;
+  let P = K.paint, PL = sh(P, 0.3), PD = sh(P, -0.4); const PLL = sh(PL, 0.4);
+  if (R.skin && R.skin.pat && !o.white) { // tenue à motif : les nuances de la coque et de la peinture deviennent des motifs
+    const Q = skPattern(R.skin); if (R.skin.mv) { const m = new DOMMatrix([0.5, 0, 0, 0.5, (t * 5) % 64, (t * 3) % 64]); for (const n in Q) Q[n].setTransform(m); }
+    ({ A, AL, AD, ADD, P, PL, PD } = Q);
+  }
   const F = MT[0], FD = MT[1], FL = MT[2];
   const blink = Math.sin(t * 6) > 0;
   const { cx: tcx, yc, LEG_H, tw, th, hov, hipY, yb, ty, lean, cw, shX, shY, B, gun, W, fists, wh, oh, wa, offFront, sR, sL, ga, both } = pose34(R, o);
@@ -12520,7 +12633,7 @@ function drawRobotBody(g, R, x, y, o = {}) {
       r(hx - 5, hb - 8, 10, 8, A); r(hx - 5, hb - 8, 10, 2, AL); r(hx - 5, hb - 1, 10, 1, AD);
       if (face) { poly([[hx + 4, hb - 6], [hx + 12, hb - 3], [hx + 4, hb - 1]], P); r(hx + 4, hb - 6, 6, 1, PL); r(hx + 1, hb - 6, 2, 2, G); }
     } else if (H === 'skull') { // crâne : orbites lumineuses, mâchoire
-      r(hx - 5, hb - 10, 10, 7, PL); r(hx - 5, hb - 10, 10, 1, sh(PL, 0.4)); r(hx - 4, hb - 3, 8, 3, P); r(hx + 3, hb - 9, 2, 6, PD);
+      r(hx - 5, hb - 10, 10, 7, PL); r(hx - 5, hb - 10, 10, 1, PLL); r(hx - 4, hb - 3, 8, 3, P); r(hx + 3, hb - 9, 2, 6, PD);
       if (face) { r(hx - 3, hb - 7, 3, 3, FD); r(hx + 1, hb - 7, 3, 3, FD); r(hx - 2, hb - 6, 1, 1, G); r(hx + 2, hb - 6, 1, 1, G); for (let k = 0; k < 4; k++) r(hx - 3 + k * 2, hb - 2, 1, 2, FD); }
     } else if (H === 'antenna') { // petite tête carrée, deux longues antennes
       if (!ext) { seg(hx - 3, hb - 7, hx - 7, hb - 16, 1, FL); seg(hx + 3, hb - 7, hx + 6, hb - 15, 1, FL);
@@ -15545,12 +15658,12 @@ function gqEnter() { // bouton Combattre du boss
   if (!gqStillOn()) return; if (gqHp() <= 0) { sfx('deny'); toast('Le boss est déjà vaincu : récompense à la fin de la quête'); if (!gqShown()) showGQ(); return; } regenEnergy(); if (save.acct.en < levelCost(GQ_BOSS)) { spendEnergy(GQ_BOSS); return; }
   showGQ(); gqLob = true; gqLobby.go = 0; gqJoin(); gqLobby();
 }
-function gqJoin() { if (!GQ.rid || !GQ.live) return; const r = gqRec(true); gqTry(() => GQN.join(GQ.rid, { n: save.acct.name.slice(0, 16) || 'Pilote', v: myAv(), r: pickedRobot, s: gqF ? 'f' : 'l', j: gqF ? gqF.j : gqNow(), b: Math.round(r.dmg), x: Math.round(player.x), y: Math.round(player.y), a: 0, h: 100 })); }
+function gqJoin() { if (!GQ.rid || !GQ.live) return; const r = gqRec(true); gqTry(() => GQN.join(GQ.rid, { n: save.acct.name.slice(0, 16) || 'Pilote', v: myAv(), r: pickedRobot, k: save.robots[pickedRobot].skin, s: gqF ? 'f' : 'l', j: gqF ? gqF.j : gqNow(), b: Math.round(r.dmg), x: Math.round(player.x), y: Math.round(player.y), a: 0, h: 100 })); }
 function gqLeave() { gqLob = false; if (GQ.rid && GQ.live) gqTry(() => GQN.leave(GQ.rid)); }
 function gqLobby() {
   if (!gqLob) return;
   const go = +GQ.room.go || 0, now = gqNow(), T = go - now, inF = gqThere('f'), L = gqThere('l');
-  if (GQ.live) { if (!gqLobby.ping || performance.now() - gqLobby.ping > 8000) { gqLobby.ping = performance.now(); gqTry(() => GQN.send(GQ.rid, { r: pickedRobot })); } }
+  if (GQ.live) { if (!gqLobby.ping || performance.now() - gqLobby.ping > 8000) { gqLobby.ping = performance.now(); gqTry(() => GQN.send(GQ.rid, { r: pickedRobot, k: save.robots[pickedRobot].skin })); } }
   if (T > 0 && T < 6000 && !gqLobby.go) { gqLobby.go = go; clearTimeout(gqLobby.t); gqLobby.t = setTimeout(() => { if (gqLob) gqFight(); }, T); sfx('warn'); }
   const list = el('div', 'gqroom'), add = (n, av, r, sub, me) => { const d = el('div', me ? 'me' : ''); d.append(avCv(av, n, 'sm'), el('b', '', n), el('small', '', ROBOTS[r] ? ROBOTS[r].name : ''), el('i', '', sub)); list.append(d); };
   add('Toi', myAv(), pickedRobot, 'Prêt', true); for (const p of L) add(String(p.n).slice(0, 16), p.v, p.r, 'Prêt'); for (const p of inF) add(String(p.n).slice(0, 16), p.v, p.r, `En combat · ${Math.round(+p.h || 0)} %`);
@@ -15586,7 +15699,7 @@ function gqTick(dt) { // à chaque image du combat
   const F = gqF; if (!F) return; const L = gqAlive(); F.host = !GQ.live || L.slice().sort((a, b) => a.j - b.j || (a.id < b.id ? -1 : 1))[0].id === GQ.me;
   // les copains
   const here = {}; for (const p of gqThere('f')) {
-    here[p.id] = 1; const m = F.mates[p.id] || (F.mates[p.id] = { x: +p.x || 0, y: +p.y || 0, b: +p.b || 0, step: 0, a: 0, vx: 0 }); Object.assign(m, { n: String(p.n).slice(0, 16), R: ROBOTS[p.r] || ROBOTS.feu, tx: +p.x || 0, ty: +p.y || 0, a: (+p.a || 0) / 100, h: Math.max(0, Math.min(100, +p.h || 0)) });
+    here[p.id] = 1; const m = F.mates[p.id] || (F.mates[p.id] = { x: +p.x || 0, y: +p.y || 0, b: +p.b || 0, step: 0, a: 0, vx: 0 }); Object.assign(m, { n: String(p.n).slice(0, 16), R: ROBOTS[p.r] || ROBOTS.feu, sk: SKIN[p.k] ? p.k : '', tx: +p.x || 0, ty: +p.y || 0, a: (+p.a || 0) / 100, h: Math.max(0, Math.min(100, +p.h || 0)) });
     const k = 1 - Math.exp(-dt * 9), ox = m.x, oy = m.y; if (Math.hypot(m.tx - m.x, m.ty - m.y) > 500) { m.x = m.tx; m.y = m.ty; } m.x += (m.tx - m.x) * k; m.y += (m.ty - m.y) * k; m.v = Math.hypot(m.x - ox, m.y - oy) / Math.max(dt, 0.001); m.step += m.v * dt * 0.045;
     const d = (+p.b || 0) - m.b; if (d > 0) { m.b = +p.b; if (boss && !boss.dead) F.orbs.push({ x: m.x, y: m.y, t: 0, d, c: tc(m.R.type) }); }
   }
@@ -15634,7 +15747,7 @@ function gqCast(e, A) { // même hasard et même cible chez tout le monde : les 
 function gqItems() { return gqF ? Object.entries(gqF.mates).map(([u, m]) => ({ y: m.y, d: () => at34(m.y, () => gqMate(u, m)) })) : []; }
 function gqMate(u, m) {
   const T = tc(m.R.type), f = { ...facing34(m.a), ...diagOpts(m.a) }, mv = m.v > 25; ctx.strokeStyle = `rgba(${T.rgb},.7)`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(m.x, m.y + 6, 32, 32 * K34, 0, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(m.x, m.y + 8, 22, 13, 0, 0, Math.PI * 2); ctx.fill();
-  blitRobot34(m.x, m.y + 8, m.R, { t: time, back: f.back, lean: f.lean, diag: f.diag, aim: f.aim, moving: mv, step: m.step, cacheKey: 'mate' + u });
+  blitRobot34(m.x, m.y + 8, m.R, { t: time, back: f.back, lean: f.lean, diag: f.diag, aim: f.aim, moving: mv, step: m.step, skin: m.sk, cacheKey: 'mate' + u });
   const y = m.y - 104; ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(m.x - 31, y, 62, 8); ctx.fillStyle = m.h > 35 ? '#3dff8a' : '#ff5a4a'; ctx.fillRect(m.x - 30, y + 1, 60 * m.h / 100, 6); ctx.font = '800 15px ' + UI_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineWidth = 4; ctx.strokeStyle = '#05030a'; ctx.strokeText(m.n, m.x, y - 5); ctx.fillStyle = '#ffffff'; ctx.fillText(m.n, m.x, y - 5);
 }
 function gqDrawOrbs() { if (gqF && boss) for (const o of gqF.orbs) { const x = o.x + (boss.x - o.x) * o.t, y = o.y + (boss.y - 30 - o.y) * o.t; disc(x, y, 13, 13, o.c.c); disc(x, y, 7, 7, '#ffffff'); } }
@@ -15954,6 +16067,9 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 6, d: '21 décembre · Skins', L: [
+    { ic: () => { const c = document.createElement('canvas'); skDraw(c, 'feu', 'galaxie', 1, 1); return c; }, t: '5 skins par robot', x: 'Camouflage, Néon, Chrome, Or et Galaxie. Au Garage, onglet Skins.' },
+    { ic: () => { const c = document.createElement('canvas'); skDraw(c, 'kata', 'or', 1, 1); return c; }, t: 'Des défis à relever', x: 'Chaque robot débloque ses tenues en combattant. Elles ne changent pas sa puissance.' }] },
   { id: 5, d: '21 décembre · Robots articulés', L: [
     { ic: () => { const c = document.createElement('canvas'); c.width = c.height = 72; const g = c.getContext('2d'); g.translate(34, 70); g.scale(0.95, 0.95); drawRobot34(g, ROBOTS.feu, 0, 0, { t: 1, lean: 1, diag: true, noShadow: true, moving: true, step: 3.4, fine: 2 }); return c; }, t: 'Des robots plus vivants', x: 'Bras, jambes, tête et armes bougent vraiment. Regarde-les marcher et frapper !' }] },
   { id: 4, d: '21 décembre · Tour infinie', L: [
