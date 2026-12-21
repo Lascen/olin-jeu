@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="645886743">
+<meta name="olin-build" content="2187967352">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1225,6 +1225,17 @@ canvas.gbx{display:block;width:104px;height:104px;margin:14px auto;image-renderi
 .gempty{grid-column:1/-1;font:700 11px var(--mono);color:#8f9cc4;padding:6px 2px}
 .gtags{display:inline-flex;gap:4px;flex-wrap:wrap;justify-content:center}
 .gtags i{font:900 8.5px var(--mono);font-style:normal;text-transform:uppercase;color:#fff;padding:1px 5px;text-shadow:1px 1px 0 rgba(0,0,0,.5)}
+/* niveaux des sorts et objets de type */
+#gqDlg{z-index:71!important}
+.gsp{position:relative} .gsp .splv{position:absolute;left:8px;bottom:4px;z-index:1;font:900 9px/12px var(--mono);text-decoration:none;color:#ffe14a;background:rgba(8,6,18,.9);padding:0 3px} .gsp .splv.mx{color:#120a1e;background:#ffe14a}
+#spellCard .sw-r{display:flex;flex-direction:column;overflow:hidden} #spellCard .sw-s{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#spellCard .sw-tiles b i{font-style:normal;color:#3dff8a}
+.spb{flex:none;display:flex;align-items:center;gap:8px;margin-top:6px;padding:5px 8px;background:color-mix(in srgb,var(--sc) 14%,rgba(8,6,20,.9));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--sc) 55%,transparent)} .spb .spt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px} .spb .spt b{font:900 12px var(--mono);color:#fff;text-transform:uppercase} .spb .spt small{font:700 10px/1.2 var(--mono);color:#cfd8ea} .spp{display:flex;gap:3px} .spp i{width:16px;height:5px;background:#2e3650} .spp i.on{background:var(--sc);box-shadow:0 0 5px var(--sc)}
+.spc{flex:none;display:grid;grid-template-columns:30px auto;column-gap:5px;align-items:center;padding:2px 6px 2px 3px;min-height:38px;border:0;background:rgba(8,6,18,.8);color:#fff;text-align:left} .spc canvas{grid-row:1/3;width:30px;height:30px;image-rendering:pixelated} .spc b{font:900 13px/14px var(--mono);color:#3dff8a;white-space:nowrap} .spc.no b{color:#ff8a6a} .spc small{font:700 9px/11px var(--mono);color:#93a4c7;text-decoration:underline}
+.spgo{flex:none;min-height:38px;padding:0 12px;border:0;clip-path:var(--ch);background:linear-gradient(180deg,#ffe14a,#ff9f1a);color:#1a0f00;font:900 11.5px var(--mono);text-transform:uppercase} .spgo.poor{background:#2e3650;color:#93a4c7}
+#spellCard.up .sw-l>.spic{animation:spUp .7s} @keyframes spUp{0%{filter:brightness(1)}25%{filter:brightness(2.4);transform:scale(1.08)}100%{filter:brightness(1)}}
+.mtl{margin:6px 0 4px;font:800 11px var(--mono);color:#dfe8ff} .mtr{display:flex;flex-wrap:wrap;gap:4px;justify-content:center} .mtr button{width:40px;padding:3px 0 2px;border:0;background:rgba(10,7,22,.85);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--k) 45%,transparent);display:flex;flex-direction:column;align-items:center} .mtr canvas{width:28px;height:28px;image-rendering:pixelated} .mtr b{font:900 10px/12px var(--mono);color:#fff} .mtr .on{box-shadow:inset 0 0 0 2px #fff;background:color-mix(in srgb,var(--k) 35%,#0a0716)} .mtr .no:not(.on){opacity:.35}
+.cx-mat{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:3px 8px} .cx-mat span{display:flex;align-items:center;gap:4px} .cx-mat canvas{width:22px!important;height:22px!important;min-height:0!important;background:none!important;image-rendering:pixelated;flex:none}
 /* type, en haut à gauche du cadre de chaque pièce */
 canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;height:19px!important;min-width:0;min-height:0;z-index:1;margin:0;background:none;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000)!important;image-rendering:auto!important;pointer-events:none}
 .bitem i{top:25px!important} .bitem:has(.gft) .sicon{transform:translateX(5px)} .rwt{position:relative} .gslot canvas.gty{left:3px;top:3px;width:15px!important;height:15px!important} .gslot:not(.empty) .sicon{transform:translate(-7px,1px)} .gslot .lvt{font-size:8px;padding:1px 2px}
@@ -1935,7 +1946,7 @@ let robotT2 = null; // 2e type (capsule de type)
 function selectRobot(key) {
   robot = ROBOTS[key] || ROBOTS.feu;
   try { robotT2 = (save.robots[key] && save.robots[key].type2) || null; } catch (_) { robotT2 = null; } // la sauvegarde n'est pas encore chargée au démarrage
-  for (const id of ['s1', 's2', 's3']) SPELLS[id] = { ...robot.spells[id], type: robot.type };
+  for (const id of ['s1', 's2', 's3']) SPELLS[id] = { ...spellAt(key in ROBOTS ? key : 'feu', id), type: robot.type };
   $('tag').textContent = tc(robot.type).label + (robotT2 ? ' / ' + tc(robotT2).label : ''); $('tag').style.background = robotT2 ? `linear-gradient(90deg,${tc(robot.type).c} 50%,${tc(robotT2).c} 50%)` : tc(robot.type).c;
   $('name').textContent = robot.name;
   $('hpfill').style.background = tc(robot.type).grad;
@@ -3075,7 +3086,7 @@ function lvTag(it, n = upOf(it)) {
 }
 const BASE_STATS = { hp: 500, atk: 100, spd: 300, crit: 5 };
 
-function newRobotSave() { return { lvl: 1, xp: 0, stars: 1, frags: 0, gear: {}, runes: [null, null, null], sk: { k: 0, b: 0, p: 0, t: 0 }, skin: '', skN: 0 }; }
+function newRobotSave() { return { lvl: 1, xp: 0, stars: 1, frags: 0, gear: {}, runes: [null, null, null], sk: { k: 0, b: 0, p: 0, t: 0 }, skin: '', skN: 0, sp: { s1: 1, s2: 1, s3: 1 } }; }
 function newSave() { return { v: 1, robots: {}, inv: [], nextId: 1, bests: {}, cleared: {}, levels: {}, games: 0, capsules: 0, caps: { normal: 0, rare: 0, epique: 0, legendaire: 0, patoche: 0 }, gifts: {}, brec: {}, guild: null, daily: { n: 0, last: '' }, acct: newAcct() }; }
 // Un nouveau joueur commence avec rien : juste 1 cristal normal (un robot 1 étoile). Les cadeaux donnés aux anciennes sauvegardes ne s'appliquent pas.
 function freshSave() {
@@ -3229,6 +3240,7 @@ function fixSave(s) {
     const r = s.robots[key] = Object.assign(newRobotSave(), s.robots[key] || {});
     if (r.owned === undefined) r.owned = STARTERS.includes(key);
     if (!r.gear || typeof r.gear !== 'object') r.gear = {};
+    { const p = r.sp && typeof r.sp === 'object' ? r.sp : {}; r.sp = {}; for (const id of ['s1', 's2', 's3']) r.sp[id] = Math.max(1, Math.min(5, Math.floor(+p[id]) || 1)); } // niveaux des sorts
   }
   if (!s.items || typeof s.items !== 'object') s.items = {};
   fixRunes(s); fixSkins(s);
@@ -3552,6 +3564,7 @@ function grantRewards(win, wavesDone, newStars = 0) {
   if (rnHas('glouton')) out.scopes = Math.round(out.scopes * (1 + rnV('glouton') / 100)); // rune Glouton
   if (win && Math.random() < (gqm ? RUNE.drop.guild : LV.kind === 'boss' && !LV.gq && !LV.tw ? RUNE.drop.boss : 0)) out.rune = runeRoll(1);
   if (LV.tw) { out.prize = twEnd(win); if (win) out.scopes += Math.min(60, LV.tw.n); }
+  out.mats = win ? matDrop() : {}; // objets pour améliorer les sorts
   out.energy = win && !LV.tw ? ACCT.winEnergy : 0;
   save.acct.scopes += out.scopes;
   regenEnergy(); save.acct.en += out.energy;
@@ -3563,7 +3576,7 @@ function grantRewards(win, wavesDone, newStars = 0) {
 // ---------- Sauvegarde : compte Claude (privée), sinon sur l'appareil ----------
 let storeDoc = null, storeMode = 'appareil', saveBusy = false, saveAgain = false, dirty = false;
 try { const t = localStorage.getItem('olin-save'); if (t) { try { save = fixSave(JSON.parse(t)); } catch (e) { localStorage.setItem('olin-save-abimee', t); console.warn('Olin : sauvegarde illisible, copie gardée dans olin-save-abimee', e); } } } catch (_) {}
-const progressScore = s => Object.values(s.robots).reduce((a, r) => a + r.lvl * 1000 + r.stars * 5000 + r.xp, 0) + s.inv.length + s.inv.reduce((a, i) => a + (i.up || 0) * 50, 0);
+const progressScore = s => Object.values(s.robots).reduce((a, r) => a + r.lvl * 1000 + r.stars * 5000 + r.xp + (r.sp ? (r.sp.s1 + r.sp.s2 + r.sp.s3 - 3) * 100 : 0), 0) + s.inv.length + s.inv.reduce((a, i) => a + (i.up || 0) * 50, 0);
 async function persist() {
   dirty = true;
   try { localStorage.setItem('olin-save', JSON.stringify(save)); } catch (_) {}
@@ -3911,7 +3924,7 @@ function resetInputs() {
 addEventListener('blur', resetInputs);
 document.addEventListener('visibilitychange', () => { if (document.hidden) resetInputs(); });
 // on bloque le défilement de la page (joystick, zoom), sauf dans les listes qui défilent au doigt
-const TOUCH_SCROLL = '#ocols,.twcol,.twinf,.fbar,#gleft,#gright,#rnL,#rnGrid,#rnInfo,#skGrid,#spellCard .sw-r,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gqInfo,#gqDlgIn,#shopGrid,#qstList,#nwList,#netList,#pbL,#pbG,#pbR,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
+const TOUCH_SCROLL = '#ocols,.twcol,.twinf,.fbar,#gleft,#gright,#rnL,#rnGrid,#rnInfo,#skGrid,#spellCard .sw-s,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gqInfo,#gqDlgIn,#shopGrid,#qstList,#nwList,#netList,#pbL,#pbG,#pbR,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
 // Champs de texte : un seul appui suffit pour ouvrir le clavier, même si le doigt glisse un peu
 const textField = t => t && t.closest ? t.closest('input:not([type=range])') : null;
 let tapField = null;
@@ -4720,6 +4733,7 @@ function endGame(win) {
   if (rw.scopes) tile(pix('scope'), `+${rw.scopes}`, 'Scopes', '#ffd34d');
   if (rw.peris) tile(pix('tavuk'), `+${rw.peris}`, 'Péris', '#5ab0ff');
   if (rw.energy) tile(pix('energy'), `+${rw.energy}`, 'Énergie', '#ffe14a');
+  for (const t in rw.mats) tile(matCv(t), '+' + rw.mats[t], MATS[t][0], tc(t).c);
   if (rw.acctTo > rw.acctFrom) tile(pix('xp'), `Niv. ${rw.acctTo}`, 'Compte', '#3dff8a', 'up');
   for (const it of rw.items) {
     const R = RARITY[it.rarity], c = document.createElement('canvas'); c.width = c.height = 32; drawGear(c.getContext('2d'), it.slot, gearCol(it), 0, 0, it.cls);
@@ -5650,7 +5664,7 @@ function renderLevelWin() {
   const Rw = $('lvRewards'); Rw.innerHTML = '';
   const RW = isBoss ? { xp: A.xpWin, fr: A.fragWin, loot: `${Math.round(PROG.loot1 * 100)} % · 1 pièce, ${Math.round(PROG.loot2 * 100)} % · 2 pièces` } : { xp: MISSION_REWARD.xpWin, fr: 0, loot: l.gq ? '1 pièce à chaque victoire' : `${Math.round(MISSION_REWARD.loot1 * 100)} % · 1 pièce` };
   const sc = isBoss ? ACCT.scopes.boss(l.ci) : ACCT.scopes.mission;
-  Rw.append(mk('span', 'chip', `XP + ${RW.xp}`), mk('span', 'chip', `${sc} Scopes`), mk('span', 'chip', isBoss ? `Fragments ${6 + RW.fr}` : 'Pas de fragments'), mk('span', 'chip', `Équipement : ${RW.loot}`)); if (l.gq || isBoss) Rw.append(mk('span', 'chip', `Rune : ${l.gq && isBoss ? 'si la guilde bat le boss' : Math.round(100 * RUNE.drop[l.gq ? 'guild' : 'boss']) + ' %'}`));
+  Rw.append(mk('span', 'chip', `XP + ${RW.xp}`), mk('span', 'chip', `${sc} Scopes`), mk('span', 'chip', isBoss ? `Fragments ${6 + RW.fr}` : 'Pas de fragments'), mk('span', 'chip', `Équipement : ${RW.loot}`)); { const F = levelFoes(l), c = mk('span', 'chip', `${isBoss ? SP.boss : 1} objet${isBoss ? 's' : ''} de sort : `); for (const t of F.boss || F.types) { const v = matCv(t); v.title = MATS[t][0]; v.style.cssText = 'width:18px;height:18px;vertical-align:middle;image-rendering:pixelated'; c.append(v); } Rw.append(c); } if (l.gq || isBoss) Rw.append(mk('span', 'chip', `Rune : ${l.gq && isBoss ? 'si la guilde bat le boss' : Math.round(100 * RUNE.drop[l.gq ? 'guild' : 'boss']) + ' %'}`));
   // étoiles du niveau
   const S = $('lvStars'); S.innerHTML = '';
   const have = lvSave(l.id).stars;
@@ -5879,6 +5893,7 @@ function cast(id, manual) {
   if (id !== 'dash' && Math.random() * 100 < rnV('echo')) queue.push({ t: 0.35, fn: () => { cds[id] = 0; runeTxt('ÉCHO', 'echo'); sfx('charge'); } }); // rune Écho : le sort est déjà prêt
   if (id === 'dash' && rnHas('eclair')) { const x0 = player.x, y0 = player.y; queue.push({ t: (S.dur || 0.2) + 0.03, fn: () => runeBolt(x0, y0) }); }
 
+  spFlash(S);
   if (S.kind === 'nova') sfx('wave');
   else if (S.kind === 'beam') sfx('charge');
   else if (id === 'dash') { sfx('dash'); stats.dashes++; }
@@ -10890,14 +10905,14 @@ let gKey = 'feu';
 // ---------- Fiche d'un sort (Garage) : image, dégâts, recharge, portée et effets expliqués ----------
 const SPELL_IDS = ['s1', 's2', 's3', 'dash'];
 const spellPic = (key, id) => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; cv.className = 'spic'; cv.getContext('2d').drawImage(spellArt(key, id), 0, 0); return cv; };
-const spellInfo = (key, id) => id === 'dash' ? { name: 'Propulsion', desc: 'Bond rapide, invincible pendant le bond' } : { name: ROBOTS[key].spells[id].name, desc: SPELL_DESC[key][id].replace(/(\d) (s|%|ennemis|PV)/g, "$1\u00a0$2") };
+const spellInfo = (key, id) => id === 'dash' ? { name: 'Propulsion', desc: 'Bond rapide, invincible pendant le bond' } : { name: ROBOTS[key].spells[id].name, desc: spDesc(key, id, SPELL_DESC[key][id]).replace(/(\d) (s|%|ennemis|PV)/g, "$1\u00a0$2") };
 const KIND_TXT = { comet: 'Comète', tomb: 'Prison de glace', snow: 'Avalanche', iceage: 'Onde de gel', flakes: 'Spirale', snowman: 'Invocation', aurora: 'Lumière', lob: 'Jet en cloche', plague: 'Contagion', coil: 'Étreinte', venom: 'Bombe', tongue: 'Langue', hopper: 'Invocation', antidote: 'Soin', shrooms: 'Pièges', gatling: 'Tir continu', lances: 'Pluie de lances', saw: 'Scie', saws: 'Rebonds', jaws: 'Mâchoires', tether: 'Chaînes', wrench: 'Aller-retour', nanites: 'Nuée', front: 'Traverse tout', stream: 'Jet continu', twister: 'Tornades', boom: 'Aller-retour', eye: 'Invocation', swarm: 'Nuée', beast: 'Invocation', harvest: 'Moisson', crackline: 'Fissure', rocket: 'Fusée', collide: 'Télékinésie', clone: 'Leurre', summon: 'Invocation', mines: 'Pièges', quake: 'Séisme', erupt: 'Geysers', rain: 'Pluie de lave', toss: 'Ricochet', volley: 'Tir', nova: 'Onde autour de soi', beam: 'Rayon', buff: 'Bonus', chain: 'Éclair', turret: 'Tourelle', blink: 'Téléportation', zone: 'Zone au sol', arc: 'Corps à corps', leap: 'Saut', charge: 'Charge', spin: 'Tourbillon', orbit: 'Orbite', grapple: 'Grappin', riposte: 'Garde', wall: 'Mur', link: 'Lien', curse: 'Malédiction', channel: 'Méditation', crystal: 'Cristal' };
 const fr1 = n => String(Math.round(n * 100) / 100).replace('.', ','), pct = n => (n < 0.02 ? fr1(n * 100) : Math.round(n * 100)) + ' %', secs = n => fr1(n) + ' s';
 // tout est calculé à partir des vraies valeurs du sort et de l'attaque actuelle du robot
-function spellSheet(key, id) {
+function spellSheet(key, id, lv = spLv(key, id)) {
   const st = robotStats(key), tiles = [], fx = [];
   if (id === 'dash') { const S = SPELLS.dash; return { kind: 'Déplacement', tiles: [['Recharge', secs(S.cd)], ['Durée', secs(S.dur)]], fx: [['Invincible', 'aucun dégât pendant le bond'], ['Direction', 'il part du côté du joystick, sinon droit devant']] }; }
-  const S = ROBOTS[key].spells[id], B = S.buff || {}, D = n => Math.round(n * st.atk / 100), hp = k => `${pct(k)} de la vie (${Math.round(st.hp * k)} PV)`;
+  const S = spellAt(key, id, lv), B = S.buff || {}, D = n => Math.round(n * st.atk / 100), hp = k => `${pct(k)} de la vie (${Math.round(st.hp * k)} PV)`;
   // ---- chiffres ----
   const hits = S.shots || S.hits || (['swarm', 'rain', 'quake', 'lob', 'snow', 'lances', 'saws', 'flakes', 'wrench', 'hopper'].includes(S.kind) ? S.n : 1);
   if (S.dmg) tiles.push(['Dégâts', ['spin', 'turret', 'link', 'stream', 'eye', 'aurora', 'nanites', 'saw', 'gatling'].includes(S.kind) ? `${D(S.dmg / (S.every || { saw: 0.14, gatling: 0.08 }[S.kind] || 0.25))} / s` : (hits > 1 ? hits + ' × ' : '') + D(S.dmg)]);
@@ -11003,15 +11018,16 @@ function spellSheet(key, id) {
 }
 function showSpell(key, id) {
   const box = $('spellWin'), card = $('spellCard'), I = spellInfo(key, id), F = spellSheet(key, id), T = tc(ROBOTS[key].type);
+  showSpell.cur = [key, id]; const up = id !== 'dash' && owns(key) && spLv(key, id) < SP.max ? Object.fromEntries(spellSheet(key, id, spLv(key, id) + 1).tiles) : {};
   card.innerHTML = ''; card.style.setProperty('--sc', id === 'dash' ? '#8fa2c8' : T.c); card.scrollTop = 0;
   const L = el('div', 'sw-l'), R = el('div', 'sw-r'), nav = el('div', 'sw-nav'), tl = el('div', 'sw-tiles'), list = el('div', 'sw-fx');
   for (const k of SPELL_IDS) { const b = el('button', k === id ? 'on' : ''); b.type = 'button'; b.setAttribute('aria-label', spellInfo(key, k).name); b.append(spellPic(key, k)); onTap(b, () => showSpell(key, k)); nav.append(b); }
   L.append(spellPic(key, id), nav);
   const top = el('p', 'sw-k', F.kind); if (id !== 'dash') { const b = el('span', '', T.label); b.style.background = T.c; top.append(b); }
-  for (const [k, v] of F.tiles) { const d = el('div'); d.append(el('small', '', k), el('b', '', v)); tl.append(d); }
+  for (const [k, v] of F.tiles) { const d = el('div'); const b = el('b', '', v); if (up[k] && up[k] !== v) b.append(el('i', '', ' ➜ ' + up[k])); d.append(el('small', '', k), b); tl.append(d); }
   for (const [k, v] of F.fx) { const d = el('p'); d.append(el('b', '', k), document.createTextNode(' : ' + v)); list.append(d); }
   const x = el('button', 'sw-x', 'Fermer'); x.type = 'button'; onTap(x, () => box.classList.add('off'));
-  R.append(el('h3', '', I.name), top, el('p', 'sw-d', I.desc), tl, list); card.append(L, R, x);
+  const Z = el('div', 'sw-s'); Z.append(el('h3', '', I.name), top, el('p', 'sw-d', I.desc), tl, list); R.append(Z); if (id !== 'dash' && owns(key)) R.append(spBar(key, id)); card.append(L, R, x);
   box.classList.remove('off');
 }
 onTap($('spellWin'), e => { if (e.target === $('spellWin')) $('spellWin').classList.add('off'); });
@@ -11141,7 +11157,7 @@ function renderGarageList() {
   const F = fltOf('garage', BOT_SORTS), cards = {};
   for (const k of keys) { // même carte que dans « Choisis ton robot » ; le robot utilisé a le cadre blanc
     const card = robotCardBase(k); if (k === pickedRobot) card.classList.add('on');
-    if (gearTodo(k) || runeTodo(k) || save.robots[k].skN) { card.classList.add('can'); card.append(el('u', 'gdot', '1')); } // une pièce ou une rune à mettre sur ce robot, ou un nouveau skin
+    if (gearTodo(k) || runeTodo(k) || spMark(k) || save.robots[k].skN) { card.classList.add('can'); card.append(el('u', 'gdot', '1')); } // une pièce ou une rune à mettre sur ce robot, ou un nouveau skin
     onTap(card, () => { gKey = k; showGarageDetail(); });
     cards[k] = card;
   }
@@ -11158,7 +11174,7 @@ function slotBetter(key, slot) {
 }
 const gearTodo = key => SLOTS.some(s => slotBetter(key, s.key));
 function renderGarage() {
-  $('gtG').classList.toggle('new', gearTodo(gKey));
+  $('gtG').classList.toggle('new', gearTodo(gKey) || spTodo(gKey));
   $('garage').classList.toggle('runes', gTab === 'runes'); $('gtG').classList.toggle('on', gTab === 'gear'); $('gtR').classList.toggle('on', gTab === 'runes'); $('gtR').classList.toggle('new', runeTodo(gKey));
   $('garage').classList.toggle('skins', gTab === 'skins'); $('gtS').classList.toggle('on', gTab === 'skins'); $('gtS').classList.toggle('new', !!save.robots[gKey].skN && gTab !== 'skins');
   if (gTab === 'runes') { renderRunes(); return; } if (gTab === 'skins') { renderSkins(); return; }
@@ -11169,6 +11185,7 @@ function renderGarage() {
   for (const id of SPELL_IDS) { // image, nom, résumé ; un appui ouvre la fiche du sort
     const I = spellInfo(gKey, id), row = el('button', 'gsp'), tx = el('div'); row.type = 'button';
     tx.append(el('b', '', I.name), el('small', '', I.desc)); row.append(spellPic(gKey, id), tx, el('em', '', 'i')); row.style.setProperty('--sc', id === 'dash' ? '#8fa2c8' : T.c);
+    if (id !== 'dash') { const l = spLv(gKey, id); row.append(el('u', 'splv' + (l >= SP.max ? ' mx' : ''), 'Niv ' + l)); if (spCan(gKey, id)) row.append(el('u', 'gdot', '1')); }
     onTap(row, () => showSpell(gKey, id)); sp.appendChild(row);
   }
   // niveau
@@ -11566,7 +11583,9 @@ function codexTab(tab, box) {
     codexCard(box, { name: 'Péris', c: '#5ab0ff', sub: 'Monnaie de guilde', img: pix('tavuk'), lines: ['Chaque mission gagnée dans la quête de guilde en donne, selon ses monstres.', 'Servent à acheter les potions de guilde à la Boutique.'] });
     codexCard(box, { name: 'Énergie', c: '#ffe14a', sub: 'Pour combattre', img: pix('energy'), lines: [`Mission : ${ACCT.cost.mission} · boss : ${ACCT.cost.boss}`, `Se recharge seule : 1 toutes les ${ACCT.enEvery / 60} min, jusqu'à ${ACCT.enMax}.`, `Une victoire rend ${ACCT.winEnergy} énergie.`] });
     codexCard(box, { name: 'Fragments', c: '#c58cff', sub: 'Pour les étoiles des robots', img: pix('frag'), lines: ['Gagnés contre les boss, et avec un robot déjà obtenu en capsule.', 'Servent à monter les étoiles d\'un robot au Garage.'] });
+    { const G = el('div', 'cx-mat'); for (const t of gearOn()) { const s = el('span', '', ''); s.append(matCv(t), document.createTextNode(MATS[t][0])); G.append(s); } codexCard(box, { name: 'Objets de sorts', c: '#ff2bd6', sub: 'Pour améliorer les sorts', img: matCv('electrique'), lines: [G, `Mission gagnée : 1 objet du type d'un ennemi (${SP.two * 100} % de chances d'en avoir 2) · boss : ${SP.boss}.`, `Niveau 2 à 5 : ${[1, 2, 3, 4].map(SP.cost).join(', ')} objets, au Garage.`, `Échange : ${SP.trade} contre 1 d'un autre type.`] }); }
     for (const it of ITEMS) {
+      if (it.ic === 'mat') continue;
       const where = it.cap ? (CAPS.find(k => k.key === it.cap) || {}).how : POT_KEYS.includes(it.key) ? 'Coffres d\'étoiles des chapitres.' : '';
       const odds = it.cap ? (CAPS.find(k => k.key === it.cap) || { odds: [] }).odds.map(([s, p]) => `${s}★ ${String(p).replace('.', ',')} %`).join(' · ') : '';
       codexCard(box, { name: it.name, c: it.c, sub: it.cap ? 'Capsule robot' : it.ic === 'pot' ? 'Potion de combat' : it.ic === 'gbox' ? 'Équipement' : 'Objet', img: itemCanvas(it),
@@ -14546,6 +14565,7 @@ function drawItem(g, it) {
   const r = (x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
   const sh = (c, k) => { const n = parseInt(c.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)))); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
   const K = '#0b0814', M = '#5a6070', ML = '#a9b1bd', MD = '#2e3240', c = it.c, cl = sh(c, 0.45), cd = sh(c, -0.4);
+  if (it.ic === 'mat') { drawMat(g, it.type); return; }
   if (it.ic === 'pot' || it.ic === 'cell') { // fiole futuriste : capuchons de métal, verre, liquide lumineux
     if (it.ic === 'cell') { r(11, 1, 1, 4, ML); r(20, 1, 1, 4, ML); r(10, 0, 3, 1, c); r(19, 0, 3, 1, c); } // antennes
     r(9, 4, 14, 5, K); r(10, 5, 12, 3, M); r(10, 5, 12, 1, ML); r(10, 7, 12, 1, MD);
@@ -14593,6 +14613,110 @@ function itemCanvas(it, cls) {
     { const z = K.miss ? 0.53 : 0.62; g.translate(64, K.miss ? 72 : 64); g.scale(z, z); } drawCrystal(g, K, 0.6); return c;
   }
   drawItem(c.getContext('2d'), it); return c;
+}
+
+// =====================================================================
+// ---------- Niveaux des sorts (1 à 5) et objets de type ----------
+// =====================================================================
+// Niveaux : save.robots[k].sp = { s1, s2, s3 }. Objets : save.items['m_' + type]. Le sort amélioré est une copie de la fiche du robot avec des
+// valeurs plus fortes (spellAt) : tout le combat s'en sert sans rien changer d'autre.
+var SP = { max: 5, cost: l => 2 * l, up: 0.08, cd: [1, 1, 1, 0.9, 0.9, 0.8], big: 1.12, two: 0.25, boss: 3, trade: 3 };
+// ce qui grandit à chaque niveau : dégâts, soins, boucliers, parts de dégâts bloqués ou volés
+var SP_UP = ['dmg', 'dps', 'heal', 'hps', 'healHit', 'sdmg', 'tdmg', 'dmg2', 'back', 'steal', 'mult', 'per', 'guard', 'share', 'overload', 'weld'],
+  SP_FIRST = ['burn', 'bleed', 'poison', 'lifesteal', 'regen', 'reduce'], SP_BIG = ['r', 'radius', 'width', 'healR', 'blast', 'boomR'];
+var spOk = l => Math.max(1, Math.min(SP.max, Math.floor(+l) || 1));
+function spLv(key, id) { try { const r = save.robots[key]; return r && r.owned && r.sp ? spOk(r.sp[id]) : 1; } catch (_) { return 1; } } // la sauvegarde n'est pas encore chargée au démarrage
+// sorts sans dégâts ni soin (frénésie, invisibilité, dôme, mur, sangsue) : c'est leur durée qui augmente
+function spTime(S) { const B = S.buff || {}; return !!(B.frenzy || B.stealth || S.dome || S.kind === 'wall' || S.kind === 'curse'); }
+function spellAt(key, id, l = spLv(key, id)) {
+  const S = ROBOTS[key].spells[id]; if (!S || l < 2) return { ...S };
+  const m = 1 + SP.up * (l - 1), arc = S.kind === 'arc', n4 = v => Math.round(v * 1e4) / 1e4;
+  const go = (o, buff) => { const q = { ...o }; for (const k in q) {
+    const v = q[k];
+    if (Array.isArray(v)) { if (SP_FIRST.includes(k)) q[k] = [n4(v[0] * m), ...v.slice(1)]; }
+    else if (v && typeof v === 'object') q[k] = go(v, k === 'buff');
+    else if (typeof v === 'number') {
+      if (SP_UP.includes(k) || buff && k === 'shield') q[k] = n4(v * m); // « shield » hors bonus : une durée d'invincibilité, elle ne bouge pas
+      else if (l >= SP.max && S.kind !== 'orbit' && (SP_BIG.includes(k) && !(arc && k === 'width') || arc && k === 'range')) q[k] = n4(v * SP.big);
+    }
+  } return q; };
+  const q = go(S, false), t = v => Math.round(v * m * 10) / 10;
+  q.cd = Math.round(S.cd * SP.cd[l] * 100) / 100;
+  if (spTime(S)) {
+    if (q.buff && q.buff.frenzy) { q.buff.frenzy = Math.round(S.buff.frenzy * (1 + SP.up / 2 * (l - 1)) * 10) / 10; q.cd = S.cd; } // la frénésie recharge déjà plus vite : sinon elle ne s'arrêterait jamais
+    if (q.buff && q.buff.stealth) q.buff.stealth = t(S.buff.stealth);
+    for (const k of ['life', 'leech', 'mark']) if (q[k]) q[k] = t(S[k]);
+  }
+  q.lv = l; return q;
+}
+// le résumé du sort suit les vrais chiffres (« Soin 24 % » devient « Soin 28 % »…)
+function spDesc(key, id, txt) {
+  const l = spLv(key, id); if (l < 2) return txt; const A = ROBOTS[key].spells[id], Z = spellAt(key, id, l), P = {}, T = {};
+  const go = (a, z) => { for (const k in a) { const v = a[k], w = z[k]; if (v && typeof v === 'object') go(v, w); else if (typeof v === 'number' && v !== w) { if (v < 1) P[Math.round(v * 100)] = Math.round(w * 100); if (['frenzy', 'stealth', 'life', 'leech'].includes(k)) T[v] = w; } } };
+  go(A, Z); const f = v => String(v).replace('.', ',');
+  txt = txt.replace(/(\d+) %/g, (s, n) => P[n] ? P[n] + ' %' : s).replace(/(\d+(?:,\d)?) s\b/g, (s, n) => { const w = T[n.replace(',', '.')]; return w ? f(w) + ' s' : s; });
+  return A.mult ? txt.replace('×' + f(A.mult), '×' + f(Math.round(Z.mult * 10) / 10)) : txt;
+}
+// dessins 12 × 12 : a couleur du type, b claire, d foncée, w blanc, k noir, m métal
+var MATS = {
+  feu: ['Braise', ['......a.....', '.....aa.....', '....aab..a..', '.a..abb.aa..', '.aa.abbaab..', '..aabwbabb..', '..abwwbbba..', '.kkabwwbakk.', '.kakabbakak.', 'kakkakkakkak', '.kkakkakkkk.', '..kkkakkkk..']],
+  eau: ["Goutte d'eau", ['.....bb.....', '.....ab.....', '....aabb....', '....aaab....', '...aaaaab...', '..aaaaaaab..', '..awaaaaab..', '.awwaaaaaab.', '.awaaaaaaad.', '.aaaaaaaaad.', '..aaaaaaad..', '...dddddd...']],
+  plante: ['Bout de feuillage', ['........bbbb', '......bbaaab', '....bbaaadab', '...baaaadaab', '..baaaadaab.', '..baaddaaab.', '.baaaadaaab.', '.baadaadaa..', '.baadaaaab..', '..aadaabb...', '..dabbb.....', '.d..........']],
+  roche: ['Caillou brut', ['............', '....bbbb....', '...bbaaab...', '..bbaaaaad..', '..baaadaaad.', '.bbaadaaaad.', '.baaaadaaadd', 'bbaaaaadaadd', 'baaddaaaaadd', 'baaaadaaaddd', '.aaaaaaadddd', '..dddddddd..']],
+  vol: ['Plume', ['.........bb.', '.......bbwb.', '.....bbwwab.', '....bwwaaab.', '...bwwaaaab.', '...bwaaadab.', '..bwaaadaab.', '..bwaadaab..', '..baadaab...', '..bmdaa.....', '..m.........', '.m..........']],
+  electrique: ["Morceau d'éclair", ['......bbbb..', '.....bbaa...', '....bbaa....', '...bbaa.....', '..bbaaaaab..', '..bwwwaaa...', '.....waa....', '....waa.....', '....waa.....', '...waa......', '...wa.......', '..wa........']],
+  combat: ['Bandage de boxe', ['............', '..bbbbbbb...', '.bwwwwwwwb..', 'bwwmmmmwwwb.', 'bwmwwwwmwwb.', 'bwmwaawmwwb.', 'bwmwwwwmwwa.', 'bwwmmmmwwaa.', '.bwwwwwwaaa.', '..bbbbbbaaaa', '........aaab', '.........bb.']],
+  psy: ["Éclat d'esprit", ['.....bb.....', '....bbaa....', '...bbaaaa...', '..bbaaaaad..', '.bbwwwwaaad.', '.bwwkkwwaad.', '.bwwkkwwaad.', '.bbwwwwaaad.', '..baaaaadd..', '...baaadd...', '....aadd....', '.....dd.....']],
+  tenebres: ["Morceau d'ombre", ['....dddd....', '..ddaaad....', '.daaad......', '.daad...b...', 'daab...bwb..', 'daab....b...', 'daaab.......', 'daaaab....b.', '.daaaabbbb..', '.ddaaaaaad..', '...ddaadd...', '.....dd.....']],
+  glace: ['Flocon', ['.....b......', '..b..b..b...', '...bwbwb....', '.b..wbw..b..', '..bwbabwb...', 'bbbbawabbbb.', '..bwbabwb...', '.b..wbw..b..', '...bwbwb....', '..b..b..b...', '.....b......', '............']],
+  poison: ['Fiole toxique', ['....mmmm....', '....mkkm....', '.....ww.....', '.....ww.....', '....w..w....', '...w....w...', '..w.aaa..w..', '..waabaaaw..', '.waabaaaaaw.', '.waaaakakaw.', '.waaaaakaaw.', '..wwwwwwww..']],
+  acier: ['Boulon', ['...bbbbbb...', '..bbaaaadd..', '..baaaaadd..', '..baaaaadd..', '...dddddd...', '....baad....', '....bddd....', '....baad....', '....bddd....', '....baad....', '....bddd....', '.....dd.....']],
+};
+for (const t of GEAR_TYPES) { const i = { key: 'm_' + t, tab: 'mat', type: t, name: MATS[t][0], desc: `Améliore les sorts des robots ${typeName(t)}`, c: tc(t).c, ic: 'mat', use: true }; ITEMS.push(i); ITEM[i.key] = i; }
+function drawMat(g, type) { // 2 pixels par point, avec un contour sombre
+  const M = MATS[type][1], c = tc(type).c, sh = (k) => { const n = parseInt(c.slice(1), 16), f = v => Math.max(0, Math.min(255, Math.round(k > 0 ? v + (255 - v) * k : v * (1 + k)))); return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`; };
+  const C = { a: c, b: sh(0.45), d: sh(-0.4), w: '#ffffff', k: '#241c30', m: '#8f9cc4' }, all = f => M.forEach((l, y) => [...l].forEach((v, x) => { if (v !== '.') f(4 + x * 2, 4 + y * 2, C[v]); }));
+  g.fillStyle = '#0b0814'; all((x, y) => { g.fillRect(x - 1, y, 4, 2); g.fillRect(x, y - 1, 2, 4); }); all((x, y, k) => { g.fillStyle = k; g.fillRect(x, y, 2, 2); });
+}
+var matCv = (t, cls) => itemCanvas(ITEM['m_' + t], cls), matN = t => itemN('m_' + t);
+// victoire : 1 objet du type d'un ennemi présent (parfois 2) ; boss : 3 objets d'un de ses types
+function matDrop() {
+  const F = levelFoes(LV), L = (F.boss || F.types).filter(t => GEAR_TYPES.includes(t)), out = {}; if (!L.length) return out;
+  if (F.boss) out[pickOne(L)] = SP.boss; else for (let i = Math.random() < SP.two ? 2 : 1; i--;) { const t = pickOne(L); out[t] = (out[t] || 0) + 1; }
+  for (const t in out) save.items['m_' + t] = matN(t) + out[t]; return out;
+}
+// ---- Améliorer ----
+var spCan = (key, id) => { const l = spLv(key, id); return owns(key) && l < SP.max && matN(ROBOTS[key].type) >= SP.cost(l); };
+var spTodo = key => ['s1', 's2', 's3'].some(id => spCan(key, id));
+// dans la liste des robots : seulement pour le robot utilisé ou un robot dont un sort est déjà amélioré (sinon 2 objets allumeraient tous les robots du type)
+var spMark = key => (key === pickedRobot || ['s1', 's2', 's3'].some(id => spLv(key, id) > 1)) && spTodo(key);
+function spUp(key, id) {
+  if (!spCan(key, id)) { sfx('deny'); return; } const l = spLv(key, id), r = save.robots[key];
+  save.items['m_' + ROBOTS[key].type] -= SP.cost(l); r.sp[id] = l + 1; persist(); if (key === pickedRobot) selectRobot(key);
+  unlockAudio(); sfx('win'); toast(l + 1 >= SP.max ? `${ROBOTS[key].spells[id].name} est au niveau maximum !` : `${ROBOTS[key].spells[id].name} passe niveau ${l + 1}`, 1800);
+  showSpell(key, id); $('spellCard').classList.add('up'); clearTimeout(spUp.t); spUp.t = setTimeout(() => $('spellCard').classList.remove('up'), 700); if (!$('garage').classList.contains('off')) renderGarage();
+}
+var spGain = (S, l) => [(S.buff && S.buff.frenzy) ? '+4 % de durée' : spTime(S) ? '+8 % de durée' : '+8 % d\'effet', (l === 3 || l === 5) && !(S.buff && S.buff.frenzy) && 'recharge −10 %', l === 5 && S.kind !== 'orbit' && /"(r|radius|width|healR|blast|boomR)":/.test(JSON.stringify(S)) && 'zone plus grande'].filter(Boolean).join(' · ');
+function spBar(key, id) { // bande en bas de la fiche : niveau, prix et bouton
+  const l = spLv(key, id), t = ROBOTS[key].type, B = el('div', 'spb'), pp = el('div', 'spp'), tx = el('div', 'spt'); for (let i = 1; i <= SP.max; i++) pp.append(el('i', i <= l ? 'on' : ''));
+  const max = l >= SP.max, need = SP.cost(l), n = matN(t), S = ROBOTS[key].spells[id];
+  tx.append(el('b', '', max ? 'Niveau 5 · maximum' : `Niveau ${l} ➜ ${l + 1}`), el('small', '', max ? 'Ce sort est à fond !' : spGain(S, l + 1)), pp); B.append(tx); if (max) return B;
+  const c = el('button', 'spc' + (n >= need ? '' : ' no')), a = el('button', 'spgo' + (n >= need ? '' : ' poor'), 'Améliorer'); c.type = a.type = 'button'; c.title = MATS[t][0] + ' : échanger'; c.append(matCv(t), el('b', '', `${n} / ${need}`), el('small', '', 'Échanger'));
+  onTap(c, () => matTrade(t)); onTap(a, () => { if (n >= need) spUp(key, id); else { sfx('deny'); toast(`Il manque ${need - n} × ${MATS[t][0]} : bats des ennemis ${typeName(t)}`, 2400); } }); B.append(c, a); return B;
+}
+// ---- Échange : 3 objets d'un type contre 1 d'un autre ----
+function matTrade(to, from) {
+  const good = t => matN(t) >= SP.trade && t !== to; if (!from || !good(from)) from = GEAR_TYPES.filter(good).sort((a, b) => matN(b) - matN(a))[0];
+  const row = (cur, no, fn) => { const R = el('div', 'mtr'); for (const t of GEAR_TYPES) { const b = el('button', (t === cur ? 'on' : '') + (no(t) ? ' no' : '')); b.type = 'button'; b.title = MATS[t][0]; b.style.setProperty('--k', tc(t).c); b.append(matCv(t), el('b', '', String(matN(t)))); onTap(b, () => fn(t)); R.append(b); } return R; };
+  const rw = el('div', 'tw-row'), x = el('button', 'tw-x', 'Fermer'), go = el('button', 'tw-go', 'Échanger'), ok = !!from && !!to; x.type = go.type = 'button'; go.disabled = !ok; if (!ok) go.style.opacity = '.45';
+  onTap(x, () => { $('gqDlg').classList.add('off'); });
+  onTap(go, () => { if (!ok || matN(from) < SP.trade) return; save.items['m_' + from] -= SP.trade; save.items['m_' + to] = matN(to) + 1; persist(); sfx('charge'); toast(`+1 ${MATS[to][0]}`); matTrade(to, from); if (!$('spellWin').classList.contains('off') && showSpell.cur) showSpell(...showSpell.cur); if (!$('garage').classList.contains('off')) renderGarage(); if (!$('shop').classList.contains('off')) renderShop(); });
+  rw.append(x, go); const y = $('gqDlgIn').scrollTop;
+  gqDlg(el('h3', '', `Échange · ${SP.trade} contre 1`), el('p', 'mtl', `Tu donnes ${SP.trade} : ` + (from ? MATS[from][0] : 'rien (il en faut 3 du même type)')), row(from, t => !good(t), t => { if (good(t)) { sfx('auto'); matTrade(to, t); } else sfx('deny'); }),
+    el('p', 'mtl', 'Tu reçois 1 : ' + (to ? MATS[to][0] : 'choisis un objet')), row(to, () => false, t => { sfx('auto'); matTrade(t, from === t ? null : from); }), rw); $('gqDlgIn').scrollTop = y;
+}
+function spFlash(S) { // sort au niveau 5 : une onde et des éclats en plus
+  if (S.lv !== SP.max) return; const T = tc(S.type); fx.push({ kind: 'ring', x: player.x, y: player.y, r: 95, t: 0, life: 0.4, c: T.c2 }); burst(player.x, player.y, 12, T.c2, 260, 5);
 }
 
 // =====================================================================
@@ -14903,7 +15027,7 @@ function useItem(it) {
   if (!itemN(it.key)) return;
   if (it.key === 'nrj') {
     save.items.nrj--; save.acct.en += 50; persist(); sfx('wave'); toast('+50 énergie'); renderTopbar(); renderShop();
-  } else if (it.key === 'typecap') goTypeCap(); else if (it.ic === 'gbox') openBox(it, true);
+  } else if (it.ic === 'mat') matTrade(null, it.type); else if (it.key === 'typecap') goTypeCap(); else if (it.ic === 'gbox') openBox(it, true);
 }
 function renderShop() {
   $('shopScopes').replaceChildren(...(shopTab === 'alli' ? [iconCv('tavuk', 'scoin'), `${fmtNum(save.acct.tavuk)} Péris`] : [iconCv('scope', 'scoin'), `${fmtNum(save.acct.scopes)} Scopes`]));
@@ -14922,7 +15046,7 @@ function renderShop() {
     card.append(itemCanvas(it), el('b', '', it.name), el('p', '', it.desc), el('span', 'own', n ? `Tu en as ${n}` : ' '));
     let btn;
     if (shopTab === 'mine') {
-      btn = el('button', 'pxb ' + (it.use ? 'gr' : 'gy'), it.use ? it.ic === 'gbox' ? 'Ouvrir' : 'Utiliser' : 'En combat'); btn.type = 'button';
+      btn = el('button', 'pxb ' + (it.use ? 'gr' : 'gy'), it.use ? it.ic === 'gbox' ? 'Ouvrir' : it.ic === 'mat' ? 'Échanger' : 'Utiliser' : 'En combat'); btn.type = 'button';
       if (it.use) onTap(btn, () => useItem(it)); else btn.disabled = true;
     } else {
       btn = el('button', 'pxb ye sbuy'); btn.type = 'button';
@@ -16112,6 +16236,9 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 9, d: '21 décembre · Sorts améliorables', L: [
+    { ic: () => spellPic('volta', 's1'), t: 'Des sorts jusqu\'au niveau 5', x: 'Au Garage, touche un sort pour l\'améliorer : plus fort, puis plus rapide à recharger.' },
+    { ic: () => matCv('feu'), t: '12 objets à gagner', x: 'Chaque victoire donne un objet du type d\'un ennemi, et chaque boss en donne 3. Tu peux les échanger, 3 contre 1.' }] },
   { id: 8, d: '21 décembre · Équipes de guilde', L: [
     { ic: () => avCv('r:bastion', 'Bastion'), t: 'Les joueurs de la quête', x: 'Quête de guilde, bouton Joueurs sous le temps restant : les robots de chacun et leur vie.' }] },
   { id: 7, d: '21 décembre · Vaisseau partagé', L: [
