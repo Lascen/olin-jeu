@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="1198059160">
+<meta name="olin-build" content="745693670">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -185,7 +185,7 @@ body{font:600 15px/1.3 system-ui,-apple-system,sans-serif;color:#e9f1ff}
 #rewards .loot{display:flex;align-items:center;gap:6px}
 #rewards .loot .sicon{width:18px;height:18px}
 /* fin de mission : une tuile avec une image par récompense */
-#rewards{max-width:340px!important}
+#rewards{max-width:min(460px,56vw)!important}
 .rwtiles{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 6px}
 .rwt{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;min-width:60px;padding:6px 6px 5px;clip-path:var(--ch);background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 22%,#120c22),#0b0818);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rc) 55%,transparent);animation:rwIn .35s cubic-bezier(.3,1.6,.5,1) both;margin:0!important}
 .rwt canvas{width:26px;height:26px;image-rendering:pixelated;filter:drop-shadow(0 0 4px color-mix(in srgb,var(--rc) 60%,transparent))}
@@ -197,7 +197,8 @@ body{font:600 15px/1.3 system-ui,-apple-system,sans-serif;color:#e9f1ff}
 .rwt.gear b{font-size:10px;text-align:center}
 .rwt.gear.r3,.rwt.gear.r4{box-shadow:inset 0 0 0 2px var(--rc),0 0 12px color-mix(in srgb,var(--rc) 50%,transparent)}
 @keyframes rwIn{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
-#card{max-height:calc(100vh - 8px);overflow-y:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}#card::-webkit-scrollbar{display:none}
+/* fin de mission : les boutons restent toujours visibles en bas, seul le milieu défile au doigt */
+#over{padding:4px 0 max(4px,env(safe-area-inset-bottom))} #card{display:flex;flex-direction:column;max-height:100%;min-height:0} #card>*{flex:none} #card>#ocols{flex:0 1 auto;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--nmg) transparent} #ocols *{touch-action:pan-y} #obtns{display:flex;justify-content:center;align-items:center}
 @media (max-height:390px){#card.pxp{padding:10px 20px!important}#card h1{margin-bottom:2px!important}#card p{margin-bottom:6px!important}#ostars{margin-bottom:6px!important}#ocols{margin-bottom:8px!important}.rwt{min-width:52px;padding:4px 5px 3px}.rwt canvas{width:20px;height:20px}.rwt.gear{min-width:84px}.rwt.gear canvas{width:30px;height:30px}.rwtiles{gap:4px;margin:2px 0 4px}}
 /* =====================================================================
    Style « pixel néon » (accueil + liste des actes pour l'instant)
@@ -1254,7 +1255,7 @@ canvas.gbx{display:block;width:104px;height:104px;margin:14px auto;image-renderi
   <div class="prow"><button id="prestart" class="btn2 pxb vi" type="button">Recommencer le niveau</button><button id="pquit" class="btn2 pxb vi" type="button">Quitter le niveau</button></div>
   <small>Quitter ou recommencer : aucune récompense pour cette partie.</small>
 </div></div>
-<div id="over"><div id="card" class="pxp mg dmg"><h1 id="otitle">Défaite</h1><p id="otext"></p><div id="ostars"></div><div id="ocols"><div id="stats"></div><div id="rewards"></div></div><button id="again" class="pxb mg" type="button">Rejouer</button><button id="onext" class="pxb" type="button">Suivant ›</button><button id="ogarage" class="btn2 pxb vi" type="button">Garage</button><button id="menu" class="btn2 pxb vi" type="button">Carte</button></div></div>
+<div id="over"><div id="card" class="pxp mg dmg"><h1 id="otitle">Défaite</h1><p id="otext"></p><div id="ostars"></div><div id="ocols"><div id="stats"></div><div id="rewards"></div></div><div id="obtns"><button id="again" class="pxb mg" type="button">Rejouer</button><button id="onext" class="pxb" type="button">Suivant ›</button><button id="ogarage" class="btn2 pxb vi" type="button">Garage</button><button id="menu" class="btn2 pxb vi" type="button">Carte</button></div></div></div>
 <div id="garage" class="off">
   <div id="gtop"><button id="gback" class="btn2 pxb vi" type="button">‹ Retour</button><div id="gtitle"><span class="pxl glx" data-t="GARAGE" data-s="3" data-c="cy"></span></div><div id="gTabs"><button id="gtG" type="button">Équipement</button><button id="gtR" type="button">Runes</button><button id="gtS" type="button">Skins</button></div><span id="gcount"></span><div id="gsave"></div></div>
   <div id="glFlt" class="fbar"></div>
@@ -3888,7 +3889,7 @@ function resetInputs() {
 addEventListener('blur', resetInputs);
 document.addEventListener('visibilitychange', () => { if (document.hidden) resetInputs(); });
 // on bloque le défilement de la page (joystick, zoom), sauf dans les listes qui défilent au doigt
-const TOUCH_SCROLL = '.fbar,#gleft,#gright,#rnL,#rnGrid,#rnInfo,#skGrid,#spellCard .sw-r,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gqInfo,#gqDlgIn,#shopGrid,#qstList,#nwList,#netList,#pbL,#pbG,#pbR,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
+const TOUCH_SCROLL = '#ocols, .fbar,#gleft,#gright,#rnL,#rnGrid,#rnInfo,#skGrid,#spellCard .sw-r,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gqInfo,#gqDlgIn,#shopGrid,#qstList,#nwList,#netList,#pbL,#pbG,#pbR,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
 // Champs de texte : un seul appui suffit pour ouvrir le clavier, même si le doigt glisse un peu
 const textField = t => t && t.closest ? t.closest('input:not([type=range])') : null;
 let tapField = null;
@@ -4725,7 +4726,7 @@ function endGame(win) {
     }
   }
   sfx(win ? 'win' : 'lose');
-  setTimeout(() => $('over').classList.add('on'), win ? 1600 : 900);
+  setTimeout(() => { $('over').classList.add('on'); $('ocols').scrollTop = 0; }, win ? 1600 : 900);
 }
 
 // =====================================================================
