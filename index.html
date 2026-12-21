@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2318264897">
+<meta name="olin-build" content="4078290667">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -151,6 +151,7 @@ body{font:600 15px/1.3 system-ui,-apple-system,sans-serif;color:#e9f1ff}
 .gnote{font-size:11px;color:#93a4c7;min-height:14px}
 #gmid{display:grid;grid-template-columns:auto 1fr auto;grid-template-rows:1fr auto;align-items:center;justify-items:center;min-height:0}
 #gcv{width:100%;max-width:200px;aspect-ratio:1;height:auto}
+#gmid{position:relative} #gslotsT{position:absolute;left:50%;top:2px;transform:translateX(-50%);z-index:1}
 .gslots{display:flex;flex-direction:column;gap:6px}
 .gslot{width:64px;height:62px;border-radius:9px;background:rgba(10,14,28,.85);border:2px solid #3a4a6c;color:#cfd8ea;font:700 10px system-ui,sans-serif;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2px}
 .gslot b{font-size:10.5px;line-height:1.05;color:#fff}
@@ -350,8 +351,8 @@ canvas.px{display:block}
 #homeBtns .pxb{min-width:158px!important;flex:1 1 0;max-width:205px;min-height:70px!important;padding:10px 8px!important}
 #homeBtns .pxb small{font-size:9.5px!important;letter-spacing:.03em}
 #hbag small{color:#fff3b0!important} #hroster small{color:#c8ffe0!important} #gopen small{color:#ffd0f6!important}
-#bagFilters{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 6px;flex:none}
-#bagFilters button{font:800 10.5px var(--mono);text-transform:uppercase;color:#cfd8ea;background:rgba(20,14,34,.9);border:0;clip-path:var(--ch);padding:7px 10px;min-height:32px;display:flex;align-items:center;gap:5px}
+#bagFilters{display:flex;gap:4px;margin:4px 0 6px;flex:none}
+#bagFilters button{font:800 clamp(9px,1.35vw,10.5px) var(--mono);text-transform:uppercase;color:#cfd8ea;background:rgba(20,14,34,.9);border:0;clip-path:var(--ch);padding:7px 4px;flex:1;min-width:0;justify-content:center;white-space:nowrap;min-height:32px;display:flex;align-items:center;gap:4px}
 #bagFilters button.on{background:#3a4560;color:#ffffff}
 /* barre de filtres commune (type, classe, rareté, tri) : glisse de côté si elle est trop longue */
 .fbar{display:flex;align-items:center;gap:5px;flex:none;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;touch-action:pan-x;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:2px 1px}
@@ -1292,6 +1293,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
       <div id="gslotsL" class="gslots"></div>
       <canvas id="gcv" width="200" height="200"></canvas>
       <div id="gslotsR" class="gslots"></div>
+      <div id="gslotsT" class="gslots"></div>
       <div id="gname"><button id="gprev" type="button">‹</button><span id="gnm"></span><button id="gnext" type="button">›</button></div>
     </div>
     <div id="gright">
@@ -3062,6 +3064,7 @@ const SLOTS = [
   { key: 'armeD',  name: 'Arme droite', short: 'Arme D.', main: 'atk',  alt: ['crit', 'hp'] },
   { key: 'armeG',  name: 'Arme gauche', short: 'Arme G.', main: 'atk',  alt: ['crit', 'spd'] },
   { key: 'cape',   name: 'Cape',        main: 'crit', alt: ['hp', 'spd'] },
+  { key: 'collier', name: 'Collier',    main: 'crit', alt: ['atk', 'hp'] }, // toujours en dernier : la place de chaque emplacement sert aux fiches en ligne
 ];
 // ---------- Forge : niveau des pièces (it.up, 0 à 10). it.stats garde les stats de départ ; itStats donne les vraies ----------
 // une case par niveau visé (1 à 10) : prix en Scopes, % de réussite, % de stats gagné (ils s'additionnent : +46 % au niveau 10)
@@ -3424,6 +3427,22 @@ function gearPixels(slot, col, cls) {
       r(x - 2, y + 4, 4, 2, AL); r(x - 3, y + 2, 3, 2, AL); r(x - 1, y + 7, 3, 2, H); r(x + 1, y + 4, 6, 1, A); r(x + 3, y + 8, 3, 1, A); r(x + 4, y + 7, 1, 3, A); r(x + 2, y + 17, 9, 1, A); });
     else two((x, y) => { r(x, y, 8, 15, M); r(x, y + 13, 14, 5, M); r(x + 8, y + 12, 3, 2, M); shade(x, x + 13, y, y + 17); // Distance : botte haute à liseré
       r(x, y, 8, 2, D); r(x, y + 2, 8, 1, A); r(x + 1, y, 2, 1, H); r(x, y + 17, 14, 1, AD); r(x + 10, y + 14, 4, 2, L); r(x + 2, y + 7, 1, 5, A); });
+  } else if (slot === 'collier') { // chaîne en U et pendentif : une forme par classe, l'emblème du type au milieu
+    const chain = (yb, sz, gap, c1, c2) => { let acc = gap, n = 0, px = 5, py = 2; for (let q = 0; q <= 220; q++) { const dx = -11 + q / 10, x = 16 + dx, y = 2 + (yb - 2) * (1 - (dx / 11) ** 2); acc += Math.hypot(x - px, y - py); px = x; py = y; if (acc >= gap) { acc = 0; r(Math.round(x - sz / 2), Math.round(y - sz / 2) + 1, sz, sz, n++ % 2 ? c2 : c1); } } };
+    if (C === 'guerrier') { // crocs de chaque côté, pointe de lame
+      chain(12, 3, 3.2, L, D);
+      for (const [x, y, h] of [[6, 11, 6], [23, 11, 6], [9, 15, 6], [20, 15, 6]]) for (let k = 0; k < h; k++) r(x + (k > 3 ? 1 : 0), y + k, k < 2 ? 3 : k < 4 ? 2 : 1, 1, k < 1 ? A : H); // crocs
+      row(12, [[11, 20], [10, 21], [10, 21], [10, 21], [10, 21], [10, 21], [10, 21], [10, 21], [11, 20], [11, 20], [12, 19], [12, 19], [13, 18], [13, 18], [14, 17], [14, 17], [15, 16], [15, 16]], M); shade(10, 21, 12, 29); r(11, 12, 10, 1, H); r(15, 22, 2, 6, A); r(15, 22, 1, 3, AL); EMB = [13, 14];
+    } else if (C === 'tank') { // grosse chaîne et plaque blindée
+      chain(10, 5, 4.4, L, D); r(7, 11, 18, 15, M); r(9, 26, 14, 2, M); shade(7, 24, 11, 27); r(7, 11, 18, 2, H); r(9, 24, 14, 2, AD); r(10, 24, 12, 1, A);
+      for (const [x, y] of [[8, 14], [23, 14], [8, 22], [23, 22]]) r(x, y, 1, 1, AL); EMB = [13, 15];
+    } else if (C === 'soigneur') { // perles et goutte de cristal entre deux ailes
+      chain(11, 2, 3.4, AL, H); for (const s of [-1, 1]) for (let k = 0; k < 4; k++) r(s < 0 ? 4 + k : 23 - k, 13 + k * 2, 5, 1, k % 2 ? H : AL); // ailes
+      row(11, [[15, 16], [14, 17], [13, 18], [12, 19], [11, 20], [10, 21], [10, 21], [9, 22], [9, 22], [9, 22], [9, 22], [9, 22], [10, 21], [10, 21], [11, 20], [13, 18]], M); shade(9, 22, 11, 26); r(12, 15, 1, 2, H); r(12, 25, 8, 1, A); r(15, 28, 2, 2, A); r(15, 28, 1, 1, AL); EMB = [13, 17];
+    } else { // Distance : viseur rond, quatre repères
+      chain(9, 2, 2.6, L, M); for (let j = 8; j < 31; j++) for (let i = 4; i < 28; i++) { const d = Math.hypot(i - 15.5, j - 19.5); if (d < 9.6) P[j * S + i] = d < 6 ? K : d < 7.2 ? A : i + j < 32 ? L : i + j > 38 ? D : M; }
+      r(15, 9, 2, 3, AL); r(15, 27, 2, 3, AL); r(5, 19, 3, 2, AL); r(24, 19, 3, 2, AL); r(9, 13, 2, 1, H); EMB = [13, 17];
+    }
   } else if (wp === 'blaster' || wp === 'blasterL') { // pistolet à énergie (à gauche : le même, retourné)
     r(4, 10, 22, 6, M); r(25, 11, 3, 4, L); r(27, 10, 2, 6, H);              // canon et bouche
     r(7, 9, 12, 9, M); shade(4, 28, 9, 17); r(7, 9, 12, 1, H);
@@ -11196,8 +11215,8 @@ function renderGarage() {
   $('glvlnote').textContent = capped
     ? (r.stars < 5 ? 'Il faut plus d\'étoiles' : 'Niveau maximum atteint')
     : `Chaque niveau : +${Math.round(PROG.lvlBonus * 100)} % PV et attaque`;
-  // emplacements d'équipement (3 à gauche, 3 à droite du robot)
-  $('gslotsL').innerHTML = ''; $('gslotsR').innerHTML = '';
+  // emplacements d'équipement (3 à gauche, 3 à droite du robot, le collier au-dessus)
+  $('gslotsL').innerHTML = ''; $('gslotsR').innerHTML = ''; $('gslotsT').innerHTML = '';
   SLOTS.forEach((S, i) => {
     const it = itemById(r.gear[S.key]), b = el('button', 'gslot');
     b.type = 'button';
@@ -11210,13 +11229,13 @@ function renderGarage() {
     if (it) b.appendChild(lvTag(it));
     if (slotBetter(gKey, S.key)) { b.classList.add('can'); b.appendChild(el('u', 'gdot', '1')); }
     onTap(b, () => openSlot(S.key));
-    $(i < 3 ? 'gslotsL' : 'gslotsR').appendChild(b);
+    $(i < 3 ? 'gslotsL' : i < 6 ? 'gslotsR' : 'gslotsT').appendChild(b);
   });
   $('gnm').textContent = R.name; $('gnm').style.color = T.c2;
   // puissance et statistiques
   $('gpow').textContent = powerOf(st);
   const gs = $('gstats'); gs.innerHTML = '';
-  for (const [k, v] of [['Type', T.label + (save.robots[gKey] && save.robots[gKey].type2 ? ' / ' + tc(save.robots[gKey].type2).label : '')], ['Rôle', ROLE_LABEL[R.role || 'tireur']], ['PV', st.hp], ['Attaque', st.atk + ' %'], ['Vitesse', st.spd], ['Critique', st.crit + ' %'], ['Panoplie', (() => { const P = panoply(gKey); return P.n ? `${P.n}/6 ${typeName(P.type)}${P.txt ? ' : ' + P.txt : ' (3 pour le bonus)'}` : '0/6'; })()]]) {
+  for (const [k, v] of [['Type', T.label + (save.robots[gKey] && save.robots[gKey].type2 ? ' / ' + tc(save.robots[gKey].type2).label : '')], ['Rôle', ROLE_LABEL[R.role || 'tireur']], ['PV', st.hp], ['Attaque', st.atk + ' %'], ['Vitesse', st.spd], ['Critique', st.crit + ' %'], ['Panoplie', (() => { const P = panoply(gKey); return P.n ? `${Math.min(6, P.n)}/6 ${typeName(P.type)}${P.txt ? ' : ' + P.txt : ' (3 pour le bonus)'}` : '0/6'; })()]]) {
     const a = el('span', '', k), b = el('span', '', v); if (k === 'Type') b.style.color = T.c2; if (k === 'Panoplie' && panoply(gKey).txt) b.style.color = tc(panoply(gKey).type).c; gs.append(a, b);
   }
   // étoiles et fragments
@@ -16236,6 +16255,8 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 10, d: '21 décembre · Colliers', L: [
+    { ic: () => gearIcon({ slot: 'collier', rarity: 3, type: 'electrique', cls: 'tireur' }), t: 'Un 7e équipement : le collier', x: 'Il se gagne comme les autres pièces et donne du critique. Au Garage, sa case est au-dessus du robot.' }] },
   { id: 9, d: '21 décembre · Sorts améliorables', L: [
     { ic: () => spellPic('volta', 's1'), t: 'Des sorts jusqu\'au niveau 5', x: 'Au Garage, touche un sort pour l\'améliorer : plus fort, puis plus rapide à recharger.' },
     { ic: () => matCv('feu'), t: '12 objets à gagner', x: 'Chaque victoire donne un objet du type d\'un ennemi, et chaque boss en donne 3. Tu peux les échanger, 3 contre 1.' }] },
@@ -16539,7 +16560,7 @@ function readBots(txt) { // vérifie tout avant d'afficher
   try {
     const N = (x, max) => Math.max(0, Math.min(max, +x || 0)), I = (x, max) => Math.floor(N(x, max)), v = typeof txt === 'string' && txt.length < 20000 ? JSON.parse(txt) : null; if (!Array.isArray(v)) return null;
     return v.filter(b => b && Object.hasOwn(ROBOTS, b.k) && robotOn(b.k)).slice(0, NET_BOTS).map(b => ({ k: b.k, stars: Math.max(1, I(b.s, PROG.maxStars)), lvl: Math.max(1, I(b.l, 50)), pw: I(b.p, 1e7), skin: SKIN[b.c] ? b.c : '', type2: Object.hasOwn(TYPE_INFO, b.y) ? b.y : '',
-      gear: (Array.isArray(b.g) ? b.g : []).filter(a => Array.isArray(a) && SLOTS[a[0]] && GEAR_TYPES.includes(a[1])).slice(0, 6).map(a => { const st = {}; for (const q of STAT_KEYS) if (a[5] && +a[5][q] > 0) st[q] = N(a[5][q], 1e5); return { slot: SLOTS[a[0]].key, type: a[1], cls: GEAR_CLS.includes(a[2]) ? a[2] : roleOf(b.k), rarity: I(a[3], RARITY.length - 1), up: I(a[4], FORGE.max), stats: st }; }),
+      gear: (Array.isArray(b.g) ? b.g : []).filter(a => Array.isArray(a) && SLOTS[a[0]] && GEAR_TYPES.includes(a[1])).slice(0, SLOTS.length).map(a => { const st = {}; for (const q of STAT_KEYS) if (a[5] && +a[5][q] > 0) st[q] = N(a[5][q], 1e5); return { slot: SLOTS[a[0]].key, type: a[1], cls: GEAR_CLS.includes(a[2]) ? a[2] : roleOf(b.k), rarity: I(a[3], RARITY.length - 1), up: I(a[4], FORGE.max), stats: st }; }),
       runes: [0, 1, 2].map(i => { const q = Array.isArray(b.r) && b.r[i], o = q && { k: q[0], l: I(q[1], 5) }; return runeOk(o) ? o : null; }) }));
   } catch (_) { return null; }
 }
