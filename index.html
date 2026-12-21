@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="3229295373">
+<meta name="olin-build" content="1198059160">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1063,7 +1063,10 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 /* ---------- Quête de guilde ---------- */
 #gq .stop{position:relative;z-index:2} #gq .stop .pxb{padding:8px 14px;min-height:38px;flex:none;white-space:nowrap}
 #gq .stitle{display:flex;align-items:center;gap:12px} #gqSub{font:700 10.5px var(--mono);color:#8f9cc4;text-transform:uppercase}
-#gqTime{margin-left:auto;font:900 13px var(--mono);color:var(--nye);white-space:nowrap}
+#gqTR{margin-left:auto;display:flex;flex-direction:column;align-items:center;gap:3px;flex:none} #gqWho{position:relative;display:flex;align-items:center;justify-content:center;gap:5px;min-height:25px;padding:0 9px;border:0;border-radius:7px;background:rgba(41,231,255,.18);box-shadow:inset 0 0 0 1.5px #29e7ff;color:#dff9ff;font:900 10.5px var(--mono);text-transform:uppercase;cursor:pointer} #gqWho.off{display:none} #gqWho svg{width:17px;height:12px} #gqWho::after{content:"";position:absolute;inset:-4px -8px -10px}
+.gqvL{display:flex;flex-direction:column;gap:7px;text-align:left;margin-top:8px} #gqDlgIn:has(.gqvL){width:min(640px,94vw);max-width:none} #gqDlgIn .gqvL+.tw-row{position:sticky;bottom:-8px;margin:8px -10px -8px;padding:6px 0;background:#0d0f1e} .gqv{display:flex;align-items:center;gap:9px;padding:7px 9px;background:rgba(10,7,22,.85);border-radius:8px;box-shadow:inset 0 0 0 1.5px #3a3358} .gqv.me{box-shadow:inset 0 0 0 1.5px #ffe14a} .gqv>canvas{flex:none;width:36px!important;height:36px!important;border-radius:8px} .gqvN{flex:none;width:112px;display:flex;flex-direction:column;gap:2px} .gqvN b{font:900 12px var(--mono);color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .gqvN small{font:700 9.5px/1.3 var(--mono);color:#93a4c7} .gqvN i{font:800 9.5px var(--mono);color:#7a80a0} .gqvN i.on{color:#3dff8a}
+.gqvT{flex:1;min-width:0;display:grid;grid-template-columns:repeat(5,1fr);gap:6px} .gqvT>div{min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px} .gqvT canvas{width:32px!important;height:32px!important;border-radius:7px} .gqvT b{font:800 9px var(--mono);color:#cfd8ea;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .gqvT .gqlife{width:100%} .gqvT .ko canvas{filter:grayscale(1) brightness(.5)} .gqvT .ko b{color:#ff6a80} .gqvT .ko .gqlife span{font-size:8px;white-space:nowrap} .gqvT p{grid-column:1/-1;margin:0;font:700 10.5px/1.4 var(--mono);color:#93a4c7}
+#gqTime{font:900 13px var(--mono);color:var(--nye);white-space:nowrap}
 #gqMap{flex:1;min-height:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior:contain;margin:4px -8px;scrollbar-width:none;clip-path:var(--ch)} #gqMap::-webkit-scrollbar{display:none}
 #gqMap.off,#gqFoot.off,#gqInfo.off,#gqDlg.off{display:none!important}
 #gqMap{cursor:grab} #gqMap.drag{cursor:grabbing}
@@ -1079,8 +1082,8 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 .gqlife{position:relative;height:13px;border-radius:4px;overflow:hidden;background:#2a1530} .gqlife i{position:absolute;left:0;top:0;bottom:0} .gqlife span{position:relative;display:block;font:900 9px/13px var(--mono);text-align:center;color:#fff;text-shadow:0 1px 2px #000,0 0 2px #000} .pk .gqlife{margin-top:5px;align-self:stretch} .pk.ko{filter:grayscale(1) brightness(.6)}
 .gqcrew{display:flex;gap:7px;justify-content:center} .gqcrew>div{flex:1;min-width:92px;max-width:112px;display:flex;flex-direction:column;align-items:center;gap:5px;padding:8px 6px;background:rgba(10,7,22,.85);border-radius:8px;box-shadow:inset 0 0 0 1.5px #3a3358} .gqcrew>div>canvas{width:42px!important;height:42px!important;border-radius:8px} .gqcrew b{font:900 10px var(--mono);color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .gqcrew .gqlife{width:100%} .gqcrew button{display:flex;align-items:center;justify-content:center;gap:3px;width:100%;min-height:34px;border:0;border-radius:6px;background:#1f9d58;color:#fff;font:900 10px var(--mono);cursor:pointer} .gqcrew .ko button{background:#c2348f} .gqcrew button.no{background:#2b2740;color:#8a8aa8} .gqcrew button canvas{flex:none;width:20px;height:20px;image-rendering:pixelated}
 .mnode.away .mn-gem b{opacity:.75} .mnode.away .mn-st{opacity:.5}
- #gqTeam+#gqTime{margin-left:12px}
-@media (max-width:760px){#gqSub{display:none} #gqTeam{gap:3px;padding:5px} #gqTeam+#gqTime{margin-left:6px}}
+ #gqTeam:not(.off)+#gqTR{margin-left:12px}
+@media (max-width:760px){#gqSub{display:none} #gqTeam{gap:3px;padding:5px} #gqTeam:not(.off)+#gqTR{margin-left:6px} #gqWho{padding:0 7px} #gqWho svg{display:none} #gq .stop{gap:8px}}
 .gqhow{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left} .gqhow div{display:grid;grid-template-columns:26px 1fr;align-items:center;column-gap:6px;padding:6px 8px;background:rgba(10,7,22,.85);border-radius:7px} .gqhow i{grid-row:1 / 3;font-style:normal;font-size:17px;text-align:center} .gqhow b{font:900 11.5px var(--mono);color:#ffe14a} .gqhow span{font:700 10.5px/1.35 var(--mono);color:#cfd8ea} .gqres-ic{width:64px;height:64px;image-rendering:pixelated}
 #gqInfo{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;align-content:safe center;gap:10px;padding:6px 0} #gqInfo .advcard{max-width:470px;padding:12px 16px;gap:8px}
 #gqInfo .pxb{min-height:38px;padding:8px 18px} .gqres{display:flex;gap:14px;font:900 14px var(--mono);color:#fff} .gqrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
@@ -1443,7 +1446,7 @@ canvas.gbx{display:block;width:104px;height:104px;margin:14px auto;image-renderi
 </div>
 <!-- Quête de guilde : carte aux 5 chemins, salle d'attente du boss, récompenses -->
 <div id="gq" class="scr off">
-  <div class="stop"><button id="gqBack" class="pxb" type="button">‹ Aventures</button><div class="stitle"><span class="pxl glx" data-t="QUÊTE DE GUILDE" data-s="3" data-c="cy"></span><small id="gqSub"></small><button id="gqHow" type="button" aria-label="Comment ça marche">?</button></div><button id="gqTeam" type="button" class="off" aria-label="Ton équipe"></button><div id="gqTime"></div></div>
+  <div class="stop"><button id="gqBack" class="pxb" type="button">‹ Aventures</button><div class="stitle"><span class="pxl glx" data-t="QUÊTE DE GUILDE" data-s="3" data-c="cy"></span><small id="gqSub"></small><button id="gqHow" type="button" aria-label="Comment ça marche">?</button></div><button id="gqTeam" type="button" class="off" aria-label="Ton équipe"></button><div id="gqTR"><div id="gqTime"></div><button id="gqWho" type="button" class="off"><svg viewBox="0 0 14 10" shape-rendering="crispEdges" fill="currentColor"><path d="M3 1h3v3H3zM8 1h3v3H8zM2 5h5v1h1v3H1V6h1zM9 5h3v1h1v3H9z"/></svg>Joueurs</button></div></div>
   <div id="gqMap" class="off"><div id="gqIn"><canvas id="gqCv"></canvas><div id="gqNodes"></div></div></div>
   <div id="gqFoot" class="off"></div>
   <div id="gqInfo"></div>
@@ -15453,7 +15456,7 @@ function gqRefresh(jump) {
   if (!gqShown()) return;
   const G = save.guild, on = gqOn(); $('gqSub').textContent = G ? G.name : 'Sans guilde';
   $('gqTime').textContent = on ? `⏳ ${gqLeft(gqEnd() - gqNow())}` : ''; gqFaces();
-  $('gqMap').classList.toggle('off', !on); $('gqFoot').classList.toggle('off', !on); $('gqInfo').classList.toggle('off', on);
+  $('gqMap').classList.toggle('off', !on); $('gqWho').classList.toggle('off', !on); $('gqFoot').classList.toggle('off', !on); $('gqInfo').classList.toggle('off', on);
   if (jump) gqRefresh.j = true; // la carte se place sur ma dernière mission dès que la quête est reçue
   if (on) { const R = gqRec(); if (R && R.vie === 2) { R.vie = 1; persist(); sfx('win'); toast('Ton équipe est réparée : tous tes robots sont de retour !', 4000); } const j = gqRefresh.j; gqRefresh.j = false; gqMap(j); gqFoot(); gqWelcome(); } else { gqInfo(); gqNav(); }
 }
@@ -16083,6 +16086,8 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 8, d: '21 décembre · Équipes de guilde', L: [
+    { ic: () => avCv('r:bastion', 'Bastion'), t: 'Les joueurs de la quête', x: 'Quête de guilde, bouton Joueurs sous le temps restant : les robots de chacun et leur vie.' }] },
   { id: 7, d: '21 décembre · Vaisseau partagé', L: [
     { ic: () => { const c = document.createElement('canvas'); c.width = c.height = 72; const g = c.getContext('2d'); for (const [k, x, y] of [['volta', 20, 60], ['kata', 50, 60], ['feu', 35, 68]]) { g.save(); g.translate(x, y); g.scale(0.72, 0.72); drawRobot34(g, ROBOTS[k], 0, 0, { t: 1, lean: 1, diag: true, noShadow: true, fine: 2 }); g.restore(); } return c; }, t: 'Tous à bord !', x: 'Les joueurs connectés se promènent dans ton vaisseau, en direct. Touche-en un pour voir son profil.' },
     { ic: () => gearIcon({ slot: 'casque', rarity: 3, type: 'electrique', cls: 'tireur' }), t: 'Robots des autres joueurs', x: 'Sur un profil, touche un robot : ses équipements et ses runes s\'affichent.' }] },
@@ -16314,6 +16319,7 @@ function netTick() { // une fois par seconde
   const w = netWhere(); if (w === 'f') netDeaf(); else netHear();
   const m = netMe(), j = JSON.stringify(m), now = performance.now();
   if (j !== NET.sent || now - NET.at > 20 * 60e3) { NET.sent = j; NET.at = now; netTry(() => GQN.send(NET_ROOM, { ...m, ...netPos() })); }
+  gqvSend();
   if (w !== 'f' && now - NET.cardAt > 15000) { NET.cardAt = now; netCard(); }
 }
 setInterval(netTick, 1000);
@@ -16408,6 +16414,48 @@ function openBot(b, who) {
 onTap($('pbX'), () => $('pbDlg').classList.remove('on'));
 $('pbDlg').addEventListener('pointerdown', e => { if (e.target === $('pbDlg')) $('pbDlg').classList.remove('on'); });
 addEventListener('keydown', e => { if (e.key !== 'Escape') return; const d = ['pbDlg', 'netDlg'].find(i => $(i).classList.contains('on')); if (d && !(d === 'netDlg' && $('ppDlg').classList.contains('on'))) { e.stopPropagation(); $(d).classList.remove('on'); } }, true);
+
+// ---- Équipes des autres joueurs de la quête : les 5 robots et leur vie, gardés dans rooms/vie_{guilde}_{n° de quête} ----
+var GQV = { sent: '', at: 0, off: null, all: {}, box: null };
+var gqvRoom = (gid, n) => `vie_${gid}_${n}`;
+function gqvSend() { // appelé chaque seconde : envoie la vie de mes robots quand elle a changé
+  const G = save.guild, now = performance.now(); if (!G || !NET.live || now - GQV.at < (PLAYING[game.state] ? 15000 : 3000)) return;
+  const R = Object.values(save.gq || {}).filter(r => r && r.gid === G.id && r.team && r.team.length && gqNow() < r.t + GQ_MS).sort((a, b) => b.n - a.n)[0]; if (!R) return;
+  const q = JSON.stringify(R.team.filter(owns).map(k => [k, R.hp && R.hp[k] != null ? (R.hp[k] > 0 ? Math.max(1, Math.round(R.hp[k] * 100)) : 0) : 100, save.robots[k].stars, save.robots[k].lvl]));
+  const id = [R.gid, R.n, save.acct.name, myAv(), q].join('|'); if (id === GQV.sent) return; GQV.sent = id; GQV.at = now;
+  const fail = e => { GQV.sent = ''; GQV.at = performance.now() + 60000; console.warn('Olin équipe :', e && e.code); };
+  try { GQN.D.set(GQN.at(gqvRoom(R.gid, R.n), 'p/' + FB.uid), { n: save.acct.name.slice(0, 16) || 'Pilote', r: pickedRobot, v: myAv(), s: 'p', q, t: GQN.D.serverTimestamp() }).catch(fail); } catch (e) { fail(e); }
+}
+function gqvRead(v) { // la ligne vient d'un autre appareil : tout est vérifié
+  try {
+    const a = v && typeof v.q === 'string' && v.q.length < 600 ? JSON.parse(v.q) : null; if (!Array.isArray(a)) return null; const N = (x, lo, hi) => Math.max(lo, Math.min(hi, Math.round(+x || 0))), S = new Set();
+    const T = a.filter(b => Array.isArray(b) && Object.hasOwn(ROBOTS, b[0]) && !S.has(b[0]) && S.add(b[0])).slice(0, GQ_TEAM).map(b => ({ k: b[0], v: N(b[1], 0, 100), s: N(b[2], 1, PROG.maxStars), l: N(b[3], 1, 50) }));
+    return T.length ? { name: typeof v.n === 'string' && v.n.slice(0, 16) || 'Pilote', av: typeof v.v === 'string' ? v.v.slice(0, 24) : '', T } : null;
+  } catch (_) { return null; }
+}
+var gqvOpen = () => GQV.box && GQV.box.isConnected && !$('gqDlg').classList.contains('off');
+function gqvStop() { if (GQV.off) gqTry(GQV.off); GQV.off = null; GQV.box = null; }
+function gqvDraw() {
+  const B = GQV.box, M = (GQ.guild || {}).members || {}, me = GQ.me || FB.uid, ids = new Set([...Object.keys(GQ.m), ...Object.keys(GQV.all)].filter(u => u !== me && M[u])), y = $('gqDlgIn').scrollTop;
+  const L = [...ids].map(u => ({ u, c: gqvRead(GQV.all[u]), m: GQ.m[u], on: NET.all[u] })).map(p => ({ ...p, name: p.c ? p.c.name : p.m ? p.m.name : 'Pilote', av: p.c && p.c.av || p.m && p.m.av || '' })).sort((a, b) => a.name.localeCompare(b.name));
+  if (gqTeam().length || gqRec()) L.unshift({ u: me, me: true, name: 'Toi', av: myAv(), m: gqRec(), c: gqTeam().length ? { T: gqTeam().map(k => ({ k, v: gqPc(k), s: save.robots[k].stars, l: save.robots[k].lvl })) } : null });
+  B.replaceChildren(...L.map(p => {
+    const d = el('div', 'gqv' + (p.me ? ' me' : '')), w = el('div', 'gqvN'), t = el('div', 'gqvT'), D = p.m && p.m.d || {}, n = Object.values(D).filter(x => x > 0).length, last = p.m && gqById[p.me ? p.m.pos || p.m.last : p.m.last], st = p.me ? '' : p.on ? p.on.s === 'f' ? 'En combat' : 'En ligne' : 'Hors ligne';
+    w.append(el('b', '', p.name), el('small', '', `${last ? 'Chemin ' + last.ch.n + ' · ' : ''}${n} mission${n > 1 ? 's' : ''}`)); if (st) w.append(el('i', p.on ? 'on' : '', st));
+    if (p.c) for (const b of p.c.T) { const q = el('div', b.v ? '' : 'ko'); q.append(avCv('r:' + b.k, ROBOTS[b.k].name, 'sm'), el('b', '', ROBOTS[b.k].name), gqLife(b.k, b.v)); t.append(q); }
+    else t.append(el('p', '', p.me ? 'Tu n\'as pas encore choisi ton équipe.' : 'Son équipe s\'affichera quand il aura rouvert le jeu.'));
+    d.append(avCv(p.av, p.name, 'sm'), w, t); return d;
+  }));
+  const no = Object.keys(M).filter(u => u !== me && !ids.has(u)).map(u => String(M[u].name || 'Pilote').slice(0, 16)); if (no.length) B.append(el('p', 'gqnt', 'Pas encore dans la quête : ' + no.join(', ')));
+  if (!L.length) B.append(el('p', 'gqnt', 'Personne n\'a encore commencé cette quête.')); $('gqvT').textContent = `Joueurs de la quête · ${L.length}`; $('gqDlgIn').scrollTop = y;
+}
+function gqvShow() { // bouton sous le temps restant
+  if (!gqOn()) return; sfx('auto'); gqvStop(); GQV.all = {}; GQV.box = el('div', 'gqvL'); const h = el('h3', ''), row = el('div', 'tw-row'), x = el('button', 'tw-x', 'Fermer'); h.id = 'gqvT'; x.type = 'button'; row.append(x);
+  onTap(x, () => { $('gqDlg').classList.add('off'); gqvStop(); }); gqDlg(h, GQV.box, row); gqvDraw(); $('gqDlgIn').scrollTop = 0;
+  if (GQN.rdb && GQN.D) gqTry(() => { GQV.off = GQN.D.onValue(GQN.at(gqvRoom(GQ.gid, GQ.q.n), 'p'), s => { if (!gqvOpen()) { setTimeout(gqvStop); return; } GQV.all = s.val() || {}; gqvDraw(); }, e => console.warn('Olin équipe :', e && e.code)); });
+}
+onTap($('gqWho'), gqvShow);
+setInterval(() => { if (GQV.box) { if (!gqvOpen()) gqvStop(); else if (document.hidden === false) { const k = Object.values(NET.all).map(p => p.id + p.s).join() + JSON.stringify(Object.keys(GQ.m).map(u => GQ.m[u].last)); if (k !== GQV.k) { GQV.k = k; gqvDraw(); } } } }, 2000); // qui est en ligne
 
 // ---------- Potions en combat ----------
 var POT_CD = 1.5, potReady = 0;
