@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2645387670">
+<meta name="olin-build" content="3537775413">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -12414,9 +12414,9 @@ const WL = [0.494, -0.8695], WR = [0.8695, -0.494], WRD = [0.494, 0.8695], EL = 
 const HUB_ISO = {
   story:  { c: [0, -140],    a: [1, 0], go: [0, -92],    box: [196, -110, 364, 103] }, // jusqu'au nez
   guild:  { c: [218, 106],   a: WRD, go: [192, 122],   back: 'y0' },
-  robots: { c: [-133, -38],  a: WL,  go: [-104, -22],   back: 'y0' },
+  robots: { c: [99, -89],    a: WRD, go: [70, -72],    back: 'y0', foot: [368, 2, 450, 34] }, // 2 caissons ici, pour laisser passer la Boutique
   bag:    { c: [-203, 92],   a: WL,  go: [-175, 108],  back: 'y0' },
-  garage: { c: [115, -98],   go: [88, -78], wall: true, lab: [115, -98, 64] },
+  garage: { c: [-143, -48],  go: [-114, -31], wall: true, lab: [-143, -48, 64], door: [[-118, -93], [-169, -3]] }, // du même côté que le Sac et la Forge
   shop:   { c: [158, 20],    a: WR,  go: [127, 38],    back: 'x1' },
   caps:   { c: [0, 117],     a: D45, go: [-46, 92] },
   forge:  { c: [-104, 210],  a: EL,  go: [-46, 240],   back: 'y1' },
@@ -12426,10 +12426,10 @@ let hubLaid = false;
 function hubLayout() { // passe d'un plan à l'autre quand on change le réglage « Vue du jeu »
   const iso = hubIso(); if (iso === hubLaid) return; hubLaid = iso;
   for (const S of HUB_SPOTS) {
-    const M = HUB_ISO[S.key], B = S._base || (S._base = { foot: S.foot, lab: S.lab, ix: S.ix, iy: S.iy }), F = B.foot, w = (F[2] - F[0]) / 2, d = (F[3] - F[1]) / 2;
+    const M = HUB_ISO[S.key], B = S._base || (S._base = { foot: S.foot, lab: S.lab, ix: S.ix, iy: S.iy }), F = iso && M.foot || B.foot, w = (F[2] - F[0]) / 2, d = (F[3] - F[1]) / 2;
     if (!iso) { Object.assign(S, B, { fr: null, box: null }); continue; }
     const [gx, gy] = uv2r(...M.go);
-    Object.assign(S, { ix: gx, iy: gy, cen: uv2r(...M.c), lab3: M.lab || [...M.c, B.lab[2]], box: null, fr: null });
+    Object.assign(S, { foot: F, ix: gx, iy: gy, cen: uv2r(...M.c), lab3: M.lab || [...M.c, B.lab[2]], box: null, fr: null });
     if (M.wall) continue;
     S.fr = { u: M.c[0], v: M.c[1], a: M.a, x: F[0] + w, y: F[1] + d };
     S.box = M.box || [F[0] - (M.back === 'x0' ? 70 : 0), F[1] - (M.back === 'y0' ? 70 : 0), F[2] + (M.back === 'x1' ? 70 : 0), F[3] + (M.back === 'y1' ? 40 : 0)];
@@ -12547,7 +12547,7 @@ function shipRoom(t) {
     for (let x = x0 + 39; x < x0 + w - 4; x += 40) hubRect(x, -H + 8, 2, 31, '#3a3058');
     for (let k = 0; k < 2; k++) for (let i = 0; i < 12; i++) hubRect(x0 + 14 + k * 82 + i, -H + 10 + i * 2, 1, 2, 'rgba(255,255,255,.12)');
     // lampes et voyants
-    for (let d = 196; d < len - 10; d += 58) { if (!left && d < 300) continue; const x = nose(d); hubRect(x - 4, -H + 8, 8, 2, '#29e7ff'); hubRect(x - 6, -H + 10, 12, 1, 'rgba(41,231,255,.25)'); }
+    for (let d = 196; d < len - 10; d += 58) { if (left ? d > 225 && d < 355 : d < 300) continue; const x = nose(d); hubRect(x - 4, -H + 8, 8, 2, '#29e7ff'); hubRect(x - 6, -H + 10, 12, 1, 'rgba(41,231,255,.25)'); }
     for (let d = 20; d < len; d += 37) hubRect(nose(d), -16, 1, 1, Math.sin(t * 3 + d) > 0.3 ? '#3dff8a' : '#0f3a24');
     { // écran à courbes, à gauche
       for (const [d, kind] of left ? [[180, 1]] : []) {
@@ -12556,8 +12556,8 @@ function shipRoom(t) {
         else for (let i = 0; i < ww - 4; i++) hubRect(x + 2 + i, y + hh * 0.5 + Math.sin(t * 3 + i * 0.4) * 6, 1, 1, '#3dff8a');
       }
     }
-    if (!left) { // porte du Garage : rideau métallique, montants roses, voyant
-      const c = 232, w = 104, h = 44, near = hubNear && hubNear.key === 'garage', lift = near ? 10 : 0;
+    if (left) { // porte du Garage : rideau métallique, montants roses, voyant
+      const c = nose(290), w = 104, h = 44, near = hubNear && hubNear.key === 'garage', lift = near ? 10 : 0;
       hubRect(c - w / 2 - 5, -h - 6, w + 10, h + 6, '#1c1630'); hubRect(c - w / 2, -h, w, h, '#2a2240'); if (lift) hubRect(c - w / 2, -lift, w, lift, '#0a0716');
       for (let y = 4 + lift; y < h; y += 5) hubRect(c - w / 2 + 3, -y, w - 6, 1, y % 10 < 5 ? '#4a3e68' : '#3a3058');
       for (const s of [-1, 1]) { hubRect(c + s * w / 2 - 2, -h, 4, h, '#5a1a5c'); hubRect(c + s * w / 2 - 1, -h, 2, h, '#ff2bd6'); }
@@ -12932,9 +12932,10 @@ function hubDrawSpot(S, t) {
     // trois caissons de recharge vitrés, avec des robots dedans
     const keys = ownedKeys().filter(k => k !== pickedRobot);
     // câbles qui sortent au sol
-    const iso = hubIso();
+    const iso = hubIso(), rt = iso && hubFr.a[1] > 0; // rt : contre le mur droit, on voit l'autre côté des caissons
     if (!iso) for (let i = 0; i < 3; i++) { const [a, ay] = hp(388 + i * 42, 34), [b, by] = hp(380 + i * 46, 42); hubRect(Math.min(a, b), ay, Math.abs(b - a) + 1, 1, '#2a2240'); hubRect(b, ay, 1, by - ay, '#2a2240'); }
-    for (const i of iso ? [2, 1, 0] : [0, 1, 2]) {
+    for (const i of rt ? [0, 1] : iso ? [2, 1, 0] : [0, 1, 2]) {
+      const sb = rt ? 2 : 34, sf = rt ? 34 : 2; // parois : du fond, de devant
       const x0 = 370 + i * 42, k = keys[(i + Math.floor(t / 4)) % Math.max(1, keys.length)];
       const base = hubBox(x0, 4, x0 + 36, 32, 10, '#2a2240', '#1c1630', '#120d22');
       hubFace(32, () => { hubRect(base.x + 3, base.y + 3, base.w - 6, 2, '#0c0918'); for (let v = 0; v < 4; v++) hubRect(base.x + 5 + v * 7, base.y + 6, 4, 1, '#3a3058'); }); // grille
@@ -12943,9 +12944,9 @@ function hubDrawSpot(S, t) {
       g.strokeStyle = `rgba(61,255,138,${k ? 0.7 * (1 - pu) : 0.15})`; g.lineWidth = 1; g.beginPath(); g.ellipse(rx, ry, 9 + pu * 5, 3 + pu * 1.5, 0, 0, 7); g.stroke();
       const [px, py] = hp(x0 + 18, 30, 10);
       if (iso) { // parois du fond, puis le robot debout au milieu, en diagonale
-        hubPoly([hp(x0 + 2, 6, 10), hp(x0 + 34, 6, 10), hp(x0 + 34, 6, 58), hp(x0 + 2, 6, 58)], 'rgba(8,6,20,.75)'); hubPoly([hp(x0 + 34, 6, 10), hp(x0 + 34, 32, 10), hp(x0 + 34, 32, 58), hp(x0 + 34, 6, 58)], 'rgba(8,6,20,.6)');
+        hubPoly([hp(x0 + 2, 6, 10), hp(x0 + 34, 6, 10), hp(x0 + 34, 6, 58), hp(x0 + 2, 6, 58)], 'rgba(8,6,20,.75)'); hubPoly([hp(x0 + sb, 6, 10), hp(x0 + sb, 32, 10), hp(x0 + sb, 32, 58), hp(x0 + sb, 6, 58)], 'rgba(8,6,20,.6)');
         if (k) { const [ox, oy] = hp(x0 + 18, 19, 10); hb.save(); hb.translate(ox, oy + 2); hb.scale(0.6, 0.6); hb.globalAlpha = 0.95; drawRobot34Cached('pod' + i, 12, hb, ROBOTS[k], 0, 0, { t, noShadow: true, diag: true, lean: 1 }); hb.restore(); }
-        hubPoly([hp(x0 + 2, 6, 10), hp(x0 + 2, 32, 10), hp(x0 + 2, 32, 58), hp(x0 + 2, 6, 58)], k ? 'rgba(61,255,138,.14)' : 'rgba(41,231,255,.12)');
+        hubPoly([hp(x0 + sf, 6, 10), hp(x0 + sf, 32, 10), hp(x0 + sf, 32, 58), hp(x0 + sf, 6, 58)], k ? 'rgba(61,255,138,.14)' : 'rgba(41,231,255,.12)');
       }
       hubFace(32, () => {
       const [gx, gy] = hp(x0 + 2, 32, 58), [gx2, gy2] = hp(x0 + 34, 32, 10);
@@ -13353,7 +13354,7 @@ function hubSpotAt(cx, cy) {
   for (const S of HUB_SPOTS) if (S._lab && X >= S._lab[0] && X <= S._lab[2] && Y >= S._lab[1] && Y <= S._lab[3]) return S;
   if (hubIso()) { // du plus près au plus loin
     for (const S of HUB_SPOTS.slice().sort((a, b) => HUB_ISO[b.key].c[1] - HUB_ISO[a.key].c[1])) {
-      const F = S.foot, pts = S.wallDoor ? [hubUV(89, -143), hubUV(141, -52)] : [[F[0], F[1]], [F[2], F[1]], [F[0], F[3]], [F[2], F[3]]].map(p => hubUV(...frUV(S.fr, ...p)));
+      const F = S.foot, pts = S.wallDoor ? HUB_ISO[S.key].door.map(p => hubUV(...p)) : [[F[0], F[1]], [F[2], F[1]], [F[0], F[3]], [F[2], F[3]]].map(p => hubUV(...frUV(S.fr, ...p)));
       const xs = pts.map(p => p[0] + hubCamX), ys = pts.map(p => p[1] + hubCamY);
       if (X > Math.min(...xs) - 4 && X < Math.max(...xs) + 4 && Y > Math.min(...ys) - S.hgt && Y < Math.max(...ys) + 4) return S;
     }
