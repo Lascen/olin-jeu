@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="3560695477">
+<meta name="olin-build" content="4082413168">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -145,6 +145,7 @@ body{font:600 15px/1.3 system-ui,-apple-system,sans-serif;color:#e9f1ff}
 .gfill{height:100%;width:0;background:linear-gradient(#5fd0ff,#1f8fd6);transition:width .3s}
 #gfr{background:linear-gradient(#ffd34d,#d89a10)}
 #gfrtxt{color:#2a1800;text-shadow:0 1px 0 rgba(255,240,200,.5)}
+#gfrtxt{display:flex;align-items:center;justify-content:center;gap:5px} .gfric{width:18px;height:18px;flex:none;image-rendering:pixelated;filter:drop-shadow(0 0 1px #000) drop-shadow(0 0 1px #000)}
 #gfrtxt.ondark{color:#ffe08a;text-shadow:0 1px 2px #000}
 .gbar span{position:absolute;inset:0;text-align:center;font-size:12px;line-height:17px;font-weight:800;color:#fff;text-shadow:0 1px 2px #000}
 .gnote{font-size:11px;color:#93a4c7;min-height:14px}
@@ -636,8 +637,8 @@ canvas.scoin{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5
 /* ---------- Profil d'un autre joueur ---------- */
 #pfRight,#pfAchList,#ppRight,#avCard{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .toP{cursor:pointer}
-#ppDlg,#calDlg,#qstDlg,#nwDlg{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:rgba(6,4,16,.85);padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));font-family:var(--mono)}
-#ppDlg.on,#calDlg.on,#qstDlg.on,#nwDlg.on{display:flex}
+#ppDlg,#calDlg,#qstDlg,#nwDlg,#netDlg,#pbDlg{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:rgba(6,4,16,.85);padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));font-family:var(--mono)}
+#ppDlg.on,#calDlg.on,#qstDlg.on,#nwDlg.on,#netDlg.on,#pbDlg.on{display:flex} #netDlg{z-index:7} #pbDlg{z-index:9}
 #ppCard{width:min(720px,100%);height:100%;max-height:420px;display:flex;flex-direction:column;gap:8px;padding:10px 14px 12px;box-sizing:border-box}
 #ppBody{display:flex;gap:12px;flex:1;min-height:0}
 #ppLeft{width:32%;flex:none;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;overflow:auto}
@@ -712,6 +713,12 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 .chRow{display:flex;gap:9px;padding:6px 8px;flex:none;background:rgba(155,92,255,.08);cursor:pointer} .chRow.me{background:rgba(41,231,255,.1)}
 .chW{flex:1;min-width:0} .chH{display:flex;gap:8px;align-items:baseline} .chH b{font:900 12px var(--mono);color:#c9a8ff} .chH b{padding:5px 8px 5px 0;margin:-5px 0} .chRow.me .chH b{color:#29e7ff} .chH small{font:700 9px var(--mono);color:#7d88ac}
 .chW p{margin:2px 0 0;font:700 13px/17px var(--mono);color:#eef2fb;overflow-wrap:anywhere} .chA{display:flex;gap:8px;margin-top:6px} .chA .pxb{min-height:30px;padding:0 10px;font-size:10px}
+#title #hubNet{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 128px);right:max(14px,env(safe-area-inset-right));z-index:2;padding:0!important;margin:0;min-width:40px;min-height:36px!important;display:none;align-items:center;justify-content:center} #title #hubNet.on{display:flex} #hubNet svg{width:25px;height:18px;display:block} #hubNet b{position:absolute;right:-5px;bottom:-4px;min-width:16px;height:16px;padding:0 3px;box-sizing:border-box;font:900 11px/16px var(--mono);text-align:center;color:#06120a;background:#3dff8a}
+#netCard{width:min(520px,100%);height:100%;max-height:400px;display:flex;flex-direction:column;gap:6px;padding:10px 14px 12px;box-sizing:border-box} #netList{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;flex-direction:column;gap:5px;padding-right:6px} .netF{font:900 11px var(--mono);color:#3dff8a;text-transform:uppercase;padding:0 10px}
+#pbCard{width:min(780px,100%);height:100%;max-height:420px;display:flex;flex-direction:column;gap:6px;padding:10px 12px 10px;box-sizing:border-box} #pbB{flex:1;min-height:0;display:flex;gap:9px} #pbL{width:23%;flex:none;min-height:0;overflow:auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px} #pbL canvas{width:100%;max-width:150px} #pbL b{font:900 14px var(--mono);text-transform:uppercase} #pbL em{font:900 13px var(--mono);color:#ffe14a} #pbL small{font:700 10.5px/14px var(--mono);color:#cfd8ea} #pbL .stars{font-size:13px}
+#pbG,#pbR{min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain} #pbG{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:minmax(92px,1fr);gap:6px} #pbR{width:27%;flex:none;display:flex;flex-direction:column;gap:6px} #pbR h5{margin:0;font:900 11px var(--mono);color:#ff5ce0;text-transform:uppercase}
+.pbS{--rc:#39446a;position:relative;display:flex;align-items:center;gap:7px;min-width:0;padding:5px 7px;box-sizing:border-box;background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 18%,#130d24),#0b0818);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--rc) 55%,transparent)} .pbS.no{opacity:.55} .pbS>div{min-width:0;flex:1} .pbS .sicon,.pbS>canvas{width:40px;height:40px;flex:none} .pbS b{display:block;font:900 11px/13px var(--mono);color:color-mix(in srgb,var(--rc) 70%,#fff)} .pbS small{display:block;font:700 10px/13px var(--mono);color:#fff} .pbS small.pbT{color:#a9b4da} .pbS .lvt{position:absolute;top:auto!important;bottom:4px;left:6px;right:auto} .pbS>i{width:28px;text-align:center;color:#8f9cc4} #pbR .pbS{flex:1 0 auto;min-height:62px}
+.pfR.tap{border:0;color:inherit;text-align:left;cursor:pointer;font:inherit}
 #hubChat{position:fixed;left:max(12px,env(safe-area-inset-left));top:calc(max(8px,env(safe-area-inset-top)) + 54px);z-index:2;display:none;width:clamp(140px,calc(50vw - 190px),260px);box-sizing:border-box;padding:5px 8px 6px;border:0;text-align:left;background:rgba(10,6,22,.72);box-shadow:inset 3px 0 0 #9b5cff;font-family:var(--mono);cursor:pointer}
 #hubChat.on{display:block} #hubChat span{display:block;font:900 10px/12px var(--mono);color:#c9a8ff;text-transform:uppercase;letter-spacing:.06em}
 #hubChat.new span::after{content:'';display:inline-block;width:7px;height:7px;background:#ff3b5c;margin-left:6px}
@@ -1292,7 +1299,7 @@ canvas.gbx{display:block;width:104px;height:104px;margin:14px auto;image-renderi
   <button id="hubCal" class="pxb vi" type="button" aria-label="Récompenses de la semaine" title="Récompenses"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 1h2v2h6V1h2v2h3v15H2V3h3zM4 8v8h12V8zM6 10h2v2H6zm3 0h2v2H9zm3 0h2v2h-2zM6 13h2v2H6zm3 0h2v2H9z"/></svg><i></i></button>
   <button id="hubQst" class="pxb vi" type="button" aria-label="Quêtes de la semaine" title="Quêtes de la semaine"><svg viewBox="0 0 20 20" fill="currentColor" fill-rule="evenodd"><path d="M3 1h14v18H3zM5 3v14h10V3zM6 5h2v2H6zm3 0h5v2H9zM6 9h2v2H6zm3 0h5v2H9zM6 13h2v2H6zm3 0h5v2H9z"/></svg><i></i></button>
   <div id="hubTip"></div>
-  <button id="hubChat" type="button"><span>Tchat</span><div id="hcMsgs"></div></button>
+  <button id="hubNet" class="pxb vi" type="button"><svg viewBox="0 0 14 10" shape-rendering="crispEdges" fill="currentColor"><path d="M3 1h3v3H3zM8 1h3v3H8zM2 5h5v1h1v3H1V6h1zM9 5h3v1h1v3H9z"/></svg><b id="hubNetN">1</b></button><button id="hubChat" type="button"><span>Tchat</span><div id="hcMsgs"></div></button>
   <div id="topbar">
     <button id="tbProf" class="pxb vi" type="button"><span id="tbPic"><canvas id="tbAv"></canvas><span id="tbLvl">1</span></span><span id="tbWho"><span id="tbName">Pilote</span><span id="tbXp"><i id="tbXpFill"></i></span><span id="tbXpTxt"></span></span></button>
     <div id="tbRes">
@@ -1348,6 +1355,8 @@ canvas.gbx{display:block;width:104px;height:104px;margin:14px auto;image-renderi
 <div id="ppDlg"><div id="ppCard" class="pxp cy"><div class="dlgHd"><b>Profil du joueur</b><button id="ppX" class="pxb vi" type="button">✕</button></div><div id="ppBody"><div id="ppLeft"></div><div id="ppRight"></div></div></div></div>
 <!-- Calendrier de récompenses -->
 <div id="nwDlg"><div id="nwCard" class="pxp cy"><div class="dlgHd"><b>Nouveautés</b><button id="nwX" class="pxb vi" type="button">✕</button></div><div id="nwList"></div><button id="nwGo" class="pxb gr" type="button">C'est parti !</button></div></div>
+<div id="netDlg"><div id="netCard" class="pxp cy"><div class="dlgHd"><b id="netT">En ligne</b><button id="netX" class="pxb vi" type="button">✕</button></div><div id="netList"></div></div></div>
+<div id="pbDlg"><div id="pbCard" class="pxp cy"><div class="dlgHd"><b id="pbT"></b><button id="pbX" class="pxb vi" type="button">✕</button></div><div id="pbB"><div id="pbL"></div><div id="pbG"></div><div id="pbR"></div></div></div></div>
 <div id="qstDlg"><div id="qstCard" class="pxp cy"><div class="dlgHd"><b>Quêtes de la semaine</b><button id="qstX" class="pxb vi" type="button">✕</button></div><p id="qstP"></p><div id="qstList"></div></div></div>
 <div id="calDlg"><div id="calCard" class="pxp cy"><div class="dlgHd"><b>Récompenses de la semaine</b><button id="calX" class="pxb vi" type="button">✕</button></div><p id="calP"></p><div id="calGrid"></div><button id="calGo" class="pxb gr" type="button"></button></div></div>
 <!-- Social : chercher un joueur, liste d'amis -->
@@ -3875,7 +3884,7 @@ function resetInputs() {
 addEventListener('blur', resetInputs);
 document.addEventListener('visibilitychange', () => { if (document.hidden) resetInputs(); });
 // on bloque le défilement de la page (joystick, zoom), sauf dans les listes qui défilent au doigt
-const TOUCH_SCROLL = '.fbar,#gleft,#gright,#rnL,#rnGrid,#rnInfo,#skGrid,#spellCard .sw-r,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gqInfo,#gqDlgIn,#shopGrid,#qstList,#nwList,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
+const TOUCH_SCROLL = '.fbar,#gleft,#gright,#rnL,#rnGrid,#rnInfo,#skGrid,#spellCard .sw-r,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gqInfo,#gqDlgIn,#shopGrid,#qstList,#nwList,#netList,#pbL,#pbG,#pbR,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
 // Champs de texte : un seul appui suffit pour ouvrir le clavier, même si le doigt glisse un peu
 const textField = t => t && t.closest ? t.closest('input:not([type=range])') : null;
 let tapField = null;
@@ -11171,7 +11180,7 @@ function renderGarage() {
   starsInto($('gstars'), r.stars);
   const fNeed = PROG.fragNeed[r.stars], maxed = r.stars >= PROG.maxStars;
   $('gfr').style.width = (maxed ? 100 : Math.min(100, 100 * r.frags / fNeed)) + '%';
-  $('gfrtxt').textContent = maxed ? `${r.frags} fragments · MAX` : `${r.frags} / ${fNeed} fragments`;
+  $('gfrtxt').replaceChildren(iconCv('frag', 'gfric'), maxed ? `${r.frags} fragments · MAX` : `${r.frags} / ${fNeed} fragments`);
   // texte foncé quand la partie jaune passe sous le texte (à droite), clair sinon
   $('gfrtxt').classList.toggle('ondark', !(maxed || r.frags / fNeed > 0.55));
   $('gpromo').disabled = maxed || r.frags < fNeed;
@@ -12765,7 +12774,8 @@ function hubLayout() { // passe d'un plan à l'autre quand on change le réglage
     S.fr = { u: M.c[0], v: M.c[1], a: M.a, x: F[0] + w, y: F[1] + d };
     S.box = M.box || [F[0] - (M.back === 'x0' ? 70 : 0), F[1] - (M.back === 'y0' ? 70 : 0), F[2] + (M.back === 'x1' ? 70 : 0), F[3] + (M.back === 'y1' ? 40 : 0)];
   }
-  [hubP.x, hubP.y] = iso ? uv2r(0, -46) : [196, 170]; hubP.target = hubP.path = hubP.goTo = null;
+  let at = [0, -46]; for (let i = 0; i < 40; i++) { const a = [Math.random() * 130 - 65, Math.random() * 100 - 55]; if (shipFree(...a)) { at = a; break; } } // pas tous au même endroit
+  [hubP.x, hubP.y] = iso ? uv2r(...at) : [150 + Math.random() * 180, 170]; hubP.target = hubP.path = hubP.goTo = null;
 }
 // meuble → vaisseau, et l'inverse
 function frUV(F, x, y) { x -= F.x; y -= F.y; return [F.u + x * F.a[0] - y * F.a[1], F.v + x * F.a[1] + y * F.a[0]]; }
@@ -13493,10 +13503,10 @@ const hubGate = fpsGate();
 function hubFrame(now) {
   if ($('title').classList.contains('off')) { hubLoopId = 0; return; }
   hubLoopId = requestAnimationFrame(hubFrame);
-  if (!hubGate(now, hubP.moving || hubP.target || hubInput() ? FPS.game : FPS.hubIdle)) return; // à l'arrêt : 30 images par seconde suffisent
+  if (!hubGate(now, hubP.moving || hubP.target || hubInput() || Object.values(NET.bots).some(b => b.moving) ? FPS.game : FPS.hubIdle)) return; // à l'arrêt : 30 images par seconde suffisent
   fpsN++;
   const t = now / 1000, dt = Math.min(0.05, t - hubLast || 0); hubLast = t; hubT = t;
-  hubUpdate(dt);
+  hubUpdate(dt); netMove(dt);
   hubRender(t);
 }
 function hubOn() {
@@ -13605,6 +13615,7 @@ function hubOpen(S) {
 }
 // Le vaisseau est dessiné en finesse dans hbuf, puis posé une seule fois sur l'écran (hubFlush, en fin d'image).
 // Les robots sont dessinés directement dedans, triés avec le décor (ce qui passe devant reste devant).
+let hubDirty = true; // du décor a été peint depuis la dernière pose
 let hubHiG = null, hubHiW = 0, hubHiH = 0, hubHiK = 1;
 function hubFlush() {
   const g = hubHiG; if (!g) return;
@@ -13615,9 +13626,9 @@ function hubFlush() {
 function hubRobot(R, x, y, o, alpha = 1) {
   const k = hubIso() ? HISO.bot : 1; // en diagonale, le robot est à l'échelle des meubles
   // on pose d'abord le décor déjà dessiné (ce qui est derrière), puis le robot à la finesse de l'écran ; le décor de devant vient ensuite par-dessus
-  hubFlush();
+  if (hubDirty || !o.net) { hubFlush(); hubDirty = false; } // plusieurs robots à la suite : une seule pose
   const g = hubHiG || hb, s = hubHiW / HBW;
-  g.save(); g.setTransform(s, 0, 0, s, 0, 0); g.translate(x, y); g.scale(k, k); g.globalAlpha = alpha; drawRobot34(g, R, 0, 0, { ...o, fine: 2 }); g.restore();
+  g.save(); g.setTransform(s, 0, 0, s, 0, 0); g.translate(x, y); g.scale(k, k); g.globalAlpha = alpha; if (o.net) drawRobot34Cached(o.net, o.moving ? 18 : 8, g, R, 0, 0, { ...o, noShadow: false, fine: 2 }); else drawRobot34(g, R, 0, 0, { ...o, fine: 2 }); g.restore();
 }
 function hubRender(t) {
   const vw = HBW, vh = HBH;
@@ -13632,20 +13643,21 @@ function hubRender(t) {
   hubCamY = maxY <= minY ? (minY + maxY) / 2 : Math.max(minY, Math.min(maxY, py - barH - (vh - barH) * 0.6));
   hubCamX = Math.round(hubCamX); hubCamY = Math.round(hubCamY);
   hubHiG = hubG; hubHiK = hubCv.width / innerWidth; hubHiW = Math.round(vw * HPX * hubHiK); hubHiH = Math.round(vh * HPX * hubHiK);
-  hubRoom(t);
-  const items = HUB_SPOTS.filter(s => !s.wallDoor).map(S => ({ foot: S.foot, y: S.sortY != null ? S.sortY : S.foot[3], d: () => { hubFr = S.fr || null; hubDrawSpot(S, t); hubFr = null; }, S }));
+  hubRoom(t); hubDirty = true;
+  const items = HUB_SPOTS.filter(s => !s.wallDoor).map(S => ({ foot: S.foot, y: S.sortY != null ? S.sortY : S.foot[3], d: () => { hubFr = S.fr || null; hubDrawSpot(S, t); hubFr = null; hubDirty = true; }, S }));
   if (!iso) items.push({ foot: HUB_BLOCK[0], y: 34, d: () => hubBox(8, 6, 44, 34, 24, '#3a3058', '#2a2240', '#1c1630') });
   if (!iso) items.push({ foot: HUB_BLOCK[1], y: 30, d: () => { hubBox(506, 4, 552, 30, 20, '#3a3058', '#2a2240', '#1c1630'); hubBox(512, 8, 540, 26, 34, '#4a3e68', '#3a3058', '#2a2240'); const [x, y] = hp(526, 26, 34); hubRect(x - 4, y - 2, 8, 2, '#ffe14a'); } });
   const me = { y: hubP.y, d: () => { const [x, y] = hp(hubP.x, hubP.y); hubRobot(ROBOTS[pickedRobot], x, y, { t, back: hubP.back, lean: hubP.lean, moving: hubP.moving, step: hubP.step, diag: iso }); } };
   if (iso) { // meubles du plus loin au plus près ; le robot se place juste avant le premier meuble qui est devant lui
-    const L = items.sort((a, b) => a.S.fr.v - b.S.fr.v), U = r2uv(hubP.x, hubP.y), i = L.findIndex(s => hubBehind(s.S, ...U));
-    L.splice(i < 0 ? L.length : i, 0, me); L.forEach(i => i.d());
-  } else { items.push(me); items.sort((a, b) => a.y - b.y).forEach(i => i.d()); }
+    const L = items.sort((a, b) => a.S.fr.v - b.S.fr.v), B = [{ ...me, x: hubP.x }, ...netBots(t)].map(b => { const U = r2uv(b.x, b.y), i = L.findIndex(s => hubBehind(s.S, ...U)); return { b, v: U[1], i: i < 0 ? L.length : i }; }).sort((a, b) => a.v - b.v);
+    for (let i = 0; i <= L.length; i++) { for (const q of B) if (q.i === i) q.b.d(); if (L[i]) L[i].d(); }
+  } else { items.push(me, ...netBots(t)); items.sort((a, b) => a.y - b.y).forEach(i => { hubDirty = true; i.d(); }); }
   hubFrontShips(t); // vaisseaux qui passent tout près, devant la coque
   // assemblage en gros pixels, puis le joystick en pleine résolution
   const g = hubG, k = hubCv.width / innerWidth;
   g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
   hubFlush(); hubHiG = null;
+  netNames(g, k);
   for (const S of HUB_SPOTS) if (S !== hubNear) hubDrawLabel(S, t, g, k);
   if (hubNear) hubDrawLabel(hubNear, t, g, k); // le poste proche par-dessus les autres
   hubGuide(t, g, k);
@@ -13719,6 +13731,8 @@ function hubPtrEnd(e) {
   const wasDrag = hubPtr.drag; hubPtr.id = null; hubPtr.drag = false;
   if (wasDrag || e.type === 'pointercancel') return;
   // simple appui : sur un poste proche on l'ouvre, sinon le robot y marche
+  const X = e.clientX / HPX + hubCamX, Y = e.clientY / HPX + hubCamY, onLab = HUB_SPOTS.some(S => S._lab && X >= S._lab[0] && X <= S._lab[2] && Y >= S._lab[1] && Y <= S._lab[3]), who = !onLab && netAt(e.clientX, e.clientY);
+  if (who) { openPlayer({ id: who.id, name: who.name, av: who.av, guild: who.guild }); return; } // un autre joueur : son profil
   const S = hubSpotAt(e.clientX, e.clientY);
   if (S) {
     if (Math.hypot(S.ix - hubP.x, S.iy - hubP.y) < 44) { hubOpen(S); return; }
@@ -13733,7 +13747,7 @@ hubCv.addEventListener('pointercancel', hubPtrEnd);
 onTap($('hubAct'), () => hubOpen(hubNear));
 // le vaisseau est-il au premier plan ? (aucun menu ouvert par-dessus)
 function hubFree() {
-  if ($('title').classList.contains('off') || ['nameDlg', 'soDlg', 'chatDlg'].some(d => $(d).classList.contains('on'))) return false;
+  if ($('title').classList.contains('off') || ['nameDlg', 'soDlg', 'chatDlg', 'netDlg', 'ppDlg', 'pbDlg'].some(d => $(d).classList.contains('on'))) return false;
   if (!$('garage').classList.contains('off') || !$('pickScr').classList.contains('off')) return false;
   return ['actList', 'acts', 'bag', 'roster', 'caps', 'shop', 'forge', 'rank', 'guild', 'gq'].every(id => $(id).classList.contains('off'));
 }
@@ -14442,6 +14456,7 @@ async function resetAccount() {
     if (await fbOk()) {
       if (save.guild) await fbTimeout(LB.leaveGuild(), 8000).catch(() => {});
       const F = FB.f, jobs = [F.deleteDoc(fbDoc('players', FB.uid)), F.getDocs(F.query(F.collection(FB.db, 'chat'), F.where('uid', '==', FB.uid), F.limit(200))).then(s => Promise.allSettled(s.docs.map(d => F.deleteDoc(d.ref))))];
+      if (NET.live) jobs.push(GQN.leave(NET_CARDS), GQN.leave(NET_ROOM)); save.acct.named = false; // plus de fiche ni de robot dans le vaisseau
       for (const { B } of rankBosses()) jobs.push(F.deleteDoc(fbDoc('bosses', B.key, 'runs', FB.uid)));
       for (const w of save.tour && save.tour.ws || []) jobs.push(F.deleteDoc(fbDoc('bosses', 'tour_' + w, 'runs', FB.uid)));
       await fbTimeout(Promise.allSettled(jobs), 8000).catch(() => {});
@@ -15381,7 +15396,7 @@ var GQN = {
       D.onValue(D.ref(GQN.rdb, 'rooms/' + id), s => cb({ room: s.val() || {} }), () => cb({ live: false })),
     ];
   },
-  unroom(keep) { GQN.subs.forEach(f => f()); GQN.subs = []; if (!keep && GQN.rdb && GQN.D) GQN.D.goOffline(GQN.rdb); },
+  unroom(keep) { GQN.subs.forEach(f => f()); GQN.subs = []; if (!keep && !NET.on && GQN.rdb && GQN.D) GQN.D.goOffline(GQN.rdb); },
   at(id, p) { return GQN.D.ref(GQN.rdb, `rooms/${id}/${p}`); },
   join(id, o) { const r = GQN.at(id, 'p/' + FB.uid); GQN.D.onDisconnect(r).remove(); return GQN.D.set(r, { ...o, t: GQN.D.serverTimestamp() }); },
   send(id, o) { return GQN.D.update(GQN.at(id, 'p/' + FB.uid), { ...o, t: GQN.D.serverTimestamp() }); },
@@ -15888,8 +15903,8 @@ async function openPlayer(p) {
     let n = null; try { n = await LB.profile(p.id); } catch (e) { console.warn('Olin en ligne :', e && (e.code || e.message)); }
     if (my !== ppSeq) return;
     if (!n || n.gone) { if (n) ppLeft({ ...p, gone: true }); R.replaceChildren(mk('div', 'rkempty', n ? 'Ce compte n\'existe plus.' : 'Pas de connexion : réessaie dans un moment.')); return; }
-    p = n; ppLeft(p);
-  }
+    p = n; ppLeft(p); p.bots = await netBotsOf(p.id); if (my !== ppSeq) return;
+  } else p.bots = readBots(JSON.stringify(myBots()));
   const C = p.card, S = mk('div'); S.id = 'ppStats'; R.replaceChildren(S); R.scrollTop = 0;
   const st = (l, v, c) => S.append(mk('span', '', l), mk('b', c || '', v));
   st('Puissance totale', '⚡ ' + fmtNum(p.power), 'pw');
@@ -15897,8 +15912,8 @@ async function openPlayer(p) {
     let ok = 0; ACHIEVEMENTS.forEach((A, i) => { if (Math.floor(C.a / 2 ** i) % 2) ok++; });
     st('Robots obtenus', `${C.n} / ${playKeys().length}`); st('Étoiles de l\'histoire', `${C.s} / ${ALL_LEVELS.length * 3}`); st('Combats joués', fmtNum(C.g)); st('Succès', `${ok} / ${ACHIEVEMENTS.length}`);
     if (C.r.length) {
-      const T3 = mk('div'); T3.id = 'ppTop3'; R.append(mk('h5', '', 'Meilleurs robots'));
-      for (const r of C.r.slice(0, 3)) { const b = mk('div', 'pfR pxp'); profRobotBox(b, r.k, false, r); T3.append(b); }
+      const T3 = mk('div'); T3.id = 'ppTop3'; const F = p.bots && p.bots.length; R.append(mk('h5', '', 'Meilleurs robots' + (F ? ' · touche un robot pour voir son équipement' : '')));
+      for (const r of F ? p.bots : C.r.slice(0, 3)) { const b = mk(F ? 'button' : 'div', 'pfR pxp' + (F ? ' tap' : '')); profRobotBox(b, r.k, false, r); if (F) { b.type = 'button'; onTap(b, () => openBot(r, p.name)); } T3.append(b); }
       R.append(T3);
     }
   } else R.append(mk('div', 'rkempty', 'Ses robots et ses succès s\'afficheront quand ce joueur aura rouvert le jeu.'));
@@ -15912,7 +15927,7 @@ async function openPlayer(p) {
     ACHIEVEMENTS.forEach((A, i) => { if (Math.floor(C.a / 2 ** i) % 2 === 0) return; const r = mk('div', 'ach ok'), t = mk('div'); t.append(mk('b', '', A.n), A.d); r.append(mk('i', '', '★'), t); G.append(r); });
   }
 }
-function closePlayer() { ppSeq++; $('ppDlg').classList.remove('on'); }
+function closePlayer() { ppSeq++; $('pbDlg').classList.remove('on'); $('ppDlg').classList.remove('on'); }
 onTap($('ppX'), closePlayer);
 $('ppDlg').addEventListener('pointerdown', e => { if (e.target === $('ppDlg')) closePlayer(); });
 
@@ -16067,6 +16082,9 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 7, d: '21 décembre · Vaisseau partagé', L: [
+    { ic: () => { const c = document.createElement('canvas'); c.width = c.height = 72; const g = c.getContext('2d'); for (const [k, x, y] of [['volta', 20, 60], ['kata', 50, 60], ['feu', 35, 68]]) { g.save(); g.translate(x, y); g.scale(0.72, 0.72); drawRobot34(g, ROBOTS[k], 0, 0, { t: 1, lean: 1, diag: true, noShadow: true, fine: 2 }); g.restore(); } return c; }, t: 'Tous à bord !', x: 'Les joueurs connectés se promènent dans ton vaisseau, en direct. Touche-en un pour voir son profil.' },
+    { ic: () => gearIcon({ slot: 'casque', rarity: 3, type: 'electrique', cls: 'tireur' }), t: 'Robots des autres joueurs', x: 'Sur un profil, touche un robot : ses équipements et ses runes s\'affichent.' }] },
   { id: 6, d: '21 décembre · Skins', L: [
     { ic: () => { const c = document.createElement('canvas'); skDraw(c, 'feu', 'galaxie', 1, 1); return c; }, t: '5 skins par robot', x: 'Camouflage, Néon, Chrome, Or et Galaxie. Au Garage, onglet Skins.' },
     { ic: () => { const c = document.createElement('canvas'); skDraw(c, 'kata', 'or', 1, 1); return c; }, t: 'Des défis à relever', x: 'Chaque robot débloque ses tenues en combattant. Elles ne changent pas sa puissance.' }] },
@@ -16244,6 +16262,151 @@ onTap($('chX'), closeChat);
 onTap($('chGo'), chatSend);
 $('chIn').maxLength = CHAT.max;
 $('chIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') chatSend(); });
+
+// ---------- Vaisseau partagé : tous les joueurs connectés s'y voient en direct ----------
+// Base en direct (la même que le boss de guilde) : rooms/vaisseau/p/{joueur} = nom, image, robot, skin, place ; la ligne s'efface toute seule quand il part.
+// s : v = dans le vaisseau, f = en combat, m = dans un menu. Rien n'est envoyé tant qu'on ne bouge pas.
+// rooms/fiches/p/{joueur} : ses 6 meilleurs robots avec leurs pièces et leurs runes (page de profil).
+var NET_ROOM = 'vaisseau', NET_CARDS = 'fiches', NET_MAX = 24; // NET_MAX : robots dessinés en même temps
+var NET = { on: false, live: false, busy: false, seq: 0, retry: 0, subs: [], ear: null, all: {}, bots: {}, sent: '', at: 0, pos: [0, 0], card: '', cardAt: 0 };
+var netWhere = () => PLAYING[game.state] ? 'f' : $('title').classList.contains('off') ? 'm' : 'v';
+var netMe = () => ({ n: save.acct.name.slice(0, 16) || 'Pilote', v: myAv(), r: pickedRobot, k: save.robots[pickedRobot].skin || '', s: netWhere(), g: save.guild ? save.guild.name.slice(0, 16) : '' });
+var netPos = () => ({ x: Math.round(hubP.x), y: Math.round(hubP.y), i: hubIso() ? 1 : 0 });
+var netTry = f => { try { const p = f(); if (p && p.catch) p.catch(e => console.warn('Olin vaisseau :', e && (e.code || e.message))); } catch (e) { console.warn('Olin vaisseau :', e && e.message); } };
+async function netStart() {
+  if (NET.on || NET.busy || performance.now() < NET.retry) return; NET.busy = true; const my = ++NET.seq;
+  try {
+    if (!await fbOk()) throw new Error('hors ligne');
+    const D = GQN.D || (GQN.D = await import(FB_URL + 'firebase-database.js')); if (my !== NET.seq) return;
+    if (!GQN.rdb) GQN.rdb = D.getDatabase(FB.auth.app, GQ_RTDB); else D.goOnline(GQN.rdb);
+    NET.on = true;
+    NET.subs = [D.onValue(D.ref(GQN.rdb, '.info/serverTimeOffset'), s => { GQN.off = s.val() || 0; }),
+      D.onValue(D.ref(GQN.rdb, '.info/connected'), s => { NET.live = s.val() === true; if (NET.live) netJoin(); netCount(); })];
+  } catch (e) { NET.retry = performance.now() + 30000; } finally { if (my === NET.seq) NET.busy = false; }
+}
+function netJoin() { const m = netMe(); NET.sent = JSON.stringify(m); NET.pos = [hubP.x, hubP.y]; NET.at = performance.now(); netTry(() => GQN.join(NET_ROOM, { ...m, ...netPos() })); }
+function netStop() { // appli cachée : on quitte le vaisseau (on y revient en rouvrant le jeu)
+  NET.seq++; NET.busy = false; if (!NET.on) return; netDeaf(); NET.subs.forEach(f => f()); NET.subs = []; NET.on = NET.live = false; NET.sent = '';
+  if (GQ.rid) netTry(() => GQN.leave(NET_ROOM)); else GQN.D.goOffline(GQN.rdb); // la base efface sa ligne dès que la connexion se ferme
+  netCount();
+}
+// écoute des autres : coupée pendant les combats (batterie)
+function netHear() {
+  if (NET.ear) return; const D = GQN.D, r = GQN.at(NET_ROOM, 'p'), put = s => netPut(s.key, s.val()), bad = e => { console.warn('Olin vaisseau :', e && e.code); netDeaf(); };
+  NET.all = {}; NET.ear = [D.onChildAdded(r, put, bad), D.onChildChanged(r, put, bad), D.onChildRemoved(r, s => { delete NET.all[s.key]; netCount(); }, bad)];
+}
+function netDeaf() { if (NET.ear) NET.ear.forEach(f => f()); NET.ear = null; NET.all = {}; for (const u in NET.bots) netDrop(u); }
+function netDrop(u) { delete NET.bots[u]; delete robotCache['net' + u]; }
+function netPut(u, v) { // la ligne vient d'un autre appareil : tout est vérifié
+  if (u === FB.uid || !v || typeof v !== 'object') return; const T = (x, n) => typeof x === 'string' ? x.slice(0, n) : '', old = NET.all[u];
+  NET.all[u] = { id: u, name: T(v.n, 16) || 'Pilote', av: T(v.v, 24), guild: T(v.g, 16), r: Object.hasOwn(ROBOTS, v.r) ? v.r : 'feu', sk: SKIN[v.k] ? v.k : '', s: v.s === 'f' || v.s === 'm' ? v.s : 'v', x: +v.x || 0, y: +v.y || 0, i: v.i ? 1 : 0, t: +v.t || 0 };
+  if (!old || old.s !== NET.all[u].s) netCount();
+}
+var netList = () => Object.values(NET.all).filter(p => gqNow() - p.t < 2 * 3600e3); // une ligne oubliée depuis 2 h ne compte plus
+function netCount() {
+  const n = NET.live ? netList().length + 1 : 0, b = $('hubNet'); b.classList.toggle('on', NET.live); $('hubNetN').textContent = n; b.title = `${n} en ligne`;
+  if ($('netDlg').classList.contains('on')) netDraw();
+}
+function netTick() { // une fois par seconde
+  if (!save.acct.named || document.hidden) { if (NET.on) netStop(); return; }
+  if (!NET.on) { netStart(); return; } if (!NET.live) return;
+  const w = netWhere(); if (w === 'f') netDeaf(); else netHear();
+  const m = netMe(), j = JSON.stringify(m), now = performance.now();
+  if (j !== NET.sent || now - NET.at > 20 * 60e3) { NET.sent = j; NET.at = now; netTry(() => GQN.send(NET_ROOM, { ...m, ...netPos() })); }
+  if (w !== 'f' && now - NET.cardAt > 15000) { NET.cardAt = now; netCard(); }
+}
+setInterval(netTick, 1000);
+document.addEventListener('visibilitychange', () => netTick());
+// pendant que je marche dans le vaisseau : ma place, 3 fois par seconde au plus
+function netWalk() {
+  if (!NET.live || !NET.sent) return; const now = performance.now(), d = Math.hypot(hubP.x - NET.pos[0], hubP.y - NET.pos[1]);
+  if (d < 1 || now - NET.at < 330 && hubP.moving || now - NET.at < 120) return;
+  NET.at = now; NET.pos = [hubP.x, hubP.y]; netTry(() => GQN.send(NET_ROOM, netPos()));
+}
+// les robots des autres : ils marchent vers leur dernière place reçue
+function netMove(dt) {
+  netWalk(); const iso = hubIso();
+  for (const u in NET.bots) if (!NET.all[u]) netDrop(u);
+  for (const p of netList().sort((a, b) => isFriend(b.id) - isFriend(a.id) || b.t - a.t).slice(0, NET_MAX)) {
+    let [x, y] = [p.x, p.y];
+    if (p.i !== (iso ? 1 : 0)) { const h = skHash(p.id.charCodeAt(0), p.id.charCodeAt(1)), q = skHash(p.id.charCodeAt(2), p.id.charCodeAt(3)); [x, y] = iso ? uv2r(h * 160 - 80, q * 90 - 40) : [80 + h * 400, 130 + q * 50]; } // l'autre joue avec l'autre vue : une place au hasard, toujours la même
+    if (iso) [x, y] = shipPush(x, y); else { x = Math.max(14, Math.min(HUB.w - 14, x)); y = Math.max(40, Math.min(HUB.d - 6, y)); }
+    const b = NET.bots[p.id] || (NET.bots[p.id] = { x, y, iso, step: 0, back: false, lean: 1, born: hubT }); b.p = p; if (b.iso !== iso) Object.assign(b, { x, y, iso });
+    const dx = x - b.x, dy = y - b.y, d = Math.hypot(dx, dy), v = Math.min(d, (d > 90 ? 300 : 185) * dt);
+    if (d > 330) { b.x = x; b.y = y; b.moving = false; continue; }
+    b.moving = d > 1.5; if (!b.moving) continue;
+    b.x += dx / d * v; b.y += dy / d * v; b.step += dt * 16;
+    const a = iso ? dx + dy : dx, c = iso ? (dy - dx) * HISO.K : dy, n = Math.hypot(a, c) || 1; b.back = c / n < -0.12; if (Math.abs(a) / n > 0.15) b.lean = Math.sign(a);
+  }
+}
+function netBots(t) { // à trier avec les meubles
+  const iso = hubIso();
+  return Object.values(NET.bots).map(b => ({ y: b.y, x: b.x, d: () => {
+    const [x, y] = hp(b.x, b.y), a = Math.min(1, (hubT - b.born) * 2.5) * (b.p.s === 'f' ? 0.5 : 1); b.sx = x; b.sy = y;
+    hubRobot(ROBOTS[b.p.r], x, y, { t: t + b.born, back: b.back, lean: b.lean, moving: b.moving, step: b.step, diag: iso, skin: b.p.sk, net: 'net' + b.p.id }, Math.max(0.05, a));
+  } }));
+}
+function netNames(g, k) { // pseudo au-dessus de chaque robot (vert : ami)
+  const u = HPX * k, fs = Math.max(9 * k, Math.round(7.5 * u)); g.setTransform(1, 0, 0, 1, 0, 0); g.font = `900 ${fs}px ${UI_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
+  for (const b of Object.values(NET.bots)) { if (b.sx == null) continue;
+    const x = b.sx * u, y = (b.sy - (hubIso() ? 51 : 72)) * u, n = b.p.name + (b.p.s === 'f' ? ' · en combat' : ''), w = g.measureText(n).width + fs * 0.7;
+    g.fillStyle = 'rgba(8,7,26,.72)'; g.fillRect(x - w / 2, y - fs * 0.65, w, fs * 1.3); g.fillStyle = isFriend(b.p.id) ? '#3dff8a' : '#ffffff'; g.fillText(n, x, y + fs * 0.04); }
+  g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+}
+function netAt(cx, cy) { // quel joueur est sous le doigt ?
+  const X = cx / HPX, Y = cy / HPX, h = hubIso() ? 58 : 80; let best = null, bd = 1e9;
+  for (const b of Object.values(NET.bots)) { if (b.sx == null || Math.abs(X - b.sx) > 15 || Y < b.sy - h || Y > b.sy + 5) continue; const d = Math.hypot(X - b.sx, (Y - b.sy + 24) * 0.5); if (d < bd) { bd = d; best = b; } }
+  return best && best.p;
+}
+// liste des joueurs en ligne
+function netDraw() {
+  const L = $('netList'), l = netList().sort((a, b) => isFriend(b.id) - isFriend(a.id) || a.name.localeCompare(b.name)), y = L.scrollTop, W = { v: 'Dans le vaisseau', f: 'En combat', m: 'Dans un menu' };
+  $('netT').textContent = `En ligne · ${l.length + 1}`; L.replaceChildren(soRow({ me: true, name: save.acct.name + ' (toi)', av: myAv(), sub: W.v }));
+  for (const p of l) L.append(soRow({ id: p.id, name: p.name, av: p.av, sub: W[p.s] + (p.guild ? ' · ' + p.guild : '') }, isFriend(p.id) ? mk('span', 'netF', 'Ami') : soBtn('Ajouter', 'gr', () => { addFriend(p); netDraw(); })));
+  if (!l.length) L.append(mk('div', 'rkempty', 'Tu es seul à bord. Tes potes apparaîtront ici dès qu\'ils ouvriront le jeu.')); L.scrollTop = y;
+}
+onTap($('hubNet'), () => { sfx('auto'); $('netDlg').classList.add('on'); netDraw(); });
+onTap($('netX'), () => $('netDlg').classList.remove('on'));
+$('netDlg').addEventListener('pointerdown', e => { if (e.target === $('netDlg')) $('netDlg').classList.remove('on'); });
+
+// ---- Équipement et runes d'un robot, vus depuis la page de profil ----
+var NET_BOTS = 6, STAT_KEYS = Object.keys(STAT);
+function myBots() { // pièce : [emplacement, type, classe, rareté, niveau, { statistiques }]
+  return ownedKeys().map(k => [k, Math.round(powerOf(robotStats(k)))]).sort((a, b) => b[1] - a[1]).slice(0, NET_BOTS).map(([k, pw]) => { const r = save.robots[k];
+    return { k, s: r.stars, l: r.lvl, p: pw, c: r.skin || '', y: r.type2 || '', g: SLOTS.map((S, i) => { const it = itemById(r.gear[S.key]); return it && [i, it.type || 'feu', it.cls || '', it.rarity, upOf(it), it.stats]; }).filter(Boolean), r: r.runes.map((q, i) => q && runeOpen(k, i) ? [q.k, q.l] : 0) }; });
+}
+function readBots(txt) { // vérifie tout avant d'afficher
+  try {
+    const N = (x, max) => Math.max(0, Math.min(max, +x || 0)), I = (x, max) => Math.floor(N(x, max)), v = typeof txt === 'string' && txt.length < 20000 ? JSON.parse(txt) : null; if (!Array.isArray(v)) return null;
+    return v.filter(b => b && Object.hasOwn(ROBOTS, b.k) && robotOn(b.k)).slice(0, NET_BOTS).map(b => ({ k: b.k, stars: Math.max(1, I(b.s, PROG.maxStars)), lvl: Math.max(1, I(b.l, 50)), pw: I(b.p, 1e7), skin: SKIN[b.c] ? b.c : '', type2: Object.hasOwn(TYPE_INFO, b.y) ? b.y : '',
+      gear: (Array.isArray(b.g) ? b.g : []).filter(a => Array.isArray(a) && SLOTS[a[0]] && GEAR_TYPES.includes(a[1])).slice(0, 6).map(a => { const st = {}; for (const q of STAT_KEYS) if (a[5] && +a[5][q] > 0) st[q] = N(a[5][q], 1e5); return { slot: SLOTS[a[0]].key, type: a[1], cls: GEAR_CLS.includes(a[2]) ? a[2] : roleOf(b.k), rarity: I(a[3], RARITY.length - 1), up: I(a[4], FORGE.max), stats: st }; }),
+      runes: [0, 1, 2].map(i => { const q = Array.isArray(b.r) && b.r[i], o = q && { k: q[0], l: I(q[1], 5) }; return runeOk(o) ? o : null; }) }));
+  } catch (_) { return null; }
+}
+function netCard() { // envoie ma fiche quand elle a changé
+  const g = JSON.stringify(myBots()), id = save.acct.name + g; if (NET.card === id) return; NET.card = id;
+  const fail = e => { NET.card = ''; NET.cardAt = performance.now() + 120000; console.warn('Olin fiche :', e && e.code); };
+  try { GQN.D.set(GQN.at(NET_CARDS, 'p/' + FB.uid), { n: save.acct.name.slice(0, 16) || 'Pilote', r: pickedRobot, s: 'p', g, t: GQN.D.serverTimestamp() }).catch(fail); } catch (e) { fail(e); }
+}
+async function netBotsOf(id) { // la fiche d'un joueur (null : il n'en a pas encore, ou pas de réseau)
+  if (!NET.live) return null;
+  try { const s = await fbTimeout(GQN.D.get(GQN.at(NET_CARDS, `p/${id}/g`)), 6000); return readBots(s.val()); } catch (_) { return null; }
+}
+function openBot(b, who) {
+  const R = ROBOTS[b.k], T = tc(R.type), A = $('pbL'), G = $('pbG'), Q = $('pbR'); sfx('auto'); $('pbT').textContent = `${R.name} · ${who}`;
+  const cv = mk('canvas'), st = mk('div', 'stars'), nm = mk('b', '', R.name); skDraw(cv, b.k, b.skin, 1, 3); starsInto(st, b.stars); nm.style.color = T.c2;
+  const ty = mk('small', '', typeName(R.type) + (b.type2 ? ' / ' + typeName(b.type2) : '') + ' · ' + CLS_LABEL[roleOf(b.k)]); ty.style.color = T.c;
+  A.replaceChildren(cv, nm, st, mk('em', '', '⚡ ' + fmtNum(b.pw)), mk('small', '', `Niveau ${b.lvl}`), ty); if (b.skin) A.append(mk('small', '', 'Skin ' + SKIN[b.skin].n));
+  G.replaceChildren(...SLOTS.map(S => { const it = b.gear.find(i => i.slot === S.key), c = mk('div', 'pbS' + (it ? '' : ' no')), w = mk('div');
+    c.append(it ? gearIcon(it) : slotIcon(S.key, '#4a5878', 0, '#4a5878', roleOf(b.k)));
+    if (it) { c.style.setProperty('--rc', RARITY[it.rarity].c); w.append(mk('b', '', itemName(it)), mk('small', '', itemText(it)), mk('small', 'pbT', typeName(it.type) + ' · ⚡ ' + itemPower(it))); c.append(w, lvTag(it)); } else { w.append(mk('b', '', S.name), mk('small', '', 'Vide')); c.append(w); }
+    return c; }));
+  Q.replaceChildren(mk('h5', '', 'Runes'), ...b.runes.map(q => { const c = mk('div', 'pbS' + (q ? '' : ' no')), w = mk('div'); if (q) { c.style.setProperty('--rc', RN[q.k].c); w.append(mk('b', '', `${RN[q.k].name} · niv. ${q.l}`), mk('small', '', RN[q.k].t(RN[q.k].v[q.l - 1]))); c.append(runeCv(q.k, q.l), w); } else { w.append(mk('b', '', 'Pas de rune')); c.append(mk('i', '', '–'), w); } return c; }));
+  $('pbDlg').classList.add('on'); G.scrollTop = Q.scrollTop = 0;
+}
+onTap($('pbX'), () => $('pbDlg').classList.remove('on'));
+$('pbDlg').addEventListener('pointerdown', e => { if (e.target === $('pbDlg')) $('pbDlg').classList.remove('on'); });
+addEventListener('keydown', e => { if (e.key !== 'Escape') return; const d = ['pbDlg', 'netDlg'].find(i => $(i).classList.contains('on')); if (d && !(d === 'netDlg' && $('ppDlg').classList.contains('on'))) { e.stopPropagation(); $(d).classList.remove('on'); } }, true);
 
 // ---------- Potions en combat ----------
 var POT_CD = 1.5, potReady = 0;
