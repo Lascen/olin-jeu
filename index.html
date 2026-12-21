@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="3537775413">
+<meta name="olin-build" content="3358233021">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -649,6 +649,22 @@ canvas.scoin{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5
 #title #hubCal{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 44px);right:max(14px,env(safe-area-inset-right));z-index:2;padding:0!important;margin:0;min-width:40px;min-height:36px!important;display:flex;align-items:center;justify-content:center}
 :is(#hubCal,#hubQst) svg{width:20px;height:20px;display:block} :is(#hubCal,#hubQst) i{position:absolute;right:5px;top:5px;width:8px;height:8px;background:#ff3b5c;display:none} :is(#hubCal,#hubQst).new i{display:block}
 #calCard{width:min(680px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:10px 14px 14px;box-sizing:border-box}
+/* Runes */
+#gTabs{display:flex;gap:6px;position:relative;z-index:1} #gTabs button{position:relative;border:0;clip-path:var(--ch);min-height:36px;padding:0 13px;font:900 11px var(--mono);text-transform:uppercase;color:#cfd8ea;background:rgba(255,255,255,.09)} #gTabs button.on{background:var(--nmg);color:#16121e} #gTabs button.new:not(.on){box-shadow:inset 0 -3px 0 #ff3b5c;color:#fff}
+#garage.list #gTabs,#garage.list #grunes,#garage:not(.runes) #grunes,#garage.runes #gbody{display:none}
+#grunes{flex:1;min-height:0;display:flex;gap:10px;padding-top:6px}
+.runeic{width:40px;height:40px;flex:none;image-rendering:pixelated}
+#rnL,#rnGrid,#rnInfo{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-y:auto;min-height:0}
+#rnL{width:min(210px,29%);flex:none;display:flex;flex-direction:column;gap:6px}
+.rnH{display:flex;align-items:center;gap:6px;flex:none} .rnH button{flex:none;width:34px;min-height:36px;border:0;background:none;color:var(--ncy);font:900 22px var(--mono)} .rnH canvas{width:30px;height:30px;flex:none} .rnH b{flex:1;min-width:0;font:900 10.5px var(--mono);text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rnS{display:flex;align-items:center;gap:9px;flex:1 1 0;min-height:50px;max-height:76px;padding:4px 9px;border:0;clip-path:var(--ch);text-align:left;color:#fff;background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 20%,#130d24),#0b0818);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--rc) 55%,transparent)} .rnS.on{box-shadow:inset 0 0 0 2px #fff} .rnS.lock{opacity:.55}
+.rnS>i{width:40px;height:40px;flex:none;display:grid;place-items:center;font:900 20px var(--mono);color:#8f9cc4;box-shadow:inset 0 0 0 2px #39446a} .rnS b{display:block;font:900 11.5px/14px var(--mono);text-transform:uppercase} .rnS small{display:block;font:700 10px/13px var(--mono);color:#a9b4da}
+#rnGrid{flex:1;min-width:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));grid-auto-rows:86px;gap:7px;align-content:start;padding:2px 4px 8px 2px}
+.rnT{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:0;padding:4px 2px;border:0;clip-path:var(--ch);color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 22%,#130d24),#0b0818 80%);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--rc) 60%,transparent)} .rnT.on{box-shadow:inset 0 0 0 2px #fff,inset 0 0 14px color-mix(in srgb,var(--rc) 50%,transparent)} .rnT.no{filter:grayscale(1);opacity:.5} .rnT.no.on{opacity:.9}
+.rnT b{font:900 9px/11px var(--mono);text-transform:uppercase;text-align:center} .rnT .runeic{width:36px;height:36px} .rnT small{font:700 9px/10px var(--mono);color:#a9b4da} .rnT em{position:absolute;top:5px;right:6px;font:900 11px var(--mono);font-style:normal;color:#ffe14a;text-shadow:0 1px 2px #000} .rnT u{position:absolute;top:5px;left:7px;text-decoration:none;font:900 11px var(--mono);color:#3dff8a}
+#rnInfo{width:min(230px,31%);flex:none;box-sizing:border-box;padding:10px 12px;display:flex;flex-direction:column;gap:6px;color:#cfd8ea} #rnInfo>*{flex:none} #rnInfo h4{margin:0;font:900 12px var(--mono);text-transform:uppercase;color:#fff} #rnInfo p{margin:0;font:700 11px/14px var(--mono);color:#fff} #rnInfo .rnNx{color:#8fffc0} #rnInfo .rnNt{color:#a9b4da;font-size:10px;line-height:13px}
+.rnHd{display:flex;align-items:center;gap:9px} .rnHd .runeic{width:44px;height:44px} .rnHd b{display:block;font:900 13px/15px var(--mono);text-transform:uppercase} .rnHd small{font:700 10.5px var(--mono);color:#a9b4da} #rnInfo .pxb{min-height:36px;padding:0 6px;font-size:10.5px;white-space:nowrap} #rnInfo .pxb.poor{opacity:.5}
+.cx-img .cx-rune{width:84px;height:84px} .rwt .runeic{width:40px;height:40px}
 #nwCard{width:min(640px,100%);max-height:100%;display:flex;flex-direction:column;gap:8px;padding:10px 14px 12px;box-sizing:border-box} #nwGo{flex:none;min-height:38px;padding:0 26px;align-self:center}
 #nwList{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start;padding-right:6px} #nwList h5{grid-column:1/-1;margin:2px 0 0;font:900 11px var(--mono);color:#ffe14a;text-transform:uppercase;letter-spacing:.06em}
 .nwR{display:flex;align-items:center;gap:9px;min-width:0;padding:7px 9px;background:#140c28;box-shadow:inset 0 0 0 2px #35264f} .nwR b{display:block;font:900 12px/15px var(--mono);color:#fff} .nwR div>span{display:block;font:700 10.5px/14px var(--mono);color:#a9b4da}
@@ -1212,7 +1228,7 @@ canvas.gbx{display:block;width:104px;height:104px;margin:14px auto;image-renderi
 </div></div>
 <div id="over"><div id="card" class="pxp mg dmg"><h1 id="otitle">Défaite</h1><p id="otext"></p><div id="ostars"></div><div id="ocols"><div id="stats"></div><div id="rewards"></div></div><button id="again" class="pxb mg" type="button">Rejouer</button><button id="onext" class="pxb" type="button">Suivant ›</button><button id="ogarage" class="btn2 pxb vi" type="button">Garage</button><button id="menu" class="btn2 pxb vi" type="button">Carte</button></div></div>
 <div id="garage" class="off">
-  <div id="gtop"><button id="gback" class="btn2 pxb vi" type="button">‹ Retour</button><div id="gtitle"><span class="pxl glx" data-t="GARAGE" data-s="3" data-c="cy"></span></div><span id="gcount"></span><div id="gsave"></div></div>
+  <div id="gtop"><button id="gback" class="btn2 pxb vi" type="button">‹ Retour</button><div id="gtitle"><span class="pxl glx" data-t="GARAGE" data-s="3" data-c="cy"></span></div><div id="gTabs"><button id="gtG" type="button">Équipement</button><button id="gtR" type="button">Runes</button></div><span id="gcount"></span><div id="gsave"></div></div>
   <div id="glFlt" class="fbar"></div>
   <div id="glist"></div>
   <div id="gbody">
@@ -1236,6 +1252,7 @@ canvas.gbx{display:block;width:104px;height:104px;margin:14px auto;image-renderi
       <button id="gpromo" class="pxb ye" type="button">Promouvoir</button>
     </div>
   </div>
+  <div id="grunes"><div id="rnL"></div><div id="rnGrid"></div><div id="rnInfo" class="pxp"></div></div>
   <div id="gpanel" class="off"><div id="gpcard" class="pxp cy"><div id="gphead"><span id="gptitle"></span><button id="gpclose" class="btn2 pxb vi" type="button">Fermer</button></div><div id="gpFlt" class="fbar"></div><div id="gplist"></div></div></div>
 </div>
 <canvas id="menuBg"></canvas>
@@ -3015,7 +3032,7 @@ function lvTag(it, n = upOf(it)) {
 }
 const BASE_STATS = { hp: 500, atk: 100, spd: 300, crit: 5 };
 
-function newRobotSave() { return { lvl: 1, xp: 0, stars: 1, frags: 0, gear: {} }; }
+function newRobotSave() { return { lvl: 1, xp: 0, stars: 1, frags: 0, gear: {}, runes: [null, null, null] }; }
 function newSave() { return { v: 1, robots: {}, inv: [], nextId: 1, bests: {}, cleared: {}, levels: {}, games: 0, capsules: 0, caps: { normal: 0, rare: 0, epique: 0, legendaire: 0, patoche: 0 }, gifts: {}, brec: {}, guild: null, daily: { n: 0, last: '' }, acct: newAcct() }; }
 // Un nouveau joueur commence avec rien : juste 1 cristal normal (un robot 1 étoile). Les cadeaux donnés aux anciennes sauvegardes ne s'appliquent pas.
 function freshSave() {
@@ -3024,6 +3041,45 @@ function freshSave() {
   for (const g of ['welcome', 'robots2', 'caps4', 'shop1', 'roles']) s.gifts[g] = 1;
   for (const k in ROBOTS) s.robots[k] = Object.assign(newRobotSave(), { owned: false });
   return s;
+}
+// ---------- Runes : 3 par robot, un effet spécial en combat, 5 niveaux (3 identiques = 1 du niveau au-dessus) ----------
+// v : la valeur aux niveaux 1 à 5 ; t : le texte de l'effet ; px : le signe gravé (9 × 9)
+const RUNE = { open: [10, 25, 40], out: [10, 20, 40, 80, 150], drop: { boss: 0.15, guild: 0.4 } }; // niveau du robot pour ouvrir chaque emplacement ; Scopes pour retirer ; chances d'en gagner
+const RUNES = [
+  { k: 'vampire',  name: 'Vampire',        c: '#ff3b5c', v: [3, 4, 5, 6, 8],      t: v => `Tes coups te rendent ${v} % des dégâts faits`, px: ['.........', '##.....##', '#########', '#########', '.##...##.', '.##...##.', '.#.....#.', '.#.....#.', '.........'] },
+  { k: 'echo',     name: 'Écho',           c: '#29e7ff', v: [10, 12, 14, 17, 20], t: v => `${v} % de chance de relancer un sort tout de suite`, px: ['.#######.', '#.......#', '#.#####.#', '#.#...#.#', '#.#.#.#.#', '#.#.###.#', '#.#.....#', '#..#####.', '.#.......'] },
+  { k: 'souffle',  name: 'Dernier souffle', c: '#ffd34d', v: [0, 5, 10, 15, 20],  t: v => `1 fois par combat, tu survis à un coup mortel avec ${v ? v + ' % de tes PV' : '1 PV'}`, px: ['.##...##.', '####.####', '####.####', '###..####', '####..###', '.##..###.', '..##.##..', '...#.#...', '....#....'] },
+  { k: 'fureur',   name: 'Fureur',         c: '#ff6a2a', v: [20, 25, 30, 35, 45], t: v => `+${v} % de dégâts quand il te reste moins de 30 % de vie`, px: ['....#....', '...##....', '...###.#.', '.#.#####.', '.#######.', '####.####', '###...###', '.##...##.', '..##.##..'] },
+  { k: 'eclair',   name: 'Éclair',         c: '#ffe14a', v: [40, 50, 60, 75, 95], t: v => `Ton dash laisse une décharge : ${v} dégâts, multipliés par ton attaque`, px: ['.....###.', '....###..', '...###...', '..######.', '.######..', '...###...', '..###....', '.###.....', '.#.......'] },
+  { k: 'chasseur', name: 'Chasseur',       c: '#ff5ce0', v: [12, 15, 18, 22, 28], t: v => `+${v} % de dégâts sur les boss`, px: ['....#....', '..#####..', '.#..#..#.', '.#.....#.', '###.#.###', '.#.....#.', '.#..#..#.', '..#####..', '....#....'] },
+  { k: 'epines',   name: 'Épines',         c: '#3dff8a', v: [30, 40, 50, 65, 80], t: v => `Renvoie ${v} % des dégâts reçus à l'ennemi le plus proche, multipliés par ton attaque`, px: ['#...#...#', '.#..#..#.', '..#.#.#..', '...###...', '#########', '...###...', '..#.#.#..', '.#..#..#.', '#...#...#'] },
+  { k: 'glouton',  name: 'Glouton',        c: '#ffb02e', v: [20, 25, 30, 40, 50], t: v => `+${v} % de Scopes en fin de mission`, px: ['..#####..', '.#######.', '####.###.', '######...', '####.....', '######...', '########.', '.#######.', '..#####..'] },
+  { k: 'rempart',  name: 'Rempart',        c: '#7aa8ff', v: [12, 15, 18, 22, 28], t: v => `Tu commences avec un bouclier de ${v} % de tes PV (30 s)`, px: ['#########', '#########', '##.....##', '##.###.##', '##.###.##', '.##.#.##.', '.##...##.', '..#####..', '....#....'] },
+  { k: 'celerite', name: 'Célérité',       c: '#b8f6ff', v: [15, 20, 25, 30, 40], t: v => `Ton dash se recharge ${v} % plus vite`, px: ['#...#....', '##..##...', '.##..##..', '..##..##.', '...##..##', '..##..##.', '.##..##..', '##..##...', '#...#....'] },
+  { k: 'moisson',  name: 'Moisson',        c: '#a6e022', v: [1, 1.5, 2, 2.5, 3],  t: v => `Chaque monstre détruit te rend ${String(v).replace('.', ',')} % de ta vie`, px: ['..#####..', '.#######.', '##....##.', '#......##', '.......##', '......##.', '.....##..', '....##...', '...##....'] },
+  { k: 'givre',    name: 'Givre',          c: '#bfe9ff', v: [5, 6, 7, 8, 10],     t: v => `${v} % de chance de geler l'ennemi touché pendant 1 s`, px: ['....#....', '.#..#..#.', '..#.#.#..', '...###...', '####.####', '...###...', '..#.#.#..', '.#..#..#.', '....#....'] },
+];
+const RN = Object.fromEntries(RUNES.map(R => [R.k, R]));
+const runeOk = q => !!(q && RN[q.k] && q.l >= 1 && q.l <= 5);
+function fixRunes(s) { // s.runes : celles du stock { vampire: [n niv. 1, … n niv. 5] } ; robot.runes : les 3 qu'il porte { k, l }
+  const o = s.runes && typeof s.runes === 'object' ? s.runes : {}; s.runes = {};
+  for (const R of RUNES) if (Array.isArray(o[R.k])) s.runes[R.k] = [0, 1, 2, 3, 4].map(i => Math.max(0, Math.floor(+o[R.k][i] || 0)));
+  for (const k in s.robots) { const r = s.robots[k], a = Array.isArray(r.runes) ? r.runes : []; r.runes = [0, 1, 2].map(i => runeOk(a[i]) ? { k: a[i].k, l: a[i].l } : null); }
+}
+const runeN = (k, l) => (save.runes[k] || [])[l - 1] || 0;
+function runeAdd(k, l, n = 1) { const a = save.runes[k] || (save.runes[k] = [0, 0, 0, 0, 0]); a[l - 1] = Math.max(0, a[l - 1] + n); return { k, l }; }
+const runeRoll = l => runeAdd(RUNES[Math.floor(Math.random() * RUNES.length)].k, l); // une rune au hasard, rangée dans le stock
+const runeOpen = (key, i) => save.robots[key].lvl >= RUNE.open[i];
+function runesOf(key) { const o = {}; save.robots[key].runes.forEach((q, i) => { if (q && runeOpen(key, i)) o[q.k] = q; }); return o; } // les runes actives d'un robot
+const rnHas = k => !!(player.rn && player.rn[k]), rnV = k => rnHas(k) ? RN[k].v[player.rn[k].l - 1] : 0; // pendant le combat
+// dessin : une pierre taillée de la couleur de la rune, son signe gravé qui brille, et un point par niveau
+function runeCv(k, l = 1, cls) {
+  const cv = document.createElement('canvas'), g = cv.getContext('2d'), R = RN[k], half = y => y < 3 ? 8 + y * 2 : y > 26 ? 13 - (y - 26) * 2 : 13; cv.width = cv.height = 32; cv.className = 'runeic' + (cls ? ' ' + cls : ''); cv.title = R.name;
+  for (let y = 0; y < 32; y++) { const h = half(y); g.fillStyle = '#07050f'; g.fillRect(16 - h - 1, y, h * 2 + 2, 1); if (y < 1 || y > 30) continue; g.fillStyle = R.c; g.fillRect(16 - h, y, h * 2, 1); g.fillStyle = 'rgba(8,5,18,.45)'; g.fillRect(16 - h, y, h * 2, 1); if (y > 2 && y < 29) { g.fillStyle = 'rgba(8,5,18,.62)'; g.fillRect(18 - h, y, h * 2 - 4, 1); } }
+  g.fillStyle = 'rgba(255,255,255,.45)'; g.fillRect(8, 1, 14, 1); g.fillRect(4, 5, 1, 12); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(27, 8, 1, 18);
+  R.px.forEach((row, y) => [...row].forEach((p, x) => { if (p !== '#') return; g.fillStyle = R.c; g.fillRect(7 + x * 2, 5 + y * 2, 2, 2); if (y < 4) { g.fillStyle = 'rgba(255,255,255,.5)'; g.fillRect(7 + x * 2, 5 + y * 2, 2, 1); } }));
+  for (let i = 0; i < 5; i++) { g.fillStyle = i < l ? '#ffffff' : 'rgba(255,255,255,.18)'; g.fillRect(7 + i * 4, 26, 2, 2); }
+  return cv;
 }
 // ---------- Compte du joueur : pseudo, niveau, monnaies, énergie (faciles à changer) ----------
 const ACCT = {
@@ -3107,6 +3163,7 @@ function fixSave(s) {
     if (!r.gear || typeof r.gear !== 'object') r.gear = {};
   }
   if (!s.items || typeof s.items !== 'object') s.items = {};
+  fixRunes(s);
   for (const it of s.inv) { // anciennes pièces : un type, et la classe du robot qui les porte (sinon au hasard)
     if (!it.type) it.type = GEAR_TYPES[it.id % 3];
     if (!it.cls) { const k = Object.keys(s.robots).find(k => Object.values(s.robots[k].gear || {}).includes(it.id)); it.cls = k ? ((ROBOTS[k] && ROBOTS[k].role) || 'tireur') : GEAR_CLS[it.id % 4]; }
@@ -3411,6 +3468,8 @@ function grantRewards(win, wavesDone, newStars = 0) {
   const acc = addAcctXp(out.xp);
   out.acctFrom = acc.from; out.acctTo = acc.to;
   out.scopes = (win ? (LV.kind === 'boss' ? ACCT.scopes.boss(LV.ci) : ACCT.scopes.mission) : 0) + newStars * ACCT.scopes.star;
+  if (rnHas('glouton')) out.scopes = Math.round(out.scopes * (1 + rnV('glouton') / 100)); // rune Glouton
+  if (win && Math.random() < (gqm ? RUNE.drop.guild : LV.kind === 'boss' && !LV.gq ? RUNE.drop.boss : 0)) out.rune = runeRoll(1);
   out.energy = win ? ACCT.winEnergy : 0;
   save.acct.scopes += out.scopes;
   regenEnergy(); save.acct.en += out.energy;
@@ -3770,7 +3829,7 @@ function resetInputs() {
 addEventListener('blur', resetInputs);
 document.addEventListener('visibilitychange', () => { if (document.hidden) resetInputs(); });
 // on bloque le défilement de la page (joystick, zoom), sauf dans les listes qui défilent au doigt
-const TOUCH_SCROLL = '.fbar,#gleft,#gright,#spellCard .sw-r,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gqInfo,#gqDlgIn,#shopGrid,#qstList,#nwList,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
+const TOUCH_SCROLL = '.fbar,#gleft,#gright,#rnL,#rnGrid,#rnInfo,#spellCard .sw-r,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gqInfo,#gqDlgIn,#shopGrid,#qstList,#nwList,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
 // Champs de texte : un seul appui suffit pour ouvrir le clavier, même si le doigt glisse un peu
 const textField = t => t && t.closest ? t.closest('input:not([type=range])') : null;
 let tapField = null;
@@ -4579,8 +4638,9 @@ function endGame(win) {
     const R = RARITY[it.rarity], c = document.createElement('canvas'); c.width = c.height = 32; drawGear(c.getContext('2d'), it.slot, gearCol(it), 0, 0, it.cls);
     tile(c, itemName(it), typeName(it.type) + " · " + CLS_LABEL[it.cls], R.c, "gear r" + it.rarity);
   }
+  if (rw.rune) tile(runeCv(rw.rune.k, rw.rune.l), RN[rw.rune.k].name, 'Rune · au Garage', RN[rw.rune.k].c, 'gear r3');
   if (rw.full) line('Inventaire plein : plus de place pour l\'équipement', '', '#ff8a6a');
-  if (!rw.items.length && !rw.full) line(gqB && !win ? 'Le reste à la fin des 72 h' : win ? 'Pas d\'équipement cette fois…' : 'Pas d\'équipement en cas de défaite', '', '#93a4c7');
+  if (!rw.items.length && !rw.full && !rw.rune) line(gqB && !win ? 'Le reste à la fin des 72 h' : win ? 'Pas d\'équipement cette fois…' : 'Pas d\'équipement en cas de défaite', '', '#93a4c7');
   const rows = [
     ['Temps', fmt(stats.t)],
     ['Ennemis détruits', stats.kills],
@@ -5501,7 +5561,7 @@ function renderLevelWin() {
   const Rw = $('lvRewards'); Rw.innerHTML = '';
   const RW = isBoss ? { xp: A.xpWin, fr: A.fragWin, loot: `${Math.round(PROG.loot1 * 100)} % · 1 pièce, ${Math.round(PROG.loot2 * 100)} % · 2 pièces` } : { xp: MISSION_REWARD.xpWin, fr: 0, loot: l.gq ? '1 pièce à chaque victoire' : `${Math.round(MISSION_REWARD.loot1 * 100)} % · 1 pièce` };
   const sc = isBoss ? ACCT.scopes.boss(l.ci) : ACCT.scopes.mission;
-  Rw.append(mk('span', 'chip', `XP + ${RW.xp}`), mk('span', 'chip', `${sc} Scopes`), mk('span', 'chip', isBoss ? `Fragments ${6 + RW.fr}` : 'Pas de fragments'), mk('span', 'chip', `Équipement : ${RW.loot}`));
+  Rw.append(mk('span', 'chip', `XP + ${RW.xp}`), mk('span', 'chip', `${sc} Scopes`), mk('span', 'chip', isBoss ? `Fragments ${6 + RW.fr}` : 'Pas de fragments'), mk('span', 'chip', `Équipement : ${RW.loot}`)); if (l.gq || isBoss) Rw.append(mk('span', 'chip', `Rune : ${l.gq && isBoss ? 'si la guilde bat le boss' : Math.round(100 * RUNE.drop[l.gq ? 'guild' : 'boss']) + ' %'}`));
   // étoiles du niveau
   const S = $('lvStars'); S.innerHTML = '';
   const have = lvSave(l.id).stars;
@@ -5604,7 +5664,8 @@ function restart() {
   player.speed = curStats.spd;
   const r = save.robots[pickedRobot];
   $('name').textContent = `${robot.name} · Niv. ${r.lvl} `; { const s = el('span'); starsInto(s, r.stars); s.querySelectorAll('.st-off').forEach(e => e.remove()); $('name').append(s); }
-  Object.assign(player, { x: 0, y: 0, vx: 0, vy: 0, hp: curStats.hp, dashT: 0, invT: 0, shieldT: 0, hurtT: 0, lockT: 0, autoT: 0, autoT2: 0, absorb: 0, absorbT: 0, potUsed: {}, hideT: 0, iceT: 0 });
+  Object.assign(player, { x: 0, y: 0, vx: 0, vy: 0, hp: curStats.hp, dashT: 0, invT: 0, shieldT: 0, hurtT: 0, lockT: 0, autoT: 0, autoT2: 0, absorb: 0, absorbT: 0, potUsed: {}, hideT: 0, iceT: 0, rn: runesOf(pickedRobot), rnUsed: false, rnIce: 0 });
+  if (rnHas('rempart')) { player.absorb = player.absorbMax = Math.round(curStats.hp * rnV('rempart') / 100); player.absorbT = 30; }
   robotT2 = save.robots[pickedRobot] && save.robots[pickedRobot].type2 || null; potReady = 0;
   for (const k in player.buf) player.buf[k] = 0;
   player.leap = player.spin = player.orbit = player.charge = player.riposte = player.link = player.channel = null; player.z = 0; player.swingT = 0;
@@ -5712,12 +5773,23 @@ function shotAngle(S, manual, range) {
   return base + (Math.random() * 2 - 1) * err;
 }
 
+// ---------- Runes en combat ----------
+const runeTxt = (v, k) => texts.push({ x: player.x, y: player.y - 70, v, c: RN[k].c, t: 0, size: 17 });
+function runeBolt(x0, y0) { // Éclair : décharge le long du dash
+  if (game.state === 'lose' || game.state === 'win') return;
+  const x1 = player.x, y1 = player.y, d = rnV('eclair'); if (Math.hypot(x1 - x0, y1 - y0) < 10) return;
+  fx.push({ kind: 'bolt', pts: [{ x: x0, y: y0 }, { x: (x0 + x1) / 2, y: (y0 + y1) / 2 }, { x: x1, y: y1 }], t: 0, life: 0.45, c: 'electrique' }); sfx('zap');
+  for (const e of [...enemies]) if (alive(e) && !e.dead && distToSegment(e.x, e.y, x0, y0, x1, y1) < 55 + e.r) hit(e, d, null);
+}
 function cast(id, manual) {
   if (game.state === 'win' || game.state === 'lose' || game.state === 'title') return;
   if (cds[id] > 0) { deny[id] = 0.25; sfx('deny'); return; }
   press[id] = 0.12;
   const S = SPELLS[id];
-  cds[id] = S.cd; tutoCast(id, manual);
+  cds[id] = S.cd * (id === 'dash' ? 1 - rnV('celerite') / 100 : 1); tutoCast(id, manual);
+  if (id !== 'dash' && Math.random() * 100 < rnV('echo')) queue.push({ t: 0.35, fn: () => { cds[id] = 0; runeTxt('ÉCHO', 'echo'); sfx('charge'); } }); // rune Écho : le sort est déjà prêt
+  if (id === 'dash' && rnHas('eclair')) { const x0 = player.x, y0 = player.y; queue.push({ t: (S.dur || 0.2) + 0.03, fn: () => runeBolt(x0, y0) }); }
+
   if (S.kind === 'nova') sfx('wave');
   else if (S.kind === 'beam') sfx('charge');
   else if (id === 'dash') { sfx('dash'); stats.dashes++; }
@@ -5903,7 +5975,7 @@ function hit(e, base, atkType, big, dotCol) { // dotCol : dégâts sur la durée
   const mark = e.st && e.st.mark > 0 ? 1.25 : 1; // ennemi marqué : +25 % de dégâts
   const sneak = !dotCol && player.buf.stealth > 0 ? 2 : 1; // sortir de l'invisibilité : coup ×2
   if (sneak > 1) { player.buf.stealth = 0; texts.push({ x: e.x, y: e.y - e.r - 40, v: 'EMBUSCADE', c: '#cfb0ff', t: 0, size: 16 }); }
-  const mult = atkType === robot.type && robotT2 ? Math.max(typeMult(atkType, e.type), typeMult(robotT2, e.type)) : typeMult(atkType, e.type), rust = e.st && e.st.rust ? 1 + 0.06 * e.st.rust.n : 1, dmg = (!dotCol && e.kind === 'sentinelle' && e.state === 'chase' ? 0.5 : 1) * base * mult * mark * rust * sneak * (!dotCol && player.buf.rage > 0 ? 1.2 + 0.8 * (1 - player.hp / curStats.hp) : 1) * curStats.atk / 100 * (crit ? 1.5 : 1);
+  const mult = atkType === robot.type && robotT2 ? Math.max(typeMult(atkType, e.type), typeMult(robotT2, e.type)) : typeMult(atkType, e.type), rust = e.st && e.st.rust ? 1 + 0.06 * e.st.rust.n : 1, dmg = (!dotCol && e.kind === 'sentinelle' && e.state === 'chase' ? 0.5 : 1) * base * mult * mark * rust * sneak * (!dotCol && player.buf.rage > 0 ? 1.2 + 0.8 * (1 - player.hp / curStats.hp) : 1) * (rnHas('fureur') && player.hp < curStats.hp * 0.3 ? 1 + rnV('fureur') / 100 : 1) * (e.kind === 'boss' ? 1 + rnV('chasseur') / 100 : 1) * curStats.atk / 100 * (crit ? 1.5 : 1);
   stats.dealt += Math.min(dmg, Math.max(0, e.hp));
   if (e.mine != null) e.mine += Math.min(dmg, Math.max(0, e.hp)); // boss de guilde : mes dégâts
   e.hp -= dmg;
@@ -5912,9 +5984,10 @@ function hit(e, base, atkType, big, dotCol) { // dotCol : dégâts sur la durée
   else {
     e.flash = 0.1; sfx('hit');
     damageText(e.x + (Math.random() - .5) * 24, e.y - e.r - 14, dmg, mult, big, e, crit);
-    const stK = (player.buf.steal > 0 ? player.buf.stealK : 0) + (robot.role === 'guerrier' ? 0.03 : 0); // vol de vie (les guerriers : 3 % de base)
+    const stK = (player.buf.steal > 0 ? player.buf.stealK : 0) + (robot.role === 'guerrier' ? 0.03 : 0) + rnV('vampire') / 100; // vol de vie (les guerriers : 3 % de base ; rune Vampire)
     if (stK > 0) heal(dmg * stK, true);
     if (e.st && e.st.leech > 0) heal(dmg * 0.3, true); // sangsue
+    if (e.hp > 0 && rnHas('givre') && time > player.rnIce && Math.random() * 100 < rnV('givre')) { player.rnIce = time + 1.5; freeze(e, 1); }
   }
   // Paliers du boss : nouvelle attaque sous 75 %, s'emballe sous 25 %
   if (e.kind === 'boss' && e.hp > 0 && !BOSS.guild) {
@@ -5947,7 +6020,7 @@ function hit(e, base, atkType, big, dotCol) { // dotCol : dégâts sur la durée
     const big2 = e.kind === 'boss';
     burst(e.x, e.y, big2 ? 70 : e.beh === 'blinde' ? 26 : e.beh === 'liane' ? 18 : 14, tc(e.type).c2, big2 ? 420 : 220, big2 ? 9 : 6);
     shake = Math.max(shake, big2 ? 18 : e.beh === 'blinde' ? 7 : 3);
-    stats.kills++;
+    stats.kills++; if (rnHas('moisson')) heal(curStats.hp * rnV('moisson') / 100, true);
     // missions sans boss : les monstres rapportent moitié moins d'XP (l'élite compte pour 5)
     stats.xp += Math.round((PROG.xpKill[e.kind] || 5) * (LV.kind === 'boss' ? 1 : MISSION_REWARD.killMult) * (e.elite ? ELITE.hp : 1));
     sfx(big2 ? 'slam' : 'kill');
@@ -5980,6 +6053,7 @@ function hurt(base, atkType) {
   if (inDome()) dmg = Math.round(dmg * 0.5); // dans le dôme : moitié moins
   if (player.buf.magnet > 0) { player.absorb += 25; player.absorbT = Math.max(player.absorbT, 3); } // le champ grossit à chaque coup
   if (player.buf.reduce > 0) dmg = Math.round(dmg * (1 - player.buf.reduceK)); // armure
+  if (rnHas('epines')) { const e = nearestTo(player.x, player.y, 420); if (e) { fx.push({ kind: 'bolt', pts: [{ x: player.x, y: player.y - 20 }, { x: e.x, y: e.y - 10 }], t: 0, life: 0.2, c: 'plante' }); hit(e, dmg * rnV('epines') / 100, null); } }
   if (player.absorb > 0) { // le bouclier encaisse en premier
     const a = Math.min(player.absorb, dmg); player.absorb -= a; dmg -= a;
     if (dmg <= 0) { player.invT = 0.35; sfx('hit'); texts.push({ x: player.x, y: player.y - 50, v: '-' + a, t: 0, c: '#dfe8ff', size: 22 }); return; }
@@ -5995,6 +6069,10 @@ function hurt(base, atkType) {
     player.buf.revive = 0; player.hp = Math.round(curStats.hp * 0.4); player.invT = 1.5;
     texts.push({ x: player.x, y: player.y - 70, v: 'RENAISSANCE', c: '#ffd34d', t: 0, size: 20 });
     fx.push({ kind: 'ring', x: player.x, y: player.y, r: 200, t: 0, life: 0.7, c: '#ffd34d' }); burst(player.x, player.y, 40, '#ffd34d', 320, 6); sfx('phase');
+  }
+  if (player.hp <= 0 && rnHas('souffle') && !player.rnUsed) { // rune Dernier souffle : une seule fois par combat
+    player.rnUsed = true; player.hp = Math.max(1, Math.round(curStats.hp * rnV('souffle') / 100)); player.invT = 1.5;
+    runeTxt('DERNIER SOUFFLE', 'souffle'); fx.push({ kind: 'ring', x: player.x, y: player.y, r: 180, t: 0, life: 0.7, c: '#ffd34d' }); burst(player.x, player.y, 30, '#ffd34d', 300, 6); sfx('phase');
   }
   if (player.hp <= 0) {
     player.hp = 0; if (gqDown()) return; // potion de résurrection (quête de guilde)
@@ -10898,7 +10976,7 @@ function showGarageList() {
   renderGarageList();
 }
 function showGarageDetail() {
-  gView = 'detail'; $('garage').classList.remove('list');
+  gView = 'detail'; $('garage').classList.remove('list'); rnSel = null;
   $('gback').textContent = garageFrom === 'codex' ? '‹ Codex' : '‹ Robots';
   renderGarage();
 }
@@ -10982,6 +11060,8 @@ function renderGarageList() {
   show(); fltBar($('glFlt'), F, keys.map(fltBot), show);
 }
 function renderGarage() {
+  $('garage').classList.toggle('runes', gTab === 'runes'); $('gtG').classList.toggle('on', gTab !== 'runes'); $('gtR').classList.toggle('on', gTab === 'runes'); $('gtR').classList.toggle('new', runeTodo(gKey));
+  if (gTab === 'runes') { renderRunes(); return; }
   const R = ROBOTS[gKey], r = save.robots[gKey], st = robotStats(gKey), T = tc(R.type);
   $('gsave').textContent = 'Sauvegarde : ' + storeMode;
   // sorts
@@ -11032,6 +11112,55 @@ function renderGarage() {
   $('gpromo').disabled = maxed || r.frags < fNeed;
   $('gpromo').textContent = maxed ? `${PROG.maxStars} étoiles` : `Promouvoir ${r.stars + 1}★`;
   drawGaragePreview();
+}
+// ---------- Onglet Runes du Garage : les 3 emplacements du robot, mes runes, et la fiche de la rune choisie ----------
+let gTab = 'gear', rnSel = null; // rnSel : { i } un emplacement du robot, ou { k, l } une rune du stock
+const runeTodo = key => save.robots[key].runes.some((q, i) => !q && runeOpen(key, i)) && RUNES.some(R => (save.runes[R.k] || []).some(n => n > 0) && !save.robots[key].runes.some(q => q && q.k === R.k)); // une place libre et une rune à y mettre
+const setGTab = t => { gTab = t; rnSel = null; sfx('auto'); renderGarage(); };
+onTap($('gtG'), () => setGTab('gear')); onTap($('gtR'), () => setGTab('runes'));
+function renderRunes() {
+  const r = save.robots[gKey], L = $('rnL'), G = $('rnGrid'), y = G.scrollTop, hd = el('div', 'rnH');
+  if (!rnSel) { const f = r.runes.findIndex(q => q); rnSel = { i: Math.max(0, f) }; }
+  const go = d => { const k = gOrder(); gKey = k[(k.indexOf(gKey) + k.length + d) % k.length]; rnSel = null; renderGarage(); }, a = el('button', '', '‹'), b = el('button', '', '›'), nm = el('b', '', ROBOTS[gKey].name); a.type = b.type = 'button'; a.title = 'Robot précédent'; b.title = 'Robot suivant'; nm.style.color = tc(ROBOTS[gKey].type).c2; onTap(a, () => go(-1)); onTap(b, () => go(1));
+  hd.append(a, avCv('r:' + gKey, ROBOTS[gKey].name, 'sm'), nm, b); L.replaceChildren(hd);
+  r.runes.forEach((q, i) => {
+    const open = runeOpen(gKey, i), s = el('button', 'rnS' + (rnSel.i === i ? ' on' : '') + (open ? '' : ' lock')), tx = el('div'); s.type = 'button'; s.style.setProperty('--rc', q ? RN[q.k].c : '#5a6790');
+    if (q) { s.append(runeCv(q.k, q.l)); tx.append(el('b', '', RN[q.k].name), el('small', '', `Niveau ${q.l}`)); }
+    else { s.append(el('i', '', open ? '+' : '✕')); tx.append(el('b', '', open ? 'Vide' : 'Fermé'), el('small', '', open ? 'Choisis une rune' : `Niveau ${RUNE.open[i]} du robot`)); }
+    s.append(tx); onTap(s, () => { rnSel = { i }; sfx('auto'); renderRunes(); }); L.append(s);
+  });
+  const T = [], no = []; // celles que j'ai (les plus fortes d'abord), puis celles à gagner
+  for (const R of RUNES) { let h = 0; for (let l = 5; l >= 1; l--) if (runeN(R.k, l)) { T.push([R.k, l, runeN(R.k, l)]); h = 1; } if (!h) no.push([R.k, 1, 0]); }
+  T.sort((p, q) => q[1] - p[1]);
+  G.replaceChildren(...[...T, ...no].map(([k, l, n]) => {
+    const t = el('button', 'rnT' + (n ? '' : ' no') + (rnSel.k === k && rnSel.l === l ? ' on' : '')); t.type = 'button'; t.style.setProperty('--rc', RN[k].c);
+    t.append(runeCv(k, l), el('b', '', RN[k].name), el('small', '', n ? 'Niv. ' + l : 'À gagner')); if (n > 1) t.append(el('em', '', '×' + n)); if (n >= 3 && l < 5) t.append(el('u', '', '▲'));
+    onTap(t, () => { rnSel = { k, l }; sfx('auto'); renderRunes(); }); return t;
+  })); G.scrollTop = y;
+  renderRuneInfo();
+}
+function renderRuneInfo() {
+  const I = $('rnInfo'), r = save.robots[gKey], i = rnSel.i, q = i != null ? r.runes[i] : { k: rnSel.k, l: rnSel.l }; I.replaceChildren(); I.scrollTop = 0;
+  const p = (c, t) => I.append(el('p', c, t)), done = (msg, s = 'win') => { persist(); sfx(s); toast(msg, 1400); renderGarage(); };
+  const act = (lab, cls, fn, why) => { const b = el('button', 'pxb ' + cls + (why ? ' poor' : ''), lab); b.type = 'button'; onTap(b, () => { if (why) { sfx('deny'); toast(why); return; } fn(); }); I.append(b); };
+  if (!q) {
+    const open = runeOpen(gKey, i); I.append(el('h4', '', open ? 'Emplacement vide' : 'Emplacement fermé'));
+    p('', open ? 'Touche une rune de la liste, puis « Équiper ».' : `Il s'ouvre quand ${ROBOTS[gKey].name} arrive au niveau ${RUNE.open[i]}.`);
+    p('rnNt', `Runes à gagner : missions de guilde (${RUNE.drop.guild * 100} %), boss de guilde vaincu (garantie) et boss de l'histoire (${RUNE.drop.boss * 100} %).`); return;
+  }
+  const R = RN[q.k], n = runeN(q.k, q.l), worn = i != null, hd = el('div', 'rnHd'), tx = el('div'), nm = el('b', '', R.name); nm.style.color = R.c; tx.append(nm, el('small', '', `Niveau ${q.l} / 5`)); hd.append(runeCv(q.k, q.l), tx); I.append(hd);
+  p('', R.t(R.v[q.l - 1]) + '.'); if (q.l < 5) p('rnNx', `Niveau ${q.l + 1} : ${String(R.v[q.l]).replace('.', ',')} ${q.k === 'eclair' ? 'dégâts' : '%'}`);
+  if (!worn && !n) { p('rnNt', `À gagner : missions de guilde, boss de guilde et boss de l'histoire.`); return; }
+  const need = worn ? 2 : 3;
+  if (worn) act(`Retirer · ${RUNE.out[q.l - 1]} Scopes`, 'vi', () => { save.acct.scopes -= RUNE.out[q.l - 1]; runeAdd(q.k, q.l); r.runes[i] = null; done(`${R.name} est de retour dans tes runes`, 'charge'); }, save.acct.scopes < RUNE.out[q.l - 1] ? `Il te faut ${RUNE.out[q.l - 1]} Scopes` : '');
+  else {
+    const free = r.runes.findIndex((s, j) => !s && runeOpen(gKey, j)), same = r.runes.some(s => s && s.k === q.k);
+    act('Équiper', 'gr', () => { runeAdd(q.k, q.l, -1); r.runes[free] = { k: q.k, l: q.l }; rnSel = { i: free }; done(`${R.name} équipée`, 'wave-start'); }, same ? `${ROBOTS[gKey].name} porte déjà une rune ${R.name}` : free < 0 ? (r.runes.some(s => s) ? 'Pas de place libre : retire d\'abord une rune' : `Premier emplacement au niveau ${RUNE.open[0]} du robot`) : '');
+  }
+  if (q.l < 5) {
+    act(`Améliorer · ${Math.min(n, need)} / ${need}`, 'ye', () => { runeAdd(q.k, q.l, -need); if (worn) r.runes[i] = { k: q.k, l: q.l + 1 }; else { runeAdd(q.k, q.l + 1); rnSel = { k: q.k, l: q.l + 1 }; } done(`${R.name} passe au niveau ${q.l + 1} !`); }, n < need ? `Il manque ${need - n} rune${need - n > 1 ? 's' : ''} ${R.name} de niveau ${q.l}` : '');
+    p('rnNt', worn ? `Cette rune + 2 identiques (niveau ${q.l}) = niveau ${q.l + 1}.` : `3 identiques = 1 rune de niveau ${q.l + 1}.`);
+  } else p('rnNt', 'Niveau maximum.');
 }
 // le robot en grand au centre, dessiné avec la même fonction que dans le jeu
 function drawGaragePreview() {
@@ -11284,6 +11413,9 @@ function codexTab(tab, box) {
       for (const t of gearOn()) { G.append(typeIcon(t)); for (const c of GEAR_CLS) { const ic = slotIcon(S.key, tc(t).c, 0, tc(t).c, c); ic.title = `${S.name} ${typeName(t)} ${CLS_LABEL[c]}`; G.append(ic); } }
       codexCard(box, { name: S.name, c: '#8f9cc4', sub: `${gearOn().length * GEAR_CLS.length} modèles : ${gearOn().length} types × ${GEAR_CLS.length} classes`, lines: [G, `Bonus principal : <b>${STAT[S.main].name}</b>`, `Bonus en plus : ${S.alt.map(k => STAT[k].name).join(', ')}`] });
     });
+  } else if (tab === 'runes') {
+    codexCard(box, { name: 'Comment ça marche', c: '#8f9cc4', sub: 'Les runes', lines: [`<b>3 places</b> par robot : niveaux ${RUNE.open.join(', ')}.`, `<b>Gagner</b> : mission de guilde ${RUNE.drop.guild * 100} %, boss de guilde vaincu 100 %, boss de l'histoire ${RUNE.drop.boss * 100} %.`, `<b>Améliorer</b> : 3 identiques = 1 plus forte.`, `<b>Retirer</b> : ${RUNE.out[0]} à ${RUNE.out[4]} Scopes.`] });
+    for (const R of RUNES) codexCard(box, { name: R.name, c: R.c, sub: 'Rune', img: runeCv(R.k, 5, 'cx-rune'), lines: [`<b>Niv. 1</b> : ${R.t(R.v[0])}.`, `<b>Niv. 5</b> : ${R.t(R.v[4])}.`] });
   } else if (tab === 'conso') {
     const pix = name => iconCv(name, 'cx-pix');
     codexCard(box, { name: 'Scopes', c: '#ffd34d', sub: 'Monnaie', img: pix('scope'), lines: [`Vente d'une pièce au Sac : ${SELL.rar.join(', ')} selon sa rareté.`, `Victoire de mission : ${ACCT.scopes.mission} · de boss : ${ACCT.scopes.boss(0)} et plus · nouvelle étoile : ${ACCT.scopes.star}`, 'Coffres d\'étoiles des chapitres.', 'Sert à acheter à la Boutique.'] });
@@ -11318,7 +11450,7 @@ function showRoster() {
   $('rosCount').textContent = `Robots : ${ownedKeys().length} / ${keys.length} obtenus`;
   // onglets : le Codex est la bibliothèque du jeu
   const tabs = $('rosTabs'); tabs.innerHTML = '';
-  for (const [k, lab] of [['robots', 'Robots'], ['gear', 'Équipements'], ['conso', 'Consommables'], ['foes', 'Boss et monstres']]) {
+  for (const [k, lab] of [['robots', 'Robots'], ['gear', 'Équipements'], ['runes', 'Runes'], ['conso', 'Consommables'], ['foes', 'Boss et monstres']]) {
     const b = el('button', rosTab === k ? 'on' : '', lab); b.type = 'button';
     onTap(b, () => { rosTab = k; showRoster(); $('rosCards').scrollLeft = 0; });
     tabs.appendChild(b);
@@ -15169,10 +15301,11 @@ function gqReady(t, R = gqRec(), st = gqStarsAll(), pc = GQ.q ? gqPct() : 0) {
   return Object.keys(R.d).length > 0 && st >= GQ_TIERS[t - 1].need;
 }
 var gqBracket = pc => GQ_BOSS_RW.filter(T => pc >= T.need - 1e-6).pop();
-function gqTake(R, t, T) { const g = gqGain(T, R.lv); R.got[t] = 1; save.acct.scopes += g.sc; for (const k in g.cap) save.caps[k] = (save.caps[k] || 0) + g.cap[k]; persist(); sfx('win'); }
+var gqRune = T => T === GQ_BOSS_RW[4]; // boss vaincu : une rune garantie, de niveau 1 à 3 selon la difficulté
+function gqTake(R, t, T) { const g = gqGain(T, R.lv); R.got[t] = 1; save.acct.scopes += g.sc; for (const k in g.cap) save.caps[k] = (save.caps[k] || 0) + g.cap[k]; if (gqRune(T)) { const q = runeRoll(1 + R.lv); toast(`Rune gagnée : ${RN[q.k].name} (niveau ${q.l}) ! Elle est au Garage`, 3400); } persist(); sfx('win'); }
 function gqTiles(T, lv) {
   const g = gqGain(T, lv), w = el('div', 'rwtiles'), tile = (ic, v, n, c) => { const d = el('div', 'rwt'); d.style.setProperty('--rc', c); d.append(ic, el('b', '', v), el('small', '', n)); w.append(d); };
-  tile(iconCv('scope'), '+' + fmtNum(g.sc), 'Scopes', '#ffd34d'); for (const k in g.cap) { const K = CAPS.find(c => c.key === k); tile(itemCanvas(ITEM['cap_' + k]), '×' + g.cap[k], 'Capsule ' + K.name.toLowerCase(), K.c); } return w;
+  tile(iconCv('scope'), '+' + fmtNum(g.sc), 'Scopes', '#ffd34d'); for (const k in g.cap) { const K = CAPS.find(c => c.key === k); tile(itemCanvas(ITEM['cap_' + k]), '×' + g.cap[k], 'Capsule ' + K.name.toLowerCase(), K.c); } if (gqRune(T)) tile(runeCv('chasseur', 1 + lv), '×1', `Rune niv. ${1 + lv} au hasard`, '#ff5ce0'); return w;
 }
 function gqDlg(...kids) { const c = $('gqDlgIn'); c.innerHTML = ''; c.append(...kids); $('gqDlg').classList.remove('off'); }
 function gqPrize(t, past) { // t = 1, 2, 3 (étoiles) ou 'b' (boss) ; past : ancienne quête { R, st, pc }
@@ -15181,7 +15314,7 @@ function gqPrize(t, past) { // t = 1, 2, 3 (étoiles) ou 'b' (boss) ; past : anc
   if (t === 'b') {
     body.push(el('h3', '', 'Récompense du boss'), el('p', 'tw-need', `PV enlevés par la guilde : ${Math.floor(pc)} %`));
     if (done || rdy) body.push(gqTiles(T, lv));
-    else { const L = el('div', 'gqbr'); for (const X of GQ_BOSS_RW) { const r = el('div', pc >= X.need ? 'on' : ''), g = gqGain(X, lv); r.append(el('b', '', X.need + ' %'), el('span', '', [`${fmtNum(g.sc)} Scopes`, ...Object.keys(g.cap).map(k => `${g.cap[k]} capsule${g.cap[k] > 1 ? 's' : ''} ${CAPS.find(c => c.key === k).name.toLowerCase()}${g.cap[k] > 1 ? 's' : ''}`)].join(' + '))); L.append(r); } body.push(L, el('p', 'gqnt', 'À la fin des 72 h, chaque membre qui a attaqué le boss reçoit la plus haute ligne atteinte.')); }
+    else { const L = el('div', 'gqbr'); for (const X of GQ_BOSS_RW) { const r = el('div', pc >= X.need ? 'on' : ''), g = gqGain(X, lv); r.append(el('b', '', X.need + ' %'), el('span', '', [`${fmtNum(g.sc)} Scopes`, ...Object.keys(g.cap).map(k => `${g.cap[k]} capsule${g.cap[k] > 1 ? 's' : ''} ${CAPS.find(c => c.key === k).name.toLowerCase()}${g.cap[k] > 1 ? 's' : ''}`), ...(gqRune(X) ? ['1 rune'] : [])].join(' + '))); L.append(r); } body.push(L, el('p', 'gqnt', 'À la fin des 72 h, chaque membre qui a attaqué le boss reçoit la plus haute ligne atteinte.')); }
   } else body.push(el('h3', '', `Palier ${t} de la guilde`), el('p', 'tw-need', `${Math.min(st, T.need)} / ${T.need} ★` + (done ? ' · récupéré' : '')), gqTiles(T, lv));
   if (rdy) { const b = el('button', 'tw-go', 'Récupérer'); b.type = 'button'; onTap(b, () => { if (!gqReady(t, R, st, pc)) return; gqTake(R, t, T); b.remove(); row.prepend(el('span', 'tw-lock', 'Récupéré !')); gqRefresh.at = ''; gqRefresh(); }); row.append(b); }
   else if (!done && t !== 'b') row.append(el('span', 'tw-lock', st < T.need ? `Encore ${T.need - st} ★` : 'Gagne au moins une mission pour y avoir droit'));
@@ -15575,6 +15708,10 @@ let calSeen = '';
 // ---------- Nouveautés : fenêtre ouverte une fois au lancement après une mise à jour (relisible dans les Paramètres) ----------
 // À CHAQUE MISE À JOUR visible : ajouter une entrée EN HAUT, avec un id plus grand. ic : objet (ITEM), image (iconCv) ou petit dessin.
 const NEWS = [
+  { id: 3, d: '21 décembre · Runes', L: [
+    { ic: () => runeCv('vampire', 1), t: '12 runes à collectionner', x: 'Chacune donne un effet spécial. 3 par robot, au Garage, onglet Runes.' },
+    { ic: () => runeCv('chasseur', 3), t: 'Où les gagner', x: 'Dans la quête de guilde surtout, et parfois sur les boss de l\'histoire.' },
+    { ic: () => runeCv('eclair', 5), t: 'Runes plus fortes', x: '3 runes identiques donnent 1 rune du niveau au-dessus, jusqu\'au niveau 5.' }] },
   { id: 2, d: '21 décembre', L: [
     { ic: () => slotIcon('casque', RARITY[2].c, 34, tc('feu').c, 'tireur'), t: 'Fusion à la Forge', x: '2 pièces identiques donnent 1 pièce de la rareté au-dessus.' },
     { ic: () => mk('span', 'nwS', '★'), t: 'Robots jusqu\'à 10 étoiles', x: 'À partir de 6 étoiles, elles deviennent rouges une par une.' },
