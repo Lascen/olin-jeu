@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="588955959">
+<meta name="olin-build" content="3686977599">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -392,6 +392,7 @@ canvas.px{display:block}
 .gslot,.gcard{position:relative}
 .lvt{position:absolute;top:3px;right:3px;z-index:1;font:900 9.5px var(--mono);line-height:1.2;text-transform:uppercase;white-space:nowrap;padding:1px 4px;color:var(--lc);background:#08071a;box-shadow:inset 0 0 0 1px var(--lc)}
 .gcard .lvt{top:27px;right:7px}
+.pk.pcard.can .pc-pw{right:27px} .pk.pcard .gdot{top:7px;right:6px;width:18px;height:18px;font-size:12px;line-height:18px}
 .gdot{position:absolute;top:3px;right:5px;z-index:2;min-width:14px;height:14px;font:900 10px/14px var(--mono);text-align:center;text-decoration:none;color:#fff;background:#ff2238} .gslot.can .lvt{top:18px!important;font-size:8px;line-height:1;padding:1px 2px} @media (max-height:330px){.sitem>canvas{width:46px!important;height:46px!important}}
 .gslot:not(.empty) .sicon{transform:translateX(-15px)} .gslot .lvt{font-size:9px;padding:1px 3px}
 #fgMode{margin-left:auto;display:flex;gap:6px} #fgMode button{border:0;clip-path:var(--ch);min-height:36px;padding:0 13px;font:900 11px var(--mono);text-transform:uppercase;color:#cfd8ea;background:rgba(255,255,255,.09)} #fgMode button.on{background:#ff8a2a;color:#16121e} #forge .stop::before{display:none}
@@ -11052,6 +11053,7 @@ function renderGarageList() {
   const F = fltOf('garage', BOT_SORTS), cards = {};
   for (const k of keys) { // même carte que dans « Choisis ton robot » ; le robot utilisé a le cadre blanc
     const card = robotCardBase(k); if (k === pickedRobot) card.classList.add('on');
+    if (SLOTS.some(s => slotBetter(k, s.key))) { card.classList.add('can'); card.append(el('u', 'gdot', '1')); } // une pièce à équiper sur ce robot
     onTap(card, () => { gKey = k; showGarageDetail(); });
     cards[k] = card;
   }
