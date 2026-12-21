@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="4078290667">
+<meta name="olin-build" content="693252998">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -199,7 +199,7 @@ body{font:600 15px/1.3 system-ui,-apple-system,sans-serif;color:#e9f1ff}
 .rwt.gear.r3,.rwt.gear.r4{box-shadow:inset 0 0 0 2px var(--rc),0 0 12px color-mix(in srgb,var(--rc) 50%,transparent)}
 @keyframes rwIn{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
 /* fin de mission : les boutons restent toujours visibles en bas, seul le milieu défile au doigt */
-#over{padding:4px 0 max(4px,env(safe-area-inset-bottom))} #card{display:flex;flex-direction:column;max-height:100%;min-height:0} #card>*{flex:none} #card>#ocols{flex:0 1 auto;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--nmg) transparent} #ocols *{touch-action:pan-y} #obtns{display:flex;justify-content:center;align-items:center}
+#over{padding:4px 0 max(4px,env(safe-area-inset-bottom))} #card{display:flex;flex-direction:column;max-height:100%;min-height:0} #omain>#ocols{min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--nmg) transparent} #ocols *{touch-action:pan-y} #obtns{display:flex;justify-content:center;align-items:center}
 @media (max-height:390px){#card.pxp{padding:10px 20px!important}#card h1{margin-bottom:2px!important}#card p{margin-bottom:6px!important}#ostars{margin-bottom:6px!important}#ocols{margin-bottom:8px!important}.rwt{min-width:52px;padding:4px 5px 3px}.rwt canvas{width:20px;height:20px}.rwt.gear{min-width:84px}.rwt.gear canvas{width:30px;height:30px}.rwtiles{gap:4px;margin:2px 0 4px}}
 /* =====================================================================
    Style « pixel néon » (accueil + liste des actes pour l'instant)
@@ -318,6 +318,27 @@ canvas.px{display:block}
 /* fin de partie, pause, message */
 #over{background:rgba(6,4,16,.8)!important}
 #card.pxp{padding:16px 24px}
+/* ---------- Fin de combat : le robot joué et son XP à gauche, le reste à droite ---------- */
+#card.pxp{flex-direction:row;align-items:stretch;gap:16px;width:min(780px,96vw);max-width:96vw}
+#omain{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;justify-content:center}
+#omain>*{flex:none} #omain>#ocols{flex:0 1 auto;display:block}
+#rewards{max-width:none!important}
+#ohero{flex:none;width:clamp(158px,25vw,200px);min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:6px 10px;position:relative;clip-path:var(--ch);background:radial-gradient(ellipse 80% 55% at 50% 38%,color-mix(in srgb,var(--hc) 24%,transparent),transparent),rgba(10,7,24,.85);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--hc) 45%,transparent)}
+#ohero canvas{flex:0 1 auto;min-height:60px;height:min(130px,34vh);aspect-ratio:1;width:auto}
+#ohero .oh-n{font:900 13px var(--mono);color:var(--hc);text-transform:uppercase;text-align:center;line-height:1.1}
+#ohero .oh-l{font:900 15px var(--mono);color:#fff;display:flex;align-items:center;gap:6px;white-space:nowrap}
+#ohero .oh-l i{font-style:normal;color:#8f9cc4;font-size:12px} #ohero .oh-l b{color:var(--ngr);font-size:20px;text-shadow:0 0 10px rgba(61,255,138,.8)}
+#ohero .oh-b{align-self:stretch;height:15px;background:#0a0818;box-shadow:inset 0 0 0 1px #4a5a8c;display:flex;overflow:hidden;padding:2px}
+#ohero .oh-b u{display:block;height:100%;width:0;background:linear-gradient(180deg,#38b6ff,#1668c4)}
+#ohero .oh-b u.g{background:linear-gradient(180deg,#d8ffe4,#3dff8a 45%,#16b858);box-shadow:0 0 10px #3dff8a}
+#ohero .oh-t{font:800 11px var(--mono);color:#cfd8ea;white-space:nowrap} #ohero .oh-x{font:900 15px var(--mono);color:var(--ngr)}
+#ohero .oh-u{font:900 11px/1.25 var(--mono);color:#0b0818;background:var(--ngr);padding:3px 8px;clip-path:var(--ch);text-align:center;text-transform:uppercase} #ohero .oh-u:empty{display:none}
+#ohero.lv{animation:ohLv .55s ease-out} #ohero.lv .oh-l b{animation:ohPop .5s cubic-bezier(.3,1.8,.5,1)}
+@keyframes ohLv{0%{filter:brightness(2.4)}100%{filter:brightness(1)}} @keyframes ohPop{0%{transform:scale(2)}100%{transform:scale(1)}}
+#ocols #stats{display:flex;flex-wrap:wrap;gap:4px;width:auto;margin:2px 0 0}
+#stats div{display:flex;flex-direction:column;align-items:center;flex:1 1 auto;padding:3px 8px;background:rgba(255,255,255,.05)}
+#stats div small{font:700 8.5px var(--mono);color:#93a4c7;text-transform:uppercase;white-space:nowrap} #stats div b{font:900 12px var(--mono);color:#fff;white-space:nowrap} #stats div.rec b,#stats div.rec small{color:#ffd34d}
+@media (max-height:390px){#card.pxp{padding:9px 12px!important;gap:12px} #card p{font-size:12.5px!important;line-height:1.25}}
 #otitle{font:900 30px var(--mono)!important;letter-spacing:.08em;text-transform:uppercase}
 #otitle canvas{margin:0 auto}
 #ostars span{text-transform:uppercase;font-size:11.5px}
@@ -1277,7 +1298,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
   <div class="prow"><button id="prestart" class="btn2 pxb vi" type="button">Recommencer le niveau</button><button id="pquit" class="btn2 pxb vi" type="button">Quitter le niveau</button></div>
   <small>Quitter ou recommencer : aucune récompense pour cette partie.</small>
 </div></div>
-<div id="over"><div id="card" class="pxp mg dmg"><h1 id="otitle">Défaite</h1><p id="otext"></p><div id="ostars"></div><div id="ocols"><div id="stats"></div><div id="rewards"></div></div><div id="obtns"><button id="again" class="pxb mg" type="button">Rejouer</button><button id="onext" class="pxb" type="button">Suivant ›</button><button id="ogarage" class="btn2 pxb vi" type="button">Garage</button><button id="menu" class="btn2 pxb vi" type="button">Carte</button></div></div></div>
+<div id="over"><div id="card" class="pxp mg dmg"><div id="ohero"></div><div id="omain"><h1 id="otitle">Défaite</h1><p id="otext"></p><div id="ostars"></div><div id="ocols"><div id="rewards"></div><div id="stats"></div></div><div id="obtns"><button id="again" class="pxb mg" type="button">Rejouer</button><button id="onext" class="pxb" type="button">Suivant ›</button><button id="ogarage" class="btn2 pxb vi" type="button">Garage</button><button id="menu" class="btn2 pxb vi" type="button">Carte</button></div></div></div></div>
 <div id="garage" class="off">
   <div id="gtop"><button id="gback" class="btn2 pxb vi" type="button">‹ Retour</button><div id="gtitle"><span class="pxl glx" data-t="GARAGE" data-s="3" data-c="cy"></span></div><div id="gTabs"><button id="gtG" type="button">Équipement</button><button id="gtR" type="button">Runes</button><button id="gtS" type="button">Skins</button></div><span id="gcount"></span><div id="gsave"></div></div>
   <div id="glFlt" class="fbar"></div>
@@ -3556,7 +3577,7 @@ const itemText = it => { const v = itStats(it); return Object.keys(v).map(st => 
 function grantRewards(win, wavesDone, newStars = 0) {
   const key = pickedRobot, r = save.robots[key];
   const RW = LV.kind === 'boss' ? { xpWin: CUR.xpWin, fragWin: CUR.fragWin, loot1: PROG.loot1, loot2: PROG.loot2 } : MISSION_REWARD;
-  const out = { xp: stats.xp + (win ? RW.xpWin : 0), frags: LV.kind === 'boss' ? wavesDone * PROG.fragWave + (win ? RW.fragWin : 0) : 0, lvlFrom: r.lvl, items: [], full: false };
+  const out = { xp: stats.xp + (win ? RW.xpWin : 0), frags: LV.kind === 'boss' ? wavesDone * PROG.fragWave + (win ? RW.fragWin : 0) : 0, lvlFrom: r.lvl, xpFrom: r.xp, items: [], full: false };
   if (LV.gq && LV.gq.boss && !win && gqBossDone.n > 0) { const k = 0.6 * Math.min(1, stats.t / GQ_TIME); out.xp = Math.round(CUR.xpWin * k); out.frags = Math.round(CUR.fragWin * k); } // assaut de guilde : on gagne selon le temps tenu
   // XP et passages de niveau (bloqué au niveau max des étoiles)
   r.xp += out.xp;
@@ -4689,6 +4710,29 @@ function spawnBoss() {
   $('boss').style.display = 'block'; $('wave').style.display = 'none';
 }
 
+// Fin de combat : le robot joué, son niveau et sa barre d'XP. En bleu : l'XP d'avant ; en vert vif : celle qu'on vient de gagner.
+let ohRun = 0;
+function ohShow(key, rw, wait) {
+  const run = ++ohRun, r = save.robots[key], R = ROBOTS[key], H = $('ohero'), cv = mk('canvas'), T = tc(R.type), nm = mk('div', 'oh-n', R.name), lv = mk('div', 'oh-l'), bar = mk('div', 'oh-b'), old = mk('u'), gain = mk('u', 'g'), txt = mk('div', 'oh-t'), up = mk('div', 'oh-u');
+  H.className = ''; H.style.setProperty('--hc', T.c2 || T.c); skDraw(cv, key, r.skin, 1, 3); bar.append(old, gain);
+  H.replaceChildren(cv, nm, lv, bar, txt, mk('div', 'oh-x', rw.xp ? `+${rw.xp} XP` : 'Pas d\'XP'), up);
+  const n = rw.lvlTo - rw.lvlFrom, xp1 = r.xp, step = n > 4 ? Math.max(180, 2400 / (n + 1)) : 650;
+  const put = (l, a, b, ms) => { // niveau l : XP d'avant a, XP atteinte b
+    const need = PROG.xpNeed(l), p = x => 100 * Math.max(0, Math.min(1, x / need)), max = l >= lvlCap(r);
+    lv.replaceChildren(...(l > rw.lvlFrom ? [mk('i', '', `Niv. ${rw.lvlFrom} ➜`), mk('b', '', l)] : [document.createTextNode(`Niveau ${l}`)]), mk('i', '', `/ ${lvlCap(r)}`));
+    old.style.width = p(a) + '%'; gain.style.transition = 'none'; gain.style.width = '0'; void gain.offsetWidth; gain.style.transition = `width ${ms}ms ease-out`; gain.style.width = Math.max(0, p(b) - p(a)) + '%';
+    txt.textContent = max && b >= need ? (r.stars < PROG.maxStars ? 'Niveau max · à promouvoir' : 'Niveau maximum') : `${fmtNum(b)} / ${fmtNum(need)} XP`;
+  };
+  const go = i => {
+    if (run !== ohRun || !$('over').classList.contains('on')) return; // fenêtre déjà quittée
+    const l = rw.lvlFrom + i, last = i >= n;
+    if (i) { H.classList.remove('lv'); void H.offsetWidth; H.classList.add('lv'); sfx('auto'); up.textContent = `${i > 1 ? `+${i} niveaux` : 'Niveau gagné'} ! +${Math.round(PROG.lvlBonus * 100 * i)} % PV et attaque`; }
+    put(l, i ? 0 : rw.xpFrom, last ? xp1 : PROG.xpNeed(l), step * 0.85);
+    if (!last) setTimeout(() => go(i + 1), step);
+  };
+  put(rw.lvlFrom, rw.xpFrom, rw.xpFrom, 0); setTimeout(() => go(0), wait);
+}
+
 function endGame(win) {
   game.state = win ? 'win' : 'lose'; gqKeep(true); const gqB = LV.gq && LV.gq.boss; if (gqB) gqBossDone(win);
   aim.id = null; aim.spell = null; joy.id = null; joy.dx = 0; joy.dy = 0;
@@ -4747,7 +4791,6 @@ function endGame(win) {
     d.append(icon, v, s); tiles.appendChild(d); return d;
   };
   const pix = name => iconCv(name);
-  tile(pix('xp'), `+${rw.xp}`, rw.lvlTo > rw.lvlFrom ? `XP · Niv. ${rw.lvlTo} !` : rw.capped ? 'XP · niv. max' : 'XP', '#3dff8a', rw.lvlTo > rw.lvlFrom ? 'up' : '');
   if (LV.kind === 'boss') tile(pix('frag'), `+${rw.frags}`, 'Fragments', '#c58cff');
   if (rw.scopes) tile(pix('scope'), `+${rw.scopes}`, 'Scopes', '#ffd34d');
   if (rw.peris) tile(pix('tavuk'), `+${rw.peris}`, 'Péris', '#5ab0ff');
@@ -4773,13 +4816,8 @@ function endGame(win) {
   if (LV.gq || LV.tw) ; else if (record) rows.push(['Nouveau record !', '🏆']);
   else if (best) rows.push(['Meilleur temps', fmt(best.t)]);
   $('stats').innerHTML = '';
-  for (const [k, v] of rows) {
-    for (const txt of [k, v]) {
-      const s = document.createElement('span'); s.textContent = txt;
-      if (k === 'Nouveau record !') s.className = 'rec';
-      $('stats').appendChild(s);
-    }
-  }
+  for (const [k, v] of rows) { const d = mk('div', k === 'Nouveau record !' ? 'rec' : ''); d.append(mk('small', '', k), mk('b', '', v)); $('stats').append(d); }
+  ohShow(pickedRobot, rw, (win ? 1600 : 900) + 500);
   sfx(win ? 'win' : 'lose');
   setTimeout(() => { $('over').classList.add('on'); $('ocols').scrollTop = 0; }, win ? 1600 : 900);
 }
