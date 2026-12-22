@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2646951832">
+<meta name="olin-build" content="3368095071">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -15514,8 +15514,9 @@ function rankFill(box, items, small) {
   items.slice(3).forEach((it, i) => { const r = rankRow(i + 4, it.name, it.sub, it.val, it.me, it.col, it.av); if (it.p) toP(r, it.p); box.appendChild(r); });
 }
 // ---------- Écran Classement : Puissance, Record, Guilde ----------
-var rankTab = 'power', rankOpen = null, rankTapT = 0, rankSeq = 0;
-function showRank() {
+var rankTab = 'power', rankOpen = null, rankTapT = 0, rankSeq = 0, rankFrom = null; // rankFrom : 'tour' si ouvert depuis la Tour infinie (le bouton devient « Retour »)
+function showRank(from = null) {
+  rankFrom = from; $('rankBack').textContent = from ? '‹ Retour' : '‹ Accueil';
   toMenu(); hideScreens(); $('title').classList.add('off'); $('rank').classList.remove('off');
   menuBgOn(true); fillPx($('rank')); renderRank();
 }
@@ -15574,7 +15575,7 @@ async function renderRank() {
   }
   if (err || !LB.online) L.appendChild(el('div', 'rksoon', LB_SOON));
 }
-onTap($('rankBack'), showTitle);
+onTap($('rankBack'), () => { if (rankFrom === 'tour') { rankFrom = null; showTower(); } else showTitle(); });
 
 // ---------- Écran Guilde : Créer, Rejoindre ----------
 var guildTab = 'create', guildColor = GUILD_COLORS[0], guildSeq = 0, guildBusy = false;
@@ -16498,7 +16499,7 @@ function renderTower() {
   const s = Math.max(0, (wkMon(7) - Date.now()) / 1000), dd = Math.floor(s / 86400), hh = Math.floor(s % 86400 / 3600);
   const row = el('div', 'twr'), go = el('button', 'pxb gr', up.length ? 'Monter' : 'Tour terminée'), rk = el('button', 'pxb vi', 'Classement'), q = el('button', 'twq', '?'); go.type = rk.type = q.type = 'button'; q.title = 'Comment ça marche';
   onTap(go, () => { if (!twUp().length) { sfx('deny'); toast('Tous tes robots sont détruits : la Tour recommence lundi', 2600); return; } unlockAudio(); openPick(twNext(), 'foes'); });
-  onTap(rk, () => { rankTab = 'tour'; showRank(); }); onTap(q, twHelp); row.append(go, rk, q);
+  onTap(rk, () => { rankTab = 'tour'; showRank('tour'); }); onTap(q, twHelp); row.append(go, rk, q);
   I.append(hd, el('p', '', l.kind === 'boss' ? l.name : l.desc), ty, pz, el('small', 'twl', `Robots debout : ${up.length} / ${all.length} · Record : ${R.best}`), row);
   $('alSub').textContent = `Nouvelle tour dans ${dd ? dd + ' j ' : ''}${hh} h`;
   // la tour défile au doigt ; loin de l'étage à venir, un bouton y ramène
