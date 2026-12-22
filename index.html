@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="4046683016">
+<meta name="olin-build" content="14435173">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -6141,6 +6141,7 @@ function cast(id, manual) {
       const h = Math.round(curStats.hp * S.heal);
       player.hp = Math.min(curStats.hp, player.hp + h);
       texts.push({ x: player.x, y: player.y - 50, v: '+' + h, c: '#8fffc0', t: 0, size: 22 });
+      teamHeal(player.x, player.y, S.radius, S.heal);
     }
     shake = Math.max(shake, 6);
   } else if (S.kind === 'beam') {
@@ -6519,7 +6520,7 @@ function applyBuff(B, type) {
   if (B.shatter) { b.shatter = B.shatter.dur; player.shat = { ...B.shatter, type }; }
   if (B.cdr) for (const k of ['s1', 's3', 'dash']) cds[k] = Math.max(0, cds[k] - B.cdr);
   for (const k of ['blades', 'storm', 'wake']) if (B[k]) { b[k] = B[k].dur; player[k + 'S'] = { ...B[k], type }; }
-  if (B.heal) heal(curStats.hp * B.heal);
+  if (B.heal) { heal(curStats.hp * B.heal); teamHeal(player.x, player.y, 200, B.heal); }
   if (B.skin) { b.skin = B.skin.dur; player.skinS = { ...B.skin, type }; }
   if (B.plates) { b.plates = B.plates.dur; player.plateN = B.plates.n; player.plateS = { ...B.plates, type }; }
   if (B.weld) { const v = curStats.hp * B.weld, over = v - (curStats.hp - player.hp); heal(v); if (over > 1) { player.absorb = Math.max(player.absorb, Math.round(over)); player.absorbMax = player.absorb; player.absorbT = 8; } } // le soin en trop devient un bouclier
@@ -6656,6 +6657,7 @@ function updateZones(dt) {
       if (tick && z.root) e.rootT = Math.max(e.rootT || 0, e.kind === 'boss' ? 0.3 : 0.7);
       if (tick && z.dps) hit(e, z.dps * 0.5, z.type, false, tc(z.type).c2);
     }
+    if (z.heal) teamHeal(z.x, z.y, z.r, z.heal * dt);
     if (z.heal && Math.hypot(player.x - z.x, player.y - z.y) < z.r) { heal(curStats.hp * z.heal * dt, true); if (Math.random() < dt * 10) fx.push({ kind: 'spark', x: player.x + (Math.random() - .5) * 50, y: player.y, vx: 0, vy: -90, t: 0, life: 0.5, c: '#8fffc0', s: 4 }); }
     if (Math.random() < dt * (z.trail ? 4 : 14)) fx.push({ kind: 'spark', x: z.x + (Math.random() - .5) * z.r * 1.4, y: z.y + (Math.random() - .5) * z.r * 1.4, vx: 0, vy: -70, t: 0, life: 0.6, c: tc(z.type).c2, s: 4 });
     if (z.t >= z.life) zones.splice(i, 1);
@@ -6697,7 +6699,7 @@ function updateTurrets(dt) {
   for (let i = turrets.length - 1; i >= 0; i--) {
     const u = turrets[i], S = u.S; u.t += dt; u.cd -= dt;
     if (S.healR) { // cristal de soin
-      if (u.cd <= 0) { u.cd = 0.5; if (Math.hypot(player.x - u.x, player.y - u.y) < S.healR) { heal(curStats.hp * S.hps * 0.5, true); fx.push({ kind: 'spark', x: player.x, y: player.y, vx: 0, vy: -90, t: 0, life: 0.5, c: '#8fffc0', s: 5 }); } }
+      if (u.cd <= 0) { u.cd = 0.5; teamHeal(u.x, u.y, S.healR, S.hps * 0.5); if (Math.hypot(player.x - u.x, player.y - u.y) < S.healR) { heal(curStats.hp * S.hps * 0.5, true); fx.push({ kind: 'spark', x: player.x, y: player.y, vx: 0, vy: -90, t: 0, life: 0.5, c: '#8fffc0', s: 5 }); } }
     } else if (u.cd <= 0) {
       let best = null, bd = S.range;
       for (const e of enemies) { if (!alive(e) || e.dead) continue; const d = Math.hypot(e.x - u.x, e.y - u.y); if (d < bd) { bd = d; best = e; } }
@@ -7277,7 +7279,7 @@ Object.assign(NK, {
   snowman: {
     cast(S) { for (const o of acts) if (o.k === 'snowman') o.t = o.life; const u = { x: player.x + Math.cos(player.angle) * 70, y: player.y + Math.sin(player.angle) * 70, r: 22 }; keepOut(u); newAct('snowman', S, { x: u.x, y: u.y, tick: 0.5, sw: 0, a: player.angle }); burst(u.x, u.y, 20, '#ffffff', 220, 6); sfx('charge'); },
     up(o, dt) {
-      const S = o.S; o.sw = Math.max(0, o.sw - dt); if (Math.hypot(player.x - o.x, player.y - o.y) < S.r) heal(curStats.hp * S.hps * dt, true);
+      const S = o.S; o.sw = Math.max(0, o.sw - dt); if (Math.hypot(player.x - o.x, player.y - o.y) < S.r) heal(curStats.hp * S.hps * dt, true); teamHeal(o.x, o.y, S.r, S.hps * dt);
       o.tick -= dt; if (o.tick > 0) return; const e = nearestTo(o.x, o.y, S.reach); if (!e) return; o.tick = S.every; o.sw = 0.2; o.a = Math.atan2(e.y - o.y, e.x - o.x); shard(o.x + Math.cos(o.a) * 24, o.y + Math.sin(o.a) * 24, o.a, S, { look: 'boule', r: 12, life: 0.9, vx: Math.cos(o.a) * 600, vy: Math.sin(o.a) * 600, hitSet: null }); sfx('swish');
     },
     floor(o) { ctx.setLineDash([10, 10]); ringAt(o.x, o.y, o.S.r, '#8fffc0', 3, 0.5); ctx.setLineDash([]); },
@@ -7293,7 +7295,7 @@ Object.assign(NK, {
   aurora: {
     cast(S) { newAct('aurora', S, { x: player.x, y: player.y, a: player.angle, tick: 0 }); sfx('wave'); },
     up(o, dt) {
-      const S = o.S; o.x = player.x; o.y = player.y; o.a += dt * 2.1; heal(curStats.hp * S.hps * dt, true); o.tick -= dt; if (o.tick > 0) return; o.tick += S.every;
+      const S = o.S; o.x = player.x; o.y = player.y; o.a += dt * 2.1; heal(curStats.hp * S.hps * dt, true); teamHeal(o.x, o.y, 220, S.hps * dt); o.tick -= dt; if (o.tick > 0) return; o.tick += S.every;
       const c = Math.cos(o.a) * S.reach, s = Math.sin(o.a) * S.reach; for (const e of [...enemies]) if (alive(e) && !e.dead && distToSegment(e.x, e.y, o.x - c, o.y - s, o.x + c, o.y + s) < 48 + e.r) strike(e, S);
     },
     top(o) {
@@ -11569,6 +11571,7 @@ function spellSheet(key, id, lv = spLv(key, id)) {
   const heal = S.heal || B.heal; if (heal) fx.push(['Soin', S.kind === 'zone' ? `${hp(heal)} par seconde dans la zone` : `rend ${hp(heal)}${S.kind === 'harvest' ? ' par ennemi empoisonné' : S.kind === 'mines' ? ' par fleur' : S.kind === 'summon' ? ' par tir' : S.kind === 'shrooms' ? ' par champignon ramassé' : S.kind === 'wrench' ? ' par clé qui touche' : ''}`]);
   if (B.regen) fx.push(['Régénération', `rend ${hp(B.regen[0])} en ${secs(B.regen[1])}`]);
   if (S.hps) fx.push(['Soin', `${hp(S.hps)} par seconde ${{ snowman: 'près du bonhomme', aurora: 'tant que le voile est là', nanites: 'quand ils te réparent' }[S.kind] || 'près du cristal'}`]);
+  if (ROBOTS[key].role === 'soigneur' && ((S.kind === 'zone' && S.heal) || S.healR || S.kind === 'snowman' || S.kind === 'aurora' || (S.kind === 'nova' && S.heal) || (S.kind === 'buff' && B.heal))) fx.push(['Équipe', 'à plusieurs, soigne aussi les copains autour']); // soins partagés (teamHeal)
   return { kind: KIND_TXT[S.kind] || 'Sort', tiles, fx };
 }
 function showSpell(key, id) {
@@ -16697,6 +16700,7 @@ function gqTick(dt) { // à chaque image du combat
   const here = {}; for (const p of gqThere('f')) {
     here[p.id] = 1; const m = F.mates[p.id] || (F.mates[p.id] = { x: +p.x || 0, y: +p.y || 0, b: +p.b || 0, step: 0, a: 0, vx: 0 }); Object.assign(m, { n: String(p.n).slice(0, 16), R: ROBOTS[p.r] || ROBOTS.feu, sk: SKIN[p.k] ? p.k : '', tx: +p.x || 0, ty: +p.y || 0, a: (+p.a || 0) / 100, h: Math.max(0, Math.min(100, +p.h || 0)) });
     const k = 1 - Math.exp(-dt * 9), ox = m.x, oy = m.y; if (Math.hypot(m.tx - m.x, m.ty - m.y) > 500) { m.x = m.tx; m.y = m.ty; } m.x += (m.tx - m.x) * k; m.y += (m.ty - m.y) * k; m.v = Math.hypot(m.x - ox, m.y - oy) / Math.max(dt, 0.001); m.step += m.v * dt * 0.045;
+    thHear(F, p);
     const d = (+p.b || 0) - m.b; m.sw = Math.max(0, (m.sw || 0) - dt); m.re = (m.re || 0) - dt; if (d > 0) { if (m.re <= 0) { m.sw = 0.22; m.re = 0.45; } m.b = +p.b; if (boss && !boss.dead) F.orbs.push({ x: m.x, y: m.y, t: 0, d, c: tc(m.R.type) }); }
   }
   for (const u in F.mates) if (!here[u]) { const m = F.mates[u]; burst(m.x, m.y, 16, tc(m.R.type).c2, 220, 5); delete F.mates[u]; }
@@ -16709,7 +16713,7 @@ function gqTick(dt) { // à chaque image du combat
   }
   if ((F.save -= dt) <= 0) { F.save = 25; gqPut(); } // sauvé pendant l'assaut : rien n'est perdu si l'appli se ferme
   if ((F.send -= dt) <= 0 && GQ.live) {
-    F.send = 0.16; gqTry(() => GQN.send(GQ.rid, { x: Math.round(player.x), y: Math.round(player.y), a: Math.round(player.angle * 100) || 0, h: Math.round(100 * Math.max(0, player.hp) / curStats.hp), b: Math.round(F.r.dmg), s: 'f' }));
+    F.send = 0.16; gqTry(() => GQN.send(GQ.rid, { x: Math.round(player.x), y: Math.round(player.y), a: Math.round(player.angle * 100) || 0, h: Math.round(100 * Math.max(0, player.hp) / curStats.hp), b: Math.round(F.r.dmg), s: 'f', hl: thOut(F) }));
     if (F.host && boss && Object.keys(F.mates).length) gqTry(() => GQN.set(GQ.rid, 'b', [Math.round(boss.x), Math.round(boss.y)]));
   }
   const left = GQ_TIME - stats.t, n = Object.keys(F.mates).length + 1; if (left <= 30 && !F.warn) { F.warn = 1; banner('Plus que 30 secondes !', '#ffd34d'); }
@@ -16738,6 +16742,28 @@ function gqCast(e, A) { // même hasard et même cible chez tout le monde : les 
   const [tx, ty] = A.ts[0], toP = Math.atan2(ty - A.y, tx - A.x); e.angle = toP;
   try { Math.random = R; if (!S.local) { player.x = tx; player.y = ty; } BOSS_ATK3[A.k].start(e, { S, wm: BOSS.windMult[e.phase - 1] / CUR.tempo, toP, dist: Math.hypot(tx - A.x, ty - A.y), rage: !!A.g, ts: A.ts, form: A.f || 0 }); }
   finally { Math.random = rnd; if (!S.local) { player.x = px; player.y = py; } }
+}
+// ---------- Soins partagés : à plusieurs, les soins de zone des soigneurs soignent aussi les copains dans la zone ----------
+// Chaque joueur envoie, dans sa ligne de la salle, le total des soins qu'il a donnés à chaque copain (hl = { uid: ‰ des PV max }).
+// Le copain soigné compare avec le dernier total reçu et se soigne de la différence : rien ne se perd, même si un envoi saute.
+function teamHeal(x, y, r, frac) { // frac : part des PV max rendue à chaque copain dans le cercle
+  const F = gqF || bdF; if (!F || robot.role !== 'soigneur' || !(frac > 0)) return; F.hl = F.hl || {};
+  for (const u in F.mates) {
+    const m = F.mates[u]; if (!(m.h > 0) || Math.hypot(m.x - x, m.y - y) > r + 24) continue;
+    F.hl[u] = (F.hl[u] || 0) + frac * 1000; if (m.h >= 100) continue; // déjà plein : rien à montrer
+    m.hq = (m.hq || 0) + frac; if (m.hq >= 0.03) { texts.push({ x: m.x + (Math.random() - .5) * 26, y: m.y - 64, v: '+' + Math.round(m.hq * 100) + ' %', c: '#8fffc0', t: 0, size: 14 }); m.hq = 0; }
+    if (Math.random() < 0.35) fx.push({ kind: 'spark', x: m.x + (Math.random() - .5) * 40, y: m.y, vx: 0, vy: -90, t: 0, life: 0.5, c: '#8fffc0' });
+  }
+}
+var thOut = F => { const o = {}; for (const u in F.hl || {}) if (F.mates[u]) o[u] = Math.round(F.hl[u]); return o; };
+function thHear(F, p) { // les soins reçus d'un copain soigneur
+  const v = p.hl && typeof p.hl === 'object' ? +p.hl[FB.uid] || 0 : 0; F.got = F.got || {};
+  let last = F.got[p.id]; if (last == null) last = gqNow() - F.j < 2500 ? v : 0; // déjà là à mon arrivée : ses anciens soins ne comptent pas ; arrivé après moi : sa ligne est neuve
+  F.got[p.id] = Math.max(last, v); if (!(v > last)) return;
+  const d = Math.min(500, v - last); if (player.hp <= 0 || !PLAYING[game.state]) return;
+  heal(curStats.hp * d / 1000, d < 60); // un gros soin d'un coup : grand chiffre vert
+  fx.push({ kind: 'ring', x: player.x, y: player.y, r: 46, t: 0, life: 0.4, c: '#8fffc0' });
+  if (d >= 60) texts.push({ x: player.x, y: player.y - 86, v: 'Soin de ' + String(p.n).slice(0, 16), c: '#8fffc0', t: 0, size: 13 });
 }
 // les copains, dessinés debout avec leur nom et leur vie
 function gqItems() { return gqF ? Object.entries(gqF.mates).map(([u, m]) => ({ y: m.y, d: () => at34(m.y, () => gqMate(u, m)) })) : []; }
@@ -17101,6 +17127,7 @@ function bdTick(dt) {
     const m = F.mates[p.id] || (F.mates[p.id] = { x: +p.x || 0, y: +p.y || 0, b: +p.b || 0, step: 0, a: 0, j: +p.j || 0 });
     Object.assign(m, { n: String(p.n).slice(0, 16), R: ROBOTS[p.r] || ROBOTS.feu, sk: SKIN[p.k] ? p.k : '', tx: +p.x || 0, ty: +p.y || 0, a: (+p.a || 0) / 100, h: Math.max(0, Math.min(100, +p.h || 0)), j: +p.j || 0 });
     const k = 1 - Math.exp(-dt * 9), ox = m.x, oy = m.y; if (Math.hypot(m.tx - m.x, m.ty - m.y) > 500) { m.x = m.tx; m.y = m.ty; } m.x += (m.tx - m.x) * k; m.y += (m.ty - m.y) * k; m.v = Math.hypot(m.x - ox, m.y - oy) / Math.max(dt, 0.001); m.step += m.v * dt * 0.045;
+    thHear(F, p);
     const d = (+p.b || 0) - m.b; m.sw = Math.max(0, (m.sw || 0) - dt); m.re = (m.re || 0) - dt;
     if (d > 0) { if (m.re <= 0) { m.sw = 0.22; m.re = 0.45; } m.b = +p.b; if (boss && !boss.dead) texts.push({ x: boss.x + (Math.random() - .5) * 90, y: boss.y - boss.r - Math.random() * 30, v: Math.round(d), t: 0, c: tc(m.R.type).c2, size: 15 }); }
   }
@@ -17118,7 +17145,7 @@ function bdTick(dt) {
     if (boss.hp <= 0) { boss.dead = true; burst(boss.x, boss.y, 90, '#ffd34d', 460, 9); shake = 20; sfx('slam'); game.slow = 1.4; fx.push({ kind: 'ring', x: boss.x, y: boss.y, r: 480, t: 0, life: 1, c: '#ffd34d' }); }
   }
   if ((F.send -= dt) <= 0) {
-    F.send = 0.16; gqTry(() => GQN.send(F.rid, { x: Math.round(player.x), y: Math.round(player.y), a: Math.round(player.angle * 100) || 0, h: Math.round(100 * Math.max(0, player.hp) / curStats.hp), b: Math.round(boss && boss.mine || 0), s: 'f' }));
+    F.send = 0.16; gqTry(() => GQN.send(F.rid, { x: Math.round(player.x), y: Math.round(player.y), a: Math.round(player.angle * 100) || 0, h: Math.round(100 * Math.max(0, player.hp) / curStats.hp), b: Math.round(boss && boss.mine || 0), s: 'f', hl: thOut(F) }));
     if (F.host && boss && Object.keys(F.mates).length) gqTry(() => GQN.set(F.rid, 'b', [Math.round(boss.x), Math.round(boss.y)]));
   }
 }
