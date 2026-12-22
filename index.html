@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="75955537">
+<meta name="olin-build" content="2750605003">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -3392,6 +3392,7 @@ function fixSave(s) {
     if (it.type !== RB.type && it.type !== s.robots[k].type2) it.type = RB.type;
   }
   { const r = s.gq && s.gq['les-encules:1']; if (r && !r.vie) { const T = (r.team || []).filter(k => s.robots[k] && s.robots[k].owned); r.vie = 1; if (T.length && T.every(k => r.hp && r.hp[k] <= 0)) { r.vie = 2; r.hp = {}; delete r.res; } } } // réparation unique (21/12) : équipe perdue avant les potions de guilde, relevée une fois
+  { const nm = String(s.acct && s.acct.name || '').trim().toLowerCase(), R = s.tour; if (!s.gifts.twVie2212 && ['thibezedzed', 'fleaz'].includes(nm) && R && R.w === '2026-12-21' && R.hp) { s.gifts.twVie2212 = 1; let n = 0; for (const k in R.hp) if (R.hp[k] <= 0) { delete R.hp[k]; n++; } if (n) R.vie = 2; } } // réanimation unique (22/12) : robots perdus au boss de l'étage 30 avant qu'il soit adouci
   if (s.items.rev > 0) { s.acct.scopes += 80 * s.items.rev; delete s.items.rev; } // résurrection retirée : remboursée
   if (!s.gifts.shop1) { s.gifts.shop1 = 1; s.acct.scopes += 500; } // pour essayer la boutique
   if (!s.gifts.roles) { s.gifts.roles = 1; for (const k of ['pyrolame', 'recif', 'floreal']) s.robots[k].owned = true; } // pour essayer les autres rôles
@@ -16999,6 +17000,7 @@ function twPrizeEl(p) { const d = el('div', 'twp'); if (p.rune) { d.append(iconR
 function iconRune(l) { return runeCv(RUNES[0].k, l); }
 function showTower() { showActList(); if ($('actList').classList.contains('off')) return; advTab = 'tower'; renderAdvTabs(); }
 function renderTower() {
+  if (save.tour && save.tour.vie === 2) { delete save.tour.vie; persist(); sfx("win"); toast("Tes robots de la Tour sont réanimés : le boss de l'étage 30 était trop fort, il a été adouci !", 5000); }
   const B = $('twBox'); B.innerHTML = '';
   if (!twOpen()) { const c = el('div', 'advcard'); c.style.setProperty('--kc', '#ff2bd6'); c.append(el('b', '', 'Tour infinie'), el('p', '', 'Des étages de plus en plus durs, un boss tous les 10 étages et un classement chaque semaine.'), el('span', 'advsoon', 'Bats le boss du chapitre 2 pour l\'ouvrir')); B.append(c); return; }
   const R = twRec(), n = R.f + 1, l = twLevel(n), up = twUp(), all = ownedKeys(), top = Math.ceil((n + 50) / 10) * 10, col = el('div', 'twcol'); let cur;
