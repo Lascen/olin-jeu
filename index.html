@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2582743352">
+<meta name="olin-build" content="1515481582">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -8702,7 +8702,7 @@ function spaceDebris(R) {
   return out;
 }
 // dessine le ciel sur tout l'écran (il glisse un peu quand on avance), puis ce qui dérive autour
-function drawSpace(t, toWorld) {
+function drawCosmos(t, toWorld) {
   const Q = skyImage(), s = Math.max(W * 1.24 / SKY_W, H * 1.24 / SKY_H), mx = (SKY_W * s - W) / 2, my = (SKY_H * s - H) / 2, k = 2 / Math.PI, ox = -mx - Math.atan(cam.x / 1300) * k * mx, oy = -my - Math.atan(cam.y / 1300) * k * my;
   ctx.setTransform(1 / PXS, 0, 0, 1 / PXS, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(Q.c, ox, oy, SKY_W * s, SKY_H * s);
   ctx.fillStyle = '#ffffff'; for (const [x, y, p, r] of Q.tw) { const v = Math.sin(t * r + p); if (v < 0) continue; ctx.globalAlpha = v; const X = ox + x * s, Y = oy + y * s; ctx.fillRect(X - s * 2, Y, s * 5, s); ctx.fillRect(X, Y - s * 2, s, s * 5); }
@@ -11584,7 +11584,7 @@ function render(t) {
   const toWorld = (c, lift = 0) => { c.setTransform(1 / PXS, 0, 0, 1 / PXS, 0, 0); c.translate(W / 2 + sx, H / 2 + sy - lift * zoom); c.scale(zoom, zoom * K34); c.translate(-cam.x, -cam.y); };
   // 1. sol, zones rouges, visée : directement sur l'écran (pas de calque en plus)
   ctx = main; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.fillStyle = '#05030a'; ctx.fillRect(0, 0, main.canvas.width, main.canvas.height);
-  drawSpace(t, toWorld);
+  drawCosmos(t, toWorld);
   toWorld(ctx);
   drawArena(t);
   drawBackWall(t);
