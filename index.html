@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="3607680554">
+<meta name="olin-build" content="1971213204">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -799,6 +799,9 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 /* ---------- Histoire : galaxie (un acte = une planète) ---------- */
 #actList,#acts{background:#05040f!important}
 .scr>canvas.scrbg{position:absolute!important;inset:0;width:100%;height:100%;z-index:0!important}
+.scr>.skyl{position:absolute!important;left:0;top:0;width:100%;height:100%;z-index:0!important;pointer-events:none;overflow:hidden;background:#05040f} .scr>.skyl.wide{width:112%;will-change:transform} .skyl .skyc{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.skyl i{position:absolute;width:5px;height:5px;background:linear-gradient(#fff,#fff) 50% 0/1px 100% no-repeat,linear-gradient(#fff,#fff) 0 50%/100% 1px no-repeat;animation:skyTw 4s ease-in-out infinite} .skyl .skyd{position:absolute;image-rendering:pixelated;animation:skyDr 20s ease-in-out infinite alternate}
+@keyframes skyTw{0%,100%{opacity:.75}50%{opacity:0}} @keyframes skyDr{from{transform:translate(-14px,8px)}to{transform:translate(16px,-10px)}}
 #galPlanets{flex:1;min-height:0;display:flex;align-items:center;justify-content:space-evenly;gap:6px;padding-bottom:4px;margin-top:16px}
 .planet{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;background:none;border:0;padding:0;color:#fff;cursor:pointer;min-width:0}
 .pl-wrap{position:relative;display:flex;justify-content:center}
@@ -5439,37 +5442,6 @@ function drawPlanet(cv, P, t) {
   g.putImageData(img, 0, 0);
 }
 
-// ---- Ciel étoilé avec nébuleuses aux couleurs des types (fond de la galaxie et de la carte) ----
-function drawSpace(g, W, H, seed, cols) {
-  const img = g.createImageData(W, H), d = img.data, R = rng(seed);
-  const top = hexRgb('#03020a'), bot = hexRgb('#0c0722');
-  for (let y = 0; y < H; y++) {
-    const c = mixRgb(top, bot, Math.floor(y / H * 6) / 6);
-    for (let x = 0; x < W; x++) { const i = (y * W + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255; }
-  }
-  // nébuleuses : nuages tramés
-  const blobs = Math.max(cols.length, Math.round(W / 140));
-  for (let b = 0; b < blobs; b++) {
-    const rgb = hexRgb(cols[b % cols.length]);
-    const cx = W * (b + 0.2 + R() * 0.6) / blobs, cy = H * (0.25 + R() * 0.5), rx = Math.max(30, W / blobs * (0.6 + R() * 0.5)), ry = H * (0.3 + R() * 0.25);
-    for (let y = Math.max(0, Math.floor(cy - ry)); y < Math.min(H, cy + ry); y++) for (let x = Math.max(0, Math.floor(cx - rx)); x < Math.min(W, cx + rx); x++) {
-      const q = ((x - cx) / rx) ** 2 + ((y - cy) / ry) ** 2 + Math.sin(x * 0.21 + y * 0.13 + b) * 0.12 + Math.sin(x * 0.07 - y * 0.19) * 0.1;
-      if (q >= 1) continue;
-      const a = (1 - q) * (q < 0.45 || ((x + y) & 1) ? 0.2 : 0.09), i = (y * W + x) * 4;
-      d[i] += (rgb[0] - d[i]) * a; d[i + 1] += (rgb[1] - d[i + 1]) * a; d[i + 2] += (rgb[2] - d[i + 2]) * a;
-    }
-  }
-  // étoiles : petites, et quelques grosses en croix
-  const STAR = ['#ffffff', '#9fefff', '#ffb3f0', '#8a86c8'].map(hexRgb);
-  const dot = (x, y, c, a) => { if (x < 0 || y < 0 || x >= W || y >= H) return; const i = (y * W + x) * 4; d[i] += (c[0] - d[i]) * a; d[i + 1] += (c[1] - d[i + 1]) * a; d[i + 2] += (c[2] - d[i + 2]) * a; };
-  for (let k = 0; k < W * H / 70; k++) {
-    const x = Math.floor(R() * W), y = Math.floor(R() * H), c = STAR[Math.floor(R() * 4)], big = R() < 0.04;
-    dot(x, y, c, big ? 1 : 0.35 + R() * 0.6);
-    if (big) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) dot(x + a, y + b, c, 0.45);
-  }
-  g.putImageData(img, 0, 0);
-}
-
 // ---- Portraits animés des monstres et des boss (mêmes dessins qu'en combat) ----
 const portraitCtx = document.createElement('canvas').getContext('2d'); // on dessine là, jamais sur l'arène
 portraitCtx.setTransform(2, 0, 0, 2, 0, 0); // les portraits sont dessinés en finesse
@@ -5580,7 +5552,7 @@ function renderGalaxy() {
     const cv = $('galCv'), W = Math.ceil(innerWidth / PX), H = Math.ceil(innerHeight / PX);
     cv.width = W; cv.height = H;
     const g = cv.getContext('2d');
-    drawSpace(g, W, H, 5, ['#ff3b5c', '#29a8ff', '#3dff8a', '#9b5cff', '#2fd3e0']);
+    skyLayer($('actList'), 'gal');
     const pts = galPl.map(p => { const r = p.cv.getBoundingClientRect(); return [(r.left + r.width / 2) / PX, (r.top + r.height / 2) / PX]; });
     for (let i = 1; i < pts.length; i++) {
       const [a, c] = [pts[i - 1], pts[i]], n = Math.ceil(Math.hypot(c[0] - a[0], c[1] - a[1]));
@@ -5767,10 +5739,7 @@ function renderActMap() {
   const cv = $('islandPx'), W = Math.ceil(G.W / PX), H = Math.ceil(bh / PX);
   cv.width = W; cv.height = H; cv.style.width = W * PX + 'px'; cv.style.height = H * PX + 'px';
   const g = cv.getContext('2d');
-  drawSpace(g, W, H, 9, ACT.types.map(t => tc(t).c));
-  const pc = document.createElement('canvas');
-  drawPlanet(pc, planetSpec(ACT_PLANETS.find(P => P.act === ACT) || ACT_PLANETS[0], Math.round(H * 0.42)), 0.8);
-  g.globalAlpha = 0.22; g.drawImage(pc, Math.round(W * 0.55 - pc.width / 2), Math.round(H * 0.1 - pc.height * 0.3)); g.globalAlpha = 1;
+  skyLayer($('acts'), 'act' + Math.max(0, ACTS.indexOf(ACT)), box);
   ACT.chapters.forEach((c, i) => drawIsland(g, G.isl[i], c, i, chapOpen(i), G.lv[i]));
   drawMapPath(g, G.lv.flat().map(([x, y]) => [x / PX, y / PX]));
   // niveaux et noms des chapitres
@@ -8660,9 +8629,8 @@ function skyBody(px, W0, H0, a, R) {
 function cosmosIcon(a) { const c = document.createElement('canvas'); c.width = c.height = 60; const g = c.getContext('2d'), im = g.createImageData(60, 60), px = im.data; for (let i = 0; i < 3600; i++) { px[i * 4] = 10; px[i * 4 + 1] = 8; px[i * 4 + 2] = 24; px[i * 4 + 3] = 255; if (i % 211 === 7) px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = 220; } skyBody(px, 60, 60, a, rng(9)); g.putImageData(im, 0, 0); return c; } // petite planète pour la fenêtre Nouveautés
 // le ciel complet d'une arène : fond, nébuleuses, étoiles, astres (gardé pour l'arène en cours seulement)
 let skyKeep = null;
-function skyImage() {
-  if (skyKeep && skyKeep.k === CUR.key) return skyKeep;
-  const S = deco().sp || COSMOS.a1, R = rng(4001 + arenaIdx * 97), nz = makeNoise(R), nb = makeNoise(R), c = document.createElement('canvas'); c.width = SKY_W; c.height = SKY_H;
+function skyPixels(S, R, dim, SKY_W, SKY_H) {
+  const nz = makeNoise(R), nb = makeNoise(R), c = document.createElement('canvas'); c.width = SKY_W; c.height = SKY_H;
   const g = c.getContext('2d'), im = g.createImageData(SKY_W, SKY_H), px = im.data, [D0, N1, N2] = S.sky.map(cosRgb), BY = [0, 0.5, 0.75, 0.25];
   for (let y = 0; y < SKY_H; y++) for (let x = 0; x < SKY_W; x++) {
     const i = (y * SKY_W + x) * 4, w = nb(x * 0.008 + 5, y * 0.008), b = (BY[(x & 1) + (y & 1) * 2] - 0.375) * 0.9, a = nz(x * 0.011 + w * 3, y * 0.019 + w * 2);
@@ -8670,17 +8638,21 @@ function skyImage() {
     for (let j = 0; j < 3; j++) px[i + j] = D0[j] + (N1[j] - D0[j]) * q1 * 0.75 * dk + N2[j] * q2 * 0.5 * dk; px[i + 3] = 255;
   }
   const dot = (x, y, v, col = [255, 255, 255]) => { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= SKY_W || y >= SKY_H) return; const i = (y * SKY_W + x) * 4; for (let j = 0; j < 3; j++) px[i + j] += (col[j] - px[i + j]) * v; };
-  for (let k = 0; k < 760; k++) dot(R() * SKY_W, R() * SKY_H, 0.25 + R() * R() * 0.75, R() < 0.2 ? [255, 214, 170] : R() < 0.3 ? [170, 210, 255] : undefined);
+  for (let k = 0; k < Math.round(SKY_W * SKY_H / 268.42); k++) dot(R() * SKY_W, R() * SKY_H, 0.25 + R() * R() * 0.75, R() < 0.2 ? [255, 214, 170] : R() < 0.3 ? [170, 210, 255] : undefined);
   for (let k = 0; k < 26; k++) { const x = R() * SKY_W, y = R() * SKY_H, n = R() < 0.3 ? 3 : 1; dot(x, y, 1); for (let q = 1; q <= n; q++) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) dot(x + a * q, y + b * q, 0.7 / q); }
   if (S.b) skyBody(px, SKY_W, SKY_H, S.b, R); skyBody(px, SKY_W, SKY_H, S.a, R);
-  for (let i = 0; i < px.length; i++) if ((i & 3) !== 3) px[i] *= SKY_DIM;
-  g.putImageData(im, 0, 0);
+  for (let i = 0; i < px.length; i++) if ((i & 3) !== 3) px[i] *= dim;
+  g.putImageData(im, 0, 0); return c;
+}
+function skyImage() {
+  if (skyKeep && skyKeep.k === CUR.key) return skyKeep;
+  const S = deco().sp || COSMOS.a1, R = rng(4001 + arenaIdx * 97), c = skyPixels(S, R, SKY_DIM, SKY_W, SKY_H);
   const tw = []; for (let k = 0; k < 18; k++) tw.push([R() * SKY_W, R() * SKY_H, R() * 6, 1 + R() * 2]);
   return skyKeep = { k: CUR.key, c, tw, deb: spaceDebris(R) };
 }
 // épaves et rochers qui dérivent autour de l'arène
-function debrisImg(kind, r, R) {
-  const D = deco(), w = Math.ceil(r * 2.5), c = document.createElement('canvas'); c.width = c.height = w; const g = c.getContext('2d'), im = g.createImageData(w, w), px = im.data, nz = makeNoise(R), m = w / 2, BY = [0, 0.5, 0.75, 0.25];
+function debrisImg(kind, r, R, D = deco()) {
+  const w = Math.ceil(r * 2.5), c = document.createElement('canvas'); c.width = c.height = w; const g = c.getContext('2d'), im = g.createImageData(w, w), px = im.data, nz = makeNoise(R), m = w / 2, BY = [0, 0.5, 0.75, 0.25];
   const P = (kind === 'roche' ? (D.rock || D.cliff) : ['#1a1f2c', '#394356', '#65738c', '#b4c0d4']).map(cosRgb), A = cosRgb(D.glow), th = R() * 0.8 - 0.4, ct = Math.cos(th), st = Math.sin(th), L = 0.9 + R() * 0.2, H = 0.3 + R() * 0.16;
   for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) {
     const X = (x - m) / r, Y = (y - m) / r, b = BY[(x & 1) + (y & 1) * 2] - 0.375, n = nz(x * 0.13, y * 0.13); let k = -1, gl = false;
@@ -8712,6 +8684,38 @@ function drawCosmos(t, toWorld) {
   if (!dg) { const vw = W / 2 / zoom, vh = H / 2 / zoom / K34;
     for (const d of Q.deb) { const w = d.im.width * d.s, x = d.x + (cam.x - d.x) * d.p * 0.5 + Math.sin(t * 0.21 + d.ph) * 18, y = d.y + (cam.y - d.y) * d.p * 0.5 + Math.sin(t * 0.5 + d.ph) * 14, h = w / K34; if (Math.abs(x - cam.x) > vw + w || Math.abs(y - cam.y) > vh + h) continue; ctx.save(); ctx.translate(x, y); ctx.scale(d.f, 1); ctx.drawImage(d.im, -w / 2, -h / 2, w, h); ctx.restore(); } }
   ctx.imageSmoothingEnabled = true;
+}
+// ---------- Le même espace derrière le vaisseau et les menus Aventures ----------
+const SKIES = { // sky : 3 couleurs, a et b : astres (comme COSMOS), rock et glow : épaves
+  intro: { sky: ['#05040e', '#34185c', '#1c6a92'], a: ['eclate', ['#1a0c24', '#54245a', '#a8508c', '#ffb8e4'], 0.13, 0.99, 0.38], b: ['gaz', ['#0e1a34', '#24508a', '#58a4d8', '#d8f4ff'], 0.87, 0.25, 0.13, 1], glow: '#29e7ff' },
+  hub: { sky: ['#05040e', '#2a1a5c', '#8a2a78'], a: ['eclate', ['#140a26', '#40235e', '#8a4ea6', '#f0b0ff'], 0.055, 0.6, 0.3], b: ['gaz', ['#0e1a34', '#24508a', '#58a4d8', '#d8f4ff'], 0.965, 0.52, 0.2, 1], glow: '#ff6ae0' },
+  gal: { sky: ['#05040e', '#2c1a5a', '#1f6a8a'], a: ['trou', ['#3a24a0', '#7a60ff', '#c8b8ff', '#ffffff'], 0.5, 0.36, 0.2], b: ['eclate', ['#140c22', '#3a2658', '#7a58a0', '#e0c0ff'], 0.99, 0.98, 0.34], glow: '#9b5cff' },
+  act0: { sky: ['#070410', '#5a1c2c', '#1c6aa0'], a: ['eclate', ['#1c0c12', '#54242a', '#9a4c3c', '#ffc08a'], 0.86, 0.3, 0.36], b: ['lune', ['#0c1a24', '#24485c', '#4c8aa0', '#c0f0ff'], 0.1, 0.24, 0.1], glow: '#ff8a4a' },
+  act1: { sky: ['#06070e', '#2c3a5e', '#a07a20'], a: ['gaz', ['#241808', '#6a4c18', '#b88c34', '#ffe8a0'], 0.84, 0.32, 0.25, 1], b: ['lune', ['#14161e', '#383e50', '#6c7690', '#d0dcf0'], 0.12, 0.22, 0.09], glow: '#ffe14a' },
+  act2: { sky: ['#030810', '#124058', '#5a8a20'], a: ['eclate', ['#0c2030', '#28587c', '#64a4c8', '#e8fbff'], 0.85, 0.32, 0.34], b: ['gaz', ['#0e1c08', '#345a14', '#7aa82c', '#e4ff8a'], 0.11, 0.24, 0.11], glow: '#8ce0ff' },
+  act3: { sky: ['#080310', '#4a145c', '#d8408a'], a: ['trou', ['#8a1a70', '#ff4fa8', '#ffb8e0', '#ffffff'], 0.8, 0.33, 0.2], b: ['terre', ['#1c0a2c', '#4a1c60', '#8c3c90', '#f0b0ff'], 0.1, 0.26, 0.11], glow: '#ff4fa8' },
+  gq: { sky: ['#02060c', '#0c4a58', '#5a30b0'], a: ['trou', ['#0e6a74', '#2fd3c8', '#a0fff0', '#ffffff'], 0.78, 0.4, 0.2], b: ['eclate', ['#0a1a20', '#1c4650', '#3c8088', '#b0fff4'], 0.06, 0.9, 0.26], glow: '#2fd3c8' },
+};
+const MENU_W = 680, MENU_H = 300, skyMemo = {};
+function skyMenu(key) { // dessiné une seule fois par lancement du jeu
+  if (skyMemo[key]) return skyMemo[key];
+  const S = SKIES[key], R = rng(7100 + Object.keys(SKIES).indexOf(key) * 131), D = { glow: S.glow, cliff: S.b[0] === 'eclate' ? S.b[1] : S.a[1] };
+  const c = skyPixels(S, R, key === 'hub' ? 0.6 : 0.56, MENU_W, MENU_H), deb = [['roche', 26], ['epave', 30], ['roche', 13], ['epave', 17]].map(([k, r]) => debrisImg(k, r, R, D));
+  return skyMemo[key] = { c, deb, tw: Array.from({ length: 16 }, () => [R(), R(), R() * 6, 1 + R() * 2]) };
+}
+// ciel d'un écran : une image fixe, des étoiles qui scintillent et des épaves qui flottent (en CSS : ne coûte presque rien)
+const SKY_DEB = [[0.38, 0.62, 1.7], [0.64, 0.17, 1.7], [0.42, 0.2, 1.5], [0.2, 0.42, 1.5]];
+function skyLayer(scr, key, sc) {
+  let L = scr.querySelector('.skyl'); if (!L) { L = mk('div', 'skyl'); scr.prepend(L); }
+  if (L.dataset.k !== key) {
+    L.dataset.k = key; L.innerHTML = ''; const Q = skyMenu(key), c = mk('canvas', 'skyc'); c.width = MENU_W; c.height = MENU_H; c.getContext('2d').drawImage(Q.c, 0, 0); L.append(c);
+    for (const [x, y, p, r] of Q.tw) { const s = mk('i'); s.style.cssText = `left:${x * 100}%;top:${y * 100}%;animation-duration:${(6.28 / r).toFixed(2)}s;animation-delay:-${p.toFixed(2)}s`; L.append(s); }
+    Q.deb.forEach((im, i) => { const [x, y, z] = SKY_DEB[i], d = mk('canvas', 'skyd'); d.width = im.width; d.height = im.height; d.getContext('2d').drawImage(im, 0, 0); d.style.cssText = `left:${x * 100}%;top:${y * 100}%;width:${im.width * z}px;animation-duration:${17 + i * 5}s;animation-delay:-${i * 7}s`; L.append(d); });
+  }
+  if (sc && !sc.skyOn) { // le ciel glisse un peu quand on fait défiler la carte
+    sc.skyOn = 1; let raf = 0; sc.addEventListener('scroll', () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; const m = sc.scrollWidth - sc.clientWidth; L.style.transform = `translate3d(${m > 0 ? -sc.scrollLeft / m * 10.7 : 0}%,0,0)`; }); }, { passive: true });
+  }
+  L.classList.toggle('wide', !!sc);
 }
 // vitres du sol : la distance au bord de la forme (négatif = dedans)
 function glassEdge(f, dx, dy, r) {
@@ -13933,6 +13937,16 @@ function hubStroke(pts, c, w = 1) { hb.strokeStyle = c; hb.lineWidth = w; hb.lin
 // le robot (u, v) passe-t-il derrière ce meuble ? (on voit sa façade et un de ses côtés)
 function hubBehind(S, u, v) { const [x, y] = frLoc(S.fr, u, v), F = S.foot, s = S.fr.a[1]; return y < F[3] && !(s < 0 && x <= F[0]) && !(s > 0 && x >= F[2]); }
 // ---- dessin de la salle en pointe de flèche ----
+// vitres dans le sol du vaisseau, comme dans les arènes : centre (u, v), rayon, couleur du bord, point du ciel visible dessous
+const HUB_GLASS = [[0, -30, 74, '#29e7ff', 0.125, 0.64], [-152, 96, 34, '#ff2bd6', 0.3, 0.4], [152, 96, 34, '#ff2bd6', 0.93, 0.52]];
+function hubGlass([u, v, r, c, fx, fy], t) {
+  const g = hb, hex = q => [0, 1, 2, 3, 4, 5].map(k => hubUV(u + Math.cos(k * Math.PI / 3) * q, v + Math.sin(k * Math.PI / 3) * q)), Q = skyMenu('hub'), [x, y] = hubUV(u, v), s = hubFx.sky[2] * 0.9;
+  hubPoly(hex(r + 5), '#0a0716'); g.save(); g.beginPath(); hex(r).forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.clip();
+  g.fillStyle = '#05040e'; g.fillRect(x - r, y - r, r * 2, r * 2); g.drawImage(Q.c, x - fx * MENU_W * s + Math.sin(t * 0.05) * 6, y - fy * MENU_H * s, MENU_W * s, MENU_H * s);
+  g.strokeStyle = 'rgba(120,130,190,.28)'; g.lineWidth = 1; g.beginPath(); for (let k = -r * 2; k <= r * 2; k += 23) { g.moveTo(...hubUV(u - r + k, v - r)); g.lineTo(...hubUV(u + r + k, v + r)); g.moveTo(...hubUV(u + r + k, v - r)); g.lineTo(...hubUV(u - r + k, v + r)); } g.stroke();
+  hubPoly([hubUV(u - r, v + r * 0.1), hubUV(u - r * 0.7, v + r * 0.1), hubUV(u + r * 0.3, v - r), hubUV(u, v - r)], 'rgba(255,255,255,.05)'); g.restore();
+  const H = hex(r + 2); H.push(H[0], H[1]); hubStroke(H, '#3a3460', 4); g.globalAlpha = 0.6 + 0.2 * Math.sin(t * 2 + u); hubStroke(H, c, 1); g.globalAlpha = 1;
+}
 function shipRoom(t) {
   const P = hubUV, { N, L, R, T } = SHIP, H = HISO.wall, g = hb, dn = h => p => [p[0], p[1] + h], lerp = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
   const No = [0, -330], Lo = [-272, 148], Ro = [272, 148], To = [0, 314]; // bord extérieur de la coque
@@ -13966,6 +13980,7 @@ function shipRoom(t) {
   hubPoly([P(...N), P(...L), P(-222, 140), P(0, -250)], 'rgba(5,3,14,.4)'); hubPoly([P(...N), P(...R), P(222, 140), P(0, -250)], 'rgba(5,3,14,.3)');
   // ligne en W, lumineuse
   { const W = SHIP_W.map(p => P(...p)), pu = 0.65 + 0.25 * Math.sin(t * 2); g.globalAlpha = 0.22 * pu; hubStroke(W, '#ff2bd6', 9); g.globalAlpha = pu; hubStroke(W, '#ff2bd6', 2); g.globalAlpha = 1; }
+  for (const G of HUB_GLASS) hubGlass(G, t);
   // allée qui avance vers la console
   for (let k = 0; k < 4; k++) { const v = 34 - k * 22, on = Math.floor(t * 5) % 4 === k; hubStroke([P(-9, v + 7), P(0, v), P(9, v + 7)], on ? '#b9f6ff' : '#1f5a70', 2); }
   g.restore();
@@ -14064,51 +14079,14 @@ function hubRect(x, y, w, h, c) { hb.fillStyle = c; hb.fillRect(Math.round(x), M
 // ---------- Le vide autour du vaisseau ----------
 // Coordonnées « d'espace » : x -500..1100, y -200..500. Chaque élément a une profondeur z (0 = très loin, 1 = proche)
 // qui règle la parallaxe quand la caméra bouge.
-const hubFar = (() => { const R = rng(23), s = []; for (let i = 0; i < 520; i++) s.push([R() * 1600 - 500, R() * 700 - 200, R(), R() * 6.28]); return s; })();
-const HUB_PLANETS = [ // position en part de l'écran (fx, fy) pour rester dans le vide visible autour du vaisseau
-  { fx: 0.97, fy: 0.16, r: 30, z: 0.15, c: ['#1a1240', '#3a2a7a', '#7a5cff'], ring: '#b9a8ff', v: 0.6 },
-  { fx: 0.0, fy: 1.02, r: 46, z: 0.1, c: ['#2a0a1e', '#6a1f4a', '#ff5ca8'], v: -0.4 },
-  { fx: 0.985, fy: 0.9, r: 13, z: 0.3, c: ['#0a2420', '#1f6a5a', '#3dffc8'], v: 1.2 },
-  { fx: 0.03, fy: 0.42, r: 7, z: 0.25, c: ['#2a1a0a', '#7a4a1a', '#ffb45c'], v: 0.9 },
-  { fx: 0.55, fy: 1.0, r: 20, z: 0.2, c: ['#101a2a', '#22406a', '#5ab4ff'], v: 0.5 },
-  { win: true, r: 22, z: 0.2, c: ['#2a0a24', '#6a1f5a', '#ff8a2a'], v: 0.3 }, // derrière la grande fenêtre
-];
 const hubFx = { shoot: [], ships: [], last: 0, nShoot: 1, nShip: 0.5 };
 function hubSpace(t) {
   const g = hb, vw = HBW, vh = HBH;
   const dt = Math.min(0.1, Math.max(0, t - (hubFx.last || t))); hubFx.last = t;
-  const par = z => [-hubCamX * (0.15 + z * 0.5), -hubCamY * (0.15 + z * 0.5)];
-  g.fillStyle = '#04020a'; g.fillRect(0, 0, vw, vh);
-  // nébuleuses
-  const [nx, ny] = par(0);
-  for (const [cx, cy, r, c] of [[-180, 40, 140, 'rgba(255,43,214,.06)'], [820, 280, 170, 'rgba(41,231,255,.05)'], [180, 380, 110, 'rgba(155,92,255,.07)'], [420, -120, 120, 'rgba(61,255,200,.035)']]) {
-    g.fillStyle = c; g.beginPath(); g.arc(cx + nx, cy + ny, r, 0, Math.PI * 2); g.fill();
-    g.beginPath(); g.arc(cx + nx + r * 0.35, cy + ny - r * 0.25, r * 0.6, 0, Math.PI * 2); g.fill();
-  }
-  // étoiles : 3 couches, certaines scintillent
-  for (const [x, y, c, ph] of hubFar) {
-    const [ox, oy] = par(c * 0.4), sx = Math.round(x + ox), sy = Math.round(y + oy);
-    if (sx < 0 || sy < 0 || sx >= vw || sy >= vh) continue;
-    const tw = Math.sin(t * (1.5 + c * 3) + ph);
-    if (c > 0.93) { // grosses étoiles en croix
-      const col = tw > 0.3 ? '#ffffff' : '#b9f6ff';
-      hubRect(sx, sy, 1, 1, col); if (tw > -0.2) { hubRect(sx - 1, sy, 3, 1, 'rgba(185,246,255,.55)'); hubRect(sx, sy - 1, 1, 3, 'rgba(185,246,255,.55)'); }
-    } else hubRect(sx, sy, 1, 1, tw > 0.9 ? '#ffffff' : c > 0.7 ? '#8a80c8' : c > 0.4 ? '#4a4280' : '#2a2650');
-  }
-  // planètes qui dérivent doucement
-  for (const P of HUB_PLANETS) {
-    const [ox, oy] = par(P.z), x = Math.round((P.win ? hp(318, 0, 0)[0] : P.fx * vw) + ox * 0.2 + Math.sin(t * 0.05 * P.v) * 12), y = Math.round((P.win ? hp(318, 0, 38)[1] : P.fy * vh) + oy * 0.2 + Math.cos(t * 0.04 * P.v) * 5);
-    if (x + P.r * 2 < 0 || x - P.r * 2 > vw || y + P.r < 0 || y - P.r > vh) continue;
-    if (P.ring) { g.strokeStyle = P.ring; g.globalAlpha = 0.5; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y, P.r * 1.8, P.r * 0.38, -0.25, Math.PI, Math.PI * 2); g.stroke(); g.globalAlpha = 1; }
-    g.fillStyle = P.c[0]; g.beginPath(); g.arc(x, y, P.r, 0, Math.PI * 2); g.fill();
-    g.fillStyle = P.c[1]; g.beginPath(); g.arc(x - P.r * 0.18, y - P.r * 0.18, P.r * 0.82, 0, Math.PI * 2); g.fill();
-    // bandes de nuages qui tournent
-    g.save(); g.beginPath(); g.arc(x - P.r * 0.18, y - P.r * 0.18, P.r * 0.82, 0, Math.PI * 2); g.clip();
-    for (let k = -3; k <= 3; k++) { const by = y + k * P.r * 0.24, bx = x + ((t * 4 * P.v + k * 13) % (P.r * 2)) - P.r; hubRect(bx - P.r, by, P.r * 1.2, Math.max(1, P.r * 0.06), P.c[0]); }
-    g.restore();
-    g.fillStyle = P.c[2]; g.globalAlpha = 0.8; g.beginPath(); g.arc(x - P.r * 0.4, y - P.r * 0.4, P.r * 0.28, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
-    if (P.ring) { g.strokeStyle = P.ring; g.lineWidth = 2; g.beginPath(); g.ellipse(x, y, P.r * 1.8, P.r * 0.38, -0.25, 0, Math.PI); g.stroke(); }
-  }
+  const Q = skyMenu('hub'), s = Math.max(vw * 1.05 / MENU_W, vh * 1.05 / MENU_H), mx = MENU_W * s - vw, my = MENU_H * s - vh, ox = -mx * (0.5 + 0.4 * Math.sin(t * 0.03)), oy = -my * (0.5 + 0.4 * Math.cos(t * 0.023));
+  g.drawImage(Q.c, ox, oy, MENU_W * s, MENU_H * s); hubFx.sky = [ox, oy, s];
+  for (const [x, y, p, r] of Q.tw) if (Math.sin(t * r + p) > 0.2) { const X = ox + x * MENU_W * s, Y = oy + y * MENU_H * s; hubRect(X - 1, Y, 3, 1, 'rgba(255,255,255,.6)'); hubRect(X, Y - 1, 1, 3, 'rgba(255,255,255,.6)'); }
+  for (const [i, fx, fy] of [[1, 0.13, 0.36], [0, 0.88, 0.8], [3, 0.8, 0.2], [2, 0.2, 0.86]]) { const im = Q.deb[i]; g.drawImage(im, Math.round(fx * vw + Math.sin(t * 0.13 + i * 2) * 10 - im.width / 2), Math.round(fy * vh + Math.sin(t * 0.21 + i) * 5 - im.height / 2)); } // épaves qui flottent
   // étoiles filantes
   if ((hubFx.nShoot -= dt) <= 0) {
     hubFx.nShoot = 1.2 + Math.random() * 3;
@@ -15134,24 +15112,11 @@ function introStart() {
   ];
   introResize();
   addEventListener('resize', introResize);
+  skyMenu('intro'); // dessiné avant de lancer le chrono
   I.on = true; I.t0 = performance.now();
   const skip = () => { if (I.t0 && (performance.now() - I.t0) / 1000 > 0.25) I.t0 -= INTRO_LEN * 1000; };
   onTap($('intro'), e => { if (e && e.target && e.target.closest && e.target.closest('#welcome')) return; skip(); });
   requestAnimationFrame(introFrame);
-}
-// planète : sphère dégradée, ombre, anneau éventuel
-function introPlanet(g, x, y, r, c, ring, t) {
-  if (ring) { g.strokeStyle = ring; g.globalAlpha = 0.45; g.lineWidth = r * 0.07; g.beginPath(); g.ellipse(x, y, r * 1.9, r * 0.42, -0.22, Math.PI, Math.PI * 2); g.stroke(); g.globalAlpha = 1; }
-  const gr = g.createRadialGradient(x - r * 0.4, y - r * 0.45, r * 0.1, x, y, r);
-  gr.addColorStop(0, c[2]); gr.addColorStop(0.45, c[1]); gr.addColorStop(1, c[0]);
-  g.fillStyle = gr; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
-  g.save(); g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.clip();
-  g.globalAlpha = 0.18; g.fillStyle = c[0];
-  for (let k = -3; k <= 3; k++) g.fillRect(x - r + ((t * 6 + k * 17) % (r * 0.6)), y + k * r * 0.22, r * 1.4, r * 0.06);
-  g.globalAlpha = 0.55; g.fillStyle = '#04020a'; g.beginPath(); g.arc(x + r * 0.45, y + r * 0.4, r * 1.05, 0, Math.PI * 2); g.fill();
-  g.restore(); g.globalAlpha = 1;
-  g.strokeStyle = c[2]; g.globalAlpha = 0.35; g.lineWidth = 1.2; g.beginPath(); g.arc(x, y, r + 1, Math.PI * 0.9, Math.PI * 1.6); g.stroke(); g.globalAlpha = 1;
-  if (ring) { g.strokeStyle = ring; g.globalAlpha = 0.8; g.lineWidth = r * 0.07; g.beginPath(); g.ellipse(x, y, r * 1.9, r * 0.42, -0.22, 0, Math.PI); g.stroke(); g.globalAlpha = 1; }
 }
 // petit robot debout (k = taille), avec son ombre sur la planète
 function introBot(g, key, x, y, k, t, flip) {
@@ -15201,12 +15166,11 @@ function introFrame(now) {
   const ease = u => 1 - Math.pow(1 - Math.min(1, Math.max(0, u)), 3);
   g.setTransform(d, 0, 0, d, 0, 0); g.imageSmoothingEnabled = true;
   g.fillStyle = '#04020a'; g.fillRect(0, 0, W, H);
-  // nébuleuses
-  for (const [fx, fy, fr, c] of [[0.18, 0.3, 0.55, '255,43,214'], [0.85, 0.75, 0.6, '41,231,255'], [0.5, 0.95, 0.5, '155,92,255']]) {
-    const gr = g.createRadialGradient(fx * W, fy * H, 0, fx * W, fy * H, fr * W);
-    gr.addColorStop(0, `rgba(${c},.13)`); gr.addColorStop(1, `rgba(${c},0)`);
-    g.fillStyle = gr; g.fillRect(0, 0, W, H);
-  }
+  // même espace que dans les arènes : le ciel grossit doucement, comme si on avançait
+  const Q = skyMenu('intro'), z = Math.max(W / MENU_W, H / MENU_H) * (1 + Math.min(t, 40) * 0.004), qx = (W - MENU_W * z) / 2, qy = (H - MENU_H * z) / 2, U = Math.min(W, H * 2.1) / 844; // U : échelle (référence : téléphone en paysage)
+  g.imageSmoothingEnabled = false; g.drawImage(Q.c, qx, qy, MENU_W * z, MENU_H * z);
+  for (const [i, fx, fy, k, v] of [[1, 0.17, 0.27, 1.8, 7], [3, 0.95, 0.56, 1.5, -5], [0, 0.76, 0.88, 1.5, 4], [2, 0.34, 0.66, 1.3, -6]]) { const im = Q.deb[i], w = im.width * k * U; g.drawImage(im, fx * W + t * v - w / 2, fy * H + Math.sin(t * 0.7 + i) * 4 - w / 2, w, w); } // épaves
+  g.imageSmoothingEnabled = true;
   // étoiles : la caméra avance doucement (elles s'écartent du centre)
   const zoom = 1 + t * 0.06;
   for (const S of I.stars) {
@@ -15217,19 +15181,9 @@ function introFrame(now) {
     g.fillRect(x - r / 2, y - r / 2, r, r);
   }
   g.globalAlpha = 1;
-  const U = Math.min(W, H * 2.1) / 844; // échelle (référence : téléphone en paysage)
-  // grande planète en bas à gauche, 2 robots dessus
-  const p1x = W * 0.12 - t * 3, p1y = H * 1.02 + 0, p1r = 120 * U * (1 + t * 0.02);
-  introPlanet(g, p1x, p1y, p1r, ['#200a28', '#6a1f5a', '#ff5ca8'], null, t);
-  const top = a => [p1x + Math.cos(a) * p1r, p1y + Math.sin(a) * p1r];
-  { const [x, y] = top(-1.2); introBot(g, I.bots[0], x, y + 3, 0.5 * U, t); }
-  { const [x, y] = top(-0.8); introBot(g, I.bots[1], x, y + 3, 0.44 * U, t + 0.5, true); }
-  // planète à anneau en haut à droite, 1 robot sur le dessus
-  const p2x = W * 0.88 + t * 2, p2y = H * 0.2, p2r = 40 * U;
-  introPlanet(g, p2x, p2y, p2r, ['#1a1240', '#3a2a7a', '#9b8cff'], '#b9a8ff', t);
-  introBot(g, I.bots[2], p2x - p2r * 0.1, p2y - p2r + 3, 0.34 * U, t + 1);
-  // petite planète lointaine
-  introPlanet(g, W * 0.66, H * 0.86, 14 * U, ['#0a2420', '#1f6a5a', '#3dffc8'], null, t);
+  // deux robots debout sur la planète brisée, un sur la géante à anneaux
+  const on = (b, a) => { const r = b[4] * MENU_H * z * 0.985; return [qx + b[2] * MENU_W * z + Math.cos(a) * r, qy + b[3] * MENU_H * z + Math.sin(a) * r + 3]; }, KA = SKIES.intro.a, KB = SKIES.intro.b;
+  introBot(g, I.bots[0], ...on(KA, -1.3), 0.5 * U, t); introBot(g, I.bots[1], ...on(KA, -0.86), 0.44 * U, t + 0.5, true); introBot(g, I.bots[2], ...on(KB, -1.65), 0.34 * U, t + 1);
   // vaisseaux qui passent
   for (const S of I.fx) {
     const u = t - S.d; if (u < 0) continue;
@@ -16952,7 +16906,7 @@ function gqMap(jump) {
   if (key === gqRefresh.at && !jump) return; gqRefresh.at = key;
   const M = $('gqMap'), bw = M.clientWidth, bh = M.clientHeight, PX = STORY_PX, was = gqIsle(), bossOn = gqOpen(GQ_BOSS); let moved = false;
   if (!gqGeo || gqGeo.bw !== bw || gqGeo.bh !== bh || gqGeo.op !== bossOn) { // ciel et îles : dessinés une seule fois
-    moved = !!gqGeo && (gqGeo.bw !== bw || gqGeo.bh !== bh); gqGeo = gqLayout(bw, bh); gqGeo.op = bossOn; const b = gqGeo.bg = mk('canvas'); b.width = Math.ceil(gqGeo.W / PX); b.height = Math.ceil(bh / PX); const g = b.getContext('2d'); drawSpace(g, b.width, b.height, 21, GQ_COL);
+    moved = !!gqGeo && (gqGeo.bw !== bw || gqGeo.bh !== bh); gqGeo = gqLayout(bw, bh); gqGeo.op = bossOn; const b = gqGeo.bg = mk('canvas'); b.width = Math.ceil(gqGeo.W / PX); b.height = Math.ceil(bh / PX); const g = b.getContext('2d'); skyLayer($('gq'), 'gq', M);
     gqGeo.isl.forEach((I, i) => { const e = i >> 1; drawIsland(g, I, { arena: 24 }, i, I.calm || bossOn, I.calm ? I.n.flatMap(p => [gqGeo.lv[p][e * 2], gqGeo.lv[p][e * 2 + 1]]) : [[I.x, I.y + 18 * gqGeo.k]]); });
   }
   const G = gqGeo, cv = $('gqCv'), g = cv.getContext('2d'); $('gqIn').style.width = G.W + 'px'; cv.width = G.bg.width; cv.height = G.bg.height; cv.style.width = cv.width * PX + 'px'; cv.style.height = cv.height * PX + 'px'; g.drawImage(G.bg, 0, 0);
@@ -17855,6 +17809,9 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 18, d: '23 décembre · Le vaisseau dans l\'espace', L: [
+    { ic: () => cosmosIcon(['eclate', ['#140a26', '#40235e', '#8a4ea6', '#f0b0ff'], 0.46, 0.46, 0.36]), t: 'Un nouveau décor autour du vaisseau', x: 'Planète brisée, géante à anneaux, épaves, et des vitres dans le sol pour voir le vide.' },
+    { ic: () => cosmosIcon(['trou', ['#8a1a70', '#ff4fa8', '#ffb8e0', '#ffffff'], 0.5, 0.5, 0.24]), t: 'Un ciel pour chaque acte', x: 'L\'accueil, les Aventures, les actes et la quête de guilde changent aussi de décor.' }] },
   { id: 17, d: '23 décembre · Dans l\'espace', L: [
     { ic: () => cosmosIcon(['gaz', ['#2c1a14', '#8a5630', '#cc9450', '#ffe0a0'], 0.5, 0.5, 0.23, 1]), t: 'Les arènes changent de décor', x: 'Planètes brisées, stations abandonnées, trou noir : chaque arène dérive maintenant dans son propre coin d\'espace.' },
     { ic: () => cosmosIcon(['eclate', ['#0e2848', '#2c68a4', '#74b8ec', '#f0fcff'], 0.46, 0.46, 0.36]), t: 'Les donjons aussi', x: 'Passerelles et salles au sol de verre, au-dessus du vide.' }] },
