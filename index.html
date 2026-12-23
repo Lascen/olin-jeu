@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="3754368514">
+<meta name="olin-build" content="3804084031">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -4236,7 +4236,7 @@ addEventListener('keydown', e => {
   keys[k] = true;
 });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
-const againGo = () => { unlockAudio(); if (LV.bd) { bdAgain(); return; } if (LV.dg) { dgAgain(); return; } if (LV.tw) { openPick(twNext(), 'bots'); return; } if (LV.gq && (!gqStillOn() || !gqFree(LV) || !gqBot(LV))) return; if (LV.gq && LV.gq.boss) { gqEnter(); return; } if (spendEnergy(LV, againGo)) startLevel(LV); };
+const againGo = () => { unlockAudio(); if (LV.bd) { bdAgain(); return; } if (LV.dg) { if (LV.dg.room) showDungeon(); else dgAgain(); return; } if (LV.tw) { openPick(twNext(), 'bots'); return; } if (LV.gq && (!gqStillOn() || !gqFree(LV) || !gqBot(LV))) return; if (LV.gq && LV.gq.boss) { gqEnter(); return; } if (spendEnergy(LV, againGo)) startLevel(LV); };
 $('again').addEventListener('click', againGo);
 $('menu').addEventListener('click', () => lvBack(LV));
 document.querySelectorAll('.rb').forEach(b => b.addEventListener('click', () => pickRobot(b.dataset.robot)));
@@ -4927,7 +4927,7 @@ function startLevel(l) {
   gqAbort(); restart(); if (l.gq) { if (l.gq.boss) gqBegin(); else gqGo(l); }
   if (l.tw) twFit();
   if (l.bd) bdBegin(l);
-  if (l.dg) dgBegin(l);
+  if (l.dg) { dgBegin(l); dgCoBegin(l); }
 }
 
 function spawnPoint() {
@@ -4964,7 +4964,7 @@ function spawnBoss() {
   boss = { kind: 'boss', M, type: t1, phase: 1, x: 0, y: player.y > 0 ? -380 : 380, vx: 0, vy: 0, r: BOSS.r, hp: BOSS.hp, max: BOSS.hp,
     state: 'spawn', t: 1.4, angle: 0, flash: 0, trans: 0, next: 1.5, cycle: 0, atk: null, step: 0, stage: 0 };
   if (BOSS.guild) gqSpawn(boss);
-  if (LV.bd) bdSpawn(boss);
+  if (LV.bd || bdF) bdSpawn(boss);
   enemies.push(boss);
   fx.push({ kind: 'ring', x: boss.x, y: boss.y, r: 160, t: 0, life: 1.2, c: tc(t1).c });
   $('boss').style.display = 'block'; $('wave').style.display = 'none';
@@ -4994,6 +4994,7 @@ function ohShow(key, rw, wait) {
 }
 
 function endGame(win) {
+  if (bdF && game.paused) closePause(); // à plusieurs le combat continue derrière le menu pause
   game.state = win ? 'win' : 'lose'; gqKeep(true); const gqB = LV.gq && LV.gq.boss; if (gqB) gqBossDone(win);
   aim.id = null; aim.spell = null; joy.id = null; joy.dx = 0; joy.dy = 0;
   setPx('otitle', win ? 'Victoire !' : gqB ? 'Assaut terminé' : 'Défaite', 4, win ? ['#ffffff', '#ffe14a', '#ffe14a', '#ffb03d'] : ['#ffffff', '#ff3b5c', '#ff3b5c', '#a3122e']);
@@ -5037,7 +5038,7 @@ function endGame(win) {
   $('again').textContent = LV.tw ? 'Autre robot' : 'Rejouer'; $('onext').textContent = LV.tw ? 'Étage suivant' : 'Suivant ›';
   if (LV.tw) { $('again').style.display = !win && twUp().length ? '' : 'none'; $('onext').style.display = win ? '' : 'none'; }
   if (LV.bd) bdEndButtons(win);
-  if (LV.dg) dgEndButtons();
+  if (LV.dg) dgEndButtons(win);
   if (newStars && nStars === 3) setTimeout(() => sfx('win'), 900);
   wkAdd('kills', stats.kills); wkAdd('dash', stats.dashes);
   if (win) { wkAdd('win'); if (LV.kind === 'boss') wkAdd('boss'); if (nStars === 3) wkAdd('perf'); }
@@ -6395,7 +6396,7 @@ function hit(e, base, atkType, big, dotCol) { // dotCol : dégâts sur la durée
   const mult = atkType === robot.type && robotT2 ? Math.max(typeMult(atkType, e.type), typeMult(robotT2, e.type)) : typeMult(atkType, e.type), rust = e.st && e.st.rust ? 1 + 0.06 * e.st.rust.n : 1, dmg = (!dotCol && e.kind === 'sentinelle' && e.state === 'chase' ? 0.5 : 1) * base * mult * mark * rust * sneak * (!dotCol && player.buf.rage > 0 ? 1.2 + 0.8 * (1 - player.hp / curStats.hp) : 1) * (rnHas('fureur') && player.hp < curStats.hp * 0.3 ? 1 + rnV('fureur') / 100 : 1) * (e.kind === 'boss' ? 1 + rnV('chasseur') / 100 : 1) * curStats.atk / 100 * (crit ? 1.5 : 1);
   stats.dealt += Math.min(dmg, Math.max(0, e.hp));
   if (e.mine != null) e.mine += Math.min(dmg, Math.max(0, e.hp)); // boss de guilde : mes dégâts
-  e.hp -= dmg;
+  if (e.g) dgCoHit(e, Math.min(dmg, Math.max(0, e.hp))); e.hp -= dmg;
   if (!dotCol) { if (e.st && e.st.bomb) e.st.bomb.sum += base; shareHit(e, base, atkType); }
   if (dotCol) texts.push({ x: e.x + (Math.random() - .5) * 30, y: e.y - e.r - 4, v: Math.round(dmg), t: 0, c: dotCol, size: 14 });
   else {
@@ -8315,7 +8316,7 @@ function drawBurns() {
 function updateEnemy(e, dt) {
   if (e.dead) return; // mort d'une brûlure ou d'un poison à cet instant : il n'attaque plus
   if (e.kind === 'boss') return updateBoss(e, dt);
-  const bait = lure(e), P = bait || player, M = e.M, dx = P.x - e.x, dy = P.y - e.y, dist = Math.hypot(dx, dy); // attiré par le double psy
+  const bait = lure(e), P = bait || e.co || player, M = e.M, dx = P.x - e.x, dy = P.y - e.y, dist = Math.hypot(dx, dy); // attiré par le double psy
   const toPlayer = Math.atan2(dy, dx);
   const over = game.state === 'lose';
   e.t -= dt; e.flash = Math.max(0, e.flash - dt);
@@ -8361,7 +8362,7 @@ function updateEnemy(e, dt) {
     }
   } else if (e.state === 'lunge') {
     mvx = Math.cos(e.dir) * M.lunge; mvy = Math.sin(e.dir) * M.lunge;
-    if (!e.hitDone && !bait && dist < e.r + player.r) { e.hitDone = true; hurt(M.dmg, M.type); }
+    if (!e.hitDone && !bait && Math.hypot(player.x - e.x, player.y - e.y) < e.r + player.r) { e.hitDone = true; hurt(M.dmg, M.type); }
     if (e.t <= 0) { e.state = 'rest'; e.t = M.rest; }
   } else if (e.state === 'rest') {
     e.angle = toPlayer;
@@ -8455,7 +8456,7 @@ function update(dt) {
   for (let i = queue.length - 1; i >= 0; i--) { queue[i].t -= dt; if (queue[i].t <= 0) { const q = queue[i]; queue.splice(i, 1); q.fn(); } }
 
   updateMoves(dt); updateLink(dt); updateRiposte(dt); updateWalls(dt); updateAura(dt);
-  for (const e of enemies) { tickStatus(e, dt); updateEnemy(e, dt); }
+  for (const e of enemies) { tickStatus(e, dt); coEnemy(e, dt); }
   updateZones(dt); updateTurrets(dt); updateActs(dt);
   updateHazards(dt); updateLive4(dt); updateShots(dt);
   separate();
@@ -11933,6 +11934,7 @@ const pauseBtn = $('pauseBtn');
 function pauseGame() {
   if (game.paused || !PLAYING[game.state]) return;
   game.paused = true; resetInputs();
+  $('prestart').style.display = LV.dg && LV.dg.room ? 'none' : ''; // donjon à plusieurs : on repart ensemble, depuis l'onglet
   $('ptext').textContent = `${LV.id} · ${LV.kind === 'boss' ? 'Boss · ' : ''}${LV.name}`;
   fillPx($('pause')); $('pause').classList.add('on');
 }
@@ -11941,7 +11943,7 @@ onTap(pauseBtn, () => { unlockAudio(); pauseGame(); });
 onTap($('presume'), closePause);
 onTap($('tuSkip'), () => tutoEnd(true));
 onTap($('psettings'), () => openSettings());
-const prestartGo = () => { if (LV.bd) { closePause(); bdAgain(); return; } if (LV.tw && !twLive(LV)) { closePause(); showTower(); return; } if (LV.gq && !gqBot(LV)) { closePause(); return; } if (LV.gq && LV.gq.boss) { closePause(); gqEnter(); return; } if (!gqFree(LV)) { closePause(); return; } if (spendEnergy(LV, prestartGo)) { closePause(); startLevel(LV); } };
+const prestartGo = () => { if (LV.dg && LV.dg.room) { closePause(); showDungeon(); return; } if (LV.bd) { closePause(); bdAgain(); return; } if (LV.tw && !twLive(LV)) { closePause(); showTower(); return; } if (LV.gq && !gqBot(LV)) { closePause(); return; } if (LV.gq && LV.gq.boss) { closePause(); gqEnter(); return; } if (!gqFree(LV)) { closePause(); return; } if (spendEnergy(LV, prestartGo)) { closePause(); startLevel(LV); } };
 onTap($('prestart'), prestartGo);
 onTap($('pquit'), () => { closePause(); lvBack(LV); });
 function lvBack(l) { if (l.bd) showBossDay(); else if (l.dg) showDungeon(); else if (l.tw) showTower(); else if (l.gq) showGQ(); else showChapter(l.ci, l.li); }
@@ -15129,6 +15131,7 @@ const pickGo = () => {
   if (l.gq && l.gq.boss) { gqEnter(); return; } // boss de guilde : la salle d'attente d'abord
   if (l.tw && (!twLive(l) || !twVie(pickedRobot))) { closePick(); showTower(); return; }
   if (l.bd) { if (!bdCan(l)) { closePick(); showBossDay(); return; } if (l.bd.room) { closePick(); bdLobbyEnter(l); return; } }
+  if (l.dg && l.dg.room) { regenEnergy(); if (save.acct.en < levelCost(l)) { spendEnergy(l, pickGo); updatePick(); return; } closePick(); bdLobbyEnter(l); return; } // l'énergie part au départ du groupe
   if (!spendEnergy(l, pickGo)) { updatePick(); return; }
   closePick(); startLevel(l);
 };
@@ -17658,6 +17661,7 @@ function bdTick(dt) {
   const A = BD.room.a; if (A && A.i !== F.last && A.by !== FB.uid) { F.last = A.i; if (gqNow() - A.t < 1600 && boss && !boss.dead && typeof A.k === 'string' && BOSS.stages.some(s => s.attacks.includes(A.k))) F.todo = A; }
   const here = {};
   for (const p of bdThere()) {
+    if (F.rn && p.rn !== F.rn) continue; // ligne d'une partie d'avant
     F.seen[p.id] = Math.max(F.seen[p.id] || 0, +p.b || 0); if (p.s === 'w') F.won = 1; if (p.s !== 'f') continue; here[p.id] = 1;
     const m = F.mates[p.id] || (F.mates[p.id] = { x: +p.x || 0, y: +p.y || 0, b: +p.b || 0, step: 0, a: 0, j: +p.j || 0 });
     Object.assign(m, { n: String(p.n).slice(0, 16), R: ROBOTS[p.r] || ROBOTS.feu, sk: SKIN[p.k] ? p.k : '', tx: +p.x || 0, ty: +p.y || 0, a: (+p.a || 0) / 100, h: Math.max(0, Math.min(100, +p.h || 0)), j: +p.j || 0 });
@@ -17666,10 +17670,10 @@ function bdTick(dt) {
     const d = (+p.b || 0) - m.b; m.sw = Math.max(0, (m.sw || 0) - dt); m.re = (m.re || 0) - dt;
     if (d > 0) { if (m.re <= 0) { m.sw = 0.22; m.re = 0.45; } m.b = +p.b; if (boss && !boss.dead) texts.push({ x: boss.x + (Math.random() - .5) * 90, y: boss.y - boss.r - Math.random() * 30, v: Math.round(d), t: 0, c: tc(m.R.type).c2, size: 15 }); }
   }
-  for (const u in F.mates) if (!here[u]) { const m = F.mates[u]; burst(m.x, m.y, 16, tc(m.R.type).c2, 220, 5); delete F.mates[u]; }
+  for (const u in F.mates) if (!here[u]) { const m = F.mates[u]; burst(m.x, m.y, 16, tc(m.R.type).c2, 220, 5); if (dg && !dg.end) toast(`${m.n} n'est plus dans le donjon`, 2200); delete F.mates[u]; }
   // le meneur : le premier arrivé encore en vie (remplacé tout seul s'il part)
   const L = [{ id: FB.uid, j: F.j }, ...Object.entries(F.mates).map(([u, m]) => ({ id: u, j: m.j }))];
-  F.host = L.sort((a, b) => a.j - b.j || (a.id < b.id ? -1 : 1))[0].id === FB.uid;
+  F.hid = L.sort((a, b) => a.j - b.j || (a.id < b.id ? -1 : 1))[0].id; F.host = F.hid === FB.uid; if (dg) dgCoTick(F);
   if (boss && !boss.dead && boss.state !== 'spawn') {
     const tot = (boss.mine || 0) + Object.values(F.seen).reduce((a, b) => a + b, 0); boss.hp = Math.max(0, boss.max - tot);
     const pc = 100 * boss.hp / boss.max;
@@ -17680,7 +17684,7 @@ function bdTick(dt) {
     if (boss.hp <= 0) { boss.dead = true; burst(boss.x, boss.y, 90, '#ffd34d', 460, 9); shake = 20; sfx('slam'); game.slow = 1.4; fx.push({ kind: 'ring', x: boss.x, y: boss.y, r: 480, t: 0, life: 1, c: '#ffd34d' }); }
   }
   if ((F.send -= dt) <= 0) {
-    F.send = 0.16; gqTry(() => GQN.send(F.rid, { x: Math.round(player.x), y: Math.round(player.y), a: Math.round(player.angle * 100) || 0, h: Math.round(100 * Math.max(0, player.hp) / curStats.hp), b: Math.round(boss && boss.mine || 0), s: 'f', hl: thOut(F) }));
+    F.send = 0.16; gqTry(() => GQN.send(F.rid, { x: Math.round(player.x), y: Math.round(player.y), a: Math.round(player.angle * 100) || 0, h: Math.round(100 * Math.max(0, player.hp) / curStats.hp), b: Math.round(boss && boss.mine || 0), s: 'f', hl: thOut(F), ...(dg ? dgCoRow(F) : {}) }));
     if (F.host && boss && Object.keys(F.mates).length) gqTry(() => GQN.set(F.rid, 'b', [Math.round(boss.x), Math.round(boss.y)]));
   }
 }
@@ -17789,62 +17793,67 @@ function bdHost() { // l'organisateur : il choisit son robot, puis attend ses po
   const l = bdLevel(R.sel, id); l.bd.host = true; openPick(l, 'bots');
 }
 async function bdLobbyEnter(l) {
-  const me = { n: save.acct.name.slice(0, 16) || 'Pilote', v: myAv(), r: pickedRobot, k: save.robots[pickedRobot].skin || '', s: 'l', j: gqNow(), b: 0 };
+  const C = l.bd || l.dg, me = { n: save.acct.name.slice(0, 16) || 'Pilote', v: myAv(), r: pickedRobot, k: save.robots[pickedRobot].skin || '', s: 'l', j: gqNow(), b: 0 }; if (l.dg) me.g = Math.round(dgGrow(l) * 100) / 100;
   BD.lob = { l, go: 0 }; gqDlg(el('h3', '', 'Salle d\'attente'), el('p', 'gqnt', 'Connexion…'));
-  if (!await bdListen(l.bd.room)) { BD.lob = null; $('gqDlg').classList.add('off'); sfx('deny'); toast('Pas de connexion : joue seul', 2400); showBossDay(); return; }
-  if (!l.bd.host) {
-    const n = Object.keys(BD.room.p || {}).length, started = bdThere().some(p => p.s === 'f');
+  if (!await bdListen(C.room)) { BD.lob = null; $('gqDlg').classList.add('off'); sfx('deny'); toast('Pas de connexion : joue seul', 2400); lvBack(l); return; }
+  if (!C.host) {
+    const n = bdThere().filter(p => p.s === 'l').length, started = bdThere().some(p => p.s === 'f');
     if (started) { bdLobbyQuit(); toast('Le combat a déjà commencé', 2400); return; }
     if (n >= BD.max) { bdLobbyQuit(); toast('Le groupe est complet', 2400); return; }
   }
-  if (l.bd.host) me.hz = 1;
-  gqTry(() => GQN.join(l.bd.room, me));
-  if (l.bd.host) BD.inv = { id: l.bd.room, lv: l.bd.lv, d: l.bd.d, t: Math.round(gqNow()) };
+  if (C.host) me.hz = 1;
+  gqTry(() => GQN.join(C.room, me));
+  if (C.host) BD.inv = l.dg ? dgInv(l) : { id: l.bd.room, lv: l.bd.lv, d: l.bd.d, t: Math.round(gqNow()) };
   bdLobbyDraw();
 }
-function bdLobbyQuit() { BD.lob = null; BD.inv = null; clearTimeout(bdLobbyDraw.t); const id = BD.rid; if (id) gqTry(() => GQN.leave(id)); bdUnlisten(); $('gqDlg').classList.add('off'); showBossDay(); }
+function bdLobbyQuit() { const l = BD.lob ? BD.lob.l : null; BD.lob = null; BD.inv = null; clearTimeout(bdLobbyDraw.t); const id = BD.rid; if (id) gqTry(() => GQN.leave(id)); bdUnlisten(); $('gqDlg').classList.add('off'); if (l) lvBack(l); else showBossDay(); }
 function bdLobbyDraw() {
-  const Q = BD.lob; if (!Q) return; const l = Q.l, P = BD.room.p || {}, others = bdThere(), host = l.bd.host, hz = others.find(p => p.hz);
+  const Q = BD.lob; if (!Q) return; const l = Q.l, C = l.bd || l.dg, P = BD.room.p || {}, others = bdThere().filter(p => p.s === 'l'), host = C.host, hz = others.find(p => p.hz);
   if (!host && BD.rid && Object.keys(P).length && !hz && !Q.go) { bdLobbyQuit(); toast('L\'organisateur est parti', 2400); return; }
   const go = +BD.room.go || 0, T = go - gqNow();
-  if (go && T > -2000 && T < 6000 && !Q.go) { Q.go = go; clearTimeout(bdLobbyDraw.t); const all = Object.keys(P).length, hp = host ? P[FB.uid] : hz; bdLobbyDraw.t = setTimeout(() => bdLobbyGo(Math.max(1, Math.min(BD.max, +(hp && hp.nn) || all))), Math.max(0, T)); sfx('warn'); }
+  if (go && T > -2000 && T < 6000 && !Q.go) { Q.go = go; clearTimeout(bdLobbyDraw.t); const all = Object.keys(P).length, hp = host ? P[FB.uid] : hz; if (hp) { Q.pl = hp.pl; Q.gg = +hp.gg || 1; } bdLobbyDraw.t = setTimeout(() => bdLobbyGo(Math.max(1, Math.min(BD.max, +(hp && hp.nn) || all))), Math.max(0, T)); sfx('warn'); }
   const list = el('div', 'gqroom'), add = (n, av, r, sub, me) => { const d = el('div', me ? 'me' : ''); d.append(avCv(av, n, 'sm'), el('b', '', n), el('small', '', ROBOTS[r] ? ROBOTS[r].name : ''), el('i', '', sub)); list.append(d); };
   add('Toi', myAv(), pickedRobot, host ? 'Organisateur' : 'Prêt', true); for (const p of others.slice(0, BD.max - 1)) add(String(p.n).slice(0, 16), p.v, p.r, p.hz ? 'Organisateur' : 'Prêt');
-  const n = others.length + 1, txt = Q.go ? `Départ dans ${Math.max(1, Math.ceil((Q.go - gqNow()) / 1000))}…` : host ? (n > 1 ? 'Tout le monde est là ? Lance le combat.' : 'Ta guilde reçoit ton invitation. Attends tes potes, ou lance seul.') : `En attente de ${hz ? String(hz.n).slice(0, 16) : 'l\'organisateur'}…`;
-  const row = el('div', 'tw-row'), b = el('button', 'tw-go', 'Lancer le combat'), x = el('button', 'tw-x', 'Quitter'); b.type = x.type = 'button';
-  onTap(b, () => { if (Q.go) return; const c = Math.min(BD.max, bdThere().length + 1); BD.inv = null; gqTry(() => GQN.send(l.bd.room, { nn: c, s: 'l' })); if (c <= 1) { bdLobbyGo(1); return; } gqTry(() => GQN.set(l.bd.room, 'go', Math.round(gqNow() + 3200))); b.textContent = '…'; });
+  const n = others.length + 1, txt = Q.go ? `Départ dans ${Math.max(1, Math.ceil((Q.go - gqNow()) / 1000))}…` : host ? (n > 1 ? `Tout le monde est là ? ${l.dg ? 'Ouvre le donjon' : 'Lance le combat'}.` : 'Ta guilde reçoit ton invitation. Attends tes potes, ou lance seul.') : `En attente de ${hz ? String(hz.n).slice(0, 16) : 'l\'organisateur'}…`;
+  const row = el('div', 'tw-row'), b = el('button', 'tw-go', l.dg ? 'Entrer dans le donjon' : 'Lancer le combat'), x = el('button', 'tw-x', 'Quitter'); b.type = x.type = 'button';
+  onTap(b, () => { if (Q.go) return; const pl = bdThere().filter(p => p.s === 'l').slice(0, BD.max - 1), c = pl.length + 1, x = { nn: c, s: 'l' }; BD.inv = null; if (l.dg && c > 1) { x.pl = dgPack(l, c); x.gg = Math.round(pl.reduce((a, p) => a + Math.max(1, Math.min(20, +p.g || 1)), dgGrow(l)) / c * 100) / 100; } gqTry(() => GQN.send(C.room, x)); if (c <= 1) { bdLobbyGo(1); return; } gqTry(() => GQN.set(C.room, 'go', Math.round(gqNow() + 3200))); b.textContent = '…'; });
   onTap(x, bdLobbyQuit);
   if (host && !Q.go) row.append(b); row.append(x);
-  const L = BD.lv[l.bd.lv], k = BD.coopHp[Math.min(BD.max, n) - 1];
-  gqDlg(el('h3', '', 'Salle d\'attente'), el('p', 'tw-need', `${l.name} · ${L.name} · ${n} / ${BD.max} joueurs${n > 1 ? ` · vie du boss ×${String(k).replace('.', ',')}` : ''}`), list, el('p', 'gqnt', txt), row);
+  const L = (l.bd ? BD : DG).lv[C.lv], N = Math.min(BD.max, n) - 1, k = BD.coopHp[N], tx = l.dg ? ` · boss ×${String(DG.coBoss[N]).replace('.', ',')}, +${N} monstre${N > 1 ? 's' : ''} par vague` : ` · vie du boss ×${String(k).replace('.', ',')}`;
+  gqDlg(el('h3', '', 'Salle d\'attente'), el('p', 'tw-need', `${l.name} · ${L.name} · ${n} / ${BD.max} joueurs${n > 1 ? tx : ''}`), list, el('p', 'gqnt', txt), row);
   if (Q.go) { clearTimeout(bdLobbyDraw.r); bdLobbyDraw.r = setTimeout(bdLobbyDraw, 500); }
 }
 function bdLobbyGo(n) {
   const Q = BD.lob; if (!Q) return; BD.lob = null; BD.inv = null; $('gqDlg').classList.add('off');
-  if (bdRec().tries >= BD.tries || Q.l.bd.d !== dayKey()) { bdLobbyQuit(); return; }
-  Q.l.bd.n = n; if (n <= 1) { const id = BD.rid; if (id) gqTry(() => GQN.leave(id)); bdUnlisten(); }
+  const l = Q.l, C = l.bd || l.dg, out = t => { BD.lob = Q; bdLobbyQuit(); if (t) toast(t, 2400); };
+  if (l.bd ? bdRec().tries >= BD.tries || l.bd.d !== dayKey() : false) { out(); return; }
+  if (l.dg && n > 1) { const P = dgUnpack(Q.pl); if (!P) { out('Le donjon n\'a pas pu s\'ouvrir : réessayez'); return; } l.dg.plan = P; l.dg.g = Q.gg; l.dg.rn = Q.go; }
+  if (l.dg && !l.dg.host && n <= 1) { out(); return; }
+  if (l.dg && !spendEnergy(l, () => {})) { out(); return; }
+  C.n = n; if (n <= 1) { const id = BD.rid; if (id) gqTry(() => GQN.leave(id)); bdUnlisten(); if (l.dg) l.dg.room = null; }
   startLevel(Q.l);
 }
 // ---- Invitation reçue : un membre de ma guilde attend dans sa salle ----
 function bdInvOk(v) {
-  if (!v || typeof v !== 'object' || typeof v.id !== 'string' || !/^bdj_\d{8}_[\w-]{1,12}$/.test(v.id)) return null;
+  if (!v || typeof v !== 'object' || typeof v.id !== 'string') return null; if (v.dj) return dgInvOk(v); if (!/^bdj_\d{8}_[\w-]{1,12}$/.test(v.id)) return null;
   return { id: v.id, lv: Math.max(0, Math.min(2, Math.floor(+v.lv || 0))), d: typeof v.d === 'string' ? v.d.slice(0, 10) : '', t: +v.t || 0 };
 }
 function bdInvites() {
-  if (!save.guild || !NET.live || BD.lob || bdF || PLAYING[game.state] || document.hidden || !bdOpen() || newbie()) return;
+  if (!save.guild || !NET.live || BD.lob || bdF || PLAYING[game.state] || document.hidden || newbie()) return;
   if (!$('gqDlg').classList.contains('off') || ['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'nameDlg', 'ppDlg', 'calDlg', 'qstDlg', 'nwDlg'].some(d => $(d).classList.contains('on'))) return;
-  const gid = String(save.guild.id).slice(0, 40), p = netList().find(q => q.gi === gid && q.bi && q.bi.d === dayKey() && gqNow() - q.bi.t < 10 * 60e3 && !BD.seen[q.bi.id]); if (!p) return;
-  const I = p.bi; BD.seen[I.id] = 1; const L = BD.lv[I.lv], BS = ARENAS[bdArena()].boss;
+  const gid = String(save.guild.id).slice(0, 40), p = netList().find(q => q.gi === gid && q.bi && (q.bi.dj ? dgOpen(q.bi.a) : bdOpen() && q.bi.d === dayKey()) && gqNow() - q.bi.t < 10 * 60e3 && !BD.seen[q.bi.id + q.bi.t]); if (!p) return;
+  const I = p.bi; BD.seen[I.id + I.t] = 1; const L = (I.dj ? DG : BD).lv[I.lv], BS = ARENAS[I.dj ? I.ar : bdArena()].boss;
   const row = el('div', 'tw-row'), b = el('button', 'tw-go', 'Rejoindre'), x = el('button', 'tw-x', 'Non merci'); b.type = x.type = 'button';
   onTap(x, () => $('gqDlg').classList.add('off'));
   onTap(b, () => {
     $('gqDlg').classList.add('off');
+    if (I.dj) { unlockAudio(); openPick(dgInvLevel(I), 'bots'); return; }
     if (bdRec().tries >= BD.tries) { sfx('deny'); toast('Plus d\'essai aujourd\'hui : reviens demain', 2400); return; }
     if (I.d !== dayKey()) { sfx('deny'); toast('Cette invitation est périmée'); return; }
     unlockAudio(); openPick(bdLevel(I.lv, I.id), 'bots');
   });
   const cv = mk('canvas', 'bdinv'); cv.width = 162; cv.height = 177; bossPortrait(cv, BS, 0.4);
-  gqDlg(el('h3', '', 'Invitation'), cv, el('p', 'tw-need', `${p.name} t'invite contre le Boss du jour`), el('p', 'gqnt', `${BS.name} · ${L.name} · essais aujourd'hui : ${bdRec().tries} / ${BD.tries}`), row); row.append(b, x); sfx('warn');
+  gqDlg(el('h3', '', 'Invitation'), cv, el('p', 'tw-need', `${p.name} t'invite ${I.dj ? 'dans un donjon' : 'contre le Boss du jour'}`), el('p', 'gqnt', I.dj ? `${DG.list[I.a].n} · ${L.name} · boss : ${BS.name} · ${DG.cost} d'énergie` : `${BS.name} · ${L.name} · essais aujourd'hui : ${bdRec().tries} / ${BD.tries}`), row); row.append(b, x); sfx('warn');
 }
 setInterval(bdInvites, 1500);
 function renderTower() {
@@ -17886,6 +17895,8 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 20, d: '23 décembre · Donjons à plusieurs', L: [
+    { ic: () => { const c = document.createElement('canvas'); dgIcon(c, '#ff8a2a', false); return c; }, t: 'Donjons avec ta guilde, jusqu\'à 4', x: 'Bouton « Avec ma guilde » dans les Donjons. Plus vous êtes nombreux, plus c\'est dur. Chacun a son propre butin.' }] },
   { id: 19, d: '23 décembre · Musiques', L: [
     { ic: () => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 48; g.fillStyle = '#ff4fa8'; g.fillRect(15, 8, 5, 28); g.fillRect(35, 4, 5, 28); g.fillRect(15, 6, 25, 8); g.fillStyle = '#29e7ff'; for (const [x, y] of [[13, 37], [33, 33]]) { g.beginPath(); g.ellipse(x, y, 8, 6, -0.3, 0, 7); g.fill(); } return c; }, t: '7 nouvelles musiques', x: 'Le morceau change au hasard toutes les 2 minutes. Tu peux passer au suivant dans les Paramètres.' }] },
   { id: 18, d: '23 décembre · Le vaisseau dans l\'espace', L: [
@@ -18362,6 +18373,8 @@ var DG = {
     [[1.05, 1, 1, 1], [1.1, 1.05, 1.05, 1.1], [1.15, 1.15, 1.1, 1.25]],
     [[1.05, 1, 1, 1], [1.1, 1.05, 1.05, 1.1], [1.15, 1.15, 1.1, 1.25]],
   ],
+  // à plusieurs (1, 2, 3, 4 joueurs) : vie des monstres, vie du boss, dégâts. En plus : un monstre de plus par vague et par allié (dgPack)
+  coHp: [1, 1.9, 2.5, 3], coBoss: [1, 2.3, 3.6, 5], coDmg: [1, 1.15, 1.3, 1.45],
   adapt: 0.85, // un robot plus puissant que prévu rend les ennemis plus forts : 0 = jamais, 1 = l'équipement ne sert plus à rien
 };
 var dg = null;
@@ -18427,7 +18440,7 @@ function dgLevel(a, lv) {
   return { id: 'Donjon', kind: 'boss', name: DG.list[a].n, dg: { a, lv, plan }, ai: a, ci, li: 0, ch: { n: '', name: DG.list[a].n, arena }, waves: [plan.cnt], elite: plan.elite || undefined, power: DIFF[ci].p[1], desc: '' };
 }
 var dgDesc = l => `Plan : ${DG.pat[l.dg.plan.pat][0]}. ${DG.pat[l.dg.plan.pat][1]} Au bout : ${levelRoster(l).boss.le}${levelRoster(l).boss.name}. Si ton robot est détruit, tout le butin est perdu.`;
-function dgSetup(l) { const D = DIFF[l.ci], Q = ARENAS[l.ci], T = DG.tune[l.dg.a][l.dg.lv], g = dgGrow(l); CUR = { ...CUR, hpMult: D.hp * T[0] * g, dmgMult: D.dmg * T[1] * g, dgBoss: D.dmg * T[3] * g, tempo: D.tempo, xpWin: Q.xpWin }; BOSS = { ...BOSS, hp: Math.round(Q.boss.hp * T[2] * g) }; }
+function dgSetup(l) { const D = DIFF[l.ci], Q = ARENAS[l.ci], T = DG.tune[l.dg.a][l.dg.lv], n = Math.max(1, Math.min(BD.max, l.dg.room && l.dg.n || 1)) - 1, g = dgGrow(l) * DG.coDmg[n], G = n ? l.dg.g : dgGrow(l); CUR = { ...CUR, hpMult: D.hp * T[0] * G * DG.coHp[n], dmgMult: D.dmg * T[1] * g, dgBoss: D.dmg * T[3] * g, tempo: D.tempo, xpWin: Q.xpWin }; BOSS = { ...BOSS, hp: Math.round(Q.boss.hp * T[2] * G * DG.coBoss[n]) }; } // à plusieurs : la vie suit la puissance moyenne du groupe, les dégâts celle de chacun
 // PV et attaque montent d'environ 1 pour 300 points de puissance (105 = vitesse et critique)
 function dgGrow(l) { return Math.pow(Math.max(1, (powerOf(robotStats(pickedRobot)) - 105) / (DIFF[l.ci].p[1] - 105)), DG.adapt); }
 function dgBegin(l) { // copie du plan : on peut recommencer le même donjon
@@ -18485,24 +18498,33 @@ function dgTick(dt) {
   dg.at = q;
   if (!dg.cur) {
     if (!q.done && !q.cor && (q.waves || q.k === 'boss') && dgHas(q, u, v, 120)) dgLock(q);
-    for (const c of dg.cors) if (c.foes && Math.hypot(c.u - u, c.v - v) < 480) { const al = c.ax === 'u', L = c.foes; c.foes = null; L.forEach((k, i) => { const d = (i - (L.length - 1) / 2) * 110, o = (i % 2 ? 1 : -1) * 50, [x, y] = a2w(c.u + (al ? d : o), c.v + (al ? o : d)); addEnemy(k, { x, y }); }); }
+    for (const c of dg.cors) if (c.foes && Math.hypot(c.u - u, c.v - v) < 480) dgWake(c);
     const G = dg.gate; if (G && G.c.sealed) { G.say = (G.say || 0) - dt; if (G.say <= 0 && Math.hypot(G.door.x - player.x, G.door.y - player.y) < 210) { G.say = 5; sfx('deny'); banner('Porte scellée', '#ff5a78', `Sceaux brisés : ${G.n} / ${G.need}`); } }
   } else if (!dg.arena && !enemies.length && !queue.some(k => k.dg)) {
-    const r = dg.cur;
-    if (r.wi < r.waves.length) dgWave(r);
-    else { r.done = true; dg.cur = null; sfx('wave-start'); shake = 5; let t = ['Les portes s\'ouvrent !', '#3dff8a']; if (r.chest) { const R = RARITY[r.chest - 1]; t = [`Coffre ${R.name.toLowerCase()} !`, R.c]; }
-      const G = dg.gate; if (r.seal && G && G.c.sealed) { G.n++; if (G.n >= G.need) { G.c.sealed = false; dg.free = dg.pieces; sfx('charge'); t = ['La porte du boss s\'ouvre !', '#ffe14a', 'Suis la flèche verte']; } else t = [`Sceau brisé : ${G.n} / ${G.need}`, '#ffe14a']; }
-      banner(...t); }
+    const r = dg.cur, F = dgCo(); if (F && r.wi) F.fin.add(dgKey(r, r.wi - 1));
+    if (r.wi < r.waves.length) dgWave(r); else dgClear(r);
   }
-  // les coffres
+  dgTickChests(dt);
+}
+function dgClear(r) { // salle nettoyée
+    r.done = true; if (dg.cur === r) dg.cur = null; sfx('wave-start'); shake = 5; let t = ['Les portes s\'ouvrent !', '#3dff8a']; if (r.chest) { const R = RARITY[r.chest - 1]; t = [`Coffre ${R.name.toLowerCase()} !`, R.c]; }
+      const G = dg.gate; if (r.seal && G && G.c.sealed) { G.n++; if (G.n >= G.need) { G.c.sealed = false; dg.free = dg.pieces; sfx('charge'); t = ['La porte du boss s\'ouvre !', '#ffe14a', 'Suis la flèche verte']; } else t = [`Sceau brisé : ${G.n} / ${G.need}`, '#ffe14a']; }
+      banner(...t);
+}
+function dgWake(c) { // les monstres d'un couloir se réveillent
+  const al = c.ax === 'u', L = c.foes, F = dgCo(); c.foes = null; if (F) F.op.add(c.i);
+  L.forEach((k, i) => { const d = (i - (L.length - 1) / 2) * 110, o = (i % 2 ? 1 : -1) * 50, [x, y] = a2w(c.u + (al ? d : o), c.v + (al ? o : d)); dgCoAdd(k, { x, y }, false, 'c' + c.i, i); });
+}
+function dgTickChests(dt) {
   for (const h of dg.chests) {
     if (h.open >= 0) { h.open += dt; continue; }
     if (h.room.vis && Math.random() < dt * (2 + h.t * 3)) { const s = 60 + h.t * 8; fx.push({ kind: 'spark', x: h.x + (Math.random() - 0.5) * s * 2, y: h.y + (Math.random() - 0.5) * s, vx: 0, vy: -70 - h.t * 25, t: 0, life: 0.9, c: RARITY[h.t].c, s: 5 }); }
-    if ((h.room.done || !h.room.waves) && !(dg.cur && enemies.some(e => !e.dead)) && Math.hypot(h.x - player.x, h.y - player.y) < 92) dgChest(h);
+    if ((h.room.done || !h.room.waves) && !(dg.cur && enemies.some(e => !e.dead)) && Math.hypot(h.x - player.x, h.y - player.y) < 92 && !(h.boss && bdF && time - h.born < 1.2)) dgChest(h);
   }
   if (dg.fin > 0) { dg.fin -= dt; if (dg.fin <= 0) endGame(true); }
 }
-function dgLock(q) {
+function dgLock(q, lk) { // lk : fermée par un copain
+  const F = dgCo(); if (F) F.lk = lk || [q.i, Math.round(player.x), Math.round(player.y), Math.round(gqNow())];
   dg.cur = q; q.wi = 0; sfx('slam'); shake = 7;
   if (q.k !== 'boss') { dgWave(q); return; }
   dg.arena = true; CUR.dmgMult = CUR.dgBoss; enemies.length = 0; eshots.length = 0; hazards.length = 0;
@@ -18511,12 +18533,17 @@ function dgLock(q) {
 function dgWave(r) {
   const L = r.waves[r.wi++], last = r.wi === r.waves.length;
   if (r.wi === 1) banner(r.k === 'chest' ? 'Des gardiens !' : r.trap ? 'C\'est un piège !' : r.seal ? 'Salle du sceau' : 'Embuscade !', r.k === 'chest' ? '#ffe14a' : r.trap ? '#ff5a78' : '#ffffff', 'Les portes se ferment');
+  const F = dgCo(); if (F) { // à plusieurs : mêmes monstres aux mêmes places chez tout le monde
+    const g = dgKey(r, r.wi - 1), R = rng(dg.sd + r.i * 977 + r.wi * 131), A = L.map(k => [k, false]); if (last && r.elite) A.push([r.elite, true]);
+    A.forEach(([k, el], i) => { const p = dgSpotR(r, R, F.lk[1], F.lk[2]); queue.push({ dg: 1, t: el ? 0.9 : 0.35 + i * 0.22, fn: () => { if (dg && dg.cur === r) dgCoAdd(k, p, el, g, i); } }); }); return;
+  }
   L.forEach((k, i) => queue.push({ dg: 1, t: 0.35 + i * 0.22, fn: () => { if (dg && dg.cur === r) addEnemy(k, dgSpot(r)); } }));
   if (last && r.elite) queue.push({ dg: 1, t: 0.9, fn: () => { if (dg && dg.cur === r) addEnemy(r.elite, dgSpot(r), true); } });
 }
 function dgBossDown() { // le boss tombe : son coffre apparaît au milieu de la salle
   boss = null; enemies = []; spawns.length = 0; game.state = 'wave'; $('wave').style.display = ''; dg.rooms[0].done = true; dg.end = true;
-  const h = { x: 0, y: 0, u: 0, v: 0, room: dg.rooms[0], open: -1, boss: true, t: dgTier(DG.lv[LV.dg.lv].chb), born: time }; if (Math.hypot(player.x, player.y) < 200) { [h.x, h.y] = [player.x, player.y - 210]; [h.x, h.y] = clampArena(h.x, h.y, 80); }
+  const h = { x: 0, y: 0, u: 0, v: 0, room: dg.rooms[0], open: -1, boss: true, t: 0, born: time }, rnd = Math.random; if (bdF) Math.random = rng(dg.sd); try { h.t = dgTier(DG.lv[LV.dg.lv].chb); } finally { Math.random = rnd; } // à plusieurs : même rareté pour tous
+  if (!bdF && Math.hypot(player.x, player.y) < 200) { [h.x, h.y] = [player.x, player.y - 210]; [h.x, h.y] = clampArena(h.x, h.y, 80); }
   dg.chests.push(h); fx.push({ kind: 'ring', x: h.x, y: h.y, r: 260, t: 0, life: 1, c: RARITY[h.t].c }); burst(h.x, h.y, 50, RARITY[h.t].c, 380, 7); banner(`Coffre ${RARITY[h.t].name.toLowerCase()} !`, RARITY[h.t].c, 'Va l\'ouvrir'); sfx('win');
 }
 // ---- le butin ---- (donné tout de suite : on le garde même si le robot est détruit ensuite)
@@ -18531,7 +18558,7 @@ function dgLoot(t) { // t : rareté du coffre. Rien n'est donné avant la victoi
   return P;
 }
 function dgChest(h) {
-  h.open = 0; cntAdd('chest'); if (h.t === 4) cntAdd('chz'); const P = dgLoot(h.t), c = RARITY[h.t].c; dg.got.push(...P); sfx('win'); shake = 4 + h.t * 2;
+  h.open = 0; if (bdF) bdF.ch.add(h.boss ? 'b' : String(dg.chests.indexOf(h))); cntAdd('chest'); if (h.t === 4) cntAdd('chz'); const P = dgLoot(h.t), c = RARITY[h.t].c; dg.got.push(...P); sfx('win'); shake = 4 + h.t * 2;
   burst(h.x, h.y, 24 + h.t * 14, c, 260 + h.t * 50, 6); burst(h.x, h.y, 16, '#ffe14a', 240, 5); fx.push({ kind: 'ring', x: h.x, y: h.y, r: 120 + h.t * 35, t: 0, life: 0.6, c });
   P.forEach((p, i) => dg.pops.push({ x: h.x, y: h.y, t: -0.35 - i * 0.7, ...dgPop(p) }));
   if (h.boss) dg.fin = 1.8 + P.length * 0.7;
@@ -18560,13 +18587,116 @@ function dgRewards(win, out) { // le butin des coffres n'est donné qu'ici, et s
   for (const k in F) out.prize.push({ frag: F[k], k }); for (const it in I) out.prize.push({ it, q: I[it] });
   const R = dgRec(), k = LV.dg.a + '_' + LV.dg.lv; if (!R.best[k] || stats.t < R.best[k]) { R.best[k] = Math.round(stats.t * 10) / 10; out.dgRec = true; }
 }
-function dgEndButtons() { $('again').textContent = 'Nouveau donjon'; $('again').style.display = ''; $('onext').style.display = 'none'; }
+function dgEndButtons(win) { bdAbort(win); $('again').textContent = 'Nouveau donjon'; $('again').style.display = LV.dg.room ? 'none' : ''; $('onext').style.display = 'none'; }
 function dgAgain() { openPick(dgLevel(LV.dg.a, LV.dg.lv), 'bots'); }
 function dgText() {
   if (dg.end) return dg.fin > 0 ? 'Donjon terminé !' : 'Ouvre le coffre du boss';
   const n = enemies.length + queue.filter(q => q.dg).length, foes = `${n} ennemi${n > 1 ? 's' : ''}`, q = dg.cur, G = dg.gate;
   if (q) return `${q.waves.length > 1 ? `Vague ${q.wi} / ${q.waves.length}` : q.k === 'chest' ? 'Gardiens' : 'Combat'} · ${foes}`;
   return n ? `Couloir · ${foes}` : G && G.c.sealed ? `Sceaux ${G.n} / ${G.need} · Explore` : dg.pat === 'labyrinthe' ? 'Trouve la sortie' : 'Trouve le boss';
+}
+// ---------- Donjon à plusieurs (4 au plus, avec sa guilde) ----------
+// Même salle d'attente et même combat de boss que le Boss du jour (bdF, bdTick). Tout passe par la ligne de chaque joueur, sans nouvelle règle Firebase :
+// lk = salle fermée [numéro, x, y, heure] ; d = mes dégâts par monstre ; f = groupes de monstres finis ; o = couloirs réveillés ; cf = coffres ouverts ;
+// m (le meneur) = place et cible de chaque monstre ; rn = heure du départ, pour ignorer les lignes d'une partie d'avant.
+// Vie d'un monstre = maximum − somme des dégâts de chacun. Le plan est tiré par l'organisateur et envoyé au départ (pl). Chacun a son propre butin.
+var dgCo = () => dg && bdF ? bdF : null;
+function dgHost() {
+  const R = dgRec();
+  if (!dgOpen(R.a)) { sfx('deny'); toast('Bats le boss du chapitre 2 de l\'acte 1 pour ouvrir les donjons', 2400); return; }
+  if (!save.guild) { sfx('deny'); toast('Rejoins une guilde pour jouer à plusieurs (poste GUILDE du vaisseau)', 2800); return; }
+  if (!NET.live) { sfx('deny'); toast('Pas de connexion en direct pour l\'instant : joue seul', 2600); return; }
+  unlockAudio(); const l = dgLevel(R.a, R.l); l.dg.room = 'dj_' + String(FB.uid).slice(0, 12); l.dg.host = true; openPick(l, 'bots');
+}
+var dgInv = l => ({ dj: 1, id: l.dg.room, a: l.dg.a, lv: l.dg.lv, ar: l.ch.arena, pt: l.dg.plan.pat, cn: l.dg.plan.cnt, el: l.elite || '', t: Math.round(gqNow()) });
+function dgInvOk(v) { // l'invitation vient d'un autre appareil : tout est vérifié
+  const a = Math.floor(+v.a), lv = Math.floor(+v.lv), ar = Math.floor(+v.ar), cn = {}; if (!/^dj_[\w-]{1,12}$/.test(v.id) || !DG.list[a] || !DG.lv[lv] || !(ar >= a * 6 && ar < a * 6 + 6) || !Object.hasOwn(DG.pat, v.pt)) return null;
+  for (const k in v.cn || {}) if (Object.hasOwn(MONSTERS, k)) cn[k] = Math.max(1, Math.min(99, Math.floor(+v.cn[k]) || 1));
+  return { dj: 1, id: v.id, a, lv, ar, pt: v.pt, cn, el: Object.hasOwn(MONSTERS, v.el) ? v.el : '', t: +v.t || 0 };
+}
+function dgInvLevel(I) { const ci = I.a * 6 + DG.lv[I.lv].ch; return { id: 'Donjon', kind: 'boss', name: DG.list[I.a].n, dg: { a: I.a, lv: I.lv, plan: { pat: I.pt, cnt: I.cn }, room: I.id, n: 1 }, ai: I.a, ci, li: 0, ch: { n: '', name: DG.list[I.a].n, arena: I.ar }, waves: [I.cn], elite: I.el || undefined, power: DIFF[ci].p[1], desc: '' }; }
+function dgPack(l, n) { // le plan envoyé au départ : un monstre de plus par vague et par allié
+  const P = JSON.parse(JSON.stringify(l.dg.plan)), K = Object.keys(P.cnt), more = L => { for (let i = 1; i < n; i++) L.push(pickOne(K)); };
+  for (const q of P.rooms) (q.waves || []).forEach(more); for (const c of P.cors) if (c.foes) more(c.foes); P.sd = 1 + Math.floor(Math.random() * 1e9); return JSON.stringify(P);
+}
+function dgUnpack(s) {
+  try {
+    const P = JSON.parse(s), num = q => ['u', 'v', 'w', 'h'].every(k => Number.isFinite(q[k])), kinds = L => Array.isArray(L) && L.length < 20 && L.every(k => Object.hasOwn(MONSTERS, k));
+    if (!Object.hasOwn(DG.pat, P.pat) || P.rooms.length > 40 || P.cors.length > 40 || !P.rooms[P.start] || P.rooms[0].k !== 'boss') return null;
+    if (!P.rooms.every(q => num(q) && Array.isArray(q.pil) && (!q.waves || q.waves.every(kinds)) && (!q.chest || RARITY[q.chest - 1]) && (!q.elite || Object.hasOwn(MONSTERS, q.elite)))) return null;
+    if (!P.cors.every(c => num(c) && P.rooms[c.a] && P.rooms[c.b] && (!c.foes || kinds(c.foes)))) return null;
+    return P;
+  } catch (_) { return null; }
+}
+function dgCoBegin(l) {
+  if (!(l.dg.room && l.dg.n > 1 && BD.rid === l.dg.room)) { bdUnlisten(); return; }
+  player.x += (Math.random() - 0.5) * 180; player.y += (Math.random() - 0.5) * 140;
+  const j = gqNow(), base = { n: save.acct.name.slice(0, 16) || 'Pilote', v: myAv(), r: pickedRobot, k: save.robots[pickedRobot].skin || '', j, rn: l.dg.rn };
+  bdF = { rid: l.dg.room, n: l.dg.n, j, rn: l.dg.rn, base, mates: {}, seen: {}, host: false, last: (BD.room.a || {}).i || '', todo: null, send: 0, dm: {}, od: {}, fin: new Set(), op: new Set(), ch: new Set(), lk: null, back: gqNow(), dmg0: CUR.dmgMult };
+  gqTry(() => GQN.join(bdF.rid, { ...base, s: 'f', b: 0, x: Math.round(player.x), y: Math.round(player.y), a: 0, h: 100 }));
+}
+var dgKey = (q, w) => `r${q.i}w${w}`;
+function dgCoRow(F) { // ce que j'envoie, en plus de ma place
+  const d = {}; for (const k in F.dm) if (!F.fin.has(k)) d[k] = Array.from(F.dm[k], v => Math.round(v || 0));
+  const o = { rn: F.rn, d: Object.keys(d).length ? d : null, f: [...F.fin].join(), o: [...F.op].join(), cf: [...F.ch].join(), lk: dg.cur && F.lk ? F.lk : null, m: null };
+  if (F.host) { const m = {}; for (const e of enemies) if (e.g && !e.dead) m[e.g + '_' + e.gi] = [Math.round(e.x), Math.round(e.y), e.tu || '']; if (Object.keys(m).length) o.m = m; }
+  return o;
+}
+function dgCoHit(e, dmg) { const F = dgCo(); if (F && e.g) { const L = F.dm[e.g] || (F.dm[e.g] = []); L[e.gi] = (L[e.gi] || 0) + dmg; } }
+function dgCoAdd(kind, pos, elite, g, gi) { const F = dgCo(); if (F && F.fin.has(g)) return; addEnemy(kind, pos, elite); if (F) Object.assign(enemies[enemies.length - 1], { g, gi }); }
+function dgSpotR(q, R, x0, y0) { // comme dgSpot, mais au même endroit chez tout le monde
+  let x = 0, y = 0; for (let t = 0; t < 40; t++) { [x, y] = a2w(q.u + (R() - 0.5) * (q.w - 160), q.v + (R() - 0.5) * (q.h - 160)); if (Math.hypot(x - x0, y - y0) > (t < 25 ? 300 : 170) && !pillars.some(p => !p.temp && Math.hypot(x - p.x, y - p.y) < p.r + 50)) break; } return { x, y };
+}
+function dgPull(q, lk, name) { // un copain est entré dans une salle : on le rejoint avant que les portes se ferment
+  player.leap = player.charge = player.channel = null; player.z = 0; player.dashT = 0; player.vx = player.vy = 0; player.invT = Math.max(player.invT, 1);
+  burst(player.x, player.y, 16, '#29e7ff', 240, 5); const old = dg.cur; dg.cur = q; [player.x, player.y] = dgClamp(lk[1] + (Math.random() - 0.5) * 150, lk[2] + (Math.random() - 0.5) * 110, 60); dg.cur = old; keepOut(player);
+  cam.x = player.x; cam.y = player.y - 60; dgSee(q); fx.push({ kind: 'ring', x: player.x, y: player.y, r: 130, t: 0, life: 0.5, c: '#29e7ff' }); toast(`Tu rejoins ${name}`, 1600);
+}
+function dgUnlock(F) { // deux salles fermées au même instant : la première gagne, on quitte l'autre
+  const q = dg.cur; dg.cur = null; q.wi = 0; F.lk = null; enemies = enemies.filter(e => e.g && e.g[0] === 'c'); eshots.length = 0;
+  for (let i = queue.length - 1; i >= 0; i--) if (queue[i].dg) queue.splice(i, 1);
+  for (const k in F.dm) if (k.startsWith(`r${q.i}w`)) delete F.dm[k];
+  if (dg.arena) { dg.arena = false; game.state = 'wave'; CUR.dmgMult = F.dmg0; }
+}
+function dgCoTick(F) {
+  const rows = bdThere().filter(p => p.rn === F.rn), str = s => typeof s === 'string' ? s.split(',').filter(Boolean) : [], dealt = {}; let L = null;
+  for (const p of rows) {
+    const D = F.od[p.id] || (F.od[p.id] = {});
+    for (const g in p.d && typeof p.d === 'object' ? p.d : {}) { const V = p.d[g], T = D[g] || (D[g] = []); for (const i in V) { const v = +V[i] || 0, o = T[i] || 0; if (v > o) { T[i] = v; dealt[g + '_' + i] = [v - o, p.id]; } } }
+    for (const k of str(p.f)) F.fin.add(k); for (const k of str(p.o)) F.op.add(+k); for (const k of str(p.cf)) F.ch.add(k);
+    if (p.s === 'f' && Array.isArray(p.lk)) { const q = dg.rooms[p.lk[0]]; if (q && !q.done && p.lk.every(Number.isFinite) && (!L || p.lk[3] < L.k[3])) L = { q, k: p.lk, n: String(p.n).slice(0, 16) }; }
+  }
+  // les monstres : vie commune, place et cible données par le meneur
+  const H = F.host ? null : (rows.find(p => p.id === F.hid) || {}).m, P = [[FB.uid, player.hp > 0 ? player : null], ...Object.entries(F.mates)].filter(([, m]) => m && (m === player || m.h > 0)), nb = {}, cap = Math.ceil(enemies.filter(e => e.g && !e.dead).length / Math.max(1, P.length)) + 1; // cap : monstres au plus sur un même robot, pour qu'ils se partagent
+  for (const e of enemies) {
+    if (!e.g || e.dead) continue; let t = (F.dm[e.g] || [])[e.gi] || 0; for (const u in F.od) t += (F.od[u][e.g] || [])[e.gi] || 0; e.hp = e.max - t;
+    const id = e.g + '_' + e.gi, x = dealt[id]; if (x) { const m = F.mates[x[1]]; texts.push({ x: e.x + (Math.random() - .5) * 40, y: e.y - e.r - 6, v: Math.round(x[0]), t: 0, c: m && m.R ? tc(m.R.type).c2 : '#ffffff', size: 14 }); if (m && !(m.re > 0)) { m.sw = 0.22; m.re = 0.45; } }
+    if (e.hp <= 0 || F.fin.has(e.g)) { e.dead = true; burst(e.x, e.y, 14, tc(e.type).c2, 220, 6); sfx('kill'); stats.xp += Math.round((PROG.xpKill[e.kind] || 5) * (e.elite ? ELITE.hp : 1)); continue; }
+    if (F.host) { let b = null, bd = 1e9; for (const [u, m] of P) { if ((nb[u] || 0) >= cap) continue; const d = (Math.hypot(m.x - e.x, m.y - e.y) + 80) * (u.slice(0, 6) === e.tu ? 0.7 : 1); if (d < bd) { bd = d; b = u; } } if (b) nb[b] = (nb[b] || 0) + 1; e.tu = b ? b.slice(0, 6) : ''; }
+    else if (H && Array.isArray(H[id])) { e.tu = String(H[id][2] || ''); e.net = H[id]; } else e.net = null;
+  }
+  if (dg.end || boss) { L = null; }
+  // les salles : une salle fermée par un copain se ferme aussi pour moi
+  if (L && L.q !== dg.cur) {
+    const me = dg.cur && F.lk; if (me && (L.k[3] < me[3] || L.k[3] === me[3] && L.k[0] < me[0])) dgUnlock(F);
+    if (!dg.cur) { dgPull(L.q, L.k, L.n); dgLock(L.q, L.k); }
+  }
+  for (const q of dg.rooms) if (q.waves && !q.done && q !== dg.cur && q.waves.every((_, i) => F.fin.has(dgKey(q, i)))) dgClear(q);
+  for (const c of dg.cors) { if (c.foes && F.op.has(c.i)) dgWake(c); const k = 'c' + c.i; if (F.op.has(c.i) && !c.foes && !F.fin.has(k) && !enemies.some(e => e.g === k && !e.dead)) F.fin.add(k); }
+  dg.chests.forEach((h, i) => { if (h.open < 0 && F.ch.has(h.boss ? 'b' : String(i))) dgChest(h); });
+  // ma ligne a disparu (petite coupure, appli mise de côté) : je la remets
+  if (!((BD.room.p || {})[FB.uid] || {}).n && gqNow() - F.back > 2500) { F.back = gqNow(); gqTry(() => GQN.join(F.rid, { ...F.base, s: 'f', x: Math.round(player.x), y: Math.round(player.y), h: Math.round(100 * Math.max(0, player.hp) / curStats.hp), b: Math.round(boss && boss.mine || 0) })); }
+}
+// un monstre à plusieurs : il vise le robot choisi par le meneur ; ses coups sont calculés chez chacun, sur son propre robot
+function coEnemy(e, dt) {
+  const F = dgCo(); if (!F || !e.g) { updateEnemy(e, dt); return; }
+  let m = null; if (e.tu && !FB.uid.startsWith(e.tu)) for (const u in F.mates) if (u.startsWith(e.tu)) m = F.mates[u];
+  e.co = m;
+  if (m && e.state === 'chase') { // le temps de choisir sa route et sa cible, le jeu croit que le robot du copain est le mien
+    const o = [player.x, player.y, player.vx, player.vy, player.buf.stealth, player.hideT]; player.x = m.x; player.y = m.y; player.vx = player.vy = 0; player.buf.stealth = player.hideT = 0;
+    try { updateEnemy(e, dt); } finally { [player.x, player.y, player.vx, player.vy, player.buf.stealth, player.hideT] = o; }
+  } else updateEnemy(e, dt);
+  if (!F.host && e.net && (e.state === 'chase' || e.state === 'rest') && !stunned(e)) { const x = +e.net[0] || 0, y = +e.net[1] || 0; if (Math.hypot(x - e.x, y - e.y) > 320) { e.x = x; e.y = y; } else { const k = 1 - Math.exp(-dt * 4); e.x += (x - e.x) * k; e.y += (y - e.y) * k; } }
 }
 // ---- dessin ----
 function dgPal() { const D = deco(), hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return { G: D.ground.map(hex), C: D.cliff.map(hex), GR: D.grass.map(hex), A: hex(dg.col) }; }
@@ -18735,6 +18865,7 @@ function dgHud() { // petite carte sous le bouton pause, et flèche vers la suit
     ctx.fillStyle = q === dg.at ? '#29e7ff' : !q.vis ? 'rgba(120,130,170,.28)' : q.cor ? '#4a5478' : '#6a78a8'; if (q.k === 'boss') ctx.fillStyle = q === dg.at ? '#ff5a78' : '#a3203c'; ctx.fill(); }
   const dot = (p, c, r) => { ctx.fillStyle = c; ctx.fillRect(p[0] - r, p[1] - r, r * 2, r * 2); };
   for (const o of dg.chests) if (o.open < 0 && o.room.vis) dot(ofw(o.x, o.y), RARITY[o.t].c, 3); if (dg.gate && dg.gate.c.sealed && dg.gate.c.seen) dot(ofw(dg.gate.door.x, dg.gate.door.y), '#ff3b5c', 2.5);
+  if (bdF) for (const u in bdF.mates) { const m = bdF.mates[u]; dot(ofw(m.x, m.y), '#05030a', 3.5); dot(ofw(m.x, m.y), '#3dff8a', 2.5); } // les copains
   if (time % 0.8 < 0.55) dot(ofw(player.x, player.y), '#ffffff', 2.5); ctx.restore();
   if (dg.cur && !dg.end || enemies.length || (dg.pat === 'labyrinthe' && !dg.end && !(dg.at && dg.at.k === 'calme'))) return; // labyrinthe : pas de flèche
   const h1 = dg.end && dg.chests.find(o => o.boss && o.open < 0), n = dg.end ? h1 : dgNext(); if (!n) return; const [gx, gy] = dg.end ? [h1.x, h1.y] : a2w(n.u, n.v), dx = gx - player.x, dy = (gy - player.y) * K34; if (Math.hypot(dx, dy) < 120) return;
@@ -18748,14 +18879,15 @@ function dgIcon(cv, c, off) { cv.width = 44; cv.height = 40; const g = cv.getCon
 function showDungeon() { if (needRobot()) return; showActList(); advTab = 'dungeon'; renderAdvTabs(); }
 function renderDungeon() {
   const B = $('dgBox'); B.innerHTML = ''; const R = dgRec(); if (!dgOpen(R.a)) R.a = 0;
-  const L = el('div', 'dgl'), D = DG.list[R.a], V = DG.lv[R.l], ci = R.a * 6 + V.ch, open = dgOpen(R.a);
+  const L = el('div', 'dgl'), D = DG.list[R.a], V = DG.lv[R.l], open = dgOpen(R.a);
   DG.list.forEach((Q, i) => { const on = dgOpen(i), b = el('button', i === R.a && on ? 'on' : on ? '' : 'lock'), cv = mk('canvas'), t = el('span'); b.type = 'button'; b.style.setProperty('--c', Q.c); dgIcon(cv, Q.c, !on); t.append(el('b', '', Q.n), el('small', '', on ? `Acte ${i + 1}` : `🔒 Bats le boss du chapitre 2 de l'acte ${i + 1}`)); b.append(cv, t);
     onTap(b, () => { if (!on) { sfx('deny'); toast(`Bats le boss du chapitre 2 de l'acte ${i + 1} pour l'ouvrir`, 2400); return; } R.a = i; persist(); sfx('auto'); renderDungeon(); }); L.append(b); });
   const I = el('div', 'twinf bdr dgr'), hd = el('div', 'twh'), q = el('button', 'twq', '?'); I.style.setProperty('--c', D.c); q.type = 'button'; q.style.marginLeft = 'auto'; hd.append(el('b', '', D.n), q); onTap(q, dgHelp);
   const lvs = el('div', 'bdlv'); DG.lv.forEach((v, i) => { const b = el('button', i === R.l ? 'on' : ''); b.type = 'button'; b.style.setProperty('--c', v.c); b.append(document.createTextNode(v.name), el('small', '', '⚡ ' + DIFF[R.a * 6 + v.ch].p[1])); onTap(b, () => { if (R.l === i) return; R.l = i; persist(); sfx('auto'); renderDungeon(); }); lvs.append(b); });
   const pz = el('div', 'twps dgcs'), line = (t, w) => { const d = el('div'); d.append(el('small', '', t)); w.forEach((p, i) => { if (!p) return; const s = el('span', '', p + ' %'); s.style.color = RARITY[i].c; s.prepend(dgChestCv(i)); d.append(s); }); pz.append(d); }; line('Coffres', V.ch1); line('Boss', V.chb);
   const best = R.best[R.a + '_' + R.l], row = el('div', 'twr'), go = el('button', 'pxb gr', 'Entrer'); go.type = 'button'; if (!open) go.classList.add('gy');
-  onTap(go, () => { if (!open) { sfx('deny'); toast('Bats le boss du chapitre 2 de l\'acte 1 pour ouvrir les donjons', 2400); return; } unlockAudio(); openPick(dgLevel(R.a, R.l), 'bots'); }); row.append(go, el('small', 'twl', `${DG.cost} d'énergie · puissance ${DIFF[ci].p[1]} minimum${best ? ` · record ${fmtTime(best)}` : ''}`));
+  onTap(go, () => { if (!open) { sfx('deny'); toast('Bats le boss du chapitre 2 de l\'acte 1 pour ouvrir les donjons', 2400); return; } unlockAudio(); openPick(dgLevel(R.a, R.l), 'bots'); }); const team = el('button', 'pxb', 'Avec ma guilde'); team.type = 'button'; team.style.background = '#ff8a2a'; if (!open) team.classList.add('gy'); onTap(team, dgHost);
+  row.append(go, team, el('small', 'twl', `${DG.cost} d'énergie${best ? ` · record ${fmtTime(best)}` : ''}`));
   I.append(hd, el('p', '', D.d), lvs, pz, row); B.append(L, I);
 }
 function dgHelp() {
@@ -18764,6 +18896,7 @@ function dgHelp() {
   add('💀', 'Tout ou rien', 'Le butin est à toi seulement si tu bats le boss. Si ton robot est détruit ou si tu quittes, tout est perdu.');
   add('💔', 'Aucun soin', 'Le donjon ne te rend jamais de vie, même avant le boss. Fais attention à chaque salle.');
   add('⚡', 'Toujours difficile', 'Plus ton robot est puissant, plus les ennemis sont forts. La puissance affichée est un minimum.');
+  add('👥', 'Avec ta guilde', 'Jusqu\'à 4, membres connectés. Chaque allié ajoute des monstres, plus résistants et plus violents. Chacun a son propre butin. Quand un joueur entre dans une salle, tout le monde le rejoint. Un robot détruit quitte le donjon et perd son butin.');
   add('👑', 'Le boss', 'Son coffre est au moins épique. Il change à chaque donjon.');
   DG.loot.forEach((Q, t) => { add(dgChestCv(t), 'Coffre ' + RARITY[t].name.toLowerCase(), dgLootTxt(Q)); L.lastChild.classList.add('dgch'); L.lastChild.style.setProperty('--c', RARITY[t].c); });
   const row = el('div', 'tw-row'), b = el('button', 'tw-go', 'Compris'); b.type = 'button'; onTap(b, () => $('gqDlg').classList.add('off')); row.append(b); gqDlg(el('h3', '', 'Les donjons'), L, row);
