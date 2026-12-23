@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="3804084031">
+<meta name="olin-build" content="662592682">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1050,6 +1050,15 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 #gqDlgIn .bdinv{width:110px;height:auto;display:block;margin:0 auto}
 @media (max-width:700px){#bdBox{gap:10px}.bdl{width:170px;gap:2px;padding:4px 6px}.bdl>canvas{width:84px}}
 .bdr .twr .gy{opacity:.45}
+#xmBox{position:relative;z-index:1;flex:1;min-height:0;display:flex;align-items:stretch;justify-content:center;gap:12px;padding:8px 0 6px} #xmBox.off{display:none}
+.xml{--bc:#ff5a5a;width:216px} .xml>canvas{width:104px} .xml .bdlv{width:100%;gap:4px} .xml .bdlv button{padding-left:1px;padding-right:1px;min-width:0;font-size:9.5px} .xml .xmr{display:flex;gap:5px} .xml .pxb{padding:6px 10px;font-size:11px;white-space:nowrap;min-height:32px} .xml small{text-align:center}
+.twinf.xmr2{width:404px;gap:7px;justify-content:flex-start;background:linear-gradient(180deg,rgba(18,58,74,.94),rgba(8,12,28,.96));box-shadow:inset 0 0 0 1px #9adcff,inset 0 -4px 0 #9adcff}
+.xmh{display:flex;align-items:center;gap:8px;font:900 18px var(--mono);color:#fff} .xmh canvas{width:24px;height:24px} .xmh div{flex:1;min-width:0;height:15px;position:relative;background:rgba(6,10,24,.9);box-shadow:inset 0 0 0 1px rgba(154,220,255,.5)} .xmh div i{position:absolute;inset:2px auto 2px 2px;max-width:calc(100% - 4px);background:#5ab8f0} .xmh div span{position:absolute;inset:0;font:800 9px/15px var(--mono);text-align:center;color:#fff}
+.xmg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:1!important;min-height:min-content} .xmg button{border:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 3px;clip-path:var(--ch);background:rgba(8,12,28,.85);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 70%,transparent);color:#fff} .xmg button>canvas{width:auto;height:48px} .xmg b{font:900 10px/1.1 var(--mono);text-transform:uppercase;text-align:center} .xmg em{font:900 11px var(--mono);font-style:normal;color:#bfe9ff;display:flex;align-items:center;gap:3px} .xmg em canvas{width:13px;height:13px} .xmg em.no{color:#8a90a8} .xmg em.ok{color:#3dff8a} .xmg u{position:absolute;right:6px;top:5px;font:800 9px var(--mono);text-decoration:none;color:#a9b4da}
+#advTabs button.xmt{box-shadow:inset 0 0 0 1px rgba(255,90,90,.6),inset 0 -3px 0 #ff5a5a} #advTabs button.xmt.on{background:rgba(200,32,44,.55)} #advTabs .xmt canvas{width:13px;height:13px}
+#title #hubXm{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 58px);left:max(14px,env(safe-area-inset-left));z-index:2;display:none;align-items:center;gap:6px;margin:0;padding:0 12px 0 8px!important;min-height:36px!important;background:#c8202c;font-size:12px} #title #hubXm.on{display:flex} #hubXm span,#hubXm canvas{display:block;width:20px;height:20px}
+.xmbig{display:block;margin:0 auto;height:120px;width:auto}
+@media (max-width:700px){#xmBox{gap:8px}#advTabs button{padding:6px 8px!important}.xml{width:184px}.xml>canvas{width:64px}.twinf.xmr2{width:404px;padding:6px 10px;gap:5px}.xmg button>canvas{height:34px}}
 #dgBox{position:relative;z-index:1;flex:1;min-height:0;display:flex;align-items:stretch;justify-content:center;gap:12px;padding:8px 0 6px} #dgBox.off{display:none}
 .dgl{width:236px;flex:none;display:flex;flex-direction:column;gap:6px;justify-content:center} .dgl button{flex:1;max-height:62px;min-height:0;display:flex;align-items:center;gap:9px;padding:4px 10px;border:0;text-align:left;clip-path:var(--ch);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 20%,rgba(10,7,22,.94)),rgba(10,7,22,.94));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent);color:#fff} .dgl button.on{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 48%,rgba(10,7,22,.94)),rgba(10,7,22,.94));box-shadow:inset 0 0 0 2px var(--c)} .dgl button.lock{--c:#5a5f78!important;color:#8a8fa8}
 .dgl canvas{width:44px;height:40px;image-rendering:pixelated;flex:none} .dgl span{min-width:0} .dgl b{display:block;font:900 11.5px/1.15 var(--mono);text-transform:uppercase} .dgl small{display:block;margin-top:2px;font:700 9px/1.2 var(--mono);color:#a9a4c8}
@@ -1386,6 +1395,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
 </div>
   <button id="hubCal" class="pxb vi" type="button" aria-label="Récompenses de la semaine" title="Récompenses"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 1h2v2h6V1h2v2h3v15H2V3h3zM4 8v8h12V8zM6 10h2v2H6zm3 0h2v2H9zm3 0h2v2h-2zM6 13h2v2H6zm3 0h2v2H9z"/></svg><i></i></button>
   <button id="hubQst" class="pxb vi" type="button" aria-label="Quêtes de la semaine" title="Quêtes de la semaine"><svg viewBox="0 0 20 20" fill="currentColor" fill-rule="evenodd"><path d="M3 1h14v18H3zM5 3v14h10V3zM6 5h2v2H6zm3 0h5v2H9zM6 9h2v2H6zm3 0h5v2H9zM6 13h2v2H6zm3 0h5v2H9z"/></svg><i></i></button>
+  <button id="hubXm" class="pxb" type="button"><span></span><b></b></button>
   <div id="hubTip"></div>
   <button id="hubNet" class="pxb vi" type="button"><svg viewBox="0 0 14 10" shape-rendering="crispEdges" fill="currentColor"><path d="M3 1h3v3H3zM8 1h3v3H8zM2 5h5v1h1v3H1V6h1zM9 5h3v1h1v3H9z"/></svg><b id="hubNetN">1</b></button><button id="hubChat" type="button"><span>Tchat</span><div id="hcMsgs"></div></button>
   <div id="topbar">
@@ -1532,6 +1542,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
   <div id="twBox" class="off"></div>
   <div id="bdBox" class="off"></div>
   <div id="dgBox" class="off"></div>
+  <div id="xmBox" class="off"></div>
 </div>
 <!-- Quête de guilde : carte aux 5 chemins, salle d'attente du boss, récompenses -->
 <div id="gq" class="scr off">
@@ -2866,6 +2877,32 @@ const ARENAS = [
       eclipse: { local: true, waves: 2, n: 3, r: 112, dist: [110, 210], wind: 2.1, step: 1.7, dmg: 110 }, // local : chacun a ses cercles de lumière près de lui
     },
   },
+  // =============== Événement de Noël 2026 (voir XM) ===============
+  {
+    key: 'noel', name: 'L\'Atelier gelé', short: 'Événement de Noël', w: 2700, h: 1800,
+    floor: ['#1e3450', '#284466', '#182a42'], wall: '#3e6894', edge: 'rgba(200,236,255,.7)', rings: [], pillarStyle: 'rock',
+    pillars: [
+      { x: -660, y: -360, r: 64 }, { x: 640, y: -320, r: 56 }, { x: -580, y: 400, r: 56 }, { x: 620, y: 410, r: 64 },
+      { x: 0, y: -640, r: 60 }, { x: 40, y: 640, r: 56 }, { x: -1100, y: 40, r: 56 }, { x: 1100, y: 60, r: 60 },
+    ],
+    waves: [], xpWin: 420, fragWin: 0,
+    boss: {
+      key: 'perenoel', name: 'Père Noël détraqué', le: 'le ', Le: 'Le ', r: 88, hp: 16000, speed: 90, keep: 300,
+      types: ['glace', 'feu'], pause: [1.35, 1.0],
+      stages: [
+        { above: 75, attacks: ['cadeaux', 'boules'] },
+        { above: 50, attacks: ['cadeaux', 'sucres', 'boules'] },
+        { above: 25, attacks: ['traineau', 'cadeaux', 'boules', 'sucres'] },
+        { above: -1, attacks: ['traineau', 'nova', 'cadeaux', 'sucres', 'boules'] },
+      ],
+      rageBelow: 25, rageSpeed: 1.45, windMult: [1, 0.87],
+      cadeaux:  { n: 7, r: 84, wind: 1.05, step: 0.12, dmg: 70 },
+      boules:   { waves: 2, n: 16, speed: 310, life: 3.2, wind: 0.7, step: 0.6, dmg: 56 },
+      sucres:   { n: 3, speed: 460, life: 1.9, wind: 0.75, dmg: 62 },
+      traineau: { n: 3, len: 1700, w: 116, gap: 190, wind: 1.15, step: 0.42, dmg: 78 },
+      nova:     { n: 4, band: 185, wind: 1.1, step: 0.55, dmg: 74 },
+    },
+  },
 ];
 // =====================================================================
 // ---------- Mode histoire : actes, chapitres, niveaux (faciles à changer) ----------
@@ -3140,6 +3177,7 @@ const DIFF = [
   { hp: 5.4, dmg: 4, boss: 3, tempo: 1.3, p: [935, 945] },
   { hp: 5.8, dmg: 4.2, boss: 2.8, tempo: 1.32, p: [950, 970] },
   { hp: 1, dmg: 1, boss: 1, tempo: 1, p: [900, 960] }, // arène de la quête de guilde (réglée dans GQ_LV)
+  { hp: 1, dmg: 1, boss: 1, tempo: 1, p: [400, 900] }, // arène de Noël (réglée dans XM.lv)
 ];
 ARENAS.forEach((A, i) => { const D = DIFF[i]; A.hpMult = D.hp; A.dmgMult = D.dmg; A.tempo = D.tempo; });
 ACTS.forEach(A => A.chapters.forEach(c => c.levels.forEach((l, i) => { const [a, b] = DIFF[c.arena].p; l.power = Math.round((a + (b - a) * i / (c.levels.length - 1)) / 5) * 5; })));
@@ -3296,6 +3334,41 @@ const SKINS = [
     mk: () => ({ body: '#4a2a9a', paint: '#8a4ad8', shoulder: '#160c38', edge: '#d9b8ff', core: '#7ff4ff', metal: 'black' }), glow: () => '#8a4dff', ga: 0.13, spark: '#ffffff', mv: 1,
     pat: (x, y) => { if (skHash(x, y + 5) > 0.978) return [255, 255, 255]; const v = skNoise(x / 8, y / 8, 8) * 0.75 + skNoise(x / 4 + 5, y / 4, 16) * 0.25; return v < 0.45 ? skMix('#24126a', '#7a2ad0', v / 0.45) : v < 0.62 ? skMix('#7a2ad0', '#f04ac8', (v - 0.45) / 0.17) : skMix('#f04ac8', '#38c8ff', Math.min(1, (v - 0.62) / 0.2)); } },
 ];
+// ---------- Événement de Noël 2026 : dates, boutique, difficultés du boss (le reste est dans le module « Le Noël des Mécheux ») ----------
+var XM = {
+  from: +new Date(2026, 11, 24, 18), to: +new Date(2027, 0, 4), ny0: +new Date(2026, 11, 31), ny: +new Date(2027, 0, 1), // heure du téléphone
+  cap: 100, arena: 25, tree: [-72, 60],
+  gain: { mission: 12, boss: 18, tour: 10, dj: [20, 30, 40], bdj: 20, guilde: 12, assaut: 12, lutin: 8 },
+  lv: [{ name: 'Normal', c: '#3dff8a', ci: 5, hp: 10000, fl: 40, sc: 300 }, { name: 'Difficile', c: '#ffd34d', ci: 11, hp: 17500, fl: 50, sc: 600 }, { name: 'Cauchemar', c: '#ff3b5c', ci: 19, hp: 28000, fl: 60, sc: 1000 }],
+  shop: [
+    { k: 'sk_noel', n: 'Tenue de Noël', p: 500, max: 1, c: '#ff5a5a', x: 'Une tenue exclusive avec son bonnet, pour tous tes robots. Elle est à mettre dans le Garage, onglet Skins.' },
+    { k: 'sk_ny', n: 'Tenue Nouvel An', p: 400, max: 1, c: '#ffd34d', ny: 1, x: 'Une tenue de fête avec son chapeau, pour tous tes robots. Elle est à mettre dans le Garage, onglet Skins.' },
+    { k: 'cap', n: 'Capsule légendaire', p: 150, max: 2, c: '#ffd400', it: 'cap_legendaire', x: 'Elle t\'attend au poste Capsule du vaisseau.' },
+    { k: 'box', n: 'Coffre d\'équipement', p: 80, max: 3, c: '#b06aff', it: 'gb_epique', x: 'Un coffre épique, à ouvrir dans ton Sac.' },
+    { k: 'titre', n: 'Titre Père Fouettard', p: 60, max: 1, c: '#3dff8a', x: 'Un titre à afficher sous ton nom, dans ton profil.' },
+    { k: 'avatar', n: 'Image de profil', p: 40, max: 1, c: '#5ab0ff', x: 'Le Père Noël robot, à choisir dans ton profil.' },
+  ],
+};
+function xmOn() { const n = Date.now(); return n >= XM.from && n < XM.to; }
+function xmNy() { return Date.now() >= XM.ny; }
+function xmBought(k) { const R = save && save.xm; return !!(R && R.buy && R.buy[k] > 0); }
+function xmHat(k, r, poly, disc, t) { // chapeau posé sur la tête du robot (0, 0 = milieu du haut du crâne, x vers l'avant)
+  if (k === 'ny') { // haut-de-forme de fête
+    r(-9, -1, 18, 2, '#0c1028'); r(-9, -1, 18, 0.7, '#4a58a8'); r(-6, -12, 12, 11, '#1c2450'); r(-6, -12, 3, 11, '#3a4890'); r(3.6, -12, 2.4, 11, '#0c1028'); r(-6.6, -12.8, 13.2, 1.6, '#3a4890');
+    r(-6, -4.4, 12, 2.8, '#ffd34d'); r(-6, -4.4, 12, 0.8, '#fff2b0'); disc(1, -8, 1.5, '#ffd34d'); disc(1, -8, 0.7, '#ffffff'); return;
+  }
+  const w = Math.sin(t * 3) * 0.8;
+  poly([[-7, 0], [7, 0], [4.4, -6.5], [-1, -11.5], [-9, -9.6 + w], [-11.6, -5.4 + w], [-7.6, -5.6 + w]], '#c8202c'); poly([[-7, 0], [-2, 0], [-1.6, -7], [-4, -10.2], [-9, -9.4 + w], [-7, -5.4]], '#f04a56'); poly([[4, 0], [7, 0], [4.4, -6.5], [1.8, -9]], '#8e121e');
+  disc(-11.4, -4 + w, 2.7, '#d4e2f0'); disc(-11.8, -4.5 + w, 1.9, '#ffffff'); r(-8, -1.6, 16, 3.6, '#d4e2f0'); r(-8, -1.6, 16, 2, '#ffffff');
+}
+// tenues d'événement (ev : achetées une fois dans la boutique de l'événement, portables par tous les robots ; hat : chapeau qui remplace la coiffe)
+SKINS.push(
+  { k: 'noel', n: 'Noël', c: '#ff5a5a', ev: 'sk_noel', hat: 'noel', t: 'Boutique de Noël', spark: '#ffffff',
+    mk: () => ({ body: '#c8202c', paint: '#f4f8ff', shoulder: '#1d6a3c', edge: '#ffffff', core: '#ffe14a', metal: 'white' }),
+    pat: (x, y) => { const v = y % 16, u = x % 8; if (v < 2) return [250, 252, 255]; if (v === 3 || v === 4) return skRgb((u + v) % 4 < 2 ? '#2f9a55' : '#c8202c'); if (v >= 7 && v <= 11) { const a = Math.abs(u - 4), b = Math.abs(v - 9); if ((a === 0 && b < 3) || (b === 0 && a < 3) || (a === b && a < 2)) return [255, 255, 255]; } if (v === 14) return skRgb('#8e121e'); return skRgb('#cf2531'); } },
+  { k: 'ny', n: 'Nouvel An', c: '#ffd34d', ev: 'sk_ny', hat: 'ny', t: 'Boutique, dès le 31 décembre', glow: () => '#ffd34d', ga: 0.08, spark: '#fff2b0',
+    mk: () => ({ body: '#1c2450', paint: '#ffd34d', shoulder: '#0c1028', edge: '#ffe9a0', core: '#ffffff', metal: 'gold' }),
+    pat: (x, y) => { const h = skHash(x >> 1, (y >> 1) + 7); if (h > 0.95) return skRgb(['#ff4fa8', '#29e7ff', '#3dff8a', '#ffffff'][Math.floor(skHash(y >> 1, x >> 1) * 4)]); if (h > 0.84) return skRgb('#ffd34d'); return skShine(x, y, '#141a40', '#34418a', '#5a6ad0', '#161c46', '#2a3470'); } });
 const SKIN = Object.fromEntries(SKINS.map(s => [s.k, s]));
 function fixRunes(s) { // s.runes : celles du stock { vampire: [n niv. 1, … n niv. 5] } ; robot.runes : les 3 qu'il porte { k, l }
   const o = s.runes && typeof s.runes === 'object' ? s.runes : {}; s.runes = {};
@@ -3787,6 +3860,7 @@ function grantRewards(win, wavesDone, newStars = 0) {
   save.acct.scopes += out.scopes;
   regenEnergy(); save.acct.en += out.energy;
   if (LV.dg) dgRewards(win, out); // donjon : le butin des coffres, seulement si on gagne
+  if (!(LV.bd && LV.bd.xm)) out.xm = xmGain(xmWin(win)); // événement de Noël : les flocons
   save.games++;
   persist();
   return out;
@@ -4500,6 +4574,35 @@ Object.assign(ATK2, {
 });
 // attaques propres aux boss de l'acte 3 : start (zones d'avertissement) et next (elle continue ?)
 const BOSS_ATK3 = {
+  // ---- Père Noël détraqué ----
+  // cadeaux : des paquets piégés tombent du ciel, le premier sur toi ; en phase 2, certains laissent de la glace
+  cadeaux: { start(e, { S, wm, toP, rage }) {
+    const w = S.wind * wm, n = S.n + (e.phase === 2 ? 3 : 0) + (rage ? 2 : 0), a0 = Math.random() * 6.28;
+    for (let i = 0; i < n; i++) { const a = a0 + i * 2.4, q = i ? 130 + Math.random() * 270 : 0, p = { x: player.x + Math.cos(a) * q, y: player.y + Math.sin(a) * q, r: 30 }; keepOut(p); addHazard({ shape: 'circle', gift: 1 + i % 3, x: p.x, y: p.y, r: S.r, life: w + i * S.step, dmg: S.dmg, pool: e.phase === 2 && i % 3 === 1 ? { k: 'glace', life: 4 } : null }); }
+    e.t = w + n * S.step * 0.7; e.angle = toP;
+  } },
+  // boules de Noël : des couronnes de boules, décalées à chaque vague
+  boules: { start(e, { S, wm, toP, rage }) {
+    const w = S.wind * wm, V = S.waves + (rage ? 1 : 0), n = S.n; for (let v = 0; v < V; v++) for (let i = 0; i < n; i++) shootAt(e.x, e.y, toP + (i + v * 0.5) / n * Math.PI * 2, { look: 'boule', type: e.type, t: -w - v * S.step, speed: S.speed, life: S.life, r: 14, dmg: S.dmg });
+    e.t = w + (V - 1) * S.step + 0.2; e.angle = toP; sfx('warn');
+  } },
+  // sucres d'orge : lancés en éventail, ils reviennent comme des boomerangs
+  sucres: { start(e, { S, wm, toP }) {
+    const w = S.wind * wm, n = S.n + (e.phase === 2 ? 2 : 0); for (let i = 0; i < n; i++) shootAt(e.x, e.y, toP + (i - (n - 1) / 2) * 0.34, { look: 'sucre', type: e.type, ret: e, t: -w, speed: S.speed, life: S.life, r: 20, dmg: S.dmg });
+    e.t = w + 0.5; e.angle = toP; sfx('warn');
+  } },
+  // traîneau : il traverse l'arène plusieurs fois, dans un sens puis dans l'autre
+  traineau: { start(e, { S, wm, toP, rage }) {
+    const w = S.wind * wm, n = S.n + (rage ? 1 : 0), a = Math.random() * Math.PI, cx = player.x, cy = player.y, s0 = Math.random() < 0.5 ? 1 : -1;
+    for (let i = 0; i < n; i++) { const b = a + (i % 2 ? Math.PI : 0), k = (i ? Math.ceil(i / 2) * (i % 2 ? 1 : -1) : 0) * S.gap * s0, x = cx - Math.sin(a) * k, y = cy + Math.cos(a) * k; addHazard({ shape: 'line', sled: 1, x: x - Math.cos(b) * S.len / 2, y: y - Math.sin(b) * S.len / 2, a: b, len: S.len, w: S.w, life: w + i * S.step, dmg: S.dmg }); }
+    e.t = w + (n - 1) * S.step; e.angle = toP;
+  } },
+  // nova de givre : des anneaux partent du boss l'un après l'autre
+  nova: { start(e, { S, wm, toP }) {
+    const w = S.wind * wm; addHazard({ shape: 'circle', x: e.x, y: e.y, r: S.band, life: w, dmg: S.dmg });
+    for (let i = 1; i < S.n; i++) addHazard({ shape: 'ring', x: e.x, y: e.y, r1: S.band * i, r2: S.band * (i + 1), life: w + i * S.step, dmg: S.dmg });
+    e.t = w + (S.n - 1) * S.step; e.angle = toP;
+  } },
   // ruée (Mammouth Givre) : il charge en ligne droite, plusieurs fois de suite, et la glace éclate derrière lui
   ruee: {
     start(e, o) { e.rush = o.S.n + (e.phase === 2 ? 1 : 0) + (o.rage ? 1 : 0); BOSS_ATK3.ruee.go(e, o.S, o.S.wind * o.wm); },
@@ -4769,6 +4872,8 @@ Object.assign(BOSS_ATK3, {
 const mirrors = []; // miroirs de glace de la Reine Givre (décor : ils ne bloquent pas)
 // dessin des nouveaux projectiles et des miroirs (debout, déjà placés)
 const SHOT_LOOK = {
+  boule(s) { const c = ['#d82a38', '#2f9a55', '#ffd34d', '#3a78e0'][Math.floor(Math.abs(s.a) * 7) % 4]; disc(0, 0, 24, 21, 'rgba(255,70,60,.38)'); disc(0, 0, s.r + 1, s.r + 1, '#14101c'); disc(0, 0, s.r - 1, s.r - 1, c); ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillRect(-s.r + 3, -1, s.r * 2 - 6, 3); disc(-4, -6, 4, 3, '#ffffff'); ctx.fillStyle = '#ffe9a0'; ctx.fillRect(-3, -s.r - 4, 6, 5); },
+  sucre(s) { disc(0, 0, 32, 28, 'rgba(255,70,60,.36)'); ctx.save(); ctx.scale(1, 0.8); ctx.rotate(time * 11 + s.a); ctx.lineCap = 'butt'; const P = [[0, 24], [0, 12], [0, 0], [0, -10], [3, -18], [10, -22], [17, -18], [19, -9]]; for (const [w, k] of [[14, 0], [9, 1]]) for (let i = 1; i < P.length; i++) { ctx.strokeStyle = !k ? '#2a0a10' : i % 2 ? '#e03444' : '#ffffff'; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(...P[i - 1]); ctx.lineTo(...P[i]); ctx.stroke(); } ctx.restore(); },
   hache(s) { disc(0, 0, 30, 26, 'rgba(255,70,60,.35)'); ctx.save(); ctx.scale(1, 0.78); ctx.rotate(time * 13); for (const q of [1, -1]) { ctx.scale(q, 1); shape([[3, -24], [26, -33], [31, -14], [26, 5], [3, -5]], '#2a1c14'); shape([[4, -21], [23, -29], [27, -14], [23, 1], [4, -8]], '#b8c0d0'); shape([[23, -29], [27, -14], [23, 1], [19, -14]], '#ffffff'); ctx.scale(q, 1); } shape([[-4, -32], [4, -32], [4, 32], [-4, 32]], '#7a4424'); disc(0, -15, 6, 6, tc(s.type).c); ctx.restore(); },
   chien(s) { const d = Math.cos(s.a) < 0 ? -1 : 1, g = Math.sin(time * 22 + s.x * 0.02) * 9, al = ctx.globalAlpha; ctx.scale(d, 1); disc(0, 2, 34, 12, 'rgba(255,70,60,.35)'); for (let i = 0; i < 4; i++) { ctx.globalAlpha = al * (0.45 - i * 0.1); disc(-30 - i * 15, -22 + Math.sin(time * 9 + i) * 4, 14 - i * 3, 10 - i * 2, '#5a2aa8'); } ctx.globalAlpha = al; for (const [x, k] of [[-18, g], [-11, -g], [14, g], [20, -g]]) shape([[x - 4, -16], [x + 4, -16], [x + k + 3, 2], [x + k - 3, 2]], '#1a0c30'); shape([[-28, -30], [10, -35], [26, -26], [20, -13], [-24, -12]], '#24123e'); shape([[-26, -29], [10, -34], [24, -27], [-20, -24]], '#54318c'); shape([[16, -42], [34, -41], [48, -31], [40, -24], [20, -23]], '#24123e'); shape([[16, -41], [20, -56], [26, -41]], '#24123e'); shape([[32, -27], [46, -29], [42, -22]], '#ffffff'); disc(32, -35, 3.5, 3, '#ff5c8a'); },
   petale(s) { disc(0, 0, 18, 16, 'rgba(255,70,60,.35)'); ctx.save(); ctx.scale(1, 0.8); ctx.rotate(s.a + time * 5); shape([[17, 0], [6, -9], [-9, -8], [-15, 0], [-9, 8], [6, 9]], '#7a1c40'); shape([[14, 0], [5, -7], [-8, -6], [-12, 0], [-8, 6], [5, 7]], '#ff9ac0'); shape([[14, 0], [5, -7], [-8, -6], [-12, 0]], '#ffe4ee'); disc(-6, 0, 3, 3, tc(s.type).c); ctx.restore(); },
@@ -4928,6 +5033,7 @@ function startLevel(l) {
   if (l.tw) twFit();
   if (l.bd) bdBegin(l);
   if (l.dg) { dgBegin(l); dgCoBegin(l); }
+  xmStart(l);
 }
 
 function spawnPoint() {
@@ -5060,6 +5166,7 @@ function endGame(win) {
   const pix = name => iconCv(name);
   if (LV.kind === 'boss' && !LV.bd && !LV.dg) tile(pix('frag'), `+${rw.frags}`, 'Fragments', '#c58cff');
   if (rw.scopes) tile(pix('scope'), `+${rw.scopes}`, 'Scopes', '#ffd34d');
+  if (xmOn() && (rw.xm || win)) { const g = xmRec().g; if (rw.xm) tile(xmIcon(), `+${rw.xm}`, `Flocons · ${g} / ${XM.cap} auj.`, '#bfe9ff'); else if (g >= XM.cap) line(`Flocons du jour : ${XM.cap} / ${XM.cap}. Reviens demain !`, '', '#bfe9ff'); }
   if (rw.peris) tile(pix('tavuk'), `+${rw.peris}`, 'Péris', '#5ab0ff');
   if (rw.energy) tile(pix('energy'), `+${rw.energy}`, 'Énergie', '#ffe14a');
   for (const t in rw.mats) tile(matCv(t), '+' + rw.mats[t], MATS[t][0], tc(t).c);
@@ -5568,15 +5675,17 @@ const ADV_SOON = {
 };
 function renderAdvTabs() {
   const tabs = $('advTabs'); tabs.innerHTML = '';
-  for (const [k, n] of [['story', 'Histoire'], ['tower', 'Tour infinie'], ['boss', 'Boss du jour'], ['dungeon', 'Donjons'], ['quest', 'Quête de guilde'], ['war', "Guerres d'alliance"]]) {
+  if (advTab === 'xm' && !xmOn()) advTab = 'story';
+  for (const [k, n] of [['story', 'Histoire'], ...(xmOn() ? [['xm', 'Noël']] : []), ['tower', 'Tour infinie'], ['boss', 'Boss du jour'], ['dungeon', 'Donjons'], ['quest', 'Quête de guilde'], ['war', "Guerres d'alliance"]]) {
     const b = el('button', k === advTab ? 'on' : '', n); b.type = 'button';
-    if (ADV_SOON[k]) b.appendChild(el('i', '', 'Bientôt'));
+    if (ADV_SOON[k]) b.appendChild(el('i', '', 'Bientôt')); if (k === 'xm') { b.classList.add('xmt'); b.prepend(xmIcon()); }
     onTap(b, () => { if (k === 'quest') { sfx('auto'); showGQ(); return; } if (advTab !== k) { advTab = k; sfx('auto'); renderAdvTabs(); } }); tabs.appendChild(b);
   }
-  const tw = advTab === 'tower', bd = advTab === 'boss', dj = advTab === 'dungeon', story = advTab === 'story', S = $('advSoon'), A = ADV_SOON[advTab];
+  const tw = advTab === 'tower', bd = advTab === 'boss', dj = advTab === 'dungeon', xm = advTab === 'xm', story = advTab === 'story', S = $('advSoon'), A = ADV_SOON[advTab];
   $('galPlanets').style.visibility = story ? '' : 'hidden';
-  $('alSub').textContent = story ? 'Choisis une planète' : tw ? 'Monte le plus haut possible' : bd ? 'Un boss différent chaque jour' : dj ? 'Des salles, des coffres, un gardien' : 'Bientôt disponible';
-  S.classList.toggle('off', story || tw || bd || dj); S.innerHTML = ''; $('twBox').classList.toggle('off', !tw); if (tw) renderTower(); $('bdBox').classList.toggle('off', !bd); if (bd) renderBossDay(); $('dgBox').classList.toggle('off', !dj); if (dj) renderDungeon();
+  $('alSub').textContent = story ? 'Choisis une planète' : tw ? 'Monte le plus haut possible' : xm ? xmLeft() : bd ? 'Un boss différent chaque jour' : dj ? 'Des salles, des coffres, un gardien' : 'Bientôt disponible';
+  $('xmBox').classList.toggle('off', !xm); if (xm) renderXm();
+  S.classList.toggle('off', story || tw || bd || dj || xm); S.innerHTML = ''; $('twBox').classList.toggle('off', !tw); if (tw) renderTower(); $('bdBox').classList.toggle('off', !bd); if (bd) renderBossDay(); $('dgBox').classList.toggle('off', !dj); if (dj) renderDungeon();
   if (A) {
     const c = el('div', 'advcard'); c.style.setProperty('--kc', A.c);
     c.append(el('b', '', A.t), el('p', '', A.d), el('span', 'advsoon', 'Bientôt'));
@@ -8405,7 +8514,7 @@ function update(dt) {
   time += dt;
   for (const k in cds) { cds[k] = Math.max(0, cds[k] - dt * (k !== 'dash' && player.buf.frenzy > 0 ? 1.5 : 1)); // frénésie : recharges plus rapides
  press[k] = Math.max(0, press[k] - dt); deny[k] = Math.max(0, deny[k] - dt); }
-  updateGame(dt); if (gqF) gqTick(dt); if (bdF) bdTick(dt); tutoUpdate(dt);
+  updateGame(dt); if (gqF) gqTick(dt); if (bdF) bdTick(dt); if (xmL) xmTick(dt); tutoUpdate(dt);
   const dead = game.state === 'lose';
 
   const inp = dead ? { x: 0, y: 0, m: 0 } : input();
@@ -8605,6 +8714,9 @@ const ARENA_DECO = {
   a23: { ground: ['#2a1224', '#421e36', '#5e2e4c', '#7e4468'], grass: ['#58203a', '#843252', '#b04c74', '#e888a8'], cliff: ['#1c0a16', '#3a162c', '#602848', '#964670'], rock: ['#421e36', '#7e4468', '#b06c94', '#eaa8cc'],
     wet: 'psy', liq: PSYLIQ, water: { rivers: 1, w: 7, pools: 4 }, lava: { rivers: 0, pools: 0 }, grassAmt: 0.34, slabs: 5, fires: 0, glow: '#ff4fa8', storm: 'psy', air: 'psy',
     obst: ['bocal', 'tige', 'tige', 'bocal', 'orb', 'tige', 'bocal', 'miroir'] },
+  noel: { ground: ['#1c3044', '#2c4a66', '#40688c', '#5a86ac'], grass: ['#34506a', '#4e7090', '#7094b2', '#9cbcd6'], cliff: ['#14263a', '#264460', '#44709a', '#c0e0f4'], rock: ['#28435c', '#4a7090', '#7ea8c8', '#d0e8f8'],
+    wet: 'ice', liq: ICELIQ, water: { rivers: 0, w: 9, pools: 3 }, lava: { rivers: 0, pools: 0 }, grassAmt: 0.5, slabs: 2, fires: 0, glow: '#ffd34d', air: 'neige',
+    obst: ['fir', 'gift', 'fir', 'gift'] },
   gq1: { ground: ['#14101c', '#221a2e', '#322842', '#4a3c5e'], grass: ['#123040', '#1c4c60', '#2c7488', '#7ad4e0'], cliff: ['#0a0812', '#1a1428', '#302446', '#5a4678'], rock: ['#1e1830', '#3e3458', '#665888', '#a898cc'],
     wet: 'psy', liq: ['#0a3a44', '#14707a', '#2fd3c8', '#d8fff8'], water: { rivers: 1, w: 7, pools: 3 }, lava: { rivers: 0, pools: 0 }, grassAmt: 0.1, slabs: 22, fires: 0, glow: '#2fd3c8', air: 'etoile',
     obst: ['porte', 'obelisk', 'eclat', 'porte', 'obelisk', 'eclat'] },
@@ -8652,6 +8764,7 @@ const COSMOS = {
   a24: { st: 'ruine', pl: 0.6, f: 4, sky: ['#030208', '#2a1060', '#7a3ad8'], a: ['trou', ['#5a24b0', '#a060ff', '#e0b8ff', '#ffffff'], 0.5, 0.36, 0.3], obst: ['eclat', 'porte', 'hull', 'obelisk', 'eclat', 'engine', 'miroir', 'eclat'] },
   gq1: { st: 'ruine', pl: 0.75, f: 1, sky: ['#02060a', '#0c4a58', '#6a3ad0'], a: ['trou', ['#0e6a74', '#2fd3c8', '#a0fff0', '#ffffff'], 0.5, 0.36, 0.34], obst: ['porte', 'obelisk', 'eclat', 'porte', 'engine', 'eclat'] },
 };
+COSMOS.noel = { st: 'roche', pl: 0.1, f: 0, sky: ['#040a18', '#0f5a44', '#a02238'], a: ['lune', ['#24405c', '#5a86ac', '#a8cce4', '#ffffff'], 0.7, 0.32, 0.4], obst: ['fir', 'gift', 'canne', 'fir', 'gift', 'fir', 'canne', 'gift'] };
 for (const k in COSMOS) Object.assign(ARENA_DECO[k], { sp: COSMOS[k], obst: COSMOS[k].obst, air: ARENA_DECO[k].air || 'poussiere' });
 const cosRgb = c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
 const SKY_W = 600, SKY_H = 340, SKY_DIM = 0.55; // SKY_DIM : luminosité de l'arrière-plan (1 = pleine), baissée pour bien voir le combat
@@ -9322,6 +9435,15 @@ function obstacleSprite(p) {
     bpBlob(0, -Rr * 0.12, Rr * 1.1, Rr * 0.42, SNOW);
     for (const [x, h, w, z] of [[-0.5, 1.5, 0.3, 0.25], [0.05, 2.7, 0.42, 0], [0.55, 1.9, 0.32, -0.2], [-0.15, 1.1, 0.26, 0.55], [0.82, 0.9, 0.2, 0.25], [-0.85, 0.8, 0.2, -0.1]]) { bpDz(z * Rr); bpSpike(x * Rr, -Rr * 0.15, x * Rr * 1.25 + (R() - 0.5) * 4, -Rr * (0.2 + h), Rr * w, ICEB); } bpDz(0);
     for (let k = 0; k < 5; k++) bpPx((R() - 0.5) * Rr * 1.2, -Rr * (0.4 + R() * 1.6), 1, 3, '#ffffff');
+  } else if (st === 'gift') { // énorme cadeau à moitié sous la neige
+    const G = [['#5a0a14', '#9a1826', '#d83040', '#ff8a8a'], ['#0c3a20', '#1c6a3c', '#2fa05a', '#8af0b0'], ['#14285e', '#2448a0', '#3a70e0', '#a8c8ff']][Math.floor(R() * 3)], Y = ['#7a4e0c', '#c08a20', '#ffd34d', '#fff6c8'];
+    bpBox(-Rr * 0.82, -Rr * 1.5, Rr * 1.64, Rr * 1.5, 2, G); bpBox(-Rr * 0.92, -Rr * 1.78, Rr * 1.84, Rr * 0.38, 2, G); bpDz(Rr * 0.84); bpPx(-Rr * 0.13, -Rr * 1.5, Rr * 0.26, Rr * 1.45, Y[2]); bpPx(-Rr * 0.13, -Rr * 1.78, Rr * 0.26, Rr * 0.38, Y[3]); bpDz(0);
+    for (const s of [-1, 1]) { bpBlob(s * Rr * 0.3, -Rr * 1.98, Rr * 0.3, Rr * 0.2, Y); bpSpike(s * Rr * 0.1, -Rr * 1.9, s * Rr * 0.6, -Rr * 1.72, Rr * 0.12, Y); } bpBlob(0, -Rr * 1.95, Rr * 0.16, Rr * 0.16, Y);
+    for (const [x, z] of [[-0.8, 0.5], [-0.3, 0.9], [0.35, 0.92], [0.85, 0.45]]) { bpDz(z * Rr); bpBlob(x * Rr, -Rr * 0.08, Rr * 0.4, Rr * 0.18, SNOW, false); } bpDz(0);
+  } else if (st === 'canne') { // sucres d'orge géants plantés dans la neige
+    const RD = ['#5a0a14', '#9a1826', '#e03444', '#ff9a9a'];
+    for (const [x, h, s, z] of [[-0.35, 1.5, -1, 0.2], [0.4, 1.05, 1, -0.2]]) { bpDz(z * Rr); let px = x * Rr, py = -Rr * 0.1; for (let i = 1; i <= 16; i++) { const u = i / 16, a = Math.max(0, u - 0.55) / 0.45 * Math.PI, nx = x * Rr + s * Rr * 0.32 * (1 - Math.cos(a)), ny = -Rr * 0.1 - Rr * h * Math.min(1, u / 0.55) - Math.sin(a) * Rr * 0.36; bpLimb(px, py, nx, ny, Rr * 0.14, Rr * 0.14, i % 4 < 2 ? RD : SNOW, false); px = nx; py = ny; } } bpDz(0);
+    bpBlob(0, -Rr * 0.1, Rr * 1.0, Rr * 0.32, SNOW);
   } else if (st === 'fir') { // sapin sous la neige
     bpBlob(0, -Rr * 0.08, Rr * 0.95, Rr * 0.34, SNOW); bpLimb(0, 0, 0, -Rr * 0.8, Rr * 0.18, Rr * 0.15, BARK);
     for (const [y, w, h] of [[-0.55, 0.85, 1.0], [-1.15, 0.68, 0.95], [-1.75, 0.48, 1.0]]) { bpSpike(0, y * Rr, 0, (y - h) * Rr, w * Rr, PINE); for (const k of [-0.6, -0.1, 0.45]) { bpDz((0.55 - Math.abs(k)) * Rr * w * 1.2); bpBlob(k * w * Rr, (y - 0.22) * Rr, w * Rr * 0.3, Rr * 0.11, SNOW, false); } bpDz(0); }
@@ -9726,7 +9848,7 @@ function drawBrasier(e) {
 // =====================================================================
 // Dessinés en petits pixels sur une image à part (pieds en X, Y), puis agrandis sans flou.
 // Signaux gardés : yeux / cœur blancs quand il prépare une attaque, flash blanc, rotation plus rapide en phase 2 et 3.
-const BOSS34_TOP = { titan: 92, hydre: 84, colosse: 100, leviathan: 104, spore: 92, brasier: 112, golem: 114, harpie: 110, bobine: 114, wyverne: 106, meduse: 110, roitempete: 116, mammouth: 114, scorpion: 108, veuve: 100, reinegivre: 118, chevalier: 118, roipeste: 118, minotaure: 118, sphinx: 118, cerbere: 112, shogun: 118, cerveau: 116, empereur: 118, devoreur: 122 }; // hauteur en pixels
+const BOSS34_TOP = { titan: 92, hydre: 84, colosse: 100, leviathan: 104, spore: 92, brasier: 112, golem: 114, harpie: 110, bobine: 114, wyverne: 106, meduse: 110, roitempete: 116, mammouth: 114, scorpion: 108, veuve: 100, reinegivre: 118, chevalier: 118, roipeste: 118, minotaure: 118, sphinx: 118, cerbere: 112, shogun: 118, cerveau: 116, empereur: 118, devoreur: 122, perenoel: 118 }; // hauteur en pixels
 // ---------- Boss en gros pixels : créatures extraterrestres dessinées pixel par pixel ----------
 // Petit moteur de pixel art : chaque forme (boule, membre, plaque) reçoit une ombre et une lumière (venue d'en haut à gauche),
 // un trait sombre entre les parties, puis toute la créature un contour noir. Dessins originaux (pas de copie d'images).
@@ -10274,6 +10396,32 @@ const bossDraw = {
     bpAt(2, () => bpBlob(0, -87 + hv, 11.5, 13, N)); bpAt(4, () => bpSpike(d, -79 + hv, d * 2, -68 + hv, 6, N)); for (const s of [-1, 1]) { const x = d * 1.5 + s * 4.5; bpPx(x - 3, -89 + hv, 5, 2, cast ? '#ffffff' : A[2]); bpPx(x - 2, -90 + hv, 3, 1, cast ? '#ffffff' : A[3]); bpPx(x - 1, -87 + hv, 1, 6, A[2]); } // visage sans traits, yeux qui coulent
     bpAt(2, () => bpBox(-11, -100 + hv, 22, 5, 2, GD)); for (let k = -2; k <= 2; k++) bpAt(7 - Math.abs(k) * 2, () => bpSpike(k * 4.8, -99 + hv, k * 6, -115 + Math.abs(k) * 4 + hv, 2.8, GD)); bpAt(13, () => bpBlob(0, -98 + hv, 3, 3, A, false));
     for (let k = 0; k < 5; k++) { const a = f * 0.12 + k * 1.257, z = Math.sin(a) * 34; bpAt(z, () => bpBlob(Math.cos(a) * 46, -18 + Math.sin(a * 2) * 6 + hv, 4.2, 3.6, STONE)); }                                          // débris de planète
+  },
+  // Père Noël détraqué (événement de Noël) : gros robot rouge, barbe de neige, un œil grillé, hotte pleine de cadeaux piégés
+  perenoel(e, A, t, cast, d, f) {
+    const hv = Math.round(Math.sin(f * 0.45) * 1.5), RD = ['#4a0a14', '#94182a', '#d62c3e', '#ff8a8a'], BK = ['#0a0a12', '#1c1c28', '#343446', '#6a6a86'], GD = ['#7a4e0c', '#c08a20', '#ffd34d', '#fff6c8'], GN = ['#0c3a20', '#1c6a3c', '#2fa05a', '#8af0b0'], BR = ['#2a1a10', '#523620', '#7e5836', '#b88a5a'], BL = ['#14285e', '#2448a0', '#3a70e0', '#a8c8ff'];
+    bpAt(-22, () => { bpBlob(-d * 12, -56 + hv, 27, 30, BR); bpBox(-d * 12 - 19, -86 + hv, 38, 6, 2, BR); });                                               // hotte
+    for (const [x, y, C, z] of [[-24, -98, GN, -20], [-6, -102, BL, -26], [6, -95, GD, -18]]) bpAt(z, () => { bpBox(-d * 12 + x * 0.8 - 7, y + hv, 14, 14, 1, C); bpPx(-d * 12 + x * 0.8 - 1, y + hv, 3, 14, '#ffffff'); });
+    for (const s of [-1, 1]) { bpAt(0, () => bpLimb(s * 12, -28 + hv, s * 15, -12, 9, 9, RD)); bpAt(1, () => bpBlob(s * 15, -14, 11, 5, SNOW)); bpAt(4, () => bpBox(s * 15 - 10, -11, 20, 11, 3, BK)); } // bottes
+    bpAt(0, () => { bpBlob(0, -46 + hv, 31, 27, RD); bpBlob(0, -64 + hv, 24, 16, RD); });                                                                     // ventre et buste
+    for (let k = 0; k < 14; k++) { const a = k / 14 * Math.PI * 2; bpAt(Math.sin(a) * 26, () => bpBlob(Math.cos(a) * 27, -26 + hv, 6.5, 4.6, SNOW, false)); }   // bas du manteau en fourrure
+    for (let k = -4; k <= 4; k++) { const x = k * 6.6, z = Math.sqrt(Math.max(0, 1 - (x / 32) ** 2)) * 30; bpAt(z, () => bpBox(x - 4, -45 + hv, 8, 7, 0, BK, false)); }                                   // ceinture
+    bpAt(33, () => bpBox(-7, -47 + hv, 14, 11, 1, GD)); bpAt(36, () => bpBlob(0, -41 + hv, 3.4, 3.4, A, false));
+    bpAt(27, () => { bpBlob(d * 14, -57 + hv, 7, 6, STEEL); }); if (f % 5 < 2) { bpPx(d * 15, -62 + hv, 2, 5, '#fff6b0'); bpPx(d * 18, -58 + hv, 4, 1, '#ffe14a'); }     // plaque arrachée qui grésille
+    for (const s of [-1, 1]) {
+      const cane = s === d, hx = s * (cast ? 40 : 39), hy = (cast ? -96 : cane ? -52 : -38) + hv, mx = s * 34, my = cast ? -74 + hv : -56 + hv;
+      bpAt(2, () => bpBlob(s * 24, -72 + hv, 10, 9, RD)); bpAt(3, () => bpLimb(s * 26, -70 + hv, mx, my, 8, 7.4, RD)); bpAt(5, () => bpLimb(mx, my, hx, hy, 7.4, 6.6, RD)); bpAt(6, () => bpBlob(hx, hy + (cast ? 5 : -2), 7.6, 4.6, SNOW)); bpAt(8, () => bpBlob(hx, hy, 6.6, 6.4, GN));
+      if (cane) { let px = hx, py = hy + 34; for (let i = 1; i <= 15; i++) { const u = i / 15, a = Math.max(0, u - 0.7) / 0.3 * Math.PI, nx = hx + s * -7 * (1 - Math.cos(a)), ny = hy + 34 - 52 * Math.min(1, u / 0.7) - Math.sin(a) * 7; bpAt(12, () => bpLimb(px, py, nx, ny, 3, 3, i % 4 < 2 ? RD : SNOW, false)); px = nx; py = ny; } }
+      else if (cast) bpAt(9, () => { bpBox(hx - 8, hy - 20, 16, 15, 1, BL); bpPx(hx - 1, hy - 20, 3, 15, '#ffd34d'); bpPx(hx - 8, hy - 14, 16, 2, '#ffd34d'); });
+    }
+    bpAt(2, () => bpBlob(0, -84 + hv, 15, 13, STEEL));                                                                                                        // tête de métal
+    for (const [x, y, q, z] of [[-10, -76, 7, 9], [10, -76, 7, 9], [-5, -70, 8, 13], [5, -70, 8, 13], [0, -64, 7, 15], [0, -57, 4.5, 16]]) bpAt(z, () => bpBlob(x, y + hv, q, q * 0.95, SNOW, false)); // barbe
+    for (const s of [-1, 1]) bpAt(17, () => bpLimb(0, -79 + hv, s * 9, -76 + hv, 3.2, 1.6, SNOW)); bpAt(19, () => bpBlob(d, -81 + hv, 2.8, 2.6, RD, false));      // moustache, nez
+    bpAt(16, () => bpBlob(-6 + d, -87 + hv, 4, 4, BK, false)); bpAt(16, () => bpBlob(6 + d, -87 + hv, 4, 4, BK, false));
+    bpPx(-7 + d, -88 + hv, 3, 3, cast ? '#ffffff' : '#ff3b3b'); if (f % 7 > 1) bpPx(5 + d, -88 + hv, 3, 3, cast ? '#ffffff' : A[2]); if (cast) bpPx(d - 3, -74 + hv, 7, 3, '#1a0a10');
+    for (let k = 0; k < 10; k++) { const a = k / 10 * Math.PI * 2; bpAt(2 + Math.sin(a) * 13, () => bpBlob(Math.cos(a) * 14, -95 + hv, 5, 3.8, SNOW, false)); }  // bonnet
+    bpAt(1, () => { bpLimb(0, -97 + hv, -d * 5, -108 + hv, 12, 7, RD); bpLimb(-d * 5, -108 + hv, -d * 17, -108 + hv + Math.sin(f * 0.6) * 2, 6.5, 3, RD); }); bpAt(3, () => bpBlob(-d * 20, -104 + hv + Math.sin(f * 0.6) * 2, 5, 5, SNOW));
+    if (cast) for (let k = 0; k < 10; k++) { const a = f * 0.3 + k * 0.63; bpPx(Math.cos(a) * (44 + k % 3 * 3), -58 + Math.sin(a) * 48, 2, 2, k % 2 ? '#ffffff' : A[3]); }
   },
   // Dévoreur Oméga (quête de guilde) : colosse à quatre bras, gueule ouverte dans le torse, trois masques (un par type), anneau de planète brisé
   devoreur(e, A, t, cast, d, f) {
@@ -11683,7 +11831,7 @@ function render(t) {
   for (const g of ghosts) items.push({ y: g.y, d: () => drawGhost34(g) });
   for (const u of turrets) items.push({ y: u.y, d: () => at34(u.y, () => drawTurret(u)) });
   for (const o of acts) if (NK[o.k].draw) items.push({ y: o.y, d: () => at34(o.y, () => NK[o.k].draw(o)) });
-  items.push(...objItems(), ...dgItems(), ...gqItems(), ...bdItems());
+  items.push(...objItems(), ...xmItems(), ...dgItems(), ...gqItems(), ...bdItems());
   items.push({ y: player.y, d: () => at34(player.y, () => { drawPlayer(); if (obj && obj.held) drawCrate(player.x, player.y - 78 - Math.round(Math.abs(Math.sin(time * 6)) * 3), 0.85); }) });
   items.sort((a, b) => a.y - b.y).forEach(i => i.d());
   ectx.setTransform(1, 0, 0, 1, 0, 0);
@@ -11699,7 +11847,7 @@ function render(t) {
   ctx.imageSmoothingEnabled = true;
   // 4. sorts, tirs, explosions : directement sur l'écran, par-dessus
   toWorld(ctx, FX_LIFT);
-  drawMirrors(); drawLive4(true); drawShots();
+  drawMirrors(); drawLive4(true); xmDrawTop(); drawShots();
   drawEffects(); gqDrawOrbs(); drawAir();
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   // 5. chiffres de dégâts en pleine résolution, pour rester lisibles
@@ -11712,7 +11860,7 @@ function render(t) {
   if (SET.scan) for (let y = 0; y < H; y += 3) ctx.fillRect(0, y, W, 1);
   // voile rouge quand le robot prend un coup
   if (player.hurtT > 0) { ctx.fillStyle = `rgba(255,30,30,${player.hurtT * 0.6})`; ctx.fillRect(0, 0, W, H); }
-  drawOffscreen(); drawObjArrows(); if (dg) { dgDrawTop(); dgHud(); }
+  drawOffscreen(); drawObjArrows(); xmArrow(); if (dg) { dgDrawTop(); dgHud(); }
   drawJoystick();
   drawButtons();
   drawTuto();
@@ -11946,7 +12094,7 @@ onTap($('psettings'), () => openSettings());
 const prestartGo = () => { if (LV.dg && LV.dg.room) { closePause(); showDungeon(); return; } if (LV.bd) { closePause(); bdAgain(); return; } if (LV.tw && !twLive(LV)) { closePause(); showTower(); return; } if (LV.gq && !gqBot(LV)) { closePause(); return; } if (LV.gq && LV.gq.boss) { closePause(); gqEnter(); return; } if (!gqFree(LV)) { closePause(); return; } if (spendEnergy(LV, prestartGo)) { closePause(); startLevel(LV); } };
 onTap($('prestart'), prestartGo);
 onTap($('pquit'), () => { closePause(); lvBack(LV); });
-function lvBack(l) { if (l.bd) showBossDay(); else if (l.dg) showDungeon(); else if (l.tw) showTower(); else if (l.gq) showGQ(); else showChapter(l.ci, l.li); }
+function lvBack(l) { if (l.bd && l.bd.xm) showXm(); else if (l.bd) showBossDay(); else if (l.dg) showDungeon(); else if (l.tw) showTower(); else if (l.gq) showGQ(); else showChapter(l.ci, l.li); }
 // le jeu se met aussi en pause tout seul quand on quitte l'appli (notification, autre appli)
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('setDlg').classList.contains('on')) { if (game.paused) closePause(); else pauseGame(); } });
@@ -12182,7 +12330,7 @@ function renderRuneInfo() {
 // ---------- Onglet Skins du Garage : le robot en grand avec la tenue touchée, et les 6 tenues avec leur défi ----------
 const skRec = key => save.robots[key].sk;
 const skVal = (key, S) => S.s === 'or' ? SKINS.slice(1, 4).filter(q => skHas(key, q)).length : skRec(key)[S.s];
-const skHas = (key, S) => !S.k || skVal(key, S) >= S.need;
+const skHas = (key, S) => !S.k || (S.ev ? xmBought(S.ev) : skVal(key, S) >= S.need);
 function fixSkins(s) { // r.sk : ennemis, boss, victoires 3 étoiles, meilleur étage de la Tour ; r.skin : la tenue portée ; r.skN : nouvelle tenue pas encore vue
   for (const k in s.robots) { const r = s.robots[k], o = r.sk && typeof r.sk === 'object' ? r.sk : {}; r.sk = {}; for (const q of ['k', 'b', 'p', 't']) r.sk[q] = Math.max(0, Math.floor(+o[q] || 0)); if (!SKIN[r.skin]) r.skin = ''; r.skN = r.skN ? 1 : 0; }
 }
@@ -12212,12 +12360,12 @@ function renderSkins() {
   const go = d => { const k = gOrder(); gKey = k[(k.indexOf(gKey) + k.length + d) % k.length]; skSel = null; renderGarage(); }, a = el('button', '', '‹'), b = el('button', '', '›'), nm = el('b', '', ROBOTS[gKey].name); a.type = b.type = 'button'; a.title = 'Robot précédent'; b.title = 'Robot suivant'; nm.style.color = tc(ROBOTS[gKey].type).c2; onTap(a, () => go(-1)); onTap(b, () => go(1));
   hd.append(a, nm, b); const big = el('canvas'); big.id = 'skBig';
   const S = SKIN[skSel], ok = skHas(gKey, S), on = r.skin === S.k, bt = el('button', 'pxb ' + (on ? 'vi' : ok ? 'gr' : 'vi') + (ok && !on ? '' : ' poor'), on ? 'Tenue portée' : ok ? 'Porter' : 'À débloquer'); bt.type = 'button';
-  onTap(bt, () => { if (on) return; if (!ok) { sfx('deny'); toast(`${S.n} : ${S.t} avec ${ROBOTS[gKey].name}`, 2400); return; } r.skin = S.k; persist(); sfx('wave-start'); toast(S.k ? `${ROBOTS[gKey].name} porte ${S.n}` : `${ROBOTS[gKey].name} reprend sa tenue d'origine`, 1400); renderSkins(); });
+  onTap(bt, () => { if (on) return; if (!ok) { sfx('deny'); toast(S.ev ? `${S.n} : ${S.t}` : `${S.n} : ${S.t} avec ${ROBOTS[gKey].name}`, 2400); return; } r.skin = S.k; persist(); sfx('wave-start'); toast(S.k ? `${ROBOTS[gKey].name} porte ${S.n}` : `${ROBOTS[gKey].name} reprend sa tenue d'origine`, 1400); renderSkins(); });
   L.replaceChildren(hd, big, bt); skDraw(big, gKey, skSel, performance.now() / 1000, 3);
-  G.replaceChildren(...SKINS.map(q => {
-    const has = skHas(gKey, q), v = q.k ? Math.min(q.need, skVal(gKey, q)) : 0, c = el('button', 'skC' + (skSel === q.k ? ' on' : '') + (has ? '' : ' no')), cv = el('canvas'); c.type = 'button'; c.style.setProperty('--rc', q.c); skDraw(cv, gKey, q.k, 1);
+  G.replaceChildren(...SKINS.filter(q => !q.ev || xmOn() || skHas(gKey, q)).map(q => {
+    const has = skHas(gKey, q), v = q.k && !q.ev ? Math.min(q.need, skVal(gKey, q)) : 0, c = el('button', 'skC' + (skSel === q.k ? ' on' : '') + (has ? '' : ' no')), cv = el('canvas'); c.type = 'button'; c.style.setProperty('--rc', q.c); skDraw(cv, gKey, q.k, 1);
     c.append(cv, el('b', '', q.n)); if (r.skin === q.k) c.append(el('em', '', '✓'));
-    if (!q.k) c.append(el('small', '', 'Sa tenue de base')); else { c.append(el('small', '', q.t)); if (has) c.append(el('u', '', 'Débloqué')); else { const B = el('div', 'skB'), i = el('i'); i.style.width = 100 * v / q.need + '%'; B.append(i, el('span', '', `${fmtNum(v)} / ${fmtNum(q.need)}`)); c.append(B); } }
+    if (!q.k) c.append(el('small', '', 'Sa tenue de base')); else { c.append(el('small', '', q.t)); if (has) c.append(el('u', '', 'Débloqué')); else if (!q.ev) { const B = el('div', 'skB'), i = el('i'); i.style.width = 100 * v / q.need + '%'; B.append(i, el('span', '', `${fmtNum(v)} / ${fmtNum(q.need)}`)); c.append(B); } }
     onTap(c, () => { skSel = q.k; sfx('auto'); renderSkins(); }); return c;
   })); G.scrollTop = y;
   if (!skLoop) skLoop = requestAnimationFrame(skTick);
@@ -13138,7 +13286,7 @@ const RB_W = 180, RB_H = 140, RB_X = 90, RB_Y = 126;
 const rbA = document.createElement('canvas'), rbB = document.createElement('canvas');
 const rbAg = rbA.getContext('2d'), rbBg = rbB.getContext('2d');
 function drawRobot34(g, R, x, y, o = {}) {
-  const sk = R.skin ? R.skin.k : skOf(R, o), SKN = sk && !o.white ? SKIN[sk] : null; if (sk && !R.skin) R = skinnedR(R, sk);
+  const sk = R.skin ? R.skin.k : skOf(R, o), SKN = sk && !o.white ? SKIN[sk] : null; if (sk && !R.skin) R = skinnedR(R, sk); if (SKN && SKN.hat && !o.hat) o = { ...o, hat: SKN.hat };
   if (!o.noShadow) { g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(x, y, 15, 4, 0, 0, Math.PI * 2); g.fill(); }
   // finesse : combien de pixels de l'écran pour un pixel du robot (plafonnée pour rester fluide)
   const T = g.getTransform(), sc = Math.hypot(T.a, T.b);
@@ -13793,7 +13941,7 @@ function drawRobotBody(g, R, x, y, o = {}) {
   const headTilt = Math.max(-0.7, Math.min(0.7, o.aim || 0)) * 0.3 + Math.sin(t * 0.9) * 0.05 + (sw > 0 ? 0.1 * Math.sin(sw * Math.PI) : 0); // la tête suit la visée
   const head = () => {
     if (K.head !== 'sensor') { r(tcx + lean - 3, ty - 3, 6, 5, FD); r(tcx + lean - 3, ty - 2, 6, 0.8, FL); } // cou à anneaux
-    g.save(); g.translate(tcx + lean, ty + 1); if (fine && K.head !== 'sensor') { g.rotate(headTilt); ov = 0.3; } g.translate(-lean, -ty - 1); skull(); ov = 0; if (!ext) { const H = K.head, hh = { sensor: -1, mono: 10, dome: 11, knight: 10, beak: 8, skull: 10, antenna: 7 }[H] || 9; g.translate((Math.abs(o.lean || 0) > 0.5 ? 1 : 0) + lean, H === 'sensor' ? ty - 4 : ty - 1 + (lean ? 2 : 0) - hh); hat(); } g.restore();
+    g.save(); g.translate(tcx + lean, ty + 1); if (fine && K.head !== 'sensor') { g.rotate(headTilt); ov = 0.3; } g.translate(-lean, -ty - 1); skull(); ov = 0; if (!ext) { const H = K.head, hh = { sensor: -1, mono: 10, dome: 11, knight: 10, beak: 8, skull: 10, antenna: 7 }[H] || 9; g.translate((Math.abs(o.lean || 0) > 0.5 ? 1 : 0) + lean, H === 'sensor' ? ty - 4 : ty - 1 + (lean ? 2 : 0) - hh); if (o.hat) xmHat(o.hat, r, poly, disc, t); else hat(); } g.restore();
   };
   const skull = () => {
     const hx = (Math.abs(o.lean || 0) > 0.5 ? 1 : 0) + lean, hb = ty - 1 + (lean ? 2 : 0), H = K.head, face = !back && !ext;
@@ -14251,8 +14399,8 @@ function hubHull(t) {
 }
 function hubRoom(t) {
   const g = hb, vw = HBW, vh = HBH;
-  hubSpace(t);
-  if (hubIso()) { shipRoom(t); return; }
+  hubSpace(t); const xm = xmOn(); if (xm) xmSky(t);
+  if (hubIso()) { shipRoom(t); if (xm) xmShip(t); return; }
   hubHull(t);
   const [lx, ty] = hp(0, 0, HUB.wall), [rx] = hp(HUB.w, 0, HUB.wall);
   // mur du fond
@@ -14774,6 +14922,7 @@ function hubRobot(R, x, y, o, alpha = 1) {
   const k = hubIso() ? HISO.bot : 1; // en diagonale, le robot est à l'échelle des meubles
   // on pose d'abord le décor déjà dessiné (ce qui est derrière), puis le robot à la finesse de l'écran ; le décor de devant vient ensuite par-dessus
   if (hubDirty || !o.net) { hubFlush(); hubDirty = false; } // plusieurs robots à la suite : une seule pose
+  if (xmOn()) o.hat = xmNy() ? 'ny' : 'noel';
   const g = hubHiG || hb, s = hubHiW / HBW;
   g.save(); g.setTransform(s, 0, 0, s, 0, 0); g.translate(x, y); g.scale(k, k); g.globalAlpha = alpha; if (o.net) drawRobot34Cached(o.net, o.moving ? 18 : 8, g, R, 0, 0, { ...o, noShadow: false, fine: 2 }); else drawRobot34(g, R, 0, 0, { ...o, fine: 2 }); g.restore();
 }
@@ -14792,6 +14941,7 @@ function hubRender(t) {
   hubHiG = hubG; hubHiK = hubCv.width / innerWidth; hubHiW = Math.round(vw * HPX * hubHiK); hubHiH = Math.round(vh * HPX * hubHiK);
   hubRoom(t); hubDirty = true;
   const items = HUB_SPOTS.filter(s => !s.wallDoor).map(S => ({ foot: S.foot, y: S.sortY != null ? S.sortY : S.foot[3], d: () => { hubFr = S.fr || null; hubDrawSpot(S, t); hubFr = null; hubDirty = true; }, S }));
+  if (iso && xmOn()) items.push(xmTree(t));
   if (!iso) items.push({ foot: HUB_BLOCK[0], y: 34, d: () => hubBox(8, 6, 44, 34, 24, '#3a3058', '#2a2240', '#1c1630') });
   if (!iso) items.push({ foot: HUB_BLOCK[1], y: 30, d: () => { hubBox(506, 4, 552, 30, 20, '#3a3058', '#2a2240', '#1c1630'); hubBox(512, 8, 540, 26, 34, '#4a3e68', '#3a3058', '#2a2240'); const [x, y] = hp(526, 26, 34); hubRect(x - 4, y - 2, 8, 2, '#ffe14a'); } });
   const me = { y: hubP.y, d: () => { const [x, y] = hp(hubP.x, hubP.y); hubRobot(ROBOTS[pickedRobot], x, y, { t, back: hubP.back, lean: hubP.lean, moving: hubP.moving, step: hubP.step, diag: iso }); } };
@@ -14800,6 +14950,7 @@ function hubRender(t) {
     for (let i = 0; i <= L.length; i++) { for (const q of B) if (q.i === i) q.b.d(); if (L[i]) L[i].d(); }
   } else { items.push(me, ...netBots(t)); items.sort((a, b) => a.y - b.y).forEach(i => { hubDirty = true; i.d(); }); }
   hubFrontShips(t); // vaisseaux qui passent tout près, devant la coque
+  if (xmOn()) xmFall(t);
   // assemblage en gros pixels, puis le joystick en pleine résolution
   const g = hubG, k = hubCv.width / innerWidth;
   g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false;
@@ -15130,7 +15281,7 @@ const pickGo = () => {
   if (l.gq && (!gqStillOn() || !gqFree(l) || !gqBot(l))) return;
   if (l.gq && l.gq.boss) { gqEnter(); return; } // boss de guilde : la salle d'attente d'abord
   if (l.tw && (!twLive(l) || !twVie(pickedRobot))) { closePick(); showTower(); return; }
-  if (l.bd) { if (!bdCan(l)) { closePick(); showBossDay(); return; } if (l.bd.room) { closePick(); bdLobbyEnter(l); return; } }
+  if (l.bd) { if (!bdCan(l)) { closePick(); lvBack(l); return; } if (l.bd.room) { closePick(); bdLobbyEnter(l); return; } }
   if (l.dg && l.dg.room) { regenEnergy(); if (save.acct.en < levelCost(l)) { spendEnergy(l, pickGo); updatePick(); return; } closePick(); bdLobbyEnter(l); return; } // l'énergie part au départ du groupe
   if (!spendEnergy(l, pickGo)) { updatePick(); return; }
   closePick(); startLevel(l);
@@ -15461,7 +15612,7 @@ const ACHIEVEMENTS = [];
   add('rob', 1, 'Sort au maximum', 'Un sort au niveau 5', 5, () => maxR(r => Math.max(r.sp.s1, r.sp.s2, r.sp.s3)), 'Apprenti sorcier');
   add('rob', 2, 'Maître des sorts', 'Un robot avec ses 3 sorts au niveau 5', 3, () => maxR(sp5), 'Maître des sorts');
   add('rob', 4, 'Grand sorcier', '30 sorts au niveau 5', 30, () => ownedKeys().reduce((a, k) => a + sp5(save.robots[k]), 0), 'Grand sorcier');
-  add('rob', 2, 'Nouvelle tenue', 'Débloquer un skin', 1, () => ownedKeys().reduce((a, k) => a + SKINS.filter(q => q.k && skHas(k, q)).length, 0), 'Fashion');
+  add('rob', 2, 'Nouvelle tenue', 'Débloquer un skin', 1, () => ownedKeys().reduce((a, k) => a + SKINS.filter(q => q.k && !q.ev && skHas(k, q)).length, 0), 'Fashion');
   add('rob', 4, 'Plaqué or', 'Débloquer le skin Or d\'un robot', 1, () => own((r, k) => skHas(k, SKIN.or)), 'Plaqué or');
   // --- équipement ---
   add('stuff', 0, 'Première perle', 'Avoir une pièce Rare ou mieux', 1, rar(1));
@@ -15537,6 +15688,7 @@ const ACHIEVEMENTS = [];
   add('pil', 1, 'Cadeau de Noël 2026', 'Recevoir le cadeau de Noël', 1, () => save.gifts.noel26 ? 1 : 0, 'Lutin', 1);
   add('pil', 1, 'Chasseur de succès', 'Débloquer 40 succès', 40, () => achN(), 'Chasseur de succès');
   add('pil', 4, 'Zinz absolu', 'Débloquer 120 succès', 120, () => achN(), 'Zinz absolu');
+  add('pil', 1, 'Noël des Mécheux 2026', 'Acheter le titre dans la boutique de Noël', 1, () => xmBought('titre') ? 1 : 0, 'Père Fouettard', 1);
 }
 const ACH_OLD = 17; // rangés dans « a » de la fiche en ligne (anciennes versions du jeu) ; les suivants dans « b »
 const achSave = () => save.ach && typeof save.ach === 'object' ? save.ach : (save.ach = {});
@@ -15700,6 +15852,18 @@ AVATARS.soucoupe = { n: 'Soucoupe', c: '#3dff8a', sky: ['#0c4a3c', '#051c20'], f
   }
   if (y > 4 && a < 3.5 + (y - 4) * 0.6) return a < 1.5 + (y - 4) * 0.3 ? '#b6ffd2' : (Math.floor(y) % 3 ? '#3dff8a' : '#22c86a'); // rayon
 } };
+AVATARS.noel = { n: 'Père Noël', c: '#ff5a5a', ev: 'avatar', sky: ['#1c3a6a', '#0a1836'], f: (x, y) => { // Père Noël robot
+  if (AV_IN(x - 10.5, y + 5, 2.6, 2.6)) return '#ffffff';
+  if (AV_IN(x, y + 5.6, 9.6, 2)) return y < -5.6 ? '#ffffff' : '#cfdcec';
+  if (y < -5 && y > -14.5 && Math.abs(x - Math.max(0, -y - 9) * 0.9) < 8.4 - (-y - 5) * 0.72) return x < -2 ? '#ff5a5a' : '#cf2531';
+  if (x > 5 && x < 11 && y > -12 && y < -6 && Math.abs(y + 11 - (x - 6) * 0.9) < 2.2) return '#a8141f';
+  if (AV_IN(Math.abs(x) - 3.4, y + 1, 1.7, 1.7)) return AV_IN(Math.abs(x) - 3.4, y + 1, 0.8, 0.8) ? '#ffffff' : '#29e7ff';
+  if (AV_IN(x, y - 1.6, 1.6, 1.4)) return '#ff5a5a';
+  if (AV_IN(Math.abs(x) - 3, y - 3.6, 3.6, 1.7)) return '#ffffff';
+  if (AV_IN(x, y - 5.4, 8.8, 7.6) && y > 2.4 - Math.max(0, Math.abs(x) - 5) * 1.6) return x < 0 ? '#eef4fc' : '#c6d4e6';
+  if (AV_IN(x, y - 0.4, 8, 7)) return x < -3 ? '#aab8cc' : '#76869e';
+  if (y > 10 && AV_IN(x, y - 17, 13, 8)) return x < 0 ? '#cf2531' : '#a8141f';
+} };
 const avKey = () => AVATARS[save.acct.avatar] ? save.acct.avatar : ''; // rien de choisi : le meilleur robot
 function drawAvatar(cv, key) {
   const A = AVATARS[key], k = 5, N = 32, g = cv.getContext('2d'); cv.width = cv.height = N * k;
@@ -15714,7 +15878,7 @@ function openAvatars() {
   const G = $('avGrid'), cur = avKey(); G.replaceChildren();
   const best = ownedKeys().sort((x, y) => powerOf(robotStats(y)) - powerOf(robotStats(x)))[0];
   for (const k of ['', ...Object.keys(AVATARS)]) {
-    if (!k && !best) continue;
+    if (!k && !best || k && AVATARS[k].ev && !xmBought(AVATARS[k].ev)) continue;
     const b = mk('button', 'avT' + (k === cur ? ' on' : '')), cv = mk('canvas'); b.type = 'button'; b.style.setProperty('--c', k ? AVATARS[k].c : '#a9b4da');
     if (k) drawAvatar(cv, k); else { drawRobotCard(cv, best); cv.className = 'rb0'; }
     b.append(cv, mk('span', '', k ? AVATARS[k].n : 'Mon robot'));
@@ -17635,17 +17799,18 @@ function bdLevel(lv, room) {
   const a = bdArena(), L = BD.lv[lv], B = ARENAS[a].boss;
   return { id: 'Boss du jour', kind: 'boss', name: B.name, bd: { lv, d: dayKey(), a, room: room || null, n: 1 }, ai: Math.floor(a / 6), ci: L.ci, li: 0, ch: { n: '', name: 'Boss du jour', arena: a }, waves: [], power: DIFF[L.ci].p[1] };
 }
-var bdCan = l => { if (!bdOpen() || !l.bd || l.bd.d !== dayKey()) { sfx('deny'); toast('Un nouveau boss est arrivé : choisis à nouveau'); return false; } if (bdRec().tries >= BD.tries) { sfx('deny'); toast('Plus d\'essai aujourd\'hui : reviens demain', 2400); return false; } return true; };
-var bdDesc = l => `${l.name}, directement, sans vague de monstres. Difficulté ${BD.lv[l.bd.lv].name}${l.bd.room ? ', avec ta guilde' : ''}. Essais aujourd'hui : ${bdRec().tries} / ${BD.tries}.`;
-var bdGoText = l => `Gratuit · essai ${Math.min(BD.tries, bdRec().tries + 1)} / ${BD.tries}`;
+var bdR = l => l.bd.xm ? xmRec().bd : bdRec(); // les essais du jour : Boss du jour, ou Père Noël détraqué (bd.xm)
+var bdCan = l => { if (l.bd && l.bd.xm) return xmCan(l); if (!bdOpen() || !l.bd || l.bd.d !== dayKey()) { sfx('deny'); toast('Un nouveau boss est arrivé : choisis à nouveau'); return false; } if (bdRec().tries >= BD.tries) { sfx('deny'); toast('Plus d\'essai aujourd\'hui : reviens demain', 2400); return false; } return true; };
+var bdDesc = l => `${l.name}, directement, sans vague de monstres. Difficulté ${BD.lv[l.bd.lv].name}${l.bd.room ? ', avec ta guilde' : ''}. Essais aujourd'hui : ${bdR(l).tries} / ${BD.tries}.`;
+var bdGoText = l => `Gratuit · essai ${Math.min(BD.tries, bdR(l).tries + 1)} / ${BD.tries}`;
 // réglages du combat (appelé par startLevel)
 function bdSetup(l) {
-  const L = BD.lv[l.bd.lv], D = DIFF[L.ci], n = Math.max(1, Math.min(BD.max, l.bd.n || 1));
+  const L = (l.bd.xm ? XM : BD).lv[l.bd.lv], D = DIFF[L.ci], n = Math.max(1, Math.min(BD.max, l.bd.n || 1));
   CUR = { ...CUR, hpMult: D.hp, dmgMult: D.boss * BD.coopDmg[n - 1], tempo: D.tempo };
   BOSS = { ...BOSS, hp: Math.round(L.hp * BD.coopHp[n - 1]) };
 }
 function bdBegin(l) { // un essai de plus, et la salle en direct si on joue à plusieurs
-  const R = bdRec(); R.tries++; persist();
+  const R = bdR(l); R.tries++; persist();
   if (l.bd.room && l.bd.n > 1 && BD.rid === l.bd.room) {
     bdF = { rid: l.bd.room, n: l.bd.n, j: gqNow(), mates: {}, seen: {}, host: false, last: (BD.room.a || {}).i || '', todo: null, send: 0 };
     gqTry(() => GQN.send(bdF.rid, { s: 'f', j: bdF.j, b: 0, x: Math.round(player.x), y: Math.round(player.y), a: 0, h: 100 }));
@@ -17709,6 +17874,7 @@ function bdAbort(win) { // fin ou abandon d'un combat à plusieurs : on dit aux 
 // ---- Récompenses (appelé par grantRewards) ----
 function bdRewards(win, out) {
   out.scopes = 0; out.mats = {}; out.prize = []; if (!win) return;
+  if (LV.bd.xm) { xmBossRw(out); return; }
   const R = bdRec(), lv = LV.bd.lv, L = BD.lv[lv], n = Math.max(1, Math.min(BD.max, LV.bd.n || 1)), key = 'bdj_' + LV.bd.d;
   if (LV.bd.d === dayKey()) { const c = bdCode(lv, stats.t), br = save.brec[key]; if (!br || c < br.t) { save.brec[key] = { t: c, robot: pickedRobot }; if (!R.ds.includes(LV.bd.d)) R.ds = [...R.ds, LV.bd.d].slice(-60); setTimeout(() => lbSync(true), 500); } }
   if (R.won >= 0 || LV.bd.d !== dayKey()) { out.bdDone = true; return; } // la récompense ne se gagne qu'une fois par jour
@@ -17723,15 +17889,16 @@ function bdRewards(win, out) {
   out.bdGot = true; cntAdd('bd'); if (lv === 2) cntAdd('bdh'); if (n > 1) cntAdd('bdc');
 }
 function bdEndText(win, rw) {
-  const left = BD.tries - bdRec().tries;
+  const left = BD.tries - bdR(LV).tries;
+  if (win && LV.bd.xm) return rw.bdDone ? ' Tu as déjà gagné ces flocons aujourd\'hui : essaie plus dur, ou reviens demain.' : '';
   if (win) return rw.bdDone ? ' Récompense du jour déjà reçue : ton temps compte pour le classement.' : ' Récompense du jour gagnée !';
   return left > 0 ? ` Il te reste ${left} essai${left > 1 ? 's' : ''} aujourd'hui.` : ' Plus d\'essai aujourd\'hui : reviens demain pour un nouveau boss.';
 }
 function bdEndButtons(win) {
-  bdAbort(win); const ok = bdRec().tries < BD.tries && LV.bd.d === dayKey();
+  bdAbort(win); const ok = bdR(LV).tries < BD.tries && LV.bd.d === dayKey();
   $('again').textContent = 'Rejouer'; $('again').style.display = ok && !LV.bd.room ? '' : 'none'; $('onext').style.display = 'none';
 }
-function bdAgain() { if (LV.bd.room || !bdOpen() || bdRec().tries >= BD.tries || LV.bd.d !== dayKey()) { showBossDay(); return; } openPick(bdLevel(LV.bd.lv), 'bots'); }
+function bdAgain() { if (LV.bd.xm) { if (LV.bd.room || !xmOn() || bdR(LV).tries >= BD.tries) showXm(); else openPick(xmLevel(LV.bd.lv), 'bots'); return; } if (LV.bd.room || !bdOpen() || bdRec().tries >= BD.tries || LV.bd.d !== dayKey()) { showBossDay(); return; } openPick(bdLevel(LV.bd.lv), 'bots'); }
 // ---- Écran : le boss à gauche, la difficulté et les récompenses à droite ----
 function showBossDay() { showActList(); if ($('actList').classList.contains('off')) return; advTab = 'boss'; renderAdvTabs(); }
 function bdPrizeEl(ic, t) { const d = el('div', 'twp'); d.append(ic, el('span', '', t)); return d; }
@@ -17803,7 +17970,7 @@ async function bdLobbyEnter(l) {
   }
   if (C.host) me.hz = 1;
   gqTry(() => GQN.join(C.room, me));
-  if (C.host) BD.inv = l.dg ? dgInv(l) : { id: l.bd.room, lv: l.bd.lv, d: l.bd.d, t: Math.round(gqNow()) };
+  if (C.host) BD.inv = l.dg ? dgInv(l) : { id: l.bd.room, lv: l.bd.lv, d: l.bd.d, t: Math.round(gqNow()), ...(l.bd.xm ? { xm: 1 } : {}) };
   bdLobbyDraw();
 }
 function bdLobbyQuit() { const l = BD.lob ? BD.lob.l : null; BD.lob = null; BD.inv = null; clearTimeout(bdLobbyDraw.t); const id = BD.rid; if (id) gqTry(() => GQN.leave(id)); bdUnlisten(); $('gqDlg').classList.add('off'); if (l) lvBack(l); else showBossDay(); }
@@ -17826,7 +17993,7 @@ function bdLobbyDraw() {
 function bdLobbyGo(n) {
   const Q = BD.lob; if (!Q) return; BD.lob = null; BD.inv = null; $('gqDlg').classList.add('off');
   const l = Q.l, C = l.bd || l.dg, out = t => { BD.lob = Q; bdLobbyQuit(); if (t) toast(t, 2400); };
-  if (l.bd ? bdRec().tries >= BD.tries || l.bd.d !== dayKey() : false) { out(); return; }
+  if (l.bd ? bdR(l).tries >= BD.tries || l.bd.d !== dayKey() : false) { out(); return; }
   if (l.dg && n > 1) { const P = dgUnpack(Q.pl); if (!P) { out('Le donjon n\'a pas pu s\'ouvrir : réessayez'); return; } l.dg.plan = P; l.dg.g = Q.gg; l.dg.rn = Q.go; }
   if (l.dg && !l.dg.host && n <= 1) { out(); return; }
   if (l.dg && !spendEnergy(l, () => {})) { out(); return; }
@@ -17835,27 +18002,201 @@ function bdLobbyGo(n) {
 }
 // ---- Invitation reçue : un membre de ma guilde attend dans sa salle ----
 function bdInvOk(v) {
-  if (!v || typeof v !== 'object' || typeof v.id !== 'string') return null; if (v.dj) return dgInvOk(v); if (!/^bdj_\d{8}_[\w-]{1,12}$/.test(v.id)) return null;
-  return { id: v.id, lv: Math.max(0, Math.min(2, Math.floor(+v.lv || 0))), d: typeof v.d === 'string' ? v.d.slice(0, 10) : '', t: +v.t || 0 };
+  if (!v || typeof v !== 'object' || typeof v.id !== 'string') return null; if (v.dj) return dgInvOk(v); if (!(v.xm ? /^xm_[\w-]{1,12}$/ : /^bdj_\d{8}_[\w-]{1,12}$/).test(v.id)) return null;
+  return { xm: v.xm ? 1 : 0, id: v.id, lv: Math.max(0, Math.min(2, Math.floor(+v.lv || 0))), d: typeof v.d === 'string' ? v.d.slice(0, 10) : '', t: +v.t || 0 };
 }
 function bdInvites() {
   if (!save.guild || !NET.live || BD.lob || bdF || PLAYING[game.state] || document.hidden || newbie()) return;
   if (!$('gqDlg').classList.contains('off') || ['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'nameDlg', 'ppDlg', 'calDlg', 'qstDlg', 'nwDlg'].some(d => $(d).classList.contains('on'))) return;
-  const gid = String(save.guild.id).slice(0, 40), p = netList().find(q => q.gi === gid && q.bi && (q.bi.dj ? dgOpen(q.bi.a) : bdOpen() && q.bi.d === dayKey()) && gqNow() - q.bi.t < 10 * 60e3 && !BD.seen[q.bi.id + q.bi.t]); if (!p) return;
-  const I = p.bi; BD.seen[I.id + I.t] = 1; const L = (I.dj ? DG : BD).lv[I.lv], BS = ARENAS[I.dj ? I.ar : bdArena()].boss;
+  const gid = String(save.guild.id).slice(0, 40), p = netList().find(q => q.gi === gid && q.bi && (q.bi.dj ? dgOpen(q.bi.a) : (q.bi.xm ? xmOn() : bdOpen()) && q.bi.d === dayKey()) && gqNow() - q.bi.t < 10 * 60e3 && !BD.seen[q.bi.id + q.bi.t]); if (!p) return;
+  const I = p.bi; BD.seen[I.id + I.t] = 1; const L = (I.dj ? DG : BD).lv[I.lv], BS = ARENAS[I.dj ? I.ar : I.xm ? XM.arena : bdArena()].boss, RC = I.xm ? xmRec().bd : bdRec();
   const row = el('div', 'tw-row'), b = el('button', 'tw-go', 'Rejoindre'), x = el('button', 'tw-x', 'Non merci'); b.type = x.type = 'button';
   onTap(x, () => $('gqDlg').classList.add('off'));
   onTap(b, () => {
     $('gqDlg').classList.add('off');
     if (I.dj) { unlockAudio(); openPick(dgInvLevel(I), 'bots'); return; }
-    if (bdRec().tries >= BD.tries) { sfx('deny'); toast('Plus d\'essai aujourd\'hui : reviens demain', 2400); return; }
+    if (RC.tries >= BD.tries) { sfx('deny'); toast('Plus d\'essai aujourd\'hui : reviens demain', 2400); return; }
     if (I.d !== dayKey()) { sfx('deny'); toast('Cette invitation est périmée'); return; }
-    unlockAudio(); openPick(bdLevel(I.lv, I.id), 'bots');
+    unlockAudio(); openPick(I.xm ? xmLevel(I.lv, I.id) : bdLevel(I.lv, I.id), 'bots');
   });
   const cv = mk('canvas', 'bdinv'); cv.width = 162; cv.height = 177; bossPortrait(cv, BS, 0.4);
-  gqDlg(el('h3', '', 'Invitation'), cv, el('p', 'tw-need', `${p.name} t'invite ${I.dj ? 'dans un donjon' : 'contre le Boss du jour'}`), el('p', 'gqnt', I.dj ? `${DG.list[I.a].n} · ${L.name} · boss : ${BS.name} · ${DG.cost} d'énergie` : `${BS.name} · ${L.name} · essais aujourd'hui : ${bdRec().tries} / ${BD.tries}`), row); row.append(b, x); sfx('warn');
+  gqDlg(el('h3', '', 'Invitation'), cv, el('p', 'tw-need', `${p.name} t'invite ${I.dj ? 'dans un donjon' : I.xm ? 'contre le boss de Noël' : 'contre le Boss du jour'}`), el('p', 'gqnt', I.dj ? `${DG.list[I.a].n} · ${L.name} · boss : ${BS.name} · ${DG.cost} d'énergie` : `${BS.name} · ${L.name} · essais aujourd'hui : ${RC.tries} / ${BD.tries}`), row); row.append(b, x); sfx('warn');
 }
 setInterval(bdInvites, 1500);
+
+// =====================================================================
+// ---------- Le Noël des Mécheux : du 24 décembre 2026, 18 h, au 3 janvier 2027, 23 h 59 (réglages dans XM) ----------
+// =====================================================================
+// save.xm = { f: flocons, d: jour, g: gagnés aujourd'hui, buy: { objet: nombre acheté }, bd: { tries, won, sel }, hi: fenêtre de début vue, hy: fenêtre du Nouvel An vue }
+// Les flocons : 100 par jour au plus, partout où on gagne. Le boss reprend tout le moteur du Boss du jour (bd.xm = 1), dans la salle rooms/xm_{organisateur}.
+var xmL = null, xmFw = []; // le lutin en cours, et les feux d'artifice
+function xmRec() {
+  const N = (v, m) => Math.max(0, Math.min(m, Math.floor(+v) || 0)), d = dayKey(); let R = save.xm; if (!R || typeof R !== 'object' || Array.isArray(R)) R = save.xm = {};
+  if (!R.buy || typeof R.buy !== 'object') R.buy = {}; if (!R.bd || typeof R.bd !== 'object') R.bd = { tries: 0, won: -1, sel: 0 };
+  if (R.d !== d) { R.d = d; R.g = 0; R.bd.tries = 0; R.bd.won = -1; }
+  R.f = N(R.f, 1e5); R.g = N(R.g, XM.cap); R.bd.sel = XM.lv[R.bd.sel] ? R.bd.sel : 0; R.bd.tries = N(R.bd.tries, 99); if (!(R.bd.won >= -1)) R.bd.won = -1; return R;
+}
+function xmGain(n) { if (!xmOn() || !(n > 0)) return 0; const R = xmRec(), k = Math.min(Math.round(n), XM.cap - R.g); if (k <= 0) return 0; R.g += k; R.f += k; return k; }
+function xmWin(win) { // flocons d'un combat gagné
+  const G = XM.gain, l = LV; if (!xmOn() || tuto.on) return 0; if (l.gq && l.gq.boss) return stats.t >= 30 || win ? G.assaut : 0; if (!win) return 0;
+  return l.tw ? G.tour : l.dg ? G.dj[l.dg.lv] || G.dj[0] : l.bd ? G.bdj : l.gq ? G.guilde : l.kind === 'boss' ? G.boss : G.mission;
+}
+function xmIcon() { // un flocon
+  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 48; g.translate(24, 24); g.lineCap = 'round';
+  for (const [w, k] of [[9, '#0e3a5c'], [5, '#bfe9ff'], [2, '#ffffff']]) { g.strokeStyle = k; g.lineWidth = w; for (let i = 0; i < 6; i++) { g.save(); g.rotate(i * Math.PI / 3); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -18); g.moveTo(0, -10); g.lineTo(6, -15); g.moveTo(0, -10); g.lineTo(-6, -15); g.stroke(); g.restore(); } }
+  return c;
+}
+const xmDur = ms => { const m = Math.max(0, Math.floor(ms / 6e4)), h = Math.floor(m / 60), j = Math.floor(h / 24); return j ? `${j} j ${h % 24} h` : h ? `${h} h ${m % 60} min` : `${m} min`; };
+const xmLeft = () => `Finit dans ${xmDur(XM.to - Date.now())}`;
+// ---- Le boss ----
+function xmLevel(lv, room) { const L = XM.lv[lv]; return { id: 'Noël', kind: 'boss', name: ARENAS[XM.arena].boss.name, bd: { xm: 1, lv, d: dayKey(), a: XM.arena, room: room || null, n: 1 }, ai: 0, ci: L.ci, li: 0, ch: { n: '', name: 'Noël des Mécheux', arena: XM.arena }, waves: [], power: DIFF[L.ci].p[1] }; }
+function xmCan(l) {
+  if (!xmOn()) { sfx('deny'); toast('L\'événement de Noël est terminé', 2400); return false; } if (l.bd.d !== dayKey()) { sfx('deny'); toast('Un nouveau jour a commencé : choisis à nouveau', 2400); return false; }
+  if (xmRec().bd.tries >= BD.tries) { sfx('deny'); toast('Plus d\'essai aujourd\'hui : reviens demain', 2400); return false; } return true;
+}
+function xmBossRw(out) { // une fois par jour ; en gagnant plus dur ensuite, on reçoit la différence
+  const R = xmRec().bd, lv = LV.bd.lv, P = XM.lv[R.won], L = XM.lv[lv]; if (LV.bd.d !== dayKey() || !xmOn() || lv <= R.won) { out.bdDone = true; return; }
+  out.scopes = L.sc - (P ? P.sc : 0); out.xm = xmGain(L.fl - (P ? P.fl : 0)); R.won = lv;
+}
+function xmHost() {
+  const R = xmRec().bd; if (!save.guild) { sfx('deny'); toast('Rejoins une guilde pour jouer à plusieurs (poste GUILDE du vaisseau)', 2800); return; }
+  if (!NET.live) { sfx('deny'); toast('Pas de connexion en direct pour l\'instant : joue seul', 2600); return; }
+  if (R.tries >= BD.tries) { sfx('deny'); toast('Plus d\'essai aujourd\'hui : reviens demain', 2400); return; }
+  unlockAudio(); const l = xmLevel(R.sel, 'xm_' + String(FB.uid).slice(0, 12)); l.bd.host = true; openPick(l, 'bots');
+}
+// ---- L'écran : le boss à gauche, la boutique à droite ----
+function showXm() { showActList(); if ($('actList').classList.contains('off')) return; advTab = 'xm'; renderAdvTabs(); }
+function xmPic(q) {
+  const c = document.createElement('canvas');
+  if (q.k === 'sk_noel' || q.k === 'sk_ny') { skDraw(c, ROBOTS[pickedRobot] ? pickedRobot : 'feu', q.k.slice(3), 0.6); const z = document.createElement('canvas'); z.width = 170; z.height = 164; z.getContext('2d').drawImage(c, 25, 46, 170, 164, 0, 0, 170, 164); return z; } if (q.it) return itemCanvas(ITEM[q.it]);
+  if (q.k === 'avatar') { drawAvatar(c, 'noel'); return c; }
+  const g = c.getContext('2d'); c.width = 110; c.height = 88; const P = (p, k) => { g.fillStyle = k; g.beginPath(); p.forEach((a, i) => i ? g.lineTo(...a) : g.moveTo(...a)); g.closePath(); g.fill(); }; // ruban du titre
+  P([[2, 34], [28, 34], [28, 66], [2, 66], [12, 50]], '#0c5a30'); P([[108, 34], [82, 34], [82, 66], [108, 66], [98, 50]], '#0c5a30'); P([[16, 24], [94, 24], [94, 56], [16, 56]], '#22b85a'); P([[16, 24], [94, 24], [94, 29], [16, 29]], '#8affb8'); g.fillStyle = '#ffffff'; g.font = '900 17px ' + UI_FONT; g.textAlign = 'center'; g.fillText('TITRE', 55, 48); return c;
+}
+function renderXm() {
+  const B = $('xmBox'); B.innerHTML = ''; if (!xmOn()) return; const R = xmRec(), Q = R.bd, BS = ARENAS[XM.arena].boss, L = XM.lv[Q.sel], left = BD.tries - Q.tries;
+  const A = el('div', 'bdl xml'), cv = mk('canvas'), lvs = el('div', 'bdlv'), row = el('div', 'xmr'), solo = el('button', 'pxb gr', 'Seul'), team = el('button', 'pxb', 'Avec ma guilde'); cv.width = 162; cv.height = 177; bossPortrait(cv, BS, 0.4);
+  XM.lv.forEach((V, i) => { const b = el('button', i === Q.sel ? 'on' : ''); b.type = 'button'; b.style.setProperty('--c', V.c); b.append(document.createTextNode(V.name), el('small', '', '⚡ ' + DIFF[V.ci].p[1])); onTap(b, () => { if (Q.sel === i) return; Q.sel = i; persist(); sfx('auto'); renderXm(); }); lvs.append(b); });
+  solo.type = team.type = 'button'; team.style.background = '#ff8a2a'; if (left <= 0) solo.classList.add('gy');
+  onTap(solo, () => { const l = xmLevel(Q.sel); if (!xmCan(l)) return; unlockAudio(); openPick(l, 'foes'); }); onTap(team, xmHost); row.append(solo, team);
+  A.append(cv, el('b', '', BS.name), lvs, el('small', '', Q.won >= Q.sel ? `Battu en ${XM.lv[Q.won].name} aujourd'hui ✓` : `${L.fl} flocons et ${L.sc} Scopes par jour`), row, el('small', '', `Essais : ${Q.tries} / ${BD.tries}`));
+  const I = el('div', 'twinf xmr2'), H = el('div', 'xmh'), bar = el('div'), fill = el('i'), q = el('button', 'twq', '?'), G = el('div', 'xmg'); q.type = 'button'; onTap(q, xmHelp);
+  fill.style.width = R.g / XM.cap * 100 + '%'; bar.append(fill, el('span', '', `Aujourd'hui ${R.g} / ${XM.cap}`)); H.append(xmIcon(), document.createTextNode(fmtNum(R.f)), bar, q);
+  for (const q of XM.shop) {
+    const n = R.buy[q.k] || 0, full = n >= q.max, wait = q.ny && Date.now() < XM.ny0, b = el('button'), e = el('em', full ? 'ok' : wait || R.f < q.p ? 'no' : ''); b.type = 'button'; b.style.setProperty('--c', q.c);
+    if (full) e.textContent = 'Acheté ✓'; else if (wait) e.textContent = 'Dès le 31'; else e.append(xmIcon(), document.createTextNode(q.p)); if (q.max > 1) b.append(el('u', '', `${n}/${q.max}`));
+    b.append(xmPic(q), el('b', '', q.n), e); onTap(b, () => xmBuy(q)); G.append(b);
+  }
+  I.append(H, G); B.append(A, I);
+}
+function xmBuy(q) {
+  const n = xmRec().buy[q.k] || 0, wait = q.ny && Date.now() < XM.ny0, c = xmPic(q), row = el('div', 'tw-row'), b = el('button', 'tw-go', 'Acheter'), x = el('button', 'tw-x', 'Fermer'), f = xmRec().f; c.classList.add('xmbig'); b.type = x.type = 'button';
+  const why = n >= q.max ? 'Tu l\'as déjà.' : wait ? 'En vente dès le 31 décembre.' : f < q.p ? `Il te manque ${q.p - f} flocons.` : `Prix : ${q.p} flocons. Il t'en restera ${f - q.p}.`; if (n >= q.max || wait || f < q.p) b.style.display = 'none';
+  onTap(x, () => $('gqDlg').classList.add('off'));
+  onTap(b, () => {
+    const R = xmRec(), m = R.buy[q.k] || 0; if (!xmOn() || m >= q.max || R.f < q.p || (q.ny && Date.now() < XM.ny0)) { sfx('deny'); $('gqDlg').classList.add('off'); return; }
+    R.f -= q.p; R.buy[q.k] = m + 1; if (q.it) giveRw({ it: q.it, q: 1 }); persist(); renderTopbar(); sfx('win'); $('gqDlg').classList.add('off'); toast(`${q.n} : c'est à toi !`, 2400); renderXm();
+  });
+  row.append(b, x); gqDlg(el('h3', '', q.n), c, el('p', 'tw-need', why), el('p', 'gqnt', q.x), row);
+}
+function xmHelp() {
+  const L = el('div', 'gqhow'), G = XM.gain, add = (ic, t, p) => { const d = el('div'); d.append(el('i', '', ic), el('b', '', t), el('span', '', p)); L.append(d); };
+  add('❄', 'Les flocons', `Mission ${G.mission}, boss ${G.boss}, étage de Tour ${G.tour}, donjon ${G.dj[0]} à ${G.dj[2]}, Boss du jour ${G.bdj}. ${XM.cap} par jour au maximum, en tout.`);
+  add('🎅', 'Père Noël détraqué', `3 essais par jour, sans énergie. ${XM.lv[0].fl} à ${XM.lv[2].fl} flocons une fois par jour, seul ou avec ta guilde.`);
+  add('🎒', 'Lutins voleurs', `Un lutin traverse parfois une mission de l'histoire. Touche-le avant qu'il s'enfuie : ${G.lutin} flocons et des Scopes.`);
+  add('🎁', 'La boutique', 'Tu ne pourras pas tout acheter : choisis bien. Elle ferme le 3 janvier à 23 h 59, et les flocons restants sont perdus. Tes achats restent à toi.');
+  const row = el('div', 'tw-row'), b = el('button', 'tw-go', 'Compris'); b.type = 'button'; onTap(b, () => $('gqDlg').classList.add('off')); row.append(b); gqDlg(el('h3', '', 'Le Noël des Mécheux'), L, row);
+}
+// ---- Fenêtre du début, puis celle du Nouvel An (une fois chacune, appelées par calAuto) ----
+function xmNews() { if (!xmOn()) return ''; const R = xmRec(); return xmNy() ? (R.hy ? '' : 'ny') : R.hi ? '' : 'noel'; }
+function xmHello(k) {
+  const R = xmRec(), snow = el('div', 'nosn'), row = el('div', 'tw-row'), b = el('button', 'tw-go', 'Voir l\'événement'), x = el('button', 'tw-x', 'Plus tard'), c = document.createElement('canvas'); b.type = x.type = 'button'; R.hi = 1; if (k === 'ny') R.hy = 1; persist();
+  for (let i = 0; i < 40; i++) { const s = el('i'); s.style.cssText = `left:${(i * 37) % 100}%;animation-duration:${4 + (i * 7) % 5}s;animation-delay:${-(i * 1.3) % 8}s;--z:${2 + i % 3}px`; snow.append(s); }
+  if (k === 'ny') skDraw(c, ROBOTS[pickedRobot] ? pickedRobot : 'feu', 'ny', 0.6); else { c.width = 162; c.height = 177; bossPortrait(c, ARENAS[XM.arena].boss, 0.4); } c.classList.add('xmbig');
+  onTap(b, () => { $('gqDlg').classList.add('off'); unlockAudio(); showXm(); }); onTap(x, () => $('gqDlg').classList.add('off')); row.append(b, x);
+  gqDlg(el('h3', '', k === 'ny' ? 'Bonne année 2027 !' : 'Le Noël des Mécheux'), snow, c, el('p', 'gqnt', k === 'ny' ? 'Le vaisseau fête la nouvelle année. La tenue du Nouvel An est en vente, et la boutique ferme le 3 janvier à 23 h 59.' : 'Gagne des flocons partout, bats le Père Noël détraqué et fais tes achats dans la boutique. C\'est ouvert jusqu\'au 3 janvier à 23 h 59.'), row); sfx('win');
+}
+function xmHub() { // bouton du vaisseau
+  const b = $('hubXm'), on = xmOn() && !newbie(); b.classList.toggle('on', on); if (!on) return; const s = b.firstChild, m = XM.ny - Date.now(), h = m > 0 && m < 36e5 ? Math.ceil(m / 1000) : 0;
+  if (!s.firstChild) s.append(xmIcon()); b.lastChild.textContent = h ? `2027 dans ${Math.floor(h / 60)}:${String(h % 60).padStart(2, '0')}` : xmNy() ? 'Bonne année' : 'Noël'; b.style.background = xmNy() ? '#8a5a10' : '#c8202c';
+}
+setInterval(xmHub, 500); onTap($('hubXm'), () => { unlockAudio(); sfx('auto'); showXm(); });
+// ---- Décor du vaisseau ----
+function xmSky(t) { // derrière le vaisseau : neige lointaine, et feux d'artifice dès le 1er janvier à minuit
+  for (let i = 0; i < 46; i++) { const v = 9 + i % 5 * 4, x = (i * 97.3 + Math.sin(t * 0.5 + i) * 10 + t * 3) % (HBW + 10), y = (i * 61.7 + t * v) % (HBH + 8) - 4; hubRect(x, y, 1, 1, i % 3 ? 'rgba(200,226,250,.5)' : 'rgba(255,255,255,.75)'); }
+  if (!xmNy()) return; const first = Date.now() - XM.ny < 9e5;
+  if (t >= (xmFw.n || 0)) { xmFw.n = t + (first ? 0.14 : 0.6) * (0.5 + Math.random()); const side = Math.random(); xmFw.push({ x: (side < 0.42 ? Math.random() * 0.27 : side < 0.84 ? 1 - Math.random() * 0.27 : Math.random()) * HBW, y: HBH * (0.16 + Math.random() * 0.42), t0: t, c: ['#ff4fa8', '#29e7ff', '#ffd34d', '#3dff8a', '#c58cff', '#ff8a2a'][Math.floor(Math.random() * 6)], r: 28 + Math.random() * 30, n: 14 + Math.floor(Math.random() * 10) }); }
+  for (let i = xmFw.length - 1; i >= 0; i--) {
+    const F = xmFw[i], a = t - F.t0; if (a > 1.9 || a < 0 || xmFw.length > 40) { xmFw.splice(i, 1); continue; }
+    if (a < 0.5) { const y = HBH - (HBH - F.y) * (a / 0.5); hubRect(F.x, y, 1, 5, '#fff2b0'); continue; }
+    const k = (a - 0.5) / 1.4, q = F.r * (1 - (1 - k) ** 3); hb.globalAlpha = Math.max(0, 1 - k * k); for (let j = 0; j < F.n; j++) { const b = j / F.n * 6.283; for (const [m, c] of [[1, F.c], [0.8, F.c], [0.55, '#ffffff']]) hubRect(F.x + Math.cos(b) * q * m, F.y + Math.sin(b) * q * m + k * k * 12, m > 0.6 ? 2 : 1, m > 0.6 ? 2 : 1, c); } hb.globalAlpha = 1;
+  }
+}
+function xmShip(t) { // guirlandes le long des deux murs, et neige sur le rebord
+  const H = HISO.wall, ny = xmNy(), C = ny ? ['#ffd34d', '#ffffff', '#ffb52e', '#29e7ff'] : ['#ff3b4c', '#ffd34d', '#3dff8a', '#5ab0ff'];
+  for (const [a, b] of [[SHIP.L, SHIP.N], [SHIP.N, SHIP.R]]) {
+    const n = 7, m = 8, at = (u, h) => hubUV(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, h); let P = []; for (let i = 0; i <= n * m; i++) { const q = i % m / m; P.push(at(i / n / m, H - 2 - 4 * q * (1 - q) * 10)); }
+    hubStroke(P, ny ? '#5a4210' : '#0c3a20', 4); hubStroke(P.map(p => [p[0], p[1] - 1]), ny ? '#c08a20' : '#2f9a55', 2);
+    const dot = (x, y, r, c) => { hb.fillStyle = c; hb.beginPath(); hb.arc(x, y, r, 0, 7); hb.fill(); };
+    P.forEach((p, i) => { if (i % 4 !== 2) return; const c = C[(i >> 2) % 4], on = Math.sin(t * 2.2 + i * 1.3) > -0.5, x = p[0], y = p[1] + 2.5; if (on) { hb.globalAlpha = 0.22; dot(x, y, 5, c); hb.globalAlpha = 1; } dot(x, y, 2.1, on ? c : '#4a3a4a'); }); // ampoules rondes, sans reflet blanc
+    if (!ny) { // neige : une seule couche lisse posée sur le bord du mur
+      const N = 60, top = [], low = []; for (let i = 0; i <= N; i++) { const p = at(i / N, H), e = Math.min(1, i / 3, (N - i) / 3); top.push([p[0], p[1] - (2.6 + Math.sin(i * 0.55) * 0.9 + Math.sin(i * 0.23 + 1) * 0.8) * e]); low.push([p[0], p[1] + (1.2 + Math.sin(i * 0.8) * 0.8) * e]); }
+      hubPoly([...top, ...low.reverse()], '#a9c4de'); hubPoly([...top, ...low.map(p => [p[0], p[1] - 1.8])], '#dce9f5');
+    }
+  }
+}
+function xmFall(t) { // devant tout : la neige (ou les confettis du Nouvel An)
+  const ny = xmNy(), C = ['#ff4fa8', '#29e7ff', '#ffd34d', '#3dff8a']; for (let i = 0; i < 34; i++) { const v = 22 + i % 4 * 9, x = (i * 71.9 + Math.sin(t * 0.9 + i * 2) * 14 + 20) % (HBW + 16) - 8, y = (i * 43.1 + t * v) % (HBH + 10) - 5; if (ny) hubRect(x, y, 2, Math.sin(t * 6 + i) > 0 ? 2 : 1, C[i % 4]); else hubRect(x, y, i % 4 ? 1 : 2, i % 4 ? 1 : 2, 'rgba(255,255,255,.8)'); }
+}
+function xmTree(t) { // le sapin et ses cadeaux, triés avec les meubles
+  const [u, v] = XM.tree, ny = xmNy(); return { S: { fr: { u, v, x: 0, y: 0, a: [1, 0] }, foot: [-16, -8, 16, 8] }, d: () => {
+    const [x, y] = hubUV(u, v), g = hb, B = ny ? ['#ffd34d', '#ffffff', '#29e7ff', '#ff4fa8'] : ['#ff3b4c', '#ffd34d', '#5ab0ff', '#ffffff']; hubDirty = true;
+    g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(x, y, 27, 9, 0, 0, 7); g.fill(); hubRect(x - 3, y - 9, 6, 9, '#523620'); hubRect(x - 3, y - 9, 2, 9, '#7e5836');
+    for (const [y0, w, h] of [[-7, 21, 22], [-22, 16, 20], [-36, 11, 20]]) for (let i = 0; i < h; i++) { const q = Math.round(w * (1 - i / h) + (i % 4 < 2 ? 1 : 0)), Y = y + y0 - i; hubRect(x - q, Y, q * 2 + 1, 1, '#16502c'); hubRect(x - q, Y, Math.ceil(q * 0.9), 1, '#2f9a55'); hubRect(x - q, Y, Math.ceil(q * 0.4), 1, '#4cc878'); if (i < 2) hubRect(x - q, Y, q * 2 + 1, 1, '#0c3a20'); if (i === 2 && !ny) for (let k = -q; k < q; k += 5) hubRect(x + k, Y, 3, 2, '#f0f8ff'); }
+    for (let i = 0; i < 17; i++) { const h = 10 + i * 2.7, w = 19 * (1 - i / 19), X = x + Math.sin(i * 2.3) * w * 0.8, c = B[i % 4], on = Math.sin(t * 2.6 + i * 1.7) > -0.3; if (on) { g.globalAlpha = 0.3; hubRect(X - 2, y - h - 2, 6, 6, c); g.globalAlpha = 1; } hubRect(X, y - h, 2, 2, on ? c : '#3a4a3a'); }
+    { const s = 1 + Math.sin(t * 4) * 0.15, Y = y - 58; g.globalAlpha = 0.3; g.fillStyle = '#ffe14a'; g.beginPath(); g.arc(x, Y, 8 * s, 0, 7); g.fill(); g.globalAlpha = 1; hubRect(x - 1, Y - 5, 3, 11, '#ffe14a'); hubRect(x - 5, Y - 1, 11, 3, '#ffe14a'); hubRect(x - 2, Y - 2, 5, 5, '#fff6b0'); }
+    for (const [dx, dy, w, h, c, l, k] of [[-25, 3, 13, 10, '#c8202c', '#f04a56', '#ffd34d'], [12, 4, 15, 12, '#2448a0', '#3a70e0', '#ffffff'], [-9, 8, 11, 8, '#c08a20', '#ffd34d', '#c8202c']]) { hubRect(x + dx - 1, y + dy - h - 1, w + 2, h + 2, '#0b0812'); hubRect(x + dx, y + dy - h, w, h, c); hubRect(x + dx, y + dy - h, w, 3, l); hubRect(x + dx + w / 2 - 1, y + dy - h, 2, h, k); hubRect(x + dx + w / 2 - 3, y + dy - h - 2, 2, 2, k); hubRect(x + dx + w / 2 + 1, y + dy - h - 2, 2, 2, k); }
+  } };
+}
+// ---- Lutins voleurs : dans les missions de l'histoire, on les attrape en les touchant ----
+function xmStart(l) { xmL = null; if (xmOn() && !tuto.on && !l.tw && !l.bd && !l.dg && !l.gq && Math.random() < 0.35) xmL = { w: 7 + Math.random() * 9 }; }
+function xmTick(dt) {
+  const L = xmL; if (!PLAYING[game.state]) { if (game.state === 'win' || game.state === 'lose') xmL = null; return; }
+  if (L.x == null) { if (player.hp <= 0 || (L.w -= dt) > 0) return; const p = spawnPoint(); Object.assign(L, { x: p.x, y: p.y, r: 24, t: 0, a: 0, d: 1, turn: 0 }); burst(L.x, L.y, 14, '#ffffff', 220, 5); toast('Un lutin voleur ! Touche-le avant qu\'il s\'enfuie', 2600); sfx('warn'); return; }
+  L.t += dt; L.turn -= dt; const dx = L.x - player.x, dy = L.y - player.y, D = Math.hypot(dx, dy) || 1;
+  if (D < player.r + L.r + 16) { const f = xmGain(XM.gain.lutin), s = 60; save.acct.scopes += s; persist(); burst(L.x, L.y, 26, '#ffd34d', 300, 6); texts.push({ x: L.x, y: L.y - 60, v: f ? `+${f} flocons` : `+${s} Scopes`, c: '#bfe9ff', t: 0, size: 20 }); toast(`Lutin attrapé ! ${f ? `+${f} flocons et ` : ''}+${s} Scopes`, 2400); sfx('win'); xmL = null; return; }
+  if (L.t > 13) { burst(L.x, L.y, 16, '#ffffff', 240, 5); toast('Le lutin s\'est enfui !'); xmL = null; return; }
+  if (L.turn <= 0) { // il choisit la meilleure direction : loin du joueur, sans foncer dans un mur ni un obstacle
+    L.turn = 0.35 + Math.random() * 0.3; const away = Math.atan2(dy, dx); let best = -1e9; for (let i = 0; i < 12; i++) { const a = away + i * Math.PI / 6, X = L.x + Math.cos(a) * 170, Y = L.y + Math.sin(a) * 170, ok = inArena(X, Y, 40) && !pillars.some(p => Math.hypot(p.x - X, p.y - Y) < p.r + 40), s = (ok ? 0 : -900) + Math.hypot(X - player.x, Y - player.y) + Math.random() * 130; if (s > best) { best = s; L.a = a; } }
+  }
+  const v = player.speed * (D < 260 ? 0.8 : 0.55); L.x += Math.cos(L.a) * v * dt; L.y += Math.sin(L.a) * v * dt; keepOut(L); if (Math.abs(Math.cos(L.a)) > 0.2) L.d = Math.cos(L.a) < 0 ? -1 : 1;
+}
+function xmItems() { const L = xmL; return L && L.x != null ? [{ y: L.y, d: () => at34(L.y, () => xmElf(L)) }] : []; }
+function xmElf(L) { // petit lutin robot avec son sac
+  const s = Math.sin(L.t * 17), up = Math.abs(s) * 5, R = (x, y, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); }, fl = L.t > 10 && Math.sin(time * 22) > 0; ctx.save(); ctx.translate(L.x, L.y);
+  disc(0, 2, 24, 8, 'rgba(0,0,0,.4)'); ctx.strokeStyle = '#ffd34d'; ctx.lineWidth = 3; ctx.globalAlpha = 0.6 + 0.4 * Math.sin(time * 7); ctx.beginPath(); ctx.ellipse(0, 2, 32, 12, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = fl ? 0.55 : 1; ctx.scale(L.d * 1.15, 1.15); ctx.translate(0, -up);
+  disc(-17, -31, 17, 18, '#1a100a'); disc(-17, -31, 15, 16, '#7e5836'); disc(-20, -35, 8, 8, '#a87a4a'); R(-23, -49, 12, 5, '#ffd34d'); R(-30, -53, 9, 9, '#d62c3e'); R(-12, -55, 9, 9, '#3a70e0');
+  for (const q of [-1, 1]) { const k = q * s * 8; shape([[q * 4 - 3, -14], [q * 4 + 4, -14], [q * 4 + k + 4, 0], [q * 4 + k - 3, 0]], '#46526a'); R(q * 4 + k - 4, -3, 12, 5, '#c8202c'); }
+  shape([[-10, -33], [10, -33], [13, -11], [-13, -11]], '#0c3a20'); shape([[-8, -32], [8, -32], [11, -12], [-11, -12]], '#2f9a55'); R(-11, -19, 22, 4, '#1a1a26'); R(-2, -20, 5, 6, '#ffd34d'); shape([[4, -31], [9, -29], [-9, -41], [-13, -37]], '#22b85a');
+  disc(1, -41, 12, 11, '#141a26'); disc(1, -41, 10, 9, '#aab8cc'); shape([[-9, -43], [-17, -48], [-8, -37]], '#aab8cc'); R(1, -44, 4, 5, '#ff3b3b'); R(7, -44, 3, 5, '#ff3b3b'); R(1, -36, 9, 2, '#141a26');
+  shape([[-12, -47], [13, -47], [5, -60], [-13, -68], [-6, -58]], '#1c6a3c'); shape([[-12, -47], [0, -47], [-1, -59], [-13, -68], [-6, -58]], '#2fa05a'); R(-13, -50, 27, 5, '#ffffff'); disc(-14, -68, 4, 4, '#ffd34d'); ctx.restore();
+}
+function xmArrow() { // flèche au bord de l'écran vers le lutin
+  const L = xmL; if (!L || L.x == null || !PLAYING[game.state]) return; const sx = (L.x - cam.x) * zoom + W / 2, sy = (L.y - cam.y) * K34 * zoom + H / 2; if (sx > 20 && sx < W - 20 && sy > 20 && sy < H - 10) return;
+  const a = Math.atan2(sy - H / 2, sx - W / 2), mx = Math.max(120, W * 0.3), my = 58, k = Math.min((W / 2 - mx) / Math.abs(Math.cos(a) || 1e-6), (H / 2 - my) / Math.abs(Math.sin(a) || 1e-6));
+  ctx.save(); ctx.translate(W / 2 + Math.cos(a) * k, H / 2 + Math.sin(a) * k); ctx.fillStyle = '#2fa05a'; ctx.save(); ctx.rotate(a); ctx.beginPath(); ctx.moveTo(30, 0); ctx.lineTo(17, -10); ctx.lineTo(17, 10); ctx.closePath(); ctx.fill(); ctx.restore(); octPath(0, 0, 15); ctx.fillStyle = 'rgba(11,8,24,.9)'; ctx.fill(); ctx.strokeStyle = '#2fa05a'; ctx.lineWidth = 3; ctx.stroke();
+  shape([[-8, 5], [8, 5], [1, -9]], '#3dff8a'); ctx.fillStyle = '#ffffff'; ctx.fillRect(-9, 4, 18, 4); ctx.restore();
+}
+// ---- Cadeaux qui tombent et traîneau, dessinés au-dessus des zones rouges ----
+function xmDrawTop() {
+  for (const h of hazards) {
+    const q = h.life - h.t; if (h.gift && q < 0.6) { const c = ['#d62c3e', '#2f9a55', '#3a70e0'][h.gift - 1]; stand(h.x, h.y, () => { ctx.translate(0, -q / 0.6 * 460); ctx.rotate(q * 5); ctx.fillStyle = '#14101c'; ctx.fillRect(-26, -26, 52, 52); ctx.fillStyle = c; ctx.fillRect(-23, -23, 46, 46); ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.fillRect(-23, -23, 46, 10); ctx.fillStyle = '#ffd34d'; ctx.fillRect(-5, -23, 10, 46); ctx.fillRect(-23, -5, 46, 10); disc(-8, -28, 9, 6, '#ffd34d'); disc(8, -28, 9, 6, '#ffd34d'); }); }
+    if (h.sled && q < 0.55) { const k = 1 - q / 0.55, x = h.x + Math.cos(h.a) * h.len * k, y = h.y + Math.sin(h.a) * h.len * k, d = Math.cos(h.a) < 0 ? -1 : 1; stand(x, y, () => { ctx.globalAlpha = Math.min(1, k * 5, q * 9 + 0.3); ctx.scale(d, 1); ctx.translate(0, -20);
+      for (let i = 1; i < 6; i++) disc(-60 - i * 26, 6 + Math.sin(i * 3) * 6, 10 - i, 8 - i, i % 2 ? '#ffffff' : '#ffd34d'); ctx.fillStyle = '#ffd34d'; ctx.fillRect(-62, 14, 124, 6); shape([[62, 20], [80, 4], [74, -2], [58, 14]], '#ffd34d');
+      shape([[-58, -40], [-44, -40], [-36, -14], [30, -14], [44, -34], [58, -30], [46, 12], [-50, 12]], '#14101c'); shape([[-54, -36], [-47, -36], [-39, -10], [32, -10], [46, -29], [53, -27], [43, 8], [-47, 8]], '#d62c3e'); shape([[-47, 0], [45, 0], [43, 8], [-47, 8]], '#8e121e'); disc(-14, -26, 22, 20, '#7e5836'); ctx.fillStyle = '#2f9a55'; ctx.fillRect(-8, -52, 16, 16); ctx.fillStyle = '#3a70e0'; ctx.fillRect(-32, -50, 15, 15); }); }
+  }
+  ctx.globalAlpha = 1;
+}
 function renderTower() {
   if (save.tour && save.tour.vie === 2) { delete save.tour.vie; persist(); sfx("win"); toast("Tes robots de la Tour sont réanimés : le boss de l'étage 30 était trop fort, il a été adouci !", 5000); }
   const B = $('twBox'); B.innerHTML = '';
@@ -17895,6 +18236,10 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 21, d: '24 décembre · Le Noël des Mécheux', L: [
+    { ic: () => xmIcon(), t: 'Un événement jusqu\'au 3 janvier', x: 'Il commence le 24 décembre à 18 h. Gagne des flocons partout, 100 par jour au maximum, et dépense-les dans la boutique de Noël.' },
+    { ic: () => { const c = document.createElement('canvas'); c.width = 162; c.height = 177; bossPortrait(c, ARENAS[XM.arena].boss, 0.4); return c; }, t: 'Le Père Noël détraqué', x: 'Un nouveau boss, seul ou avec ta guilde (Aventures, onglet Noël). Et attention aux lutins voleurs dans les missions !' },
+    { ic: () => { const c = document.createElement('canvas'); skDraw(c, bestRobot() || 'feu', 'noel', 1); return c; }, t: 'Des tenues de fête', x: 'La tenue de Noël, puis celle du Nouvel An dès le 31. Une fois achetée, tous tes robots peuvent la porter.' }] },
   { id: 20, d: '23 décembre · Donjons à plusieurs', L: [
     { ic: () => { const c = document.createElement('canvas'); dgIcon(c, '#ff8a2a', false); return c; }, t: 'Donjons avec ta guilde, jusqu\'à 4', x: 'Bouton « Avec ma guilde » dans les Donjons. Plus vous êtes nombreux, plus c\'est dur. Chacun a son propre butin.' }] },
   { id: 19, d: '23 décembre · Musiques', L: [
@@ -17985,11 +18330,12 @@ function noelShow() {
 }
 function calAuto() {
   const ok = dailyReady(), news = newsNew().length > 0; $('hubCal').classList.toggle('new', ok);
-  const noel = noelReady(); if (!(noel || news || (ok && calSeen !== dayKey())) || document.hidden || newbie() || !ownedKeys().length || $('title').classList.contains('off') || $('intro').style.display !== 'none') return;
+  const noel = noelReady(), xm = xmNews(); if (!(noel || news || xm || (ok && calSeen !== dayKey())) || document.hidden || newbie() || !ownedKeys().length || $('title').classList.contains('off') || $('intro').style.display !== 'none') return;
   if (['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'nameDlg', 'ppDlg', 'calDlg', 'qstDlg', 'nwDlg'].some(d => $(d).classList.contains('on'))) return;
   if (!$('gqDlg').classList.contains('off')) return;
   if (noel) { noelShow(); return; }
   if (news) { openNews(); return; } // d'abord les nouveautés, le calendrier vient quand la fenêtre est fermée
+  if (xm) { xmHello(xm); return; }
   calSeen = dayKey(); openCal();
 }
 setInterval(calAuto, 1000);
