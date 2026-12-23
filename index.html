@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2624002778">
+<meta name="olin-build" content="3480561414">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -18276,6 +18276,14 @@ var DG = {
     colisee: ['La grande arène', 'Une salle immense, des vagues qui s\'enchaînent.'],
   },
   door: 150, // demi-largeur des couloirs
+  // difficulté, réglée en simulant les combats : [vie des monstres, dégâts des monstres, vie du boss, dégâts du boss] par acte et par difficulté (× DIFF)
+  tune: [
+    [[1.1, 1.5, 1, 1.1], [1.15, 1.5, 1.05, 1.4], [1.2, 1.8, 1.1, 2]],
+    [[1.05, 1, 1, 1], [1.1, 1.05, 1.05, 1.1], [1.15, 1.15, 1.1, 1.25]],
+    [[1.05, 1, 1, 1], [1.1, 1.05, 1.05, 1.1], [1.15, 1.15, 1.1, 1.25]],
+    [[1.05, 1, 1, 1], [1.1, 1.05, 1.05, 1.1], [1.15, 1.15, 1.1, 1.25]],
+  ],
+  adapt: 0.85, // un robot plus puissant que prévu rend les ennemis plus forts : 0 = jamais, 1 = l'équipement ne sert plus à rien
 };
 var dg = null;
 function dgRec() { let R = save.dj; if (!R || typeof R !== 'object') R = save.dj = { a: 0, l: 0, best: {} }; if (!R.best || typeof R.best !== 'object') R.best = {}; if (!DG.list[R.a]) R.a = 0; if (!DG.lv[R.l]) R.l = 0; return R; }
@@ -18340,7 +18348,9 @@ function dgLevel(a, lv) {
   return { id: 'Donjon', kind: 'boss', name: DG.list[a].n, dg: { a, lv, plan }, ai: a, ci, li: 0, ch: { n: '', name: DG.list[a].n, arena }, waves: [plan.cnt], elite: plan.elite || undefined, power: DIFF[ci].p[1], desc: '' };
 }
 var dgDesc = l => `Plan : ${DG.pat[l.dg.plan.pat][0]}. ${DG.pat[l.dg.plan.pat][1]} Au bout : ${levelRoster(l).boss.le}${levelRoster(l).boss.name}. Si ton robot est détruit, tout le butin est perdu.`;
-function dgSetup(l) { const D = DIFF[l.ci], Q = ARENAS[l.ci]; CUR = { ...CUR, hpMult: D.hp, dmgMult: D.dmg, tempo: D.tempo, xpWin: Q.xpWin }; BOSS = { ...BOSS, hp: Q.boss.hp }; }
+function dgSetup(l) { const D = DIFF[l.ci], Q = ARENAS[l.ci], T = DG.tune[l.dg.a][l.dg.lv], g = dgGrow(l); CUR = { ...CUR, hpMult: D.hp * T[0] * g, dmgMult: D.dmg * T[1] * g, dgBoss: D.dmg * T[3] * g, tempo: D.tempo, xpWin: Q.xpWin }; BOSS = { ...BOSS, hp: Math.round(Q.boss.hp * T[2] * g) }; }
+// PV et attaque montent d'environ 1 pour 300 points de puissance (105 = vitesse et critique)
+function dgGrow(l) { return Math.pow(Math.max(1, (powerOf(robotStats(pickedRobot)) - 105) / (DIFF[l.ci].p[1] - 105)), DG.adapt); }
 function dgBegin(l) { // copie du plan : on peut recommencer le même donjon
   const P = JSON.parse(JSON.stringify(l.dg.plan)), col = tc(BOSS.types[0]).c;
   dg = { ...P, col, lc: DG.list[l.dg.a].c, a: l.dg.a, cur: null, arena: false, chests: [], pops: [], got: [], t: 0, fin: 0, tex: {}, glow: null };
@@ -18416,7 +18426,7 @@ function dgTick(dt) {
 function dgLock(q) {
   dg.cur = q; q.wi = 0; sfx('slam'); shake = 7;
   if (q.k !== 'boss') { dgWave(q); return; }
-  dg.arena = true; enemies.length = 0; eshots.length = 0; hazards.length = 0;
+  dg.arena = true; CUR.dmgMult = CUR.dgBoss; enemies.length = 0; eshots.length = 0; hazards.length = 0;
   game.state = 'bossintro'; game.timer = 1.8; banner(BOSS.name, '#ff6b6b', 'Le gardien du donjon'); sfx('boss');
 }
 function dgWave(r) {
@@ -18642,7 +18652,7 @@ function renderDungeon() {
   const lvs = el('div', 'bdlv'); DG.lv.forEach((v, i) => { const b = el('button', i === R.l ? 'on' : ''); b.type = 'button'; b.style.setProperty('--c', v.c); b.append(document.createTextNode(v.name), el('small', '', '⚡ ' + DIFF[R.a * 6 + v.ch].p[1])); onTap(b, () => { if (R.l === i) return; R.l = i; persist(); sfx('auto'); renderDungeon(); }); lvs.append(b); });
   const pz = el('div', 'twps dgcs'), line = (t, w) => { const d = el('div'); d.append(el('small', '', t)); w.forEach((p, i) => { if (!p) return; const s = el('span', '', p + ' %'); s.style.color = RARITY[i].c; s.prepend(dgChestCv(i)); d.append(s); }); pz.append(d); }; line('Coffres', V.ch1); line('Boss', V.chb);
   const best = R.best[R.a + '_' + R.l], row = el('div', 'twr'), go = el('button', 'pxb gr', 'Entrer'); go.type = 'button'; if (!open) go.classList.add('gy');
-  onTap(go, () => { if (!open) { sfx('deny'); toast('Bats le boss du chapitre 2 de l\'acte 1 pour ouvrir les donjons', 2400); return; } unlockAudio(); openPick(dgLevel(R.a, R.l), 'bots'); }); row.append(go, el('small', 'twl', `${DG.cost} d'énergie · puissance ${DIFF[ci].p[1]}${best ? ` · record ${fmtTime(best)}` : ''}`));
+  onTap(go, () => { if (!open) { sfx('deny'); toast('Bats le boss du chapitre 2 de l\'acte 1 pour ouvrir les donjons', 2400); return; } unlockAudio(); openPick(dgLevel(R.a, R.l), 'bots'); }); row.append(go, el('small', 'twl', `${DG.cost} d'énergie · puissance ${DIFF[ci].p[1]} minimum${best ? ` · record ${fmtTime(best)}` : ''}`));
   I.append(hd, el('p', '', D.d), lvs, pz, row); B.append(L, I);
 }
 function dgHelp() {
@@ -18650,6 +18660,7 @@ function dgHelp() {
   add('🗺', 'Six plans différents', 'Chaque donjon en a trois. Serpent, carrefour, deux sceaux, deux ailes, labyrinthe ou grande arène : tu découvres lequel en entrant.');
   add('💀', 'Tout ou rien', 'Le butin est à toi seulement si tu bats le boss. Si ton robot est détruit ou si tu quittes, tout est perdu.');
   add('💔', 'Aucun soin', 'Le donjon ne te rend jamais de vie, même avant le boss. Fais attention à chaque salle.');
+  add('⚡', 'Toujours difficile', 'Plus ton robot est puissant, plus les ennemis sont forts. La puissance affichée est un minimum.');
   add('👑', 'Le boss', 'Son coffre est au moins épique. Il change à chaque donjon.');
   DG.loot.forEach((Q, t) => { add(dgChestCv(t), 'Coffre ' + RARITY[t].name.toLowerCase(), dgLootTxt(Q)); L.lastChild.classList.add('dgch'); L.lastChild.style.setProperty('--c', RARITY[t].c); });
   const row = el('div', 'tw-row'), b = el('button', 'tw-go', 'Compris'); b.type = 'button'; onTap(b, () => $('gqDlg').classList.add('off')); row.append(b); gqDlg(el('h3', '', 'Les donjons'), L, row);
