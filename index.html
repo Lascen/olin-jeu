@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="662592682">
+<meta name="olin-build" content="285792692">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -17640,10 +17640,17 @@ function closePlayer() { ppSeq++; $('pbDlg').classList.remove('on'); $('ppDlg').
 onTap($('ppX'), closePlayer);
 $('ppDlg').addEventListener('pointerdown', e => { if (e.target === $('ppDlg')) closePlayer(); });
 
-// ---------- Calendrier : 7 cases, une par jour de connexion ; un jour manqué ne fait rien perdre, puis on recommence ----------
-const DAILY = [
-  { scopes: 100 }, { it: 'pv', q: 2 }, { it: 'nrj', q: 1 }, { it: 'cap_normal', q: 1 }, { scopes: 200 }, { it: 'def', q: 2 }, { it: 'cap_rare', q: 1 },
+// ---------- Calendrier : 7 cases, une par jour de connexion ; un jour manqué ne fait rien perdre, puis une autre série commence ----------
+// 6 séries qui tournent : chaque jour est différent du même jour de la série d'avant (la dernière et la première aussi). Une série commencée ne change pas en route.
+const DAILY_SETS = [
+  [{ scopes: 100 }, { it: 'pv', q: 2 }, { it: 'nrj', q: 1 }, { it: 'cap_normal', q: 1 }, { scopes: 200 }, { it: 'def', q: 2 }, { it: 'cap_rare', q: 1 }],
+  [{ it: 'vit', q: 2 }, { scopes: 120 }, { it: 'def', q: 2 }, { it: 'gbox', q: 1 }, { it: 'nrj', q: 1 }, { scopes: 180 }, { it: 'gb_rare', q: 1 }],
+  [{ it: 'nrj', q: 1 }, { it: 'def', q: 2 }, { scopes: 150 }, { it: 'pv', q: 3 }, { it: 'cap_normal', q: 1 }, { it: 'vit', q: 2 }, { it: 'cap_rare', q: 1 }],
+  [{ scopes: 150 }, { it: 'cap_normal', q: 1 }, { it: 'vit', q: 2 }, { it: 'nrj', q: 1 }, { it: 'pv', q: 2 }, { it: 'gbox', q: 1 }, { scopes: 500 }],
+  [{ it: 'def', q: 2 }, { it: 'nrj', q: 1 }, { it: 'pv', q: 2 }, { scopes: 200 }, { it: 'gbox', q: 1 }, { it: 'cap_normal', q: 1 }, { it: 'cap_rare', q: 1 }],
+  [{ it: 'pv', q: 2 }, { it: 'vit', q: 2 }, { it: 'cap_normal', q: 1 }, { it: 'def', q: 2 }, { scopes: 150 }, { it: 'nrj', q: 1 }, { it: 'gb_rare', q: 1 }],
 ];
+const dailySet = n => DAILY_SETS[Math.floor(Math.max(0, n) / 7) % DAILY_SETS.length]; // n : numéro de la case, depuis le premier jour du joueur
 const dailyName = D => D.scopes ? `${D.scopes} Scopes` : (D.q > 1 ? D.q + ' × ' : '') + ITEM[D.it].name.replace('Capsule robot', 'Capsule');
 const dayKey = (add = 0) => { const d = new Date(); d.setDate(d.getDate() + add); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`; };
 function dailyReady() {
@@ -17653,18 +17660,18 @@ function dailyReady() {
 }
 function calDraw() {
   const D = save.daily, ok = dailyReady(), done = ok ? D.n % 7 : D.n ? (D.n - 1) % 7 + 1 : 0, G = $('calGrid'); G.replaceChildren();
-  DAILY.forEach((R, i) => {
+  dailySet(ok ? D.n : D.n - 1).forEach((R, i) => { // la 7e case ouverte reste affichée jusqu'au lendemain
     const d = mk('div', 'calD' + (i < done ? ' ok' : ok && i === done ? ' now' : '') + (i === 6 ? ' big' : ''));
     d.append(mk('b', '', ok && i === done ? 'Aujourd\'hui' : 'Jour ' + (i + 1)), R.scopes ? iconCv('scope') : itemCanvas(ITEM[R.it]), mk('span', '', dailyName(R))); G.append(d);
   });
-  $('calP').textContent = 'Connecte-toi chaque jour pour ouvrir la case suivante. Si tu rates un jour, tu ne perds rien.';
+  $('calP').textContent = 'Connecte-toi chaque jour pour ouvrir la case suivante. Si tu rates un jour, tu ne perds rien. Après le jour 7, les récompenses changent.';
   $('calGo').textContent = ok ? 'Récupérer' : 'Reviens demain'; $('calGo').className = 'pxb ' + (ok ? 'gr' : 'gy');
   $('hubCal').classList.toggle('new', ok);
 }
 function giveRw(R) { const it = R.it && ITEM[R.it]; if (R.scopes) save.acct.scopes += R.scopes; else if (it.cap) save.caps[it.cap] = (save.caps[it.cap] || 0) + R.q; else save.items[R.it] = itemN(R.it) + R.q; }
 function dailyClaim() {
   if (!dailyReady()) { $('calDlg').classList.remove('on'); return; }
-  const D = save.daily, R = DAILY[D.n % 7];
+  const D = save.daily, R = dailySet(D.n)[D.n % 7];
   D.n++; D.last = dayKey();
   giveRw(R);
   persist(); sfx('win'); toast(`Tu gagnes : ${dailyName(R)}`, 2400); calDraw(); renderTopbar();
