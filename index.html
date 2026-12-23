@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="1474084646">
+<meta name="olin-build" content="381364234">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -659,6 +659,22 @@ canvas.scoin{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5
 :is(#pfTop3,#ppTop3) .pw{font-size:11px}
 :is(#pfTop3,#ppTop3) .ln{font-size:9px}
 .pfNone{font:700 11px var(--mono);color:#6a6488;text-align:center;padding:12px}
+/* ---------- Onglet « Titres et succès » ---------- */
+#pfTabs{display:flex;gap:6px} #pfTabs button{position:relative;min-height:32px;padding:0 14px;border:0;clip-path:var(--ch);background:#241a44;color:#a9b4da;font:900 11.5px var(--mono);text-transform:uppercase;cursor:pointer} #pfTabs button.on{background:#29e7ff;color:#08071a} #pfTabs button.new::after{content:'';position:absolute;right:5px;top:5px;width:7px;height:7px;background:#ff3b5c}
+#pfBody.off,#acBody.off{display:none} #pfTitle{cursor:pointer} #pfTitle i{font-style:normal;margin-left:6px;opacity:.7} #pfAchGo{cursor:pointer}
+#acBody{display:flex;gap:10px;min-height:0;flex:1;height:min(430px,calc(100vh - 90px));overflow:hidden;font-family:var(--mono)}
+#acL{width:196px;flex:none;display:flex;flex-direction:column;gap:4px;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;scrollbar-width:none} #acL>*{flex:none}
+.acMe{padding:4px 6px 7px;text-align:center} .acMe small{display:block;font:700 9.5px var(--mono);color:#a9b4da;text-transform:uppercase} .acMe b{display:block;font:900 13px var(--mono);text-transform:uppercase;margin:2px 0 5px}
+#acL button{display:flex;justify-content:space-between;align-items:center;gap:6px;min-height:32px;padding:0 9px;border:0;background:#160f2c;box-shadow:inset 3px 0 0 var(--c);color:#cfd8ea;font:900 10.5px var(--mono);text-transform:uppercase;cursor:pointer;text-align:left} #acL button b{color:var(--c);font-size:10px} #acL button.on{background:#33245c;color:#fff}
+#acG{flex:1;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-right:4px}
+.acR{display:flex;gap:7px;padding:6px 8px;background:#120c24;box-shadow:inset 0 0 0 1px #2a2044;min-width:0;text-align:left} .acR.ok{background:color-mix(in srgb,var(--c) 14%,#120c24);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 60%,transparent)}
+.acS{font-style:normal;flex:none;width:20px;font-size:17px;line-height:18px;color:#5a5278;text-align:center} .acR.ok .acS{color:var(--c)}
+.acT{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px} .acT>b{display:flex;justify-content:space-between;gap:6px;font:900 11px/14px var(--mono);color:#cfd8ea} .acR.ok .acT>b{color:#fff} .acT em{flex:none;font:900 8.5px/14px var(--mono);color:var(--c);text-transform:uppercase} .acT>span{font:700 10px/13px var(--mono);color:#a9b4da} .acT>small{font:800 9.5px/12px var(--mono);color:var(--c)}
+.acB{position:relative;height:12px;background:#08051a;overflow:hidden} .acB i{display:block;height:100%;background:linear-gradient(90deg,#1c7fc0,#29b7e0)} .acB u{position:absolute;inset:0;text-decoration:none;font:900 9px/12px var(--mono);color:#fff;text-align:center;text-shadow:0 1px 2px #000}
+#acG.tt{grid-template-columns:repeat(3,1fr)} .ttT{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:6px 5px;border:0;background:color-mix(in srgb,var(--c) 14%,#120c24);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent);cursor:pointer;min-width:0} .ttT b{font:900 11px/13px var(--mono);color:var(--c);text-transform:uppercase} .ttT span{font:700 9.5px/12px var(--mono);color:#a9b4da} .ttT.no{background:#0f0a1e;box-shadow:inset 0 0 0 1px #2a2044} .ttT.no b{opacity:.6} .ttT.on{box-shadow:inset 0 0 0 3px var(--c)} .ttT u{text-decoration:none;font:900 9px var(--mono);color:#08071a;background:var(--c);padding:1px 6px}
+#pfAchList .acR{padding:4px 5px} #pfAchList .acS{display:none}
+#achPop{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));z-index:95;display:flex;align-items:center;gap:10px;max-width:86vw;padding:7px 16px 7px 11px;background:#140c28;box-shadow:inset 0 0 0 2px var(--c);clip-path:var(--ch);font-family:var(--mono);pointer-events:none;opacity:0;transform:translate(-50%,-70px);transition:transform .3s,opacity .3s} #achPop.on{opacity:1;transform:translate(-50%,0)} #achPop>i{font-style:normal;font-size:24px;color:var(--c)} #achPop small{display:block;font:800 9px var(--mono);color:#a9b4da;text-transform:uppercase} #achPop b{display:block;font:900 13px/16px var(--mono);color:#fff} #achPop span{font:700 10.5px var(--mono);color:var(--c)}
+@media(max-width:700px){#acL{width:172px} #acG.tt{grid-template-columns:repeat(2,1fr)} .acT em{display:none}}
 /* ---------- Profil d'un autre joueur ---------- */
 #pfRight,#pfAchList,#ppRight,#avCard{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .toP{cursor:pointer}
@@ -1401,14 +1417,14 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
 </div>
 <!-- Profil du pilote (appui sur le profil en haut à gauche) -->
 <div id="profDlg"><div id="profCard" class="pxp cy">
-  <div id="pfHead"><button id="pfSoc" class="pxb gr" type="button">Social</button><span id="pfHeadT"></span><button id="pfX" class="pxb vi" type="button">✕</button></div>
+  <div id="pfHead"><button id="pfSoc" class="pxb gr" type="button">Social</button><div id="pfTabs"><button id="pfTP" class="on" type="button">Profil</button><button id="pfTA" type="button">Titres et succès</button></div><button id="pfX" class="pxb vi" type="button">✕</button></div>
   <div id="pfBody">
     <div id="pfLeft">
       <div id="pfId" class="pfBox pxp"><button id="pfPic" type="button" title="Changer d'image"><canvas id="pfAv"></canvas><i>✎</i></button>
         <div id="pfNameRow"><span id="pfName"></span><button id="pfEdit" class="pxb vi" type="button" title="Changer de pseudo">✎</button></div>
         <div id="pfTitle"></div><div id="pfLvl"></div><div id="pfXp"><i></i></div>
       </div>
-      <div id="pfAch" class="pfBox pxp"><h5><span>Succès</span><b id="pfAchN"></b></h5><div id="pfAchList"></div></div>
+      <div id="pfAch" class="pfBox pxp"><h5 id="pfAchGo"><span>Bientôt gagnés</span><b id="pfAchN"></b></h5><div id="pfAchList"></div></div>
     </div>
     <div id="pfRight">
       <div id="pfStats"></div>
@@ -1417,7 +1433,9 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
       <div id="pfTop3"></div>
     </div>
   </div>
+  <div id="acBody" class="off"><div id="acL"></div><div id="acG"></div></div>
 </div></div>
+<div id="achPop"></div>
 <!-- Choix de l'image de profil -->
 <div id="avDlg"><div id="avCard" class="pxp cy"><div id="avHead"><b>Ton image de profil</b><button id="avX" class="pxb vi" type="button">✕</button></div><div id="avGrid"></div></div></div>
 <!-- Profil d'un autre joueur (appui sur son nom) -->
@@ -3776,7 +3794,7 @@ let storeDoc = null, storeMode = 'appareil', saveBusy = false, saveAgain = false
 try { const t = localStorage.getItem('olin-save'); if (t) { try { save = fixSave(JSON.parse(t)); } catch (e) { localStorage.setItem('olin-save-abimee', t); console.warn('Olin : sauvegarde illisible, copie gardée dans olin-save-abimee', e); } } } catch (_) {}
 const progressScore = s => Object.values(s.robots).reduce((a, r) => a + r.lvl * 1000 + r.stars * 5000 + r.xp + (r.sp ? (r.sp.s1 + r.sp.s2 + r.sp.s3 - 3) * 100 : 0), 0) + s.inv.length + s.inv.reduce((a, i) => a + (i.up || 0) * 50, 0);
 async function persist() {
-  dirty = true;
+  dirty = true; cntMoney();
   try { localStorage.setItem('olin-save', JSON.stringify(save)); } catch (_) {}
   if (!storeDoc) return;
   if (saveBusy) { saveAgain = true; return; }
@@ -4122,7 +4140,7 @@ function resetInputs() {
 addEventListener('blur', resetInputs);
 document.addEventListener('visibilitychange', () => { if (document.hidden) resetInputs(); });
 // on bloque le défilement de la page (joystick, zoom), sauf dans les listes qui défilent au doigt
-const TOUCH_SCROLL = '#ocols,.twcol,.twinf,.fbar,#gleft,#gright,#rnL,#rnGrid,#rnInfo,#skGrid,#spellCard .sw-s,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gqInfo,#gqDlgIn,.gqvL,#shopGrid,#qstList,#nwList,#netList,#pbL,#pbG,#pbR,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
+const TOUCH_SCROLL = '#acL,#acG,#ocols,.twcol,.twinf,.fbar,#gleft,#gright,#rnL,#rnGrid,#rnInfo,#skGrid,#spellCard .sw-s,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gqInfo,#gqDlgIn,.gqvL,#shopGrid,#qstList,#nwList,#netList,#pbL,#pbG,#pbR,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
 // Champs de texte : un seul appui suffit pour ouvrir le clavier, même si le doigt glisse un peu
 const textField = t => t && t.closest ? t.closest('input:not([type=range])') : null;
 let tapField = null;
@@ -4947,6 +4965,7 @@ function endGame(win) {
   if (newStars && nStars === 3) setTimeout(() => sfx('win'), 900);
   wkAdd('kills', stats.kills); wkAdd('dash', stats.dashes);
   if (win) { wkAdd('win'); if (LV.kind === 'boss') wkAdd('boss'); if (nStars === 3) wkAdd('perf'); }
+  cntEnd(win, hpPct); // compteurs des succès
   const newSk = skCount(win, nStars), rw = grantRewards(win, wavesDone, gainedStars);
   if (LV.bd) $('otext').textContent += bdEndText(win, rw);
   if (LV.dg && !win && boss) $('otext').textContent += dgLostText().replace(/^[^.]*\./, '');
@@ -12644,7 +12663,7 @@ function openCapsule() {
   else if (!r.owned) { const first = !ownedKeys().length; r.owned = true; r.stars = Math.max(r.stars, stars); res = 'new'; if (first) pickRobot(key); }
   else if (stars > r.stars) { r.stars = stars; res = 'up'; }
   else { r.frags += CAPSULE.dupFrags * stars; save.acct.scopes += ACCT.scopes.dup * stars; res = 'dup'; }
-  save.caps[capKind]--;
+  save.caps[capKind]--; cntAdd('caps'); if (K.miss) cntAdd(stars ? 'pwin' : 'pmiss');
   persist();
   hideReveal();
   // plus de suspense pour 3 étoiles et plus
@@ -15065,26 +15084,272 @@ const PILOT_TITLES = [
 ];
 const pilotTitle = lvl => PILOT_TITLES.reduce((a, T) => lvl >= T[0] ? T : a, PILOT_TITLES[0]);
 const acctPower = () => ownedKeys().reduce((a, k) => a + powerOf(robotStats(k)), 0);
-// succès : calculés à partir de la sauvegarde (rien à suivre en plus)
-const ACHIEVEMENTS = [
-  { n: 'Premier combat', d: 'Jouer un combat', ok: () => save.games >= 1 },
-  { n: 'Vétéran', d: 'Jouer 50 combats', ok: () => save.games >= 50 },
-  { n: 'Premier boss', d: 'Battre un boss', ok: () => ALL_LEVELS.some(l => l.kind === 'boss' && lvWon(l)) },
-  { n: 'Sans faute', d: '3 étoiles sur 5 niveaux', ok: () => ALL_LEVELS.filter(l => lvSave(l.id).stars >= 3).length >= 5 },
-  { n: 'Acte 1 terminé', d: "Gagner tous les niveaux de l'acte 1", ok: () => ACTS[0].levels.every(lvMust) },
-  { n: 'Acte 2 terminé', d: "Gagner tous les niveaux de l'acte 2", ok: () => ACTS[1].levels.every(lvMust) },
-  { n: 'Petite équipe', d: 'Avoir 5 robots', ok: () => ownedKeys().length >= 5 },
-  { n: 'Collectionneur', d: 'Avoir 15 robots', ok: () => ownedKeys().length >= 15 },
-  { n: 'Codex complet', d: `Avoir les ${playKeys().length} robots`, ok: () => ownedKeys().length >= playKeys().length },
-  { n: 'Promotion', d: 'Un robot à 3 étoiles', ok: () => ownedKeys().some(k => save.robots[k].stars >= 3) },
-  { n: 'Au sommet', d: 'Un robot à 5 étoiles', ok: () => ownedKeys().some(k => save.robots[k].stars >= 5) },
-  { n: 'Bien équipé', d: "10 pièces d'équipement", ok: () => save.eq10 || save.inv.length >= 10 },
-  { n: 'Pilote confirmé', d: 'Pilote niveau 10', ok: () => save.acct.lvl >= 10 },
-  { n: 'Puissance 5 000', d: 'Puissance totale du compte', ok: () => acctPower() >= 5000 },
-  { n: 'Acte 3 terminé', d: "Gagner tous les niveaux de l'acte 3", ok: () => ACTS[2].levels.every(lvMust) },
-  { n: 'Acte 4 terminé', d: "Gagner tous les niveaux de l'acte 4", ok: () => ACTS[3].levels.every(lvMust) },
-  { n: 'Étoiles rouges', d: `Un robot à ${PROG.maxStars} étoiles`, ok: () => ownedKeys().some(k => save.robots[k].stars >= PROG.maxStars) }, // toujours ajouter à la fin : le profil en ligne garde le rang
-];
+// ---------- Compteurs de toujours (save.cnt) : ils ne redescendent jamais. wkAdd les remplit aussi. ----------
+// kills, win, boss, perf, dash, fuse, forge, sell, days (quêtes) ; caps capsules, pmiss Patoche ratées, pwin Patoche gagnée, fko forges ratées,
+// nohit victoires sans dégât (nohitb : boss), clutch victoires à 5 % de vie, lose défaites, night victoires de nuit, bd / bdh / bdc boss du jour (Cauchemar, à plusieurs),
+// dj donjons finis, djl butin perdu, chest / chz coffres (Zinz), gqm missions de guilde, gqh assauts, gqd dégâts au boss, qst quêtes, qsw semaines complètes, msg messages, earn Scopes gagnés
+function cntRec() {
+  let C = save.cnt; if (C && typeof C === 'object') return C;
+  C = save.cnt = {}; const W = save.wk && save.wk.c || {}, sk = q => Object.values(save.robots).reduce((a, r) => a + (r.sk && r.sk[q] || 0), 0), G = Object.values(save.gq || {}).filter(r => r && typeof r === 'object');
+  // première fois : on repart de tout ce que la sauvegarde sait déjà
+  C.kills = Math.max(sk('k'), W.kills || 0); C.boss = Math.max(sk('b'), W.boss || 0, ALL_LEVELS.filter(l => l.kind === 'boss' && lvWon(l)).length); C.perf = Math.max(sk('p'), W.perf || 0, ALL_LEVELS.filter(l => lvSave(l.id).stars >= 3).length);
+  C.win = Math.max(ALL_LEVELS.filter(lvWon).length, W.win || 0, C.boss, C.perf); C.dash = W.dash || 0; C.fuse = W.fuse || 0; C.forge = Math.max(W.forge || 0, save.inv.reduce((a, i) => a + upOf(i), 0)); C.sell = W.sell || 0; C.days = Math.max(1, W.days || 0, save.daily.n || 0);
+  C.caps = ownedKeys().length; C.bd = save.bdj && Array.isArray(save.bdj.ds) ? save.bdj.ds.length : 0; C.dj = save.dj && save.dj.best ? Object.keys(save.dj.best).length : 0;
+  C.gqh = G.reduce((a, r) => a + (+r.hits || 0), 0); C.gqd = Math.round(G.reduce((a, r) => a + (+r.dmg || 0), 0)); C.gqm = G.reduce((a, r) => a + Object.keys(r.d || {}).length, 0); C.qst = save.wk && save.wk.got ? Object.keys(save.wk.got).length : 0; C.earn = Math.max(0, save.acct.scopes);
+  return C;
+}
+function cntAdd(k, n = 1) { if (n > 0) { const C = cntRec(); C[k] = (C[k] || 0) + n; } }
+const cntOf = k => Math.floor(+cntRec()[k] || 0);
+function cntMoney() { const C = cntRec(), s = save.acct.scopes; if (C.last != null && s > C.last) C.earn = (C.earn || 0) + s - C.last; C.last = s; } // Scopes gagnés depuis toujours (appelé à chaque sauvegarde)
+function cntEnd(win, hpPct) { // fin d'un combat
+  const gb = LV.gq && LV.gq.boss, h = new Date().getHours();
+  if (gb) { cntAdd('gqh'); cntAdd('gqd', Math.round(gqBossDone.n || 0)); }
+  if (LV.gq && !gb && win) cntAdd('gqm');
+  if (!win) { if (!gb) cntAdd('lose'); if (LV.dg && dg && dg.got.length) cntAdd('djl'); return; }
+  if (stats.taken < 1) { cntAdd('nohit'); if (LV.kind === 'boss') cntAdd('nohitb'); }
+  if (hpPct <= 5) cntAdd('clutch'); if (h >= 2 && h < 5) cntAdd('night');
+  if (LV.dg) { cntAdd('dj'); if (LV.dg.lv === 2) cntAdd('djc'); (cntRec().pat || (cntRec().pat = {}))[dg.pat] = 1; }
+}
+// ---------- Succès ----------
+// n nom, d texte, c famille, r difficulté (0 à 4, couleurs des raretés), g but, v où on en est, t titre gagné, s secret
+// TOUJOURS ajouter à la fin : la sauvegarde et le profil en ligne gardent le rang.
+const ACH_CATS = [['combat', 'Combats', '#ff5a78'], ['hist', 'Histoire', '#29e7ff'], ['rob', 'Robots', '#c58cff'], ['stuff', 'Équipement', '#ff9a3d'], ['mode', 'Tour et donjons', '#3dff8a'], ['ami', 'Guilde et amis', '#5ab4ff'], ['pil', 'Pilote', '#ffe14a']];
+const ACH_LV = ['Facile', 'Moyen', 'Difficile', 'Très dur', 'Extrême'];
+const ACHIEVEMENTS = [];
+{
+  const add = (c, r, n, d, g, v, t, s) => ACHIEVEMENTS.push({ c, r, n, d, g, v, t, s });
+  const C = k => () => cntOf(k), own = fn => ownedKeys().filter(k => fn(save.robots[k], k)).length, maxR = fn => ownedKeys().reduce((a, k) => Math.max(a, fn(save.robots[k])), 0);
+  const act = i => [ACTS[i].levels.length, () => ACTS[i].levels.filter(lvMust).length], stars = L => L.reduce((a, l) => a + lvSave(l.id).stars, 0), rar = r => () => save.inv.filter(i => i.rarity >= r).length;
+  const rBoss = () => { let t = 1e9; for (const A of ARENAS.slice(0, 24)) { const b = save.brec[A.boss.key]; if (b && b.t > 0) t = Math.min(t, b.t); } return t; };
+  const runes = l => Object.values(save.runes).reduce((a, L) => a + L.slice(l - 1).reduce((x, n) => x + n, 0), 0) + Object.values(save.robots).reduce((a, r) => a + (r.runes || []).filter(q => q && q.l >= l).length, 0);
+  const cls = c => [playKeys().filter(k => roleOf(k) === c).length, () => own((r, k) => roleOf(k) === c)], bots = playKeys().length, sp5 = r => ['s1', 's2', 's3'].filter(s => r.sp[s] >= 5).length;
+  // --- les 17 premiers : leur rang ne change pas ---
+  add('combat', 0, 'Premier combat', 'Jouer un combat', 1, () => save.games);
+  add('combat', 1, 'Vétéran', 'Jouer 50 combats', 50, () => save.games, 'Vétéran');
+  add('hist', 0, 'Premier boss', 'Battre un boss', 1, () => ALL_LEVELS.filter(l => l.kind === 'boss' && lvWon(l)).length);
+  add('hist', 0, 'Sans faute', '3 étoiles sur 5 niveaux', 5, () => ALL_LEVELS.filter(l => lvSave(l.id).stars >= 3).length);
+  add('hist', 1, 'Acte 1 terminé', "Gagner tous les niveaux de l'acte 1", ...act(0), 'Sauveteur');
+  add('hist', 1, 'Acte 2 terminé', "Gagner tous les niveaux de l'acte 2", ...act(1), 'Dompteur d\'orages');
+  add('rob', 0, 'Petite équipe', 'Avoir 5 robots', 5, () => ownedKeys().length);
+  add('rob', 1, 'Collectionneur', 'Avoir 15 robots', 15, () => ownedKeys().length, 'Collectionneur');
+  add('rob', 4, 'Codex complet', `Avoir les ${bots} robots`, bots, () => ownedKeys().length, 'Maître du Codex');
+  add('rob', 0, 'Promotion', 'Un robot à 3 étoiles', 3, () => maxR(r => r.stars));
+  add('rob', 2, 'Au sommet', 'Un robot à 5 étoiles', 5, () => maxR(r => r.stars), 'Cinq étoiles');
+  add('stuff', 0, 'Bien équipé', "10 pièces d'équipement", 10, () => save.eq10 ? 10 : save.inv.length);
+  add('pil', 0, 'Pilote confirmé', 'Pilote niveau 10', 10, () => save.acct.lvl);
+  add('rob', 1, 'Puissance 5 000', 'Puissance totale du compte', 5000, acctPower);
+  add('hist', 2, 'Acte 3 terminé', "Gagner tous les niveaux de l'acte 3", ...act(2), 'Brise-glace');
+  add('hist', 2, 'Acte 4 terminé', "Gagner tous les niveaux de l'acte 4", ...act(3), 'Vainqueur de l\'Éclipse');
+  add('rob', 4, 'Étoiles rouges', `Un robot à ${PROG.maxStars} étoiles`, PROG.maxStars, () => maxR(r => r.stars), 'Étoile rouge');
+  // --- combats ---
+  add('combat', 0, 'Ménage de printemps', 'Détruire 100 ennemis', 100, C('kills'), 'Nettoyeur');
+  add('combat', 1, 'Casse en série', 'Détruire 1 000 ennemis', 1000, C('kills'), 'Casseur');
+  add('combat', 2, 'Exterminateur', 'Détruire 10 000 ennemis', 10000, C('kills'), 'Exterminateur');
+  add('combat', 3, 'Fléau des machines', 'Détruire 50 000 ennemis', 50000, C('kills'), 'Fléau des machines');
+  add('combat', 4, 'Apocalypse', 'Détruire 200 000 ennemis', 200000, C('kills'), 'Apocalypse');
+  add('combat', 0, 'Ça commence bien', 'Gagner 10 combats', 10, C('win'), 'Combattant');
+  add('combat', 1, 'Cent victoires', 'Gagner 100 combats', 100, C('win'), 'Gladiateur');
+  add('combat', 2, 'Machine à gagner', 'Gagner 500 combats', 500, C('win'), 'Champion');
+  add('combat', 3, 'Inarrêtable', 'Gagner 2 000 combats', 2000, C('win'), 'Inarrêtable');
+  add('combat', 4, 'Invincible', 'Gagner 5 000 combats', 5000, C('win'), 'Invincible');
+  add('combat', 0, 'Chasseur de boss', 'Battre 10 boss', 10, C('boss'), 'Chasseur de boss');
+  add('combat', 1, 'Tueur de titans', 'Battre 100 boss', 100, C('boss'), 'Tueur de titans');
+  add('combat', 3, 'Terreur des boss', 'Battre 500 boss', 500, C('boss'), 'Terreur des boss');
+  add('combat', 4, 'Plus un seul debout', 'Battre 1 500 boss', 1500, C('boss'), 'Bourreau');
+  add('combat', 1, 'Toujours là', 'Jouer 250 combats', 250, () => save.games, 'Habitué');
+  add('combat', 2, 'Mille combats', 'Jouer 1 000 combats', 1000, () => save.games, 'Acharné');
+  add('combat', 0, 'Beau travail', 'Gagner 25 combats avec 3 étoiles', 25, C('perf'));
+  add('combat', 1, 'Perfectionniste', 'Gagner 100 combats avec 3 étoiles', 100, C('perf'), 'Perfectionniste');
+  add('combat', 3, 'Virtuose', 'Gagner 1 000 combats avec 3 étoiles', 1000, C('perf'), 'Virtuose');
+  add('combat', 0, 'Vif', 'Faire 100 dashs', 100, C('dash'));
+  add('combat', 1, 'Courant d\'air', 'Faire 2 000 dashs', 2000, C('dash'), 'Courant d\'air');
+  add('combat', 3, 'Insaisissable', 'Faire 15 000 dashs', 15000, C('dash'), 'Fantôme');
+  add('combat', 1, 'Même pas touché', 'Gagner 10 combats sans prendre de dégâts', 10, C('nohit'), 'Esquiveur');
+  add('combat', 2, 'Intouchable', 'Battre un boss sans prendre de dégâts', 1, C('nohitb'), 'Intouchable');
+  add('combat', 4, 'Ninja', 'Battre 25 boss sans prendre de dégâts', 25, C('nohitb'), 'Ninja');
+  add('combat', 1, 'Ouf !', 'Gagner un combat avec 5 % de vie ou moins', 1, C('clutch'), 'Miraculé');
+  add('combat', 1, 'Rapide', 'Battre un boss d\'histoire en moins de 1 min 30', 1, () => rBoss() < 90 ? 1 : 0);
+  add('combat', 3, 'Éclair', 'Battre un boss d\'histoire en moins de 60 secondes', 1, () => rBoss() < 60 ? 1 : 0, 'Éclair');
+  add('combat', 0, 'Même pas mal', 'Perdre 25 combats', 25, C('lose'), 'Kamikaze');
+  // --- histoire ---
+  add('hist', 0, 'Petite constellation', 'Gagner 30 étoiles', 30, () => stars(ALL_LEVELS), 'Rêveur');
+  add('hist', 1, 'Voyageur', 'Gagner 100 étoiles', 100, () => stars(ALL_LEVELS), 'Voyageur');
+  add('hist', 4, 'Toutes les étoiles', `Gagner les ${ALL_LEVELS.length * 3} étoiles de l'histoire`, ALL_LEVELS.length * 3, () => stars(ALL_LEVELS), 'Maître de la Galaxie');
+  add('hist', 2, 'Acte 1 parfait', '3 étoiles partout dans l\'acte 1', ACTS[0].levels.length * 3, () => stars(ACTS[0].levels), 'Gardien des forges');
+  add('hist', 2, 'Acte 2 parfait', '3 étoiles partout dans l\'acte 2', ACTS[1].levels.length * 3, () => stars(ACTS[1].levels), 'Roi des tempêtes');
+  add('hist', 3, 'Acte 3 parfait', '3 étoiles partout dans l\'acte 3', ACTS[2].levels.length * 3, () => stars(ACTS[2].levels), 'Seigneur du givre');
+  add('hist', 3, 'Acte 4 parfait', '3 étoiles partout dans l\'acte 4', ACTS[3].levels.length * 3, () => stars(ACTS[3].levels), 'Empereur de l\'ombre');
+  add('hist', 2, 'Tableau de chasse', 'Battre les 24 boss de l\'histoire', 24, () => ALL_LEVELS.filter(l => l.kind === 'boss' && lvWon(l)).length, 'Libérateur');
+  add('hist', 0, 'Bien mérité', 'Ouvrir 5 coffres de chapitre', 5, () => Object.keys(save.gifts.tiers || {}).length);
+  // --- robots ---
+  add('rob', 2, 'Grande armée', 'Avoir 30 robots', 30, () => ownedKeys().length, 'Chef d\'armée');
+  add('rob', 3, 'Hangar plein', 'Avoir 45 robots', 45, () => ownedKeys().length, 'Baron des robots');
+  add('rob', 0, 'Équipe équilibrée', 'Avoir un robot de chaque classe', 5, () => new Set(ownedKeys().map(roleOf)).size, 'Stratège');
+  add('rob', 1, 'Arc-en-ciel', 'Avoir un robot de chacun des 12 types', 12, () => new Set(ownedKeys().map(k => ROBOTS[k].type)).size, 'Arc-en-ciel');
+  add('rob', 3, 'Tous les tireurs', 'Avoir tous les robots Distance', ...cls('tireur'), 'Maître tireur');
+  add('rob', 3, 'Tous les guerriers', 'Avoir tous les robots Corps à corps', ...cls('guerrier'), 'Maître d\'armes');
+  add('rob', 3, 'Tous les tanks', 'Avoir tous les Tanks', ...cls('tank'), 'Forteresse');
+  add('rob', 3, 'Tous les soigneurs', 'Avoir tous les Soigneurs', ...cls('soigneur'), 'Grand docteur');
+  add('rob', 3, 'Tous les mages', 'Avoir tous les Mages', ...cls('mage'), 'Archimage');
+  add('rob', 1, 'Belle équipe', '5 robots à 3 étoiles', 5, () => own(r => r.stars >= 3));
+  add('rob', 3, 'Équipe d\'élite', '5 robots à 5 étoiles', 5, () => own(r => r.stars >= 5), 'Général');
+  add('rob', 4, 'Constellation rouge', '3 robots à 10 étoiles', 3, () => own(r => r.stars >= 10), 'Dieu des étoiles');
+  add('rob', 0, 'Bon élève', 'Un robot niveau 10', 10, () => maxR(r => r.lvl));
+  add('rob', 1, 'Entraîneur', 'Un robot niveau 30', 30, () => maxR(r => r.lvl), 'Entraîneur');
+  add('rob', 3, 'Machine de guerre', 'Un robot niveau 60', 60, () => maxR(r => r.lvl), 'Machine de guerre');
+  add('rob', 4, 'Niveau 100', 'Un robot niveau 100', 100, () => maxR(r => r.lvl), 'Centurion');
+  add('rob', 1, 'Puissance 10 000', 'Puissance totale du compte', 10000, acctPower, 'Costaud');
+  add('rob', 2, 'Puissance 25 000', 'Puissance totale du compte', 25000, acctPower, 'Surpuissant');
+  add('rob', 4, 'Puissance 60 000', 'Puissance totale du compte', 60000, acctPower, 'Titan');
+  add('rob', 0, 'Déballage', 'Ouvrir 10 capsules', 10, C('caps'));
+  add('rob', 1, 'Accro', 'Ouvrir 75 capsules', 75, C('caps'), 'Accro aux capsules');
+  add('rob', 3, 'Roi des capsules', 'Ouvrir 400 capsules', 400, C('caps'), 'Roi des capsules');
+  add('rob', 1, 'Pigeon', 'Rater 10 capsules Patoche', 10, C('pmiss'), 'Pigeon');
+  add('rob', 4, 'Le miracle', 'Gagner un robot dans une capsule Patoche', 1, C('pwin'), 'Élu de Patoche');
+  add('rob', 1, 'Sort au maximum', 'Un sort au niveau 5', 5, () => maxR(r => Math.max(r.sp.s1, r.sp.s2, r.sp.s3)), 'Apprenti sorcier');
+  add('rob', 2, 'Maître des sorts', 'Un robot avec ses 3 sorts au niveau 5', 3, () => maxR(sp5), 'Maître des sorts');
+  add('rob', 4, 'Grand sorcier', '30 sorts au niveau 5', 30, () => ownedKeys().reduce((a, k) => a + sp5(save.robots[k]), 0), 'Grand sorcier');
+  add('rob', 2, 'Nouvelle tenue', 'Débloquer un skin', 1, () => ownedKeys().reduce((a, k) => a + SKINS.filter(q => q.k && skHas(k, q)).length, 0), 'Fashion');
+  add('rob', 4, 'Plaqué or', 'Débloquer le skin Or d\'un robot', 1, () => own((r, k) => skHas(k, SKIN.or)), 'Plaqué or');
+  // --- équipement ---
+  add('stuff', 0, 'Première perle', 'Avoir une pièce Rare ou mieux', 1, rar(1));
+  add('stuff', 1, 'Violet, c\'est beau', 'Avoir une pièce Épique ou mieux', 1, rar(2));
+  add('stuff', 2, 'Légendaire', 'Avoir une pièce Légendaire ou mieux', 1, rar(3), 'Veinard');
+  add('stuff', 3, 'Zinz !', 'Avoir une pièce Zinz', 1, rar(4), 'Zinzin');
+  add('stuff', 4, 'Dix fois Zinz', 'Avoir 10 pièces Zinz en même temps', 10, rar(4), 'Roi des Zinz');
+  add('stuff', 0, 'Tenue complète', 'Un robot avec tous ses équipements', SLOTS.length, () => maxR(r => Object.values(r.gear).filter(Boolean).length), 'Bien habillé');
+  add('stuff', 4, 'Full Zinz', 'Un robot habillé entièrement en Zinz', SLOTS.length, () => maxR(r => Object.values(r.gear).filter(i => { const t = itemById(i); return t && t.rarity >= 4; }).length), 'Full Zinz');
+  add('stuff', 0, 'Apprenti forgeron', 'Forger 10 fois', 10, C('forge'), 'Apprenti forgeron');
+  add('stuff', 2, 'Forgeron', 'Forger 200 fois', 200, C('forge'), 'Forgeron');
+  add('stuff', 4, 'Maître de forge', 'Forger 1 000 fois', 1000, C('forge'), 'Maître de forge');
+  add('stuff', 2, 'Chaud devant', 'Une pièce forgée à +7', 7, () => save.inv.reduce((a, i) => Math.max(a, upOf(i)), 0));
+  add('stuff', 3, 'Marteau d\'or', 'Une pièce forgée à +10', 10, () => save.inv.reduce((a, i) => Math.max(a, upOf(i)), 0), 'Marteau d\'or');
+  add('stuff', 0, 'Looser', 'Rater 10 fois à la forge', 10, C('fko'), 'Looser');
+  add('stuff', 2, 'Looser de merde', 'Rater 100 fois à la forge', 100, C('fko'), 'Looser de merde');
+  add('stuff', 1, 'Deux en un', 'Fusionner 10 fois', 10, C('fuse'), 'Bricoleur');
+  add('stuff', 3, 'Alchimiste', 'Fusionner 100 fois', 100, C('fuse'), 'Alchimiste');
+  add('stuff', 0, 'Vide-grenier', 'Vendre 25 pièces', 25, C('sell'));
+  add('stuff', 2, 'Marchand', 'Vendre 500 pièces', 500, C('sell'), 'Marchand');
+  add('stuff', 0, 'Première rune', 'Avoir une rune', 1, () => runes(1));
+  add('stuff', 1, 'Porte-bonheur', 'Avoir 20 runes', 20, () => runes(1), 'Lecteur de runes');
+  add('stuff', 3, 'Rune parfaite', 'Avoir une rune niveau 5', 1, () => runes(5), 'Maître des runes');
+  add('stuff', 0, 'Tirelire', 'Gagner 10 000 Scopes en tout', 10000, C('earn'));
+  add('stuff', 2, 'Riche', 'Gagner 100 000 Scopes en tout', 100000, C('earn'), 'Riche');
+  add('stuff', 4, 'Millionnaire', 'Gagner 1 000 000 de Scopes en tout', 1e6, C('earn'), 'Millionnaire');
+  // --- Tour, boss du jour, donjons ---
+  const tour = () => save.tour && +save.tour.best || 0, best = lv => () => Object.keys(save.dj && save.dj.best || {}).filter(k => +k.split('_')[1] >= lv).reduce((s, k) => s.add(k.split('_')[0]), new Set()).size;
+  add('mode', 0, 'Grimpeur', 'Étage 10 de la Tour infinie', 10, tour, 'Grimpeur');
+  add('mode', 1, 'Alpiniste', 'Étage 25 de la Tour infinie', 25, tour, 'Alpiniste');
+  add('mode', 3, 'Au-dessus des nuages', 'Étage 50 de la Tour infinie', 50, tour, 'Tête dans les nuages');
+  add('mode', 4, 'Roi de la Tour', 'Étage 100 de la Tour infinie', 100, tour, 'Roi de la Tour');
+  add('mode', 0, 'Rendez-vous du jour', 'Battre un Boss du jour', 1, C('bd'));
+  add('mode', 1, 'Traqueur', 'Battre 10 Boss du jour', 10, C('bd'), 'Traqueur');
+  add('mode', 3, 'Cent jours de chasse', 'Battre 100 Boss du jour', 100, C('bd'), 'Chasseur légendaire');
+  add('mode', 1, 'Nuit agitée', 'Battre un Boss du jour en Cauchemar', 1, C('bdh'), 'Insomniaque');
+  add('mode', 3, 'Cauchemardesque', 'Battre 30 Boss du jour en Cauchemar', 30, C('bdh'), 'Cauchemardesque');
+  add('mode', 1, 'Frère d\'armes', 'Battre 5 Boss du jour à plusieurs', 5, C('bdc'), 'Frère d\'armes');
+  add('mode', 0, 'Aventurier', 'Finir un donjon', 1, C('dj'), 'Aventurier');
+  add('mode', 1, 'Pilleur de tombes', 'Finir 20 donjons', 20, C('dj'), 'Pilleur de tombes');
+  add('mode', 3, 'Seigneur des donjons', 'Finir 150 donjons', 150, C('dj'), 'Seigneur des donjons');
+  add('mode', 1, 'Tour du propriétaire', 'Finir les 4 donjons', 4, best(0), 'Explorateur');
+  add('mode', 3, 'Maître des donjons', 'Finir les 4 donjons en Cauchemar', 4, best(2), 'Maître des donjons');
+  add('mode', 1, 'Cartographe', 'Finir les 6 plans de donjon', 6, () => Object.keys(cntRec().pat || {}).length, 'Cartographe');
+  add('mode', 0, 'Curieux', 'Ouvrir 10 coffres de donjon', 10, C('chest'));
+  add('mode', 2, 'Chasseur de trésors', 'Ouvrir 250 coffres de donjon', 250, C('chest'), 'Chasseur de trésors');
+  add('mode', 3, 'Aura rouge', 'Ouvrir un coffre Zinz dans un donjon', 1, C('chz'), 'Béni des coffres');
+  add('mode', 0, 'Tout perdu', 'Perdre son butin dans un donjon', 1, C('djl'), 'Mauvais perdant');
+  // --- guilde et amis ---
+  add('ami', 0, 'Bienvenue au club', 'Rejoindre une guilde', 1, () => save.guild ? 1 : 0, 'Camarade');
+  add('ami', 0, 'Coup de main', 'Gagner 5 missions de guilde', 5, C('gqm'));
+  add('ami', 2, 'Pilier de guilde', 'Gagner 75 missions de guilde', 75, C('gqm'), 'Pilier de guilde');
+  add('ami', 1, 'À l\'assaut !', 'Attaquer 10 fois le boss de guilde', 10, C('gqh'), 'Assaillant');
+  add('ami', 2, 'Briseur de boss', 'Enlever 100 000 PV aux boss de guilde', 100000, C('gqd'), 'Briseur de boss');
+  add('ami', 4, 'Un million', 'Enlever 1 000 000 de PV aux boss de guilde', 1e6, C('gqd'), 'Héros de guilde');
+  add('ami', 0, 'Premier ami', 'Ajouter un ami', 1, () => friends().length);
+  add('ami', 1, 'Populaire', 'Avoir 5 amis', 5, () => friends().length, 'Populaire');
+  add('ami', 0, 'Salut !', 'Envoyer un message dans le tchat', 1, C('msg'));
+  add('ami', 1, 'Bavard', 'Envoyer 100 messages', 100, C('msg'), 'Bavard');
+  // --- pilote ---
+  add('pil', 0, 'Belle tête', 'Choisir une image de profil', 1, () => avKey() ? 1 : 0);
+  add('pil', 1, 'Pilote expert', 'Pilote niveau 25', 25, () => save.acct.lvl, 'As du pilotage');
+  add('pil', 3, 'Au bout du chemin', 'Pilote niveau 50', 50, () => save.acct.lvl, 'Maître pilote');
+  add('pil', 0, 'De retour', 'Jouer 3 jours différents', 3, C('days'));
+  add('pil', 1, 'Fidèle', 'Jouer 30 jours différents', 30, C('days'), 'Fidèle');
+  add('pil', 3, 'Cent jours', 'Jouer 100 jours différents', 100, C('days'), 'Ancien');
+  add('pil', 4, 'Un an à bord', 'Jouer 365 jours différents', 365, C('days'), 'Immortel');
+  add('pil', 0, 'Au travail', 'Finir 10 quêtes de la semaine', 10, C('qst'), 'Débrouillard');
+  add('pil', 2, 'Bourreau de travail', 'Finir 100 quêtes de la semaine', 100, C('qst'), 'Infatigable');
+  add('pil', 1, 'Semaine parfaite', 'Finir les 10 quêtes d\'une semaine', 1, C('qsw'));
+  add('pil', 3, 'Dix semaines parfaites', 'Finir 10 fois toutes les quêtes d\'une semaine', 10, C('qsw'), 'Métronome');
+  add('pil', 1, 'Noctambule', 'Gagner un combat entre 2 h et 5 h du matin', 1, C('night'), 'Noctambule', 1);
+  add('pil', 1, 'Cadeau de Noël 2026', 'Recevoir le cadeau de Noël', 1, () => save.gifts.noel26 ? 1 : 0, 'Lutin', 1);
+  add('pil', 1, 'Chasseur de succès', 'Débloquer 40 succès', 40, () => achN(), 'Chasseur de succès');
+  add('pil', 4, 'Zinz absolu', 'Débloquer 120 succès', 120, () => achN(), 'Zinz absolu');
+}
+const ACH_OLD = 17; // rangés dans « a » de la fiche en ligne (anciennes versions du jeu) ; les suivants dans « b »
+const achSave = () => save.ach && typeof save.ach === 'object' ? save.ach : (save.ach = {});
+const achN = () => Object.keys(achSave()).filter(i => ACHIEVEMENTS[i]).length;
+const achHas = i => achSave()[i] != null; // un succès gagné reste gagné
+const achV = A => { const v = Math.floor(+A.v() || 0); return Math.max(0, Math.min(A.g, v)); };
+// ---------- Titres : grades (niveau du pilote) et titres gagnés avec un succès ----------
+const TITLES = [...PILOT_TITLES.map(T => ({ k: 'n' + T[0], n: T[1], c: T[2], lvl: T[0], r: Math.min(4, Math.floor(T[0] / 11)) })), ...ACHIEVEMENTS.map((A, i) => A.t && { k: 'a' + i, n: A.t, c: RARITY[A.r].c, a: i, r: A.r }).filter(Boolean)];
+const titleOf = k => typeof k === 'string' ? TITLES.find(T => T.k === k) : null;
+const titleHas = T => T.lvl ? save.acct.lvl >= T.lvl : achHas(T.a);
+const lvTitle = lvl => titleOf('n' + pilotTitle(lvl)[0]);
+const myTitle = () => { const T = titleOf(save.acct.title); return T && titleHas(T) ? T : lvTitle(save.acct.lvl); };
+// ---------- Vérification : hors combat seulement, et à la fin de chaque combat ----------
+let achQ = [], achT = 0;
+function achCheck() {
+  const first = !save.ach, H = achSave(), got = [];
+  for (let k = 0; k < 2; k++) ACHIEVEMENTS.forEach((A, i) => { if (!achHas(i) && achV(A) >= A.g) { H[i] = first ? '' : dayKey(); got.push(i); } }); // 2 passages : certains comptent les autres
+  if (!got.length) return; persist();
+  save.achSeen = (save.achSeen || 0) + got.length;
+  achQ.push(got.length > 3 ? { n: `${got.length} succès débloqués`, d: `${got.filter(i => ACHIEVEMENTS[i].t).length} titres à choisir dans ton profil`, c: '#ffe14a' } : null, ...(got.length > 3 ? [] : got.map(i => { const A = ACHIEVEMENTS[i]; return { n: A.n, d: A.t ? `Titre gagné : ${A.t}` : A.d, c: RARITY[A.r].c }; })));
+  achQ = achQ.filter(Boolean); if (!$('profDlg').classList.contains('on')) { if (!achT) achPop(); } else { achQ = []; if (pfTab === 'ach') renderAch(); else renderProfile(); }
+}
+function achPop() {
+  const q = achQ.shift(), P = $('achPop'); if (!q) { achT = 0; return; }
+  P.style.setProperty('--c', q.c); P.replaceChildren(mk('i', '', '★'), mk('div')); P.lastChild.append(mk('small', '', 'Succès débloqué'), mk('b', '', q.n), mk('span', '', q.d)); P.classList.add('on'); sfx('charge');
+  achT = setTimeout(() => { P.classList.remove('on'); achT = setTimeout(achPop, 350); }, 3000);
+}
+function achHide() { clearTimeout(achT); achT = 0; achQ = []; $('achPop').classList.remove('on'); } // le profil est ouvert : tout y est déjà
+const achFree = () => !document.hidden && save.acct.named && save.gifts.tuto && !(window.intro && !intro.done) && ['title', 'win', 'lose'].includes(game.state) && !$('nwDlg').classList.contains('on');
+setInterval(() => { if (achFree()) achCheck(); }, 2500);
+// ---------- Onglet « Titres et succès » ----------
+let pfTab = 'prof', acTab = 'titres';
+function pfTabs() {
+  $('pfTP').classList.toggle('on', pfTab === 'prof'); $('pfTA').classList.toggle('on', pfTab === 'ach'); $('pfTA').classList.toggle('new', !!save.achSeen);
+  $('pfBody').classList.toggle('off', pfTab !== 'prof'); $('acBody').classList.toggle('off', pfTab !== 'ach');
+}
+function openAch(tab) { pfTab = 'ach'; achHide(); if (tab) acTab = tab; $('acG').scrollTop = 0; renderAch(); pfTabs(); }
+function achRow(i, short) {
+  const A = ACHIEVEMENTS[i], ok = achHas(i), hid = A.s && !ok, v = ok ? A.g : achV(A), d = mk('div', 'acR' + (ok ? ' ok' : '')), t = mk('div', 'acT'), h = mk('b', '', hid ? 'Succès secret' : A.n);
+  d.style.setProperty('--c', RARITY[A.r].c); if (!short) h.append(mk('em', '', ACH_LV[A.r]));
+  t.append(h, mk('span', '', hid ? 'À toi de trouver !' : A.d));
+  if (!ok && !hid && A.g > 1) { const b = mk('div', 'acB'), f = mk('i'); f.style.width = 100 * v / A.g + '%'; b.append(f, mk('u', '', `${fmtNum(v)} / ${fmtNum(A.g)}`)); t.append(b); }
+  if (A.t && !short) t.append(mk('small', '', hid ? 'Donne un titre' : `Titre : ${A.t}`));
+  d.append(mk('i', 'acS', ok ? '★' : hid ? '?' : '☆'), t); return d;
+}
+function renderAch() {
+  const L = $('acL'), G = $('acG'), y = G.scrollTop, y2 = L.scrollTop, cur = myTitle(); L.replaceChildren(); G.replaceChildren();
+  if (save.achSeen) { save.achSeen = 0; persist(); }
+  const me = mk('div', 'acMe'), nb = achN(), bar = mk('div', 'acB'), f = mk('i'), nm = mk('b', '', cur.n); nm.style.color = cur.c; f.style.width = 100 * nb / ACHIEVEMENTS.length + '%'; bar.append(f, mk('u', '', `${nb} / ${ACHIEVEMENTS.length} succès`));
+  me.append(mk('small', '', 'Mon titre'), nm, bar); L.append(me);
+  const tab = (k, n, a, b, c) => { const e = mk('button', k === acTab ? 'on' : ''); e.type = 'button'; e.style.setProperty('--c', c); e.append(mk('span', '', n), mk('b', '', `${a}/${b}`)); onTap(e, () => { if (acTab === k) return; acTab = k; sfx('auto'); G.scrollTop = 0; renderAch(); }); L.append(e); };
+  tab('titres', 'Titres', TITLES.filter(titleHas).length, TITLES.length, '#ffffff');
+  ACH_CATS.forEach(([k, n, c]) => { const I = ACHIEVEMENTS.map((A, i) => i).filter(i => ACHIEVEMENTS[i].c === k); tab(k, n, I.filter(achHas).length, I.length, c); });
+  G.className = acTab === 'titres' ? 'tt' : '';
+  if (acTab === 'titres') {
+    const auto = !titleOf(save.acct.title) || !titleHas(titleOf(save.acct.title)), pick = k => { save.acct.title = k; persist(); sfx('wave-start'); renderAch(); renderProfile(); lbSync(true); };
+    const tile = (n, c, d, ok, on, k) => { const b = mk('button', 'ttT' + (ok ? '' : ' no') + (on ? ' on' : '')); b.type = 'button'; b.style.setProperty('--c', c); b.append(mk('b', '', n), mk('span', '', d)); if (on) b.append(mk('u', '', 'Porté')); onTap(b, () => { if (ok) { if (!on) pick(k); } else { sfx('deny'); toast(`Pour l'avoir : ${d}`, 2400); } }); G.append(b); };
+    const lt = lvTitle(save.acct.lvl); tile('Mon grade', lt.c, `Suit ton niveau : ${lt.n}`, true, auto, '');
+    for (const T of TITLES.slice().sort((a, b) => titleHas(b) - titleHas(a) || a.r - b.r)) { const A = T.lvl ? null : ACHIEVEMENTS[T.a], ok = titleHas(T), hid = A && A.s && !ok; tile(hid ? '? ? ?' : T.n, T.c, T.lvl ? `Pilote niveau ${T.lvl}` : hid ? 'Titre secret' : A.d, ok, !auto && T === cur, T.k); }
+  } else ACHIEVEMENTS.map((A, i) => i).filter(i => ACHIEVEMENTS[i].c === acTab).sort((a, b) => achHas(a) - achHas(b) || ACHIEVEMENTS[a].r - ACHIEVEMENTS[b].r).forEach(i => G.append(achRow(i)));
+  G.scrollTop = y; L.scrollTop = y2;
+}
+// fiche en ligne : les succès après le 17e, 4 par chiffre hexadécimal
+const achHex = () => { let s = ''; for (let i = ACH_OLD; i < ACHIEVEMENTS.length; i += 4) { let n = 0; for (let j = 0; j < 4; j++) if (i + j < ACHIEVEMENTS.length && achHas(i + j)) n |= 1 << j; s += n.toString(16); } return s.replace(/0+$/, ''); };
+function achRead(a, b) { const R = []; for (let i = 0; i < ACH_OLD; i++) if (Math.floor(a / 2 ** i) % 2) R.push(i); if (typeof b === 'string') [...b.slice(0, 200)].forEach((c, k) => { const n = parseInt(c, 16) || 0; for (let j = 0; j < 4; j++) if (n >> j & 1 && ACHIEVEMENTS[ACH_OLD + k * 4 + j]) R.push(ACH_OLD + k * 4 + j); }); return R; }
 function profRobotBox(box, k, big, d) { // d : robot d'un autre joueur { stars, lvl, pw }
   const R = ROBOTS[k], r = d || save.robots[k], T = tc(R.type);
   box.innerHTML = '';
@@ -15098,25 +15363,19 @@ function profRobotBox(box, k, big, d) { // d : robot d'un autre joueur { stars, 
   box.append(cv, inf);
 }
 function renderProfile() {
-  const a = save.acct, T = pilotTitle(a.lvl), max = a.lvl >= ACCT.maxLvl;
-  const H = $('pfHeadT'); if (!H.firstChild) H.appendChild(pxText('PROFIL DU PILOTE', 2.2, '#ffffff'));
+  const a = save.acct, T = myTitle(), max = a.lvl >= ACCT.maxLvl; pfTabs();
   const keys = ownedKeys().sort((x, y) => powerOf(robotStats(y)) - powerOf(robotStats(x)));
   // image de profil : celle choisie, sinon le meilleur robot
   const av = $('pfAv'), ak = avKey(); $('pfPic').classList.toggle('pic', !!ak);
   if (ak) drawAvatar(av, ak); else if (keys[0]) drawRobotCard(av, keys[0]); else { av.width = av.height = 1; }
   $('pfName').textContent = a.name;
-  $('pfTitle').textContent = T[1]; $('pfTitle').style.color = T[2];
+  $('pfTitle').replaceChildren(T.n, mk('i', '', '✎')); $('pfTitle').style.color = T.c;
   $('pfLvl').textContent = `Pilote niveau ${a.lvl}` + (max ? ' · max' : ` · XP ${fmtNum(a.xp)} / ${fmtNum(ACCT.xpNeed(a.lvl))}`);
   $('pfXp').firstChild.style.width = max ? '100%' : `${Math.min(100, 100 * a.xp / ACCT.xpNeed(a.lvl))}%`;
-  // succès : faits en premier
-  const list = $('pfAchList'); list.innerHTML = '';
-  const done = ACHIEVEMENTS.map(A => ({ A, ok: !!A.ok() })).sort((x, y) => y.ok - x.ok);
-  $('pfAchN').textContent = `${done.filter(x => x.ok).length} / ${ACHIEVEMENTS.length}`;
-  for (const { A, ok } of done) {
-    const row = mk('div', 'ach' + (ok ? ' ok' : '')), txt = mk('div');
-    txt.append(mk('b', '', A.n), document.createTextNode(A.d));
-    row.append(mk('i', '', ok ? '★' : '·'), txt); list.appendChild(row);
-  }
+  // les succès les plus proches d'être gagnés
+  const list = $('pfAchList'); list.replaceChildren(); $('pfAchN').textContent = `${achN()} / ${ACHIEVEMENTS.length}`;
+  const near = ACHIEVEMENTS.map((A, i) => ({ i, p: achHas(i) || A.s ? -1 : achV(A) / A.g - A.r * 0.02 })).filter(x => x.p > -0.5).sort((x, y) => y.p - x.p).slice(0, 4);
+  for (const x of near) list.append(achRow(x.i, true)); if (!near.length) list.append(mk('div', 'pfNone', 'Tout est débloqué !'));
   // chiffres du compte
   const S = $('pfStats'); S.innerHTML = '';
   const nR = playKeys().length;
@@ -15216,9 +15475,11 @@ onTap($('pfPic'), openAvatars);
 onTap($('avX'), () => $('avDlg').classList.remove('on'));
 $('avDlg').addEventListener('pointerdown', e => { if (e.target === $('avDlg')) $('avDlg').classList.remove('on'); });
 
-function openProfile() { renderProfile(); $('profDlg').classList.add('on'); }
+function openProfile() { pfTab = 'prof'; achHide(); renderProfile(); $('profDlg').classList.add('on'); }
 function closeProfile() { $('profDlg').classList.remove('on'); }
 onTap($('pfX'), closeProfile);
+onTap($('pfTP'), () => { pfTab = 'prof'; sfx('auto'); renderProfile(); }); onTap($('pfTA'), () => { sfx('auto'); openAch(); });
+onTap($('pfTitle'), () => { sfx('auto'); openAch('titres'); }); onTap($('pfAchGo'), () => { sfx('auto'); openAch(acTab === 'titres' ? 'combat' : acTab); });
 onTap($('pfEdit'), () => openNameDlg());
 $('profDlg').addEventListener('pointerdown', e => { if (e.target === $('profDlg')) closeProfile(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('soDlg').classList.contains('on') && $('profDlg').classList.contains('on') && !$('nameDlg').classList.contains('on')) { if ($('avDlg').classList.contains('on')) $('avDlg').classList.remove('on'); else closeProfile(); } });
@@ -15646,7 +15907,7 @@ function forgeItem() {
   if (save.acct.scopes < FORGE.cost[n]) { sfx('deny'); toast('Pas assez de Scopes'); return; }
   unlockAudio();
   const ok = Math.random() * 100 < FORGE.ok[n];
-  save.acct.scopes -= FORGE.cost[n]; if (ok) it.up = n + 1; wkAdd('forge');
+  save.acct.scopes -= FORGE.cost[n]; if (ok) it.up = n + 1; else cntAdd('fko'); wkAdd('forge');
   persist(); // enregistré tout de suite : quitter pendant l'animation ne change rien
   fgAnim = { t0: performance.now(), from: n, ok, hit: 0 };
   $('fgMsg').className = '';
@@ -15881,7 +16142,7 @@ onTap($('shopBack'), () => { if (showShop.gq) { showGQ(); gqTeamDlg(); } else sh
 const GUILD_COLORS = ['#29e7ff', '#ff2bd6', '#3dff8a', '#ffe14a', '#ff8a2a', '#9b5cff'];
 const LB_LOCAL = { // la version sur l'appareil (sans réseau)
   online: false,
-  async players() { return [{ name: save.acct.name, power: acctPower(), guild: save.guild ? save.guild.name : '', av: myAv(), me: true }]; },
+  async players() { return [{ name: save.acct.name, power: acctPower(), guild: save.guild ? save.guild.name : '', av: myAv(), me: true, tt: myTitle().n }]; },
   async bossTimes(key) { const r = save.brec[key]; return r ? [{ name: save.acct.name, robot: r.robot, t: r.t, av: myAv(), me: true }] : []; },
   async guilds() { const G = save.guild; return G ? [{ id: G.id, name: G.name, c: G.c, power: acctPower(), members: 1, mine: true }] : []; },
   async createGuild(name, c) { save.guild = { id: 'g' + Date.now().toString(36), name, c, chief: true, since: Date.now() }; persist(); return save.guild; },
@@ -15955,7 +16216,8 @@ async function fbPlayers(age) {
   const F = FB.f, s = await fbTimeout(F.getDocs(F.query(F.collection(FB.db, 'players'), F.orderBy('power', 'desc'), F.limit(200))), 10000);
   FB.plT = performance.now(); return (FB.pl = s.docs.map(fbPlayer));
 }
-const fbPlayer = d => { const v = d.data(), me = d.id === FB.uid; return { id: d.id, name: String(v.name), power: v.power || 0, guild: v.gname || '', av: me ? myAv() : v.av || '', me }; };
+const fbPlayer = d => { const v = d.data(), me = d.id === FB.uid; return { id: d.id, name: String(v.name), power: v.power || 0, guild: v.gname || '', av: me ? myAv() : v.av || '', me, tt: me ? myTitle().n : cardTitle(v.card) }; };
+function cardTitle(c) { try { const v = JSON.parse(c), T = titleOf(v.t) || lvTitle(Math.max(1, Math.min(ACCT.maxLvl, +v.l || 1))); return T ? T.n : ''; } catch (_) { return ''; } } // titre d'un joueur, lu dans sa fiche
 const fbAvs = async () => { const m = {}; try { for (const p of await fbPlayers(120000)) m[p.id] = p.av; } catch (_) {} m[FB.uid] = myAv(); return m; };
 const LB = {
   get online() { return !!FB.uid; },
@@ -16101,7 +16363,7 @@ async function renderRank() {
     L.appendChild(el('div', 'rkhead', 'Puissance totale des pilotes (tous leurs robots)'));
     const w = lbWait(L), r = await lbGet(() => LB.players(), () => LB_LOCAL.players());
     if (my !== rankSeq) return; w.remove(); err = r.err;
-    rankFill(L, r.list.sort((a, b) => b.power - a.power).map(p => ({ name: p.name + (p.me ? ' (toi)' : ''), sub: p.guild ? 'Guilde ' + p.guild : '', val: '⚡ ' + fmtNum(p.power), me: p.me, av: p.av || '', p })));
+    rankFill(L, r.list.sort((a, b) => b.power - a.power).map(p => ({ name: p.name + (p.me ? ' (toi)' : ''), sub: [p.tt, p.guild && 'Guilde ' + p.guild].filter(Boolean).join(' · '), val: '⚡ ' + fmtNum(p.power), me: p.me, av: p.av || '', p })));
   } else if (tab === 'jour') {
     L.appendChild(el('div', 'rkhead', 'Boss du jour : les plus rapides aujourd\'hui (Cauchemar, puis Difficile, puis Normal)'));
     const w = lbWait(L), r = await lbGet(() => LB.bossTimes(bdKey()), () => LB_LOCAL.bossTimes(bdKey()));
@@ -16896,21 +17158,21 @@ $('soIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 
 function myCard() {
   const ks = ownedKeys().sort((x, y) => powerOf(robotStats(y)) - powerOf(robotStats(x)));
   return JSON.stringify({ l: save.acct.lvl, s: ALL_LEVELS.reduce((a, l) => a + lvSave(l.id).stars, 0), g: save.games || 0, n: ks.length,
-    a: ACHIEVEMENTS.reduce((a, A, i) => a + (A.ok() ? 2 ** i : 0), 0), r: ks.slice(0, 4).map(k => [k, save.robots[k].stars, save.robots[k].lvl, Math.round(powerOf(robotStats(k)))]) });
+    a: ACHIEVEMENTS.slice(0, ACH_OLD).reduce((a, A, i) => a + (achHas(i) ? 2 ** i : 0), 0), b: achHex(), t: myTitle().k, r: ks.slice(0, 4).map(k => [k, save.robots[k].stars, save.robots[k].lvl, Math.round(powerOf(robotStats(k)))]) });
 }
 // la fiche vient d'un autre appareil : tout est vérifié avant d'être affiché
 function readCard(txt) {
   try {
     const v = JSON.parse(txt), N = (x, max) => Math.max(0, Math.min(max, Math.floor(+x) || 0));
     if (!v || typeof v !== 'object') return null;
-    return { l: Math.max(1, N(v.l, ACCT.maxLvl)), s: N(v.s, ALL_LEVELS.length * 3), g: N(v.g, 1e7), n: N(v.n, playKeys().length), a: N(v.a, 2 ** ACHIEVEMENTS.length - 1),
-      r: (Array.isArray(v.r) ? v.r : []).filter(x => Array.isArray(x) && typeof x[0] === 'string' && Object.hasOwn(ROBOTS, x[0]) && robotOn(x[0])).slice(0, 4).map(x => ({ k: x[0], stars: Math.max(1, N(x[1], PROG.maxStars)), lvl: Math.max(1, N(x[2], 50)), pw: N(x[3], 1e7) })) };
+    return { l: Math.max(1, N(v.l, ACCT.maxLvl)), s: N(v.s, ALL_LEVELS.length * 3), g: N(v.g, 1e7), n: N(v.n, playKeys().length), ok: achRead(N(v.a, 2 ** ACH_OLD - 1), v.b), t: titleOf(v.t),
+      r: (Array.isArray(v.r) ? v.r : []).filter(x => Array.isArray(x) && typeof x[0] === 'string' && Object.hasOwn(ROBOTS, x[0]) && robotOn(x[0])).slice(0, 4).map(x => ({ k: x[0], stars: Math.max(1, N(x[1], PROG.maxStars)), lvl: Math.max(1, N(x[2], PROG.maxStars * PROG.lvlPerStar)), pw: N(x[3], 1e7) })) };
   } catch (_) { return null; }
 }
 function toP(node, p) { if (p.id || p.me) { node.classList.add('toP'); onTap(node, () => openPlayer(p)); } return node; }
 let ppSeq = 0;
 function ppLeft(p) {
-  const L = $('ppLeft'), T = p.card && pilotTitle(p.card.l), t = mk('div', '', T ? T[1] : ''); t.id = 'ppTitle'; if (T) t.style.color = T[2];
+  const L = $('ppLeft'), T = p.card && (p.card.t || lvTitle(p.card.l)), t = mk('div', '', T ? T.n : ''); t.id = 'ppTitle'; if (T) t.style.color = T.c;
   const n = mk('div', '', p.name); n.id = 'ppName';
   const s = mk('div', '', [p.card && `Pilote niveau ${p.card.l}`, p.guild && `Guilde ${p.guild}`].filter(Boolean).join(' · ')); s.id = 'ppSub';
   L.replaceChildren(avCv(p.av, p.name), n, t, s);
@@ -16936,8 +17198,7 @@ async function openPlayer(p) {
   const st = (l, v, c) => S.append(mk('span', '', l), mk('b', c || '', v));
   st('Puissance totale', '⚡ ' + fmtNum(p.power), 'pw');
   if (C) {
-    let ok = 0; ACHIEVEMENTS.forEach((A, i) => { if (Math.floor(C.a / 2 ** i) % 2) ok++; });
-    st('Robots obtenus', `${C.n} / ${playKeys().length}`); st('Étoiles de l\'histoire', `${C.s} / ${ALL_LEVELS.length * 3}`); st('Combats joués', fmtNum(C.g)); st('Succès', `${ok} / ${ACHIEVEMENTS.length}`);
+    st('Robots obtenus', `${C.n} / ${playKeys().length}`); st('Étoiles de l\'histoire', `${C.s} / ${ALL_LEVELS.length * 3}`); st('Combats joués', fmtNum(C.g)); st('Succès', `${C.ok.length} / ${ACHIEVEMENTS.length}`);
     if (C.r.length) {
       const T3 = mk('div'); T3.id = 'ppTop3'; const F = p.bots && p.bots.length; R.append(mk('h5', '', 'Meilleurs robots' + (F ? ' · touche un robot pour voir son équipement' : '')));
       for (const r of F ? p.bots : C.r.slice(0, 3)) { const b = mk(F ? 'button' : 'div', 'pfR pxp' + (F ? ' tap' : '')); profRobotBox(b, r.k, false, r); if (F) { b.type = 'button'; onTap(b, () => openBot(r, p.name)); } T3.append(b); }
@@ -16949,9 +17210,9 @@ async function openPlayer(p) {
     const G = mk('div'); G.id = 'ppBoss'; R.append(mk('h5', '', 'Records contre les boss'), G);
     for (const { B } of bs) { const r = p.rec[B.key], b = mk('div', 'ppB'), w = mk('div', '', B.name); if (Object.hasOwn(ROBOTS, r.robot)) w.append(mk('small', '', 'avec ' + ROBOTS[r.robot].name)); b.append(w, mk('b', '', fmtTime(+r.t))); G.append(b); }
   }
-  if (C && C.a) {
-    const G = mk('div'); G.id = 'ppAch'; R.append(mk('h5', '', 'Succès débloqués'), G);
-    ACHIEVEMENTS.forEach((A, i) => { if (Math.floor(C.a / 2 ** i) % 2 === 0) return; const r = mk('div', 'ach ok'), t = mk('div'); t.append(mk('b', '', A.n), A.d); r.append(mk('i', '', '★'), t); G.append(r); });
+  if (C && C.ok.length) { // ses succès, du plus dur au plus facile
+    const G = mk('div'), L = C.ok.slice().sort((a, b) => ACHIEVEMENTS[b].r - ACHIEVEMENTS[a].r); G.id = 'ppAch'; R.append(mk('h5', '', L.length > 12 ? 'Ses succès les plus durs' : 'Succès débloqués'), G);
+    for (const i of L.slice(0, 12)) { const A = ACHIEVEMENTS[i], r = mk('div', 'ach ok'), t = mk('div'), s = mk('i', '', '★'); s.style.background = RARITY[A.r].c; t.append(mk('b', '', A.n), A.d); r.append(s, t); G.append(r); }
   }
 }
 function closePlayer() { ppSeq++; $('pbDlg').classList.remove('on'); $('ppDlg').classList.remove('on'); }
@@ -17201,7 +17462,7 @@ function bdRewards(win, out) {
   if (Math.random() < L.rune) out.rune = runeRoll(1);
   if (!R.days.includes(LV.bd.d)) R.days = [...R.days, LV.bd.d];
   for (const [need, it] of BD.week) if (R.days.length >= need && !R.wg[need]) { R.wg[need] = 1; const p = { it, q: 1 }; giveRw(p); out.prize.push(p); }
-  out.bdGot = true;
+  out.bdGot = true; cntAdd('bd'); if (lv === 2) cntAdd('bdh'); if (n > 1) cntAdd('bdc');
 }
 function bdEndText(win, rw) {
   const left = BD.tries - bdRec().tries;
@@ -17371,6 +17632,9 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 16, d: '23 décembre · Titres et succès', L: [
+    { ic: () => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 48; g.fillStyle = '#ffe14a'; g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, r = i % 2 ? 9 : 21; g.lineTo(24 + Math.cos(a) * r, 25 + Math.sin(a) * r); } g.fill(); return c; }, t: `${ACHIEVEMENTS.length} succès`, x: 'Des faciles, et d\'autres qui demandent des mois. Ce que tu as déjà fait compte en partie.' },
+    { ic: () => iconCv('xp'), t: `${TITLES.length} titres à porter`, x: 'Choisis le tien dans ton profil, onglet Titres et succès. Les autres joueurs le voient.' }] },
   { id: 15, d: '23 décembre · Les Donjons', L: [
     { ic: () => { const c = document.createElement('canvas'); dgIcon(c, '#ff8a2a'); return c; }, t: 'Nouveau mode : Donjons', x: '4 donjons aux salles reliées, avec un plan et un boss qui changent à chaque entrée (Aventures, 25 d\'énergie).' },
     { ic: () => dgChestCv(3), t: '5 raretés de coffres', x: 'Plus l\'aura est rare, meilleur est le butin. Mais si ton robot est détruit avant la fin, tu perds tout !' }] },
@@ -17499,7 +17763,7 @@ function wkList() {
   for (const P of WK_POOL) { const p = P.L.slice(); for (let i = 0; i < P.take; i++) L.push({ ...p.splice(Math.floor(r() * p.length), 1)[0], lab: P.lab, c: P.c }); }
   wkList.w = w; return wkList.L = L;
 }
-function wkAdd(k, n = 1) { if (n > 0) { const R = wkRec(); R.c[k] = (R.c[k] || 0) + n; } } // la sauvegarde est faite par celui qui appelle
+function wkAdd(k, n = 1) { if (n > 0) { const R = wkRec(); R.c[k] = (R.c[k] || 0) + n; cntAdd(k, n); } } // la sauvegarde est faite par celui qui appelle
 const wkN = Q => Q.id === 'all' ? wkList().filter(q => wkRec().got[q.id]).length : Math.min(Q.n, wkRec().c[Q.k] || 0);
 const wkGoal = Q => Q.id === 'all' ? wkList().length : Q.n;
 const wkReady = Q => !wkRec().got[Q.id] && wkN(Q) >= wkGoal(Q);
@@ -17521,7 +17785,7 @@ function wkDraw() {
 }
 function wkClaim(Q) {
   if (!wkReady(Q)) { wkDraw(); return; }
-  wkRec().got[Q.id] = 1; giveRw(Q.r); persist(); sfx('win'); toast(`Tu gagnes : ${dailyName(Q.r)}`, 2400); wkDraw(); renderTopbar();
+  wkRec().got[Q.id] = 1; cntAdd(Q.id === 'all' ? 'qsw' : 'qst'); giveRw(Q.r); persist(); sfx('win'); toast(`Tu gagnes : ${dailyName(Q.r)}`, 2400); wkDraw(); renderTopbar();
 }
 function wkTick() { // un jour de connexion compté par jour ; point rouge si une récompense attend
   const R = wkRec(), d = dayKey(); if (R.day !== d) { R.day = d; wkAdd('days'); persist(); }
@@ -17581,7 +17845,7 @@ async function chatSend() {
   if (!save.acct.named) { openNameDlg(); return; }
   if (performance.now() - chatSent < CHAT.wait && chatSent) { sfx('deny'); toast('Doucement ! Attends quelques secondes'); return; }
   const old = chatSent; chatSent = performance.now(); I.value = '';
-  try { await LB.chatAdd(txt); sfx('auto'); }
+  try { await LB.chatAdd(txt); sfx('auto'); cntAdd('msg'); persist(); }
   catch (e) { console.warn('Olin tchat :', e && (e.code || e.message)); chatSent = old; if (!I.value) I.value = txt; sfx('deny'); toast('Message pas envoyé, réessaie'); }
 }
 function openChat() { unlockAudio(); chatOpen = null; $('chatDlg').classList.add('on'); chatDraw(); persist(); }
@@ -17995,7 +18259,7 @@ function dgLoot(t) { // t : rareté du coffre. Rien n'est donné avant la victoi
   return P;
 }
 function dgChest(h) {
-  h.open = 0; const P = dgLoot(h.t), c = RARITY[h.t].c; dg.got.push(...P); sfx('win'); shake = 4 + h.t * 2;
+  h.open = 0; cntAdd('chest'); if (h.t === 4) cntAdd('chz'); const P = dgLoot(h.t), c = RARITY[h.t].c; dg.got.push(...P); sfx('win'); shake = 4 + h.t * 2;
   burst(h.x, h.y, 24 + h.t * 14, c, 260 + h.t * 50, 6); burst(h.x, h.y, 16, '#ffe14a', 240, 5); fx.push({ kind: 'ring', x: h.x, y: h.y, r: 120 + h.t * 35, t: 0, life: 0.6, c });
   P.forEach((p, i) => dg.pops.push({ x: h.x, y: h.y, t: -0.35 - i * 0.7, ...dgPop(p) }));
   if (h.boss) dg.fin = 1.8 + P.length * 0.7;
