@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="14435173">
+<meta name="olin-build" content="3905976135">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1031,6 +1031,12 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 #gqDlgIn .bdinv{width:110px;height:auto;display:block;margin:0 auto}
 @media (max-width:700px){#bdBox{gap:10px}.bdl{width:170px;gap:2px;padding:4px 6px}.bdl>canvas{width:84px}}
 .bdr .twr .gy{opacity:.45}
+#dgBox{position:relative;z-index:1;flex:1;min-height:0;display:flex;align-items:stretch;justify-content:center;gap:12px;padding:8px 0 6px} #dgBox.off{display:none}
+.dgl{width:236px;flex:none;display:flex;flex-direction:column;gap:6px;justify-content:center} .dgl button{flex:1;max-height:62px;min-height:0;display:flex;align-items:center;gap:9px;padding:4px 10px;border:0;text-align:left;clip-path:var(--ch);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 20%,rgba(10,7,22,.94)),rgba(10,7,22,.94));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent);color:#fff} .dgl button.on{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 48%,rgba(10,7,22,.94)),rgba(10,7,22,.94));box-shadow:inset 0 0 0 2px var(--c)} .dgl button.lock{--c:#5a5f78!important;color:#8a8fa8}
+.dgl canvas{width:44px;height:40px;image-rendering:pixelated;flex:none} .dgl span{min-width:0} .dgl b{display:block;font:900 11.5px/1.15 var(--mono);text-transform:uppercase} .dgl small{display:block;margin-top:2px;font:700 9px/1.2 var(--mono);color:#a9a4c8}
+.dgr{width:330px;box-shadow:inset 0 0 0 1px var(--c),inset 0 -4px 0 var(--c);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 18%,rgba(12,8,24,.94)),rgba(10,7,22,.95))} .dgr .twh b{font-size:16px} .dgr .twps small{color:var(--c)}
+.dgcs{gap:4px} .dgcs>div{display:flex;align-items:center;gap:7px;width:100%} .dgcs small{width:52px!important;flex:none} .dgcs span{display:flex;flex-direction:column;align-items:center;font:900 9px var(--mono)} .dgcs canvas{width:36px;height:36px;margin:-3px 0 -5px} .dgch{grid-template-columns:44px 1fr!important;box-shadow:inset 3px 0 0 var(--c)} .dgch canvas{width:44px;height:44px} .dgch b{color:var(--c)!important}
+@media (max-width:700px){.dgl{width:216px}.dgr{width:316px}} @media (max-height:340px){.dgr p{display:none}.dgr{gap:4px}.dgr .twr .pxb{min-height:32px}}
 .advcard b{font:900 18px var(--mono);color:var(--kc);text-transform:uppercase;text-shadow:0 0 10px color-mix(in srgb,var(--kc) 60%,transparent)}
 .advcard p{font:700 11px/1.45 var(--mono);color:#cfd8ea;margin:0}
 .advsoon{font:900 10px var(--mono);background:#ffe14a;color:#16121e;padding:3px 10px;text-transform:uppercase;letter-spacing:.08em}
@@ -1504,6 +1510,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
   <div id="advSoon" class="off"></div>
   <div id="twBox" class="off"></div>
   <div id="bdBox" class="off"></div>
+  <div id="dgBox" class="off"></div>
 </div>
 <!-- Quête de guilde : carte aux 5 chemins, salle d'attente du boss, récompenses -->
 <div id="gq" class="scr off">
@@ -1559,7 +1566,7 @@ let K34 = 0.72; const FX_LIFT = 16;
 let ISO = false; const C45 = Math.SQRT1_2;
 const a2w = (u, v) => ISO ? [(u - v) * C45, (u + v) * C45] : [u, v]; // repère de l'arène → repère du jeu
 const w2a = (x, y) => ISO ? [(x + y) * C45, (y - x) * C45] : [x, y]; // et l'inverse
-function clampArena(x, y, m) { const hw = ARENA.w / 2 - m, hh = ARENA.h / 2 - m, [u, v] = w2a(x, y); return a2w(Math.max(-hw, Math.min(hw, u)), Math.max(-hh, Math.min(hh, v))); }
+function clampArena(x, y, m) { if (dg && !dg.arena) return dgClamp(x, y, m); const hw = ARENA.w / 2 - m, hh = ARENA.h / 2 - m, [u, v] = w2a(x, y); return a2w(Math.max(-hw, Math.min(hw, u)), Math.max(-hh, Math.min(hh, v))); }
 // dessine f() avec l'objet posé à sa place sur le sol écrasé, sans écraser son dessin
 function at34(y, f) { ctx.save(); ctx.translate(0, y * (K34 - 1)); f(); ctx.restore(); }
 
@@ -3119,14 +3126,15 @@ ACTS.forEach((A, ai) => { A.ai = ai; A.levels = A.chapters.flatMap((c, ci) => c.
 const ALL_LEVELS = ACTS.flatMap(A => A.levels);
 let ACT = ACTS[0], allLevels = ACT.levels;
 function setAct(ai) { ACT = ACTS[ai] || ACTS[0]; allLevels = ACT.levels; }
-const chapOf = l => l.gq || l.tw || l.bd ? l.ch : ACTS[l.ai].chapters[l.ci]; // gq : mission de la quête de guilde
+const chapOf = l => l.gq || l.tw || l.bd || l.dg ? l.ch : ACTS[l.ai].chapters[l.ci]; // gq : mission de la quête de guilde
 let LV = allLevels[0]; // niveau en cours
 
 let isoOn = () => false; // remplacé après la lecture des réglages
+var LV0 = null; // niveau en train de se lancer
 let arenaIdx = 0, CUR = ARENAS[0], WAVES = CUR.waves, BOSS = CUR.boss;
 function selectArena(i) {
   arenaIdx = ARENAS[i] ? i : 0; CUR = ARENAS[arenaIdx];
-  ISO = isoOn(); K34 = ISO ? 0.58 : 0.72;
+  ISO = isoOn() || !!(LV0 && LV0.dg); K34 = ISO ? 0.58 : 0.72;
   if (ISO && !CUR.pillarsIso) CUR.pillarsIso = CUR.pillars.map((p, oi) => { const [x, y] = a2w(p.x, p.y); return { ...p, x, y, oi }; });
   ARENA = { w: CUR.w, h: CUR.h }; pillars = ISO ? CUR.pillarsIso : CUR.pillars; WAVES = CUR.waves; BOSS = CUR.boss;
 }
@@ -3299,7 +3307,7 @@ const ACCT = {
   scopes: { mission: 10, boss: ci => 25 + 5 * ci, star: 5, dup: 10 }, // victoire mission, victoire boss (selon le chapitre), par nouvelle étoile, par étoile d'un doublon de capsule
 };
 function newAcct() { return { name: 'Pilote', named: false, lvl: 1, xp: 0, scopes: 0, tavuk: 0, en: ACCT.enMax, enT: Date.now() }; }
-const levelCost = l => l.tw || l.bd ? 0 : l.kind === 'boss' ? ACCT.cost.boss : ACCT.cost.mission;
+const levelCost = l => l.tw || l.bd ? 0 : l.dg ? DG.cost : l.kind === 'boss' ? ACCT.cost.boss : ACCT.cost.mission;
 // recharge de l'énergie selon le temps passé (même jeu fermé)
 function regenEnergy() {
   const a = save.acct, now = Date.now(), step = ACCT.enEvery * 1000;
@@ -3725,7 +3733,7 @@ const itemText = it => { const v = itStats(it); return Object.keys(v).map(st => 
 function grantRewards(win, wavesDone, newStars = 0) {
   const key = pickedRobot, r = save.robots[key];
   const RW = LV.kind === 'boss' ? { xpWin: CUR.xpWin, fragWin: CUR.fragWin, loot1: PROG.loot1, loot2: PROG.loot2 } : MISSION_REWARD;
-  const out = { xp: stats.xp + (win ? RW.xpWin : 0), frags: LV.kind === 'boss' && !LV.bd ? wavesDone * PROG.fragWave + (win ? RW.fragWin : 0) : 0, lvlFrom: r.lvl, xpFrom: r.xp, items: [], full: false };
+  const out = { xp: stats.xp + (win ? RW.xpWin : 0) + (LV.dg ? dgXp(win) : 0), frags: LV.kind === 'boss' && !LV.bd && !LV.dg ? wavesDone * PROG.fragWave + (win ? RW.fragWin : 0) : 0, lvlFrom: r.lvl, xpFrom: r.xp, items: [], full: false };
   if (LV.gq && LV.gq.boss && !win && gqBossDone.n > 0) { const k = 0.6 * Math.min(1, stats.t / GQ_TIME); out.xp = Math.round(CUR.xpWin * k); out.frags = Math.round(CUR.fragWin * k); } // assaut de guilde : on gagne selon le temps tenu
   // XP et passages de niveau (bloqué au niveau max des étoiles)
   r.xp += out.xp;
@@ -3735,7 +3743,7 @@ function grantRewards(win, wavesDone, newStars = 0) {
   r.frags += out.frags;
   // défaite : rien. Victoire : loot1 = chance d'avoir 1 pièce, loot2 = chance d'en avoir 2
   let n = 0;
-  if (win && !LV.bd) { const t = Math.random(); n = t < RW.loot2 ? 2 : t < RW.loot2 + RW.loot1 ? 1 : 0; }
+  if (win && !LV.bd && !LV.dg) { const t = Math.random(); n = t < RW.loot2 ? 2 : t < RW.loot2 + RW.loot1 ? 1 : 0; }
   const gqm = win && LV.gq && !LV.gq.boss; if (gqm) { n = 1; out.peris = gqPeris(LV); save.acct.tavuk += out.peris; } // mission de guilde : toujours 1 pièce du type d'un monstre présent, et des Péris
   for (let i = 0; i < n; i++) {
     if (save.inv.length >= PROG.invMax) { out.full = true; break; }
@@ -3750,13 +3758,14 @@ function grantRewards(win, wavesDone, newStars = 0) {
   out.acctFrom = acc.from; out.acctTo = acc.to;
   out.scopes = (win ? (LV.kind === 'boss' ? ACCT.scopes.boss(LV.ci) : ACCT.scopes.mission) : 0) + newStars * ACCT.scopes.star;
   if (rnHas('glouton')) out.scopes = Math.round(out.scopes * (1 + rnV('glouton') / 100)); // rune Glouton
-  if (win && Math.random() < (gqm ? RUNE.drop.guild : LV.kind === 'boss' && !LV.gq && !LV.tw && !LV.bd ? RUNE.drop.boss : 0)) out.rune = runeRoll(1);
+  if (win && Math.random() < (gqm ? RUNE.drop.guild : LV.kind === 'boss' && !LV.gq && !LV.tw && !LV.bd && !LV.dg ? RUNE.drop.boss : 0)) out.rune = runeRoll(1);
   if (LV.tw) { out.prize = twEnd(win); if (win) out.scopes += Math.min(60, LV.tw.n); }
-  out.mats = win ? matDrop() : {}; // objets pour améliorer les sorts
-  out.energy = win && !LV.tw && !LV.bd ? ACCT.winEnergy : 0;
+  out.mats = win && !LV.dg ? matDrop() : {}; if (LV.dg) out.scopes = 0; // objets pour améliorer les sorts
+  out.energy = win && !LV.tw && !LV.bd && !LV.dg ? ACCT.winEnergy : 0;
   if (LV.bd) bdRewards(win, out); // Boss du jour : sa récompense, une fois par jour
   save.acct.scopes += out.scopes;
   regenEnergy(); save.acct.en += out.energy;
+  if (LV.dg) dgRewards(win, out); // donjon : le butin des coffres, seulement si on gagne
   save.games++;
   persist();
   return out;
@@ -4134,7 +4143,7 @@ addEventListener('keydown', e => {
   keys[k] = true;
 });
 addEventListener('keyup', e => { keys[e.key.toLowerCase()] = false; });
-const againGo = () => { unlockAudio(); if (LV.bd) { bdAgain(); return; } if (LV.tw) { openPick(twNext(), 'bots'); return; } if (LV.gq && (!gqStillOn() || !gqFree(LV) || !gqBot(LV))) return; if (LV.gq && LV.gq.boss) { gqEnter(); return; } if (spendEnergy(LV, againGo)) startLevel(LV); };
+const againGo = () => { unlockAudio(); if (LV.bd) { bdAgain(); return; } if (LV.dg) { dgAgain(); return; } if (LV.tw) { openPick(twNext(), 'bots'); return; } if (LV.gq && (!gqStillOn() || !gqFree(LV) || !gqBot(LV))) return; if (LV.gq && LV.gq.boss) { gqEnter(); return; } if (spendEnergy(LV, againGo)) startLevel(LV); };
 $('again').addEventListener('click', againGo);
 $('menu').addEventListener('click', () => lvBack(LV));
 document.querySelectorAll('.rb').forEach(b => b.addEventListener('click', () => pickRobot(b.dataset.robot)));
@@ -4282,7 +4291,7 @@ function updateShots(dt) {
     }
     const touch = player.dashT <= 0 && Math.hypot(player.x - s.x, player.y - s.y) < s.r + player.r * 0.6;
     if (touch) hurt(s.dmg, s.type);
-    if (touch || s.t >= s.life || pillars.some(p => Math.hypot(p.x - s.x, p.y - s.y) < p.r + s.r * 0.4)) { burst(s.x, s.y, s.look === 'orbe' ? 10 : 4, tc(s.type).c2, 160, 5); if (s.pool) pool(s.x, s.y, 62, 'acide', 4, 10); eshots.splice(i, 1); }
+    if (touch || s.t >= s.life || (dg && !inArena(s.x, s.y, -30)) || pillars.some(p => Math.hypot(p.x - s.x, p.y - s.y) < p.r + s.r * 0.4)) { burst(s.x, s.y, s.look === 'orbe' ? 10 : 4, tc(s.type).c2, 160, 5); if (s.pool) pool(s.x, s.y, 62, 'acide', 4, 10); eshots.splice(i, 1); }
   }
 }
 function drawShots() {
@@ -4707,6 +4716,7 @@ function startWave(i) {
   if (BOSS && (BOSS.guild || LV.bd)) { game.state = 'bossintro'; game.timer = 1.2; banner(BOSS.name, '#ff6b6b'); sfx('boss'); return; } // quête de guilde : le boss arrive tout de suite
   game.state = 'wave'; game.wave = i;
   sfx('wave-start');
+  if (LV.dg) { banner(DG.pat[dg.pat][0], dg.lc, DG.pat[dg.pat][1]); return; }
   if (LV.survive) { // survie : un seul long « round », les monstres arrivent sans arrêt
     game.survT = LV.survive.t; game.survSpawn = 0.5;
     banner(`Tiens ${LV.survive.t} secondes !`, '#ffd34d');
@@ -4724,7 +4734,7 @@ function startWave(i) {
 
 // Conditions des 3 étoiles d'un niveau
 function starConds(l) {
-  if (l.tw || l.bd || l.gq && l.kind === 'boss') return []; // boss de guilde : on compte les dégâts, pas les étoiles
+  if (l.tw || l.bd || l.dg || l.gq && l.kind === 'boss') return []; // boss de guilde : on compte les dégâts, pas les étoiles
   const third = l.survive ? { label: 'PV ≥ 75 %', ok: hp => hp >= 75 } : { label: `< ${Math.floor(l.par / 60)}:${String(l.par % 60).padStart(2, '0')}`, ok: (hp, t) => t <= l.par };
   return [{ label: 'Victoire', ok: () => true }, { label: 'PV ≥ 50 %', ok: hp => hp >= 50 }, third];
 }
@@ -4808,23 +4818,26 @@ function drawTuto() {
 
 // Lancer un niveau du mode histoire
 function startLevel(l) {
-  LV = l; setAct(l.ai);
+  LV = LV0 = l; dg = null; setAct(l.ai);
   const ch = chapOf(l);
   selectArena(ch.arena);
   CUR.dmgMult = l.kind === 'boss' ? DIFF[ch.arena].boss : DIFF[ch.arena].dmg;
-  WAVES = l.kind === 'boss' && !l.tw && !l.bd ? CUR.waves : (l.waves || [{}]);
+  WAVES = l.kind === 'boss' && !l.tw && !l.bd && !l.dg ? CUR.waves : (l.waves || [{}]);
   BOSS = l.kind === 'boss' ? CUR.boss : null;
   if (l.gq) CUR = { ...CUR, ...gqDiff(l) };
   if (l.tw) { CUR = { ...CUR, ...l.tw.d }; if (BOSS && l.tw.bh && l.tw.bh !== 1) BOSS = { ...BOSS, hp: Math.round(BOSS.hp * l.tw.bh) }; }
   if (l.bd) bdSetup(l);
+  if (l.dg) dgSetup(l);
   selectRobot(pickedRobot);
   hideScreens(); $('title').classList.add('off'); $('hud').style.visibility = '';
   gqAbort(); restart(); if (l.gq) { if (l.gq.boss) gqBegin(); else gqGo(l); }
   if (l.tw) twFit();
   if (l.bd) bdBegin(l);
+  if (l.dg) dgBegin(l);
 }
 
 function spawnPoint() {
+  if (dg && !dg.arena) return dgSpot(dg.cur || dgAt());
   for (let tries = 0; tries < 40; tries++) {
     const [x, y] = a2w((Math.random() - .5) * (ARENA.w - 160), (Math.random() - .5) * (ARENA.h - 160));
     if (Math.hypot(x - player.x, y - player.y) < 520) continue;
@@ -4894,6 +4907,7 @@ function endGame(win) {
   $('otext').textContent = gqB ? `${win ? `Ta guilde a vaincu ${BOSS.le}${BOSS.name} !` : gqBossDone.why === 'time' ? 'Les 3 minutes sont écoulées.' : 'Ton robot a été détruit.'} Tu as enlevé ${fmtNum(Math.round(gqBossDone.n))} PV (${(100 * gqBossDone.n / gqMax()).toFixed(1).replace('.', ',')} %).${win ? ' Ta récompense t\'attend dans la quête de guilde !' : ` Il reste ${Math.ceil(100 - gqPct())} % au boss.`}` : win
     ? (BOSS ? `${tag} : tu as vaincu ${BOSS.le}${BOSS.name}.` : `${tag} : mission réussie.${LV.gq ? ' Elle est validée pour toute la guilde !' : ''}`)
     : boss ? `Ton robot a été détruit par ${BOSS.le}${BOSS.name} (il lui restait ${Math.ceil(100 * Math.max(0, boss.hp) / boss.max)} % de vie).`
+    : LV.dg && !boss ? dgLostText()
     : obj ? (obj.kind === 'capture' ? `Ton robot a été détruit : capture à ${Math.floor(objProgress() * 100)} %.` : `Ton robot a été détruit : ${obj.done} / ${obj.n} caisses livrées.`)
     : LV.survive ? `Ton robot a été détruit : il restait ${Math.ceil(game.survT)} s à tenir.`
     : `Ton robot a été détruit pendant la vague ${game.wave + 1} / ${WAVES.length}.`;
@@ -4904,7 +4918,7 @@ function endGame(win) {
   const conds = starConds(LV);
   const got = conds.map(c => win && c.ok(hpPct, stats.t));
   const nStars = got.filter(Boolean).length;
-  const ls = LV.tw || LV.bd ? { stars: 0 } : LV.gq ? { stars: gqMyStars(LV.id) } : (save.levels[LV.id] = Object.assign({ stars: 0 }, save.levels[LV.id]));
+  const ls = LV.tw || LV.bd || LV.dg ? { stars: 0 } : LV.gq ? { stars: gqMyStars(LV.id) } : (save.levels[LV.id] = Object.assign({ stars: 0 }, save.levels[LV.id]));
   const newStars = nStars > ls.stars, gainedStars = Math.max(0, nStars - ls.stars);
   ls.stars = Math.max(ls.stars, nStars); if (LV.gq && !gqB && win) gqWon(LV.id, nStars);
   $('ostars').innerHTML = '';
@@ -4916,9 +4930,9 @@ function endGame(win) {
   const fmt = fmtTime;
   let record = false, best = ls.t ? { t: ls.t } : null;
   if (win && (!best || stats.t < best.t)) { ls.t = stats.t; best = { t: stats.t }; record = true; }
-  if (win && BOSS && !gqB && !LV.tw && !LV.bd) save.cleared[CUR.key] = true;
+  if (win && BOSS && !gqB && !LV.tw && !LV.bd && !LV.dg) save.cleared[CUR.key] = true;
   // record contre ce boss (pour le Classement) : le temps et le robot utilisé
-  if (win && BOSS && !gqB && !LV.tw && !LV.bd) { const br = save.brec[BOSS.key]; if (!br || stats.t < br.t) { save.brec[BOSS.key] = { t: stats.t, robot: pickedRobot }; setTimeout(() => lbSync(true), 500); } }
+  if (win && BOSS && !gqB && !LV.tw && !LV.bd && !LV.dg) { const br = save.brec[BOSS.key]; if (!br || stats.t < br.t) { save.brec[BOSS.key] = { t: stats.t, robot: pickedRobot }; setTimeout(() => lbSync(true), 500); } }
   // récompenses (XP, fragments, équipement) — la sauvegarde se fait dedans
   const wavesDone = obj ? (win ? 3 : Math.floor(3 * objProgress())) : LV.survive ? (win ? 3 : Math.floor(3 * (1 - Math.max(0, game.survT) / LV.survive.t)))
     : win || boss ? WAVES.length : Math.max(0, game.wave);
@@ -4929,11 +4943,13 @@ function endGame(win) {
   $('again').textContent = LV.tw ? 'Autre robot' : 'Rejouer'; $('onext').textContent = LV.tw ? 'Étage suivant' : 'Suivant ›';
   if (LV.tw) { $('again').style.display = !win && twUp().length ? '' : 'none'; $('onext').style.display = win ? '' : 'none'; }
   if (LV.bd) bdEndButtons(win);
+  if (LV.dg) dgEndButtons();
   if (newStars && nStars === 3) setTimeout(() => sfx('win'), 900);
   wkAdd('kills', stats.kills); wkAdd('dash', stats.dashes);
   if (win) { wkAdd('win'); if (LV.kind === 'boss') wkAdd('boss'); if (nStars === 3) wkAdd('perf'); }
   const newSk = skCount(win, nStars), rw = grantRewards(win, wavesDone, gainedStars);
   if (LV.bd) $('otext').textContent += bdEndText(win, rw);
+  if (LV.dg && !win && boss) $('otext').textContent += dgLostText().replace(/^[^.]*\./, '');
   // récompenses : une tuile avec une image par gain, qui apparaissent l'une après l'autre
   const box = $('rewards'); box.innerHTML = '';
   const line = (txt, cls, color) => { const d = document.createElement('div'); d.textContent = txt; if (cls) d.className = cls; if (color) d.style.color = color; box.appendChild(d); };
@@ -4946,7 +4962,7 @@ function endGame(win) {
     d.append(icon, v, s); tiles.appendChild(d); return d;
   };
   const pix = name => iconCv(name);
-  if (LV.kind === 'boss' && !LV.bd) tile(pix('frag'), `+${rw.frags}`, 'Fragments', '#c58cff');
+  if (LV.kind === 'boss' && !LV.bd && !LV.dg) tile(pix('frag'), `+${rw.frags}`, 'Fragments', '#c58cff');
   if (rw.scopes) tile(pix('scope'), `+${rw.scopes}`, 'Scopes', '#ffd34d');
   if (rw.peris) tile(pix('tavuk'), `+${rw.peris}`, 'Péris', '#5ab0ff');
   if (rw.energy) tile(pix('energy'), `+${rw.energy}`, 'Énergie', '#ffe14a');
@@ -4968,7 +4984,7 @@ function endGame(win) {
     ['Dégâts reçus', Math.round(stats.taken)],
     ['Dashs', stats.dashes],
   ];
-  if (LV.gq || LV.tw || LV.bd) ; else if (record) rows.push(['Nouveau record !', '🏆']);
+  if (LV.dg) { if (rw.dgRec) rows.push(['Nouveau record !', '🏆']); } else if (LV.gq || LV.tw || LV.bd) ; else if (record) rows.push(['Nouveau record !', '🏆']);
   else if (best) rows.push(['Meilleur temps', fmt(best.t)]);
   $('stats').innerHTML = '';
   for (const [k, v] of rows) { const d = mk('div', k === 'Nouveau record !' ? 'rec' : ''); d.append(mk('small', '', k), mk('b', '', v)); $('stats').append(d); }
@@ -5487,15 +5503,15 @@ const ADV_SOON = {
 };
 function renderAdvTabs() {
   const tabs = $('advTabs'); tabs.innerHTML = '';
-  for (const [k, n] of [['story', 'Histoire'], ['tower', 'Tour infinie'], ['boss', 'Boss du jour'], ['quest', 'Quête de guilde'], ['war', "Guerres d'alliance"]]) {
+  for (const [k, n] of [['story', 'Histoire'], ['tower', 'Tour infinie'], ['boss', 'Boss du jour'], ['dungeon', 'Donjons'], ['quest', 'Quête de guilde'], ['war', "Guerres d'alliance"]]) {
     const b = el('button', k === advTab ? 'on' : '', n); b.type = 'button';
     if (ADV_SOON[k]) b.appendChild(el('i', '', 'Bientôt'));
     onTap(b, () => { if (k === 'quest') { sfx('auto'); showGQ(); return; } if (advTab !== k) { advTab = k; sfx('auto'); renderAdvTabs(); } }); tabs.appendChild(b);
   }
-  const tw = advTab === 'tower', bd = advTab === 'boss', story = advTab === 'story', S = $('advSoon'), A = ADV_SOON[advTab];
+  const tw = advTab === 'tower', bd = advTab === 'boss', dj = advTab === 'dungeon', story = advTab === 'story', S = $('advSoon'), A = ADV_SOON[advTab];
   $('galPlanets').style.visibility = story ? '' : 'hidden';
-  $('alSub').textContent = story ? 'Choisis une planète' : tw ? 'Monte le plus haut possible' : bd ? 'Un boss différent chaque jour' : 'Bientôt disponible';
-  S.classList.toggle('off', story || tw || bd); S.innerHTML = ''; $('twBox').classList.toggle('off', !tw); if (tw) renderTower(); $('bdBox').classList.toggle('off', !bd); if (bd) renderBossDay();
+  $('alSub').textContent = story ? 'Choisis une planète' : tw ? 'Monte le plus haut possible' : bd ? 'Un boss différent chaque jour' : dj ? 'Des salles, des coffres, un gardien' : 'Bientôt disponible';
+  S.classList.toggle('off', story || tw || bd || dj); S.innerHTML = ''; $('twBox').classList.toggle('off', !tw); if (tw) renderTower(); $('bdBox').classList.toggle('off', !bd); if (bd) renderBossDay(); $('dgBox').classList.toggle('off', !dj); if (dj) renderDungeon();
   if (A) {
     const c = el('div', 'advcard'); c.style.setProperty('--kc', A.c);
     c.append(el('b', '', A.t), el('p', '', A.d), el('span', 'advsoon', 'Bientôt'));
@@ -5830,7 +5846,7 @@ const MON_TIP = { cogneur: 'Enchaîne trois coups de poing en avançant', oeil: 
 function levelRoster(l) {
   const A = ARENAS[chapOf(l).arena], isBoss = l.kind === 'boss', cnt = {};
   if (flowOf(l)) flowOf(l).pool.forEach(k => { cnt[k] = '∞'; });
-  else (isBoss && !l.tw && !l.bd ? A.waves : l.waves || []).forEach(w => { for (const k in w) cnt[k] = (cnt[k] || 0) + w[k]; });
+  else (isBoss && !l.tw && !l.bd && !l.dg ? A.waves : l.waves || []).forEach(w => { for (const k in w) cnt[k] = (cnt[k] || 0) + w[k]; });
   const list = Object.keys(cnt).map(kind => ({ kind, n: cnt[kind] }));
   if (l.elite) list.push({ kind: l.elite, n: 1, elite: true });
   return { list, boss: isBoss ? A.boss : null, A };
@@ -5980,6 +5996,7 @@ function restart() {
   const r = save.robots[pickedRobot];
   $('name').textContent = `${robot.name} · Niv. ${r.lvl} `; { const s = el('span'); starsInto(s, r.stars); s.querySelectorAll('.st-off').forEach(e => e.remove()); $('name').append(s); }
   Object.assign(player, { x: 0, y: 0, vx: 0, vy: 0, hp: curStats.hp, dashT: 0, invT: 0, shieldT: 0, hurtT: 0, lockT: 0, autoT: 0, autoT2: 0, absorb: 0, absorbT: 0, potUsed: {}, hideT: 0, iceT: 0, rn: runesOf(pickedRobot), rnUsed: false, rnIce: 0 });
+  if (!Number.isFinite(player.angle)) player.angle = 0; // jamais de direction vide : un coup au corps à corps ferait disparaître le robot
   if (rnHas('rempart')) { player.absorb = player.absorbMax = Math.round(curStats.hp * rnV('rempart') / 100); player.absorbT = 30; }
   robotT2 = save.robots[pickedRobot] && save.robots[pickedRobot].type2 || null; potReady = 0;
   for (const k in player.buf) player.buf[k] = 0;
@@ -6007,7 +6024,8 @@ function updateGame(dt) {
     if (spawns[i].t <= 0) { addEnemy(spawns[i].kind, null, spawns[i].elite); spawns.splice(i, 1); }
   }
   // survie : des monstres arrivent sans arrêt jusqu'à la fin du chrono
-  if (game.state === 'wave' && obj) {
+  if (LV.dg && game.state === 'wave') dgTick(dt);
+  else if (game.state === 'wave' && obj) {
     const S = flowOf(LV); game.survSpawn -= dt;
     if (game.survSpawn <= 0 && enemies.length + spawns.length < S.max) { game.survSpawn = S.every; spawns.push({ kind: S.pool[Math.floor(Math.random() * S.pool.length)], t: 0 }); }
     if (updateObj(dt)) {
@@ -6040,7 +6058,7 @@ function updateGame(dt) {
   if (game.state === 'boss' && boss && boss.dead) {
     for (const e of enemies) if (!e.dead) { e.dead = true; burst(e.x, e.y, 12, FIRE2, 200, 5); }
     hazards.length = 0; burns.length = 0; eshots.length = 0; mirrors.length = 0; live4.length = 0;
-    endGame(true);
+    if (LV.dg) dgBossDown(); else endGame(true);
   }
   // barre de vie du haut : le boss, sinon le monstre d'élite
   const elite = !boss && enemies.find(e => e.elite && !e.dead);
@@ -6057,7 +6075,7 @@ function updateGame(dt) {
   document.querySelectorAll('.bmark').forEach(m => { m.style.display = boss && !!m.dataset.g === !!(BOSS && BOSS.guild) ? '' : 'none'; });
   // textes du haut
   const left = enemies.length + spawns.length;
-  $('wave').textContent = game.state === 'wave' && obj ? objText() : game.state === 'wave' && LV.survive ? `Tiens bon : ${Math.max(0, Math.ceil(game.survT))} s · ${left} ennemi${left > 1 ? 's' : ''}`
+  $('wave').textContent = game.state === 'wave' && dg ? dgText() : game.state === 'wave' && obj ? objText() : game.state === 'wave' && LV.survive ? `Tiens bon : ${Math.max(0, Math.ceil(game.survT))} s · ${left} ennemi${left > 1 ? 's' : ''}`
     : game.state === 'wave' ? `Vague ${game.wave + 1} / ${WAVES.length} · ${left} ennemi${left > 1 ? 's' : ''}`
     : game.state === 'between' ? `Prochaine vague dans ${Math.ceil(game.timer)}…`
     : game.state === 'intro' ? 'Prépare-toi…' : game.state === 'bossintro' ? 'Le boss arrive…' : game.state === 'win' ? 'Victoire' : 'Défaite';
@@ -6943,7 +6961,7 @@ function shove(e, a, d) { if (e.kind === 'boss' || e.dead) return; const k = e.b
 const face = (a, t = 0.3) => { player.angle = a; player.lockT = t; player.lockA = a; };
 const aimAt = (S, manual, r) => { const a = manual != null ? manual : aimAngle(r); face(a); return a; };
 const newAct = (k, S, o) => { const q = { k, S, t: 0, life: S.life || 1, ...o }; acts.push(q); return q; };
-const inArena = (x, y, m = 0) => { const [u, v] = w2a(x, y); return Math.abs(u) < ARENA.w / 2 - m && Math.abs(v) < ARENA.h / 2 - m; };
+const inArena = (x, y, m = 0) => { const [u, v] = w2a(x, y); if (dg && !dg.arena) return dgInUV(u, v, m); return Math.abs(u) < ARENA.w / 2 - m && Math.abs(v) < ARENA.h / 2 - m; };
 const nearestTo = (x, y, r, skip) => { let best = null, bd = r; for (const e of enemies) { if (!alive(e) || e.dead || (skip && skip.has(e))) continue; const d = Math.hypot(e.x - x, e.y - y); if (d < bd) { bd = d; best = e; } } return best; };
 function boomAt(x, y, S, r, d = S.dmg, done) { // explosion à un endroit
   fx.push({ kind: 'slam', x, y, r, t: 0, life: 0.35, c: tc(S.type).c2 }); burst(x, y, 12, tc(S.type).c2, 240, 5);
@@ -6976,8 +6994,8 @@ const NK = {
         if (S.carry && e.kind !== 'boss' && !e.dead) { e.x += o.vx * dt * 0.92; e.y += o.vy * dt * 0.92; keepOut(e); } // emporté par la vague
       }
       if (S.bounce) { // le rocher rebondit sur les bords de l'arène
-        const [u, v] = w2a(o.x, o.y); let [vu, vv] = w2a(o.vx, o.vy); const hw = ARENA.w / 2 - S.width, hh = ARENA.h / 2 - S.width;
-        const fu = Math.abs(u) > hw && u * vu > 0, fv = Math.abs(v) > hh && v * vv > 0;
+        const [u, v] = w2a(o.x, o.y); let [vu, vv] = w2a(o.vx, o.vy); 
+        const [fu, fv] = edgeHit(u, v, vu, vv, S.width);
         if (fu || fv) { if (fu) vu = -vu; if (fv) vv = -vv; [o.vx, o.vy] = a2w(vu, vv); o.a = Math.atan2(o.vy, o.vx); o.done.clear(); sfx('slam'); shake = Math.max(shake, 7); burst(o.x, o.y, 12, tc(S.type).c2, 220, 5); }
         if (Math.random() < dt * 20) fx.push({ kind: 'spark', x: o.x, y: o.y, vx: -o.vx * 0.2, vy: -o.vy * 0.2, t: 0, life: 0.5, c: tc(S.type).c2, s: 7 });
       } else if (!inArena(o.x, o.y, -40)) o.t = o.life;
@@ -7439,7 +7457,7 @@ Object.assign(NK, {
   wild: {
     up(o, dt) {
       const S = o.S; o.x += o.vx * dt; o.y += o.vy * dt; let w = false; const [u, v] = w2a(o.x, o.y); let [vu, vv] = w2a(o.vx, o.vy);
-      if (Math.abs(u) > ARENA.w / 2 - S.r && u * vu > 0) { vu = -vu; w = true; } if (Math.abs(v) > ARENA.h / 2 - S.r && v * vv > 0) { vv = -vv; w = true; } if (w) [o.vx, o.vy] = a2w(vu, vv);
+      const [fu, fv] = edgeHit(u, v, vu, vv, S.r); if (fu) { vu = -vu; w = true; } if (fv) { vv = -vv; w = true; } if (w) [o.vx, o.vy] = a2w(vu, vv);
       for (const p of pillars) { const dx = o.x - p.x, dy = o.y - p.y, d = Math.hypot(dx, dy) || 1, q = (o.vx * dx + o.vy * dy) / d; if (d < p.r + S.r * 0.7 && q < 0) { o.vx -= 2 * q * dx / d; o.vy -= 2 * q * dy / d; w = true; } }
       const go = a => { o.vx = Math.cos(a) * S.speed; o.vy = Math.sin(a) * S.speed; }; if (Math.hypot(o.x - player.x, o.y - player.y) > 620) go(Math.atan2(player.y - o.y, player.x - o.x));
       if (w) burst(o.x, o.y, 6, '#ffd08a', 240, 4); near(o.x, o.y, S.r, e => { if ((o.cd.get(e) || 0) > time) return; o.cd.set(e, time + 0.45); strike(e, S, S.dmg, true); go(Math.atan2(o.y - e.y, o.x - e.x) + (Math.random() - 0.5)); burst(o.x, o.y, 5, '#ffd08a', 240, 4); });
@@ -7509,7 +7527,7 @@ const mgRoot = (e, t) => { if (!e.dead) e.rootT = Math.max(e.rootT || 0, t * (e.
 const mgFlame = (x, y, h, w = 7) => { shape([[x - w, y], [x - w * 0.6, y - h * 0.55], [x - w * 0.1, y - h], [x + w * 0.5, y - h * 0.6], [x + w, y]], '#ff5a1a'); shape([[x - w * 0.6, y], [x - w * 0.3, y - h * 0.45], [x, y - h * 0.75], [x + w * 0.35, y - h * 0.4], [x + w * 0.6, y]], '#ffb02e'); shape([[x - w * 0.25, y], [x, y - h * 0.38], [x + w * 0.25, y]], '#fff0a0'); };
 const mgGlow = (x, y, r, c, a = 0.6) => { const G = ctx.createRadialGradient(x, y, 0, x, y, r); G.addColorStop(0, c); G.addColorStop(1, 'rgba(0,0,0,0)'); ctx.globalAlpha = a; ctx.fillStyle = G; ctx.fillRect(x - r, y - r, r * 2, r * 2); ctx.globalAlpha = 1; };
 const mgGear = (r, n, c, c2) => { ctx.fillStyle = c; ctx.beginPath(); for (let i = 0; i < n * 2; i++) { const a0 = i / (n * 2) * Math.PI * 2, R = i % 2 ? r * 0.78 : r; ctx.lineTo(Math.cos(a0 - 0.12) * R, Math.sin(a0 - 0.12) * R); ctx.lineTo(Math.cos(a0 + 0.12) * R, Math.sin(a0 + 0.12) * R); } ctx.closePath(); ctx.fill(); disc(0, 0, r * 0.5, r * 0.5, c2); disc(0, 0, r * 0.22, r * 0.22, '#2a3040'); };
-const mgBounce = (o, m) => { const [u, v] = w2a(o.x, o.y); let [vu, vv] = w2a(o.vx, o.vy); const fu = Math.abs(u) > ARENA.w / 2 - m && u * vu > 0, fv = Math.abs(v) > ARENA.h / 2 - m && v * vv > 0; if (fu || fv) { if (fu) vu = -vu; if (fv) vv = -vv; [o.vx, o.vy] = a2w(vu, vv); return true; } return false; };
+const mgBounce = (o, m) => { const [u, v] = w2a(o.x, o.y); let [vu, vv] = w2a(o.vx, o.vy); const [fu, fv] = edgeHit(u, v, vu, vv, m); if (fu || fv) { if (fu) vu = -vu; if (fv) vv = -vv; [o.vx, o.vy] = a2w(vu, vv); return true; } return false; };
 const mgSky = (x, y) => fx.push({ kind: 'bolt', pts: [{ x: x + 24, y: y - 560 }, { x: x - 10, y: y - 260 }, { x, y }], t: 0, life: 0.32, c: 'electrique' });
 Object.assign(NK, {
   // --- Ignis-50 (Feu) ---
@@ -8356,7 +8374,7 @@ function update(dt) {
   player.hurtT = Math.max(0, player.hurtT - dt);
   if (aim.id !== null && aim.dragged && !aim.cancel) player.angle = aim.angle;
   else if (player.lockT > 0) player.angle = player.lockA;
-  else if (player.autoT2 > 0 && game.state !== 'lose') player.angle = player.autoA; // entre deux tirs de base, il reste tourné vers sa cible
+  else if (player.autoT2 > 0 && player.autoA != null && game.state !== 'lose') player.angle = player.autoA; // entre deux tirs de base, il reste tourné vers sa cible
   player.autoT2 = Math.max(0, (player.autoT2 || 0) - dt);
   if (!dead) groundEffects(dt);
   updateWeather(dt);
@@ -8397,8 +8415,7 @@ function update(dt) {
     }
     bulletMove(b, dt);
     b.x += b.vx * dt; b.y += b.vy * dt; b.life -= dt; b.age = (b.age || 0) + dt;
-    const [bu, bv] = w2a(b.x, b.y);
-    let gone = b.life <= 0 || Math.abs(bu) > ARENA.w / 2 || Math.abs(bv) > ARENA.h / 2;
+    let gone = b.life <= 0 || !inArena(b.x, b.y);
     for (const p of pillars) if (!gone && Math.hypot(b.x - p.x, b.y - p.y) < p.r + b.r) gone = true;
     for (const e of enemies) {
       if (gone || !alive(e) || e.dead) continue;
@@ -8638,6 +8655,7 @@ function floorImage() {
 }
 // sol sous un point de l'arène : 'lava', 'water' ou null
 function groundAt(x, y) {
+  if (dg && !dg.arena) return null;
   [x, y] = w2a(x, y);
   const F = floorImage(), fx = Math.floor((x + ARENA.w / 2) / FLOOR_U), fy = Math.floor((y + ARENA.h / 2) / FLOOR_U);
   if (fx < 0 || fy < 0 || fx >= F.Wd || fy >= F.Hd) return null;
@@ -8655,7 +8673,7 @@ const weather = { boltT: 2.5, gustT: 5, gust: null };
 const rnd = ([a, b]) => a + Math.random() * (b - a);
 function weatherReset() { strikes.length = 0; weather.boltT = 2.5; weather.gustT = rnd(WEATHER.gustEvery) * 0.6; weather.gust = null; }
 function updateWeather(dt) {
-  const D = deco(), on = ['wave', 'between', 'boss'].includes(game.state);
+  const D = deco(), on = ['wave', 'between', 'boss'].includes(game.state) && !(dg && (!dg.arena || dg.end));
   if (D.storm && on) {
     weather.boltT -= dt;
     if (weather.boltT <= 0) {
@@ -8798,6 +8816,7 @@ function drawArenaSmoke(t) {
 }
 function drawArena(t) {
   const hw = ARENA.w / 2, hh = ARENA.h / 2, FI = floorImage(), C = deco().cliff;
+  if (dg) { dgDrawFloor(t); return; }
   if (ISO) drawIsoCliffs();
   ctx.save(); if (ISO) ctx.rotate(Math.PI / 4);
   const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
@@ -8859,6 +8878,7 @@ function drawIsoShadows() {
 }
 // falaise du fond, debout (dessinée sur le sol écrasé : sa hauteur est donc divisée par K34)
 function drawBackWall(t) {
+  if (dg) { dgDrawWalls(t); drawIsoShadows(); return; }
   if (ISO) { drawIsoBack(); drawIsoShadows(); return; }
   const hw = ARENA.w / 2, hh = ARENA.h / 2, W = floorImage().wall, Hs = W.height * FLOOR_U;
   const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
@@ -11344,7 +11364,7 @@ function render(t) {
   for (const g of ghosts) items.push({ y: g.y, d: () => drawGhost34(g) });
   for (const u of turrets) items.push({ y: u.y, d: () => at34(u.y, () => drawTurret(u)) });
   for (const o of acts) if (NK[o.k].draw) items.push({ y: o.y, d: () => at34(o.y, () => NK[o.k].draw(o)) });
-  items.push(...objItems(), ...gqItems(), ...bdItems());
+  items.push(...objItems(), ...dgItems(), ...gqItems(), ...bdItems());
   items.push({ y: player.y, d: () => at34(player.y, () => { drawPlayer(); if (obj && obj.held) drawCrate(player.x, player.y - 78 - Math.round(Math.abs(Math.sin(time * 6)) * 3), 0.85); }) });
   items.sort((a, b) => a.y - b.y).forEach(i => i.d());
   ectx.setTransform(1, 0, 0, 1, 0, 0);
@@ -11373,7 +11393,7 @@ function render(t) {
   if (SET.scan) for (let y = 0; y < H; y += 3) ctx.fillRect(0, y, W, 1);
   // voile rouge quand le robot prend un coup
   if (player.hurtT > 0) { ctx.fillStyle = `rgba(255,30,30,${player.hurtT * 0.6})`; ctx.fillRect(0, 0, W, H); }
-  drawOffscreen(); drawObjArrows();
+  drawOffscreen(); drawObjArrows(); if (dg) { dgDrawTop(); dgHud(); }
   drawJoystick();
   drawButtons();
   drawTuto();
@@ -11606,7 +11626,7 @@ onTap($('psettings'), () => openSettings());
 const prestartGo = () => { if (LV.bd) { closePause(); bdAgain(); return; } if (LV.tw && !twLive(LV)) { closePause(); showTower(); return; } if (LV.gq && !gqBot(LV)) { closePause(); return; } if (LV.gq && LV.gq.boss) { closePause(); gqEnter(); return; } if (!gqFree(LV)) { closePause(); return; } if (spendEnergy(LV, prestartGo)) { closePause(); startLevel(LV); } };
 onTap($('prestart'), prestartGo);
 onTap($('pquit'), () => { closePause(); lvBack(LV); });
-function lvBack(l) { if (l.bd) showBossDay(); else if (l.tw) showTower(); else if (l.gq) showGQ(); else showChapter(l.ci, l.li); }
+function lvBack(l) { if (l.bd) showBossDay(); else if (l.dg) showDungeon(); else if (l.tw) showTower(); else if (l.gq) showGQ(); else showChapter(l.ci, l.li); }
 // le jeu se met aussi en pause tout seul quand on quitte l'appli (notification, autre appli)
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && !$('setDlg').classList.contains('on')) { if (game.paused) closePause(); else pauseGame(); } });
@@ -14704,7 +14724,7 @@ let pickLv = null;
 function levelFoes(l) {
   const A = ARENAS[chapOf(l).arena], isBoss = l.kind === 'boss', kinds = new Set();
   if (flowOf(l)) flowOf(l).pool.forEach(k => kinds.add(k));
-  else (isBoss && !l.tw && !l.bd ? A.waves : l.waves || []).forEach(w => Object.keys(w).forEach(k => kinds.add(k)));
+  else (isBoss && !l.tw && !l.bd && !l.dg ? A.waves : l.waves || []).forEach(w => Object.keys(w).forEach(k => kinds.add(k)));
   if (l.elite) kinds.add(l.elite);
   return { types: [...new Set([...kinds].map(k => MONSTERS[k].type))], boss: isBoss ? A.boss.types : null };
 }
@@ -14790,7 +14810,7 @@ function openPick(l, tab = 'bots') { // tab : 'foes' (ennemis et faiblesses) ou 
   const show = () => { const L = fltList(F, keys, fltBot); if (l.tw) L.sort((a, b) => (twVie(b) > 0) - (twVie(a) > 0)); grid.replaceChildren(...(L.length ? L.map(k => cards[k]) : [fltEmpty('Aucun robot')])); grid.scrollTop = 0; };
   show(); fltBar($('pkFlt'), F, keys.map(fltBot), show);
   foeCards($('pkFoes'), l);
-  const ds = mk('div', 'pk-ds', l.gq && l.gq.boss ? 'En ce moment : type ' + typeName(levelRoster(l).boss.types[gqForm(100 - gqPct())]) + '. À plusieurs dans la même arène : ses PV sont communs à toute la guilde : chaque assaut compte, 3 minutes au maximum.' : l.bd ? bdDesc(l) : l.kind === 'boss' && !l.tw ? `3 vagues de monstres, puis ${levelRoster(l).boss.le}${levelRoster(l).boss.name}, qui change de type en cours de combat.` : l.desc + (l.gq ? ` Victoire : ${gqPeris(l)} Péris et 1 équipement (${foes.types.filter(t => GEAR_TYPES.includes(t)).map(typeName).join(', ')}).` : '')); $('pkFoes').prepend(ds);
+  const ds = mk('div', 'pk-ds', l.gq && l.gq.boss ? 'En ce moment : type ' + typeName(levelRoster(l).boss.types[gqForm(100 - gqPct())]) + '. À plusieurs dans la même arène : ses PV sont communs à toute la guilde : chaque assaut compte, 3 minutes au maximum.' : l.bd ? bdDesc(l) : l.dg ? dgDesc(l) : l.kind === 'boss' && !l.tw ? `3 vagues de monstres, puis ${levelRoster(l).boss.le}${levelRoster(l).boss.name}, qui change de type en cours de combat.` : l.desc + (l.gq ? ` Victoire : ${gqPeris(l)} Péris et 1 équipement (${foes.types.filter(t => GEAR_TYPES.includes(t)).map(typeName).join(', ')}).` : '')); $('pkFoes').prepend(ds);
   $('pickScr').classList.remove('off'); $('pkFoes').scrollTop = 0;
   updatePick(); pickTab(tab);
 }
@@ -17351,6 +17371,9 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 15, d: '23 décembre · Les Donjons', L: [
+    { ic: () => { const c = document.createElement('canvas'); dgIcon(c, '#ff8a2a'); return c; }, t: 'Nouveau mode : Donjons', x: '4 donjons aux salles reliées, avec un plan et un boss qui changent à chaque entrée (Aventures, 25 d\'énergie).' },
+    { ic: () => dgChestCv(3), t: '5 raretés de coffres', x: 'Plus l\'aura est rare, meilleur est le butin. Mais si ton robot est détruit avant la fin, tu perds tout !' }] },
   { id: 14, d: '22 décembre · Boss du jour', L: [
     { ic: () => { const c = document.createElement('canvas'); c.width = 162; c.height = 177; bossPortrait(c, ARENAS[bdArena()].boss, 0.4); return c; }, t: 'Boss du jour', x: 'Chaque jour, un des 24 boss de l\'histoire. 3 difficultés, 3 essais, et une récompense par jour (Aventures).' },
     { ic: () => iconCv('scope'), t: 'Avec ta guilde', x: 'Invite les membres connectés, jusqu\'à 4 : le boss est plus fort, mais chacun gagne plus. Bonus si tu le bats 5 ou 7 jours dans la semaine.' }] },
@@ -17772,6 +17795,419 @@ function usePot(k) {
   fx.push({ kind: 'ring', x: player.x, y: player.y, r: 110, t: 0, life: 0.4, c: it.c });
   sfx('charge');
 }
+// =====================================================================
+// ---------- Donjons : des salles reliées par des couloirs, des coffres, un boss au bout ----------
+// =====================================================================
+// La salle du boss est l'arène normale, centrée en (0, 0) : toutes les attaques des boss marchent sans rien changer.
+// Les autres salles sont accrochées autour, en partant du boss et en remontant jusqu'à l'entrée (dgMake). Le plan change à chaque partie.
+// dg = donjon en cours (null ailleurs). dg.cur = salle fermée pendant un combat. dg.arena = combat du boss.
+// save.dj = { a: donjon choisi, l: difficulté, best: { 'donjon_difficulté': temps } }
+var DG = {
+  cost: 25, lv: [
+    // ch1 et chb : chances (en %) de chaque rareté de coffre, dans le donjon et pour le boss
+    { name: 'Normal',    c: '#3dff8a', ch: 1, fights: 3, side: 2, n: 4, ch1: [60, 30, 8, 2, 0],    chb: [0, 0, 80, 19, 1] },
+    { name: 'Difficile', c: '#ffd34d', ch: 3, fights: 3, side: 3, n: 5, ch1: [43, 35, 15, 6, 1],   chb: [0, 0, 55, 38, 7] },
+    { name: 'Cauchemar', c: '#ff3b5c', ch: 5, fights: 4, side: 3, n: 6, ch1: [28, 36, 23, 10, 3],  chb: [0, 0, 20, 60, 20] },
+  ],
+  list: [
+    { n: 'La Forge engloutie',     c: '#ff8a2a', pat: ['serpent', 'carrefour', 'colisee'], d: 'D\'anciens ateliers, envahis par le feu, l\'eau et les ronces.' },
+    { n: 'La Citadelle des orages', c: '#ffe14a', pat: ['fourche', 'sceaux', 'colisee'], d: 'Une forteresse perchée, où la foudre ne s\'arrête jamais.' },
+    { n: 'Les Cryptes gelées',     c: '#7fd8ff', pat: ['labyrinthe', 'sceaux', 'serpent'], d: 'Des galeries de glace, de poison et d\'acier.' },
+    { n: 'Le Temple oublié',       c: '#c58cff', pat: ['labyrinthe', 'carrefour', 'fourche'], d: 'Personne n\'en est revenu. Les ombres y gardent un trésor.' },
+  ],
+  // butin selon la rareté : Scopes, XP du robot, fragments, équipement (min : rareté au moins), chances de rune et de capsule. either : l'un ou l'autre
+  loot: [
+    { sc: 10, xp: 10 }, { sc: 20, xp: 20, either: 1, fr: 1, min: 0 }, { sc: 40, xp: 40, gear: 1, fr: 3, min: 1, rune: 0.1 },
+    { sc: 80, xp: 80, gear: 1, fr: 6, min: 2, rune: 0.35, cap: 0.15 }, { sc: 150, xp: 150, gear: 1, fr: 12, min: 3, rune: 1, cap: 0.5 },
+  ].map(q => ({ fr: 0, min: 0, rune: 0, cap: 0, ...q })),
+  pat: { // les plans
+    serpent: ['Le serpent', 'Les salles se suivent, des coffres sur les côtés.'],
+    carrefour: ['Le carrefour', 'Nettoie les 3 ailes pour ouvrir la porte du boss.'],
+    sceaux: ['Les deux sceaux', 'Brise 2 sceaux gardés pour ouvrir la porte du boss.'],
+    fourche: ['Les deux ailes', 'Choisis : l\'aile longue avec plus de coffres, ou l\'aile courte avec un élite.'],
+    labyrinthe: ['Le labyrinthe', 'Aucune flèche, des pièges et des impasses.'],
+    colisee: ['La grande arène', 'Une salle immense, des vagues qui s\'enchaînent.'],
+  },
+  door: 150, // demi-largeur des couloirs
+};
+var dg = null;
+function dgRec() { let R = save.dj; if (!R || typeof R !== 'object') R = save.dj = { a: 0, l: 0, best: {} }; if (!R.best || typeof R.best !== 'object') R.best = {}; if (!DG.list[R.a]) R.a = 0; if (!DG.lv[R.l]) R.l = 0; return R; }
+var dgOpen = a => !!ACTS[a] && actOpen(ACTS[a]) && ACTS[a].chapters[1].levels.every(l => l.kind !== 'boss' || lvWon(l)); // après le boss du chapitre 2 de l'acte
+// ---- le plan ----
+function dgMake(ai, lv, arena, pat) {
+  const L = DG.lv[lv], A = ARENAS[arena], rr = (a, b) => a + Math.random() * (b - a), W = DG.door;
+  const near2 = (p, q, g) => Math.abs(p.u - q.u) < (p.w + q.w) / 2 + g && Math.abs(p.v - q.v) < (p.h + q.h) / 2 + g;
+  const size = { heal: () => [640, 640], start: () => [620, 620], hub: () => [1240, 1240], chest: () => [720, 720], big: () => [rr(1000, 1280), rr(940, 1200)], small: () => [rr(720, 860), rr(720, 860)], hall: () => Math.random() < 0.5 ? [rr(1300, 1500), 800] : [800, rr(1300, 1500)], giant: () => [1750, 1500] };
+  for (let tries = 0; tries < 260; tries++) {
+    const rooms = [{ k: 'boss', u: 0, v: 0, w: A.w, h: A.h }], cors = []; let ok = true, gate = null;
+    // accroche une salle à une autre ; k : sorte de salle, z : taille, o : réglages (wv vagues, mn monstres en plus, seal sceau, t rareté de coffre en plus, el gardien d'élite)
+    const at = (pi, k, z, o = {}) => {
+      if (!ok) return 0; const p = rooms[pi], [w, h] = size[z || k]().map(Math.round);
+      for (let t = 0; t < 60; t++) {
+        const ax = Math.random() < 0.5 ? 'u' : 'v', s = Math.random() < 0.5 ? 1 : -1, len = rr(460, 640), al = ax === 'u';
+        const pa = (al ? p.w : p.h) / 2, pp = (al ? p.h : p.w) / 2, ca = (al ? w : h) / 2, cp = (al ? h : w) / 2;
+        const of = rr(-1, 1) * Math.max(0, pp - W - 110), co = rr(-1, 1) * Math.max(0, cp - W - 90);
+        const pos = (d, q, ww, hh) => al ? { u: p.u + s * d, v: p.v + q, w: ww, h: hh } : { u: p.u + q, v: p.v + s * d, w: hh, h: ww };
+        const cor = pos(pa + len / 2, of, len, W * 2), rm = { ...pos(pa + len + ca, of + co, 0, 0), w, h, k, ...o };
+        if (rooms.some(q => near2(rm, q, 250)) || cors.some(q => near2(rm, q, 200)) || rooms.some(q => q !== p && near2(cor, q, 200)) || cors.some(q => near2(cor, q, 200))) continue;
+        if (!pi) { const d = pos(pa, of, 0, 0); if (A.pillars.some(q => Math.hypot(q.x - d.u, q.y - d.v) < q.r + 260)) continue; }
+        rooms.push(rm); cors.push({ ...cor, ax, a: pi, b: rooms.length - 1 }); return rooms.length - 1;
+      }
+      ok = false; return 0;
+    };
+    const fight = (p, z, o) => at(p, 'fight', z, { wv: 2, ...o }), any = () => Math.random() < 0.35 ? 'hall' : 'big';
+    const chests = (from, n, o = {}) => { const F = from.slice().sort(() => Math.random() - 0.5); for (let i = 0; i < n; i++) at(F[i % F.length], 'chest', 'chest', { wv: 1, mn: -1, t: 0, el: lv > 0 && !i, ...o }); };
+    const heal = at(0, 'heal'); // en remontant du boss vers l'entrée
+    if (pat === 'serpent') { let p = heal; const F = []; for (let i = 0; i < L.fights; i++) F.push(p = fight(p, any())); at(p, 'start'); chests(F, L.side); if (ok) rooms[pickOne(F)].t = 0; }
+    else if (pat === 'carrefour') { const hub = at(heal, 'start', 'hub'); gate = { c: 1, need: 3 }; const F = [0, 1, 2].map(i => fight(lv === 2 && !i ? fight(hub, 'small', { wv: 1 }) : hub, any(), { seal: true })); // l'entrée est au milieu des ailes
+      if (ok) rooms[pickOne(F)].t = 0; chests(F, L.side); }
+    else if (pat === 'sceaux') { gate = { c: 1, need: 2 }; const f2 = fight(heal, any(), { wv: lv === 2 ? 2 : 1 }), f1 = fight(f2, any(), { wv: lv === 2 ? 2 : 1 }); at(f1, 'start'); const K = [f2, f1].map(p => fight(p, 'big', { seal: true, t: 0, el: lv === 2 })); chests([f1, f2, ...K], L.side - 1); }
+    else if (pat === 'fourche') { const hub = at(heal, 'hub', 'big'); gate = { c: 1, need: 1 }; const f = fight(hub, any()); at(f, 'start'); // une aile longue avec deux coffres, ou une aile courte avec un élite et un meilleur coffre
+      const a = fight(hub, any(), { wv: 2 }), b = fight(a, 'small', { wv: 2, seal: true, t: 0 }); chests([a], 1); fight(hub, 'small', { wv: 2, mn: 1, seal: true, el: true, t: 1 }); if (lv) chests([f, b], lv); }
+    else if (pat === 'labyrinthe') { let p = heal; const F = []; for (let i = 0; i < L.fights + 2; i++) F.push(p = fight(p, 'small', { wv: 1 })); at(p, 'start'); chests(F, L.side); for (let i = 0; i < 2; i++) fight(pickOne(F), 'small', { wv: 1, mn: i, trap: true, t: i ? undefined : 0 }); }
+    else { const g = fight(heal, 'giant', { wv: L.fights + 2, mn: 1, el: lv > 0, t: 1 }); at(g, 'start'); chests([g], L.side); }
+    if (!ok) continue;
+    // monstres : ceux de l'arène du boss et de l'arène voisine du même acte
+    const near = ARENAS[ai * 6 + (arena - ai * 6 + 1) % 6], pool = [...new Set([A, near].flatMap(q => q.waves.flatMap(w => Object.keys(w))))], elite = pickOne(pool), cnt = {};
+    const pick = n => Array.from({ length: Math.max(2, n) }, () => { const k = pickOne(pool); cnt[k] = (cnt[k] || 0) + 1; return k; });
+    let anyEl = false; for (const q of rooms) { if (q.wv) q.waves = Array.from({ length: q.wv }, (_, i) => pick(L.n + (q.mn || 0) + (i > 1 ? 1 : 0))); if (q.el) { q.elite = elite; anyEl = true; } if (q.t != null) q.chest = 1 + dgTier(DG.lv[lv].ch1, q.t); }
+    cors.forEach((c, i) => { if (c.a && !(gate && i === gate.c)) c.foes = pick(2 + (lv && Math.random() < 0.5 ? 1 : 0)); });
+    // obstacles des salles de combat : une disposition tirée au sort, loin des portes et du centre
+    for (const q of rooms) { q.pil = []; if (q.k !== 'fight' && q.k !== 'hub') continue; const P = [], hw = q.w / 2 - 130, hh = q.h / 2 - 130, put = (u, v, r) => P.push({ u: q.u + u, v: q.v + v, r: Math.round(r || rr(42, 58)), oi: Math.floor(rr(0, 6)) }), st = pickOne(['libre', 'cercle', 'rangs', 'coins', 'croix']);
+      if (st === 'cercle') { const n = 6, R = Math.min(hw, hh) * 0.8; for (let i = 0; i < n; i++) put(Math.cos(i / n * 6.283) * R, Math.sin(i / n * 6.283) * R, 44); }
+      else if (st === 'rangs') { const al = q.w > q.h, n = q.w + q.h > 2600 ? 4 : 3; for (let i = 0; i < n; i++) for (const s of [-1, 1]) { const a = (i / (n - 1) - 0.5) * 2 * (al ? hw : hh), b = s * (al ? hh : hw) * 0.62; put(al ? a : b, al ? b : a, 42); } }
+      else if (st === 'coins') for (const a of [-1, 1]) for (const b of [-1, 1]) put(a * hw * 0.85, b * hh * 0.85, 58);
+      else if (st === 'croix') for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) put(a * hw * 0.62, b * hh * 0.62, 50);
+      else for (let t = 0; t < 5; t++) put(rr(-1, 1) * hw, rr(-1, 1) * hh);
+      for (const x of P) if (Math.hypot(x.u - q.u, x.v - q.v) > 230 && !q.pil.some(o => Math.hypot(o.u - x.u, o.v - x.v) < 210) && !cors.some(c => near2({ u: x.u, v: x.v, w: 0, h: 0 }, c, 170))) q.pil.push(x); }
+    return { rooms, cors, gate, pat, start: rooms.findIndex(q => q.k === 'start'), cnt, elite: anyEl ? elite : null };
+  }
+  return null;
+}
+function dgTier(w, up = 0) { let t = Math.random() * 100, i = 0; for (; i < 4; i++) { t -= w[i]; if (t < 0) break; } return Math.min(4, i + up); } // rareté d'un coffre
+function dgLevel(a, lv) {
+  let arena, plan = null; const P = DG.list[a].pat.filter(p => p !== DG.last); // jamais deux fois de suite le même plan, ni le même boss
+  for (let t = 0; t < 12 && !plan; t++) { do arena = a * 6 + Math.floor(Math.random() * 6); while (arena === DG.lastAr); plan = dgMake(a, lv, arena, pickOne(P)); }
+  if (!plan) for (let t = 0; !plan; t++) { arena = a * 6 + t % 6; plan = dgMake(a, lv, arena, 'serpent'); }
+  DG.last = plan.pat; DG.lastAr = arena; const L = DG.lv[lv], ci = a * 6 + L.ch;
+  return { id: 'Donjon', kind: 'boss', name: DG.list[a].n, dg: { a, lv, plan }, ai: a, ci, li: 0, ch: { n: '', name: DG.list[a].n, arena }, waves: [plan.cnt], elite: plan.elite || undefined, power: DIFF[ci].p[1], desc: '' };
+}
+var dgDesc = l => `Plan : ${DG.pat[l.dg.plan.pat][0]}. ${DG.pat[l.dg.plan.pat][1]} Au bout : ${levelRoster(l).boss.le}${levelRoster(l).boss.name}. Si ton robot est détruit, tout le butin est perdu.`;
+function dgSetup(l) { const D = DIFF[l.ci], Q = ARENAS[l.ci]; CUR = { ...CUR, hpMult: D.hp, dmgMult: D.dmg, tempo: D.tempo, xpWin: Q.xpWin }; BOSS = { ...BOSS, hp: Q.boss.hp }; }
+function dgBegin(l) { // copie du plan : on peut recommencer le même donjon
+  const P = JSON.parse(JSON.stringify(l.dg.plan)), col = tc(BOSS.types[0]).c;
+  dg = { ...P, col, lc: DG.list[l.dg.a].c, a: l.dg.a, cur: null, arena: false, chests: [], pops: [], got: [], t: 0, fin: 0, tex: {}, glow: null };
+  for (const c of dg.cors) { const al = c.ax === 'u', e = 170; c.cor = true; c.cw = c.w + (al ? e * 2 : 0); c.ch = c.h + (al ? 0 : e * 2); }
+  for (const q of dg.rooms) { q.cw = q.w; q.ch = q.h; q.doors = []; if (q.chest) dg.chests.push({ u: q.u, v: q.v, room: q, open: -1, t: q.chest - 1 }); }
+  dg.pieces = [...dg.rooms, ...dg.cors]; dg.pieces.forEach((q, i) => { q.i = i; q.lit = 0; });
+  if (P.gate) { const c = dg.cors[P.gate.c]; c.sealed = true; dg.gate = { c, need: P.gate.need, n: 0 }; } dg.free = dg.pieces.filter(q => !q.sealed);
+  pillars = [...pillars]; for (const q of dg.rooms) for (const o of q.pil) { const [x, y] = a2w(o.u, o.v); pillars.push({ x, y, r: o.r, oi: o.oi, dg: 1 }); }
+  for (const h of dg.chests) [h.x, h.y] = a2w(h.u, h.v);
+  dgWallsMake();
+  if (dg.gate) { const d = dg.gate.door = dg.rooms.filter(q => q.k !== 'heal').flatMap(q => q.doors).find(q => q.c === dg.gate.c), k = DG.door; [d.x, d.y] = a2w(d.u + (d.ax === 'u' ? k : 0), d.v + (d.ax === 'u' ? 0 : k)); }
+  const s = dg.rooms[dg.start], [x, y] = a2w(s.u, s.v); player.x = x; player.y = y; cam.x = x; cam.y = y - 60; s.done = true; dgSee(s);
+}
+// murs : au fond de chaque salle et de chaque couloir, avec un trou là où passe un couloir ; falaises devant
+function dgWallsMake() {
+  dg.walls = []; dg.cliffs = [];
+  const side = (q, ax, back) => {
+    const al = ax === 'u', c0 = al ? q.v + (back ? -1 : 1) * q.h / 2 : q.u + (back ? -1 : 1) * q.w / 2, a = al ? q.u - q.w / 2 : q.v - q.h / 2, b = al ? q.u + q.w / 2 : q.v + q.h / 2, cuts = [];
+    if (!q.cor) for (const c of dg.cors) { if (c.ax === ax || (dg.rooms[c.a] !== q && dg.rooms[c.b] !== q)) continue;
+      const e0 = al ? c.v - c.h / 2 : c.u - c.w / 2, e1 = al ? c.v + c.h / 2 : c.u + c.w / 2; if (Math.abs((back ? e1 : e0) - c0) > 2) continue;
+      const m = al ? c.u : c.v; cuts.push([m - DG.door, m + DG.door]); q.doors.push({ c, ax, u: al ? m - DG.door : c0, v: al ? c0 : m - DG.door, back }); }
+    cuts.sort((x, y) => x[0] - y[0]); let p = a;
+    for (const [s, e] of [...cuts, [b, b]]) { if (s - p > 4) (back ? dg.walls : dg.cliffs).push({ q, ax, u: al ? p : c0, v: al ? c0 : p, len: s - p }); p = e; }
+  };
+  for (const q of dg.pieces) for (const ax of q.cor ? [q.ax] : ['u', 'v']) { side(q, ax, true); side(q, ax, false); }
+  dg.walls.sort((a, b) => a.u + a.v - b.u - b.v);
+}
+// ---- où peut-on marcher ? ----
+var dgRects = () => dg.cur ? [dg.cur] : dg.free;
+function dgInUV(u, v, m = 0) { for (const q of dgRects()) if (Math.abs(u - q.u) < q.cw / 2 - m && Math.abs(v - q.v) < q.ch / 2 - m) return true; return false; }
+function dgClamp(x, y, m) {
+  const [u, v] = w2a(x, y); let bu = u, bv = v, bd = 1e9;
+  for (const q of dgRects()) { const a = Math.max(0, q.cw / 2 - m), b = Math.max(0, q.ch / 2 - m), cu = Math.max(q.u - a, Math.min(q.u + a, u)), cv = Math.max(q.v - b, Math.min(q.v + b, v)), d = (cu - u) ** 2 + (cv - v) ** 2; if (d < bd) { bd = d; bu = cu; bv = cv; } if (!d) break; }
+  return a2w(bu, bv);
+}
+// rebond contre un mur : [touche en u, touche en v]
+function edgeHit(u, v, vu, vv, m) {
+  if (dg && !dg.arena) { if (!dgInUV(u, v)) return [false, false]; return [!dgInUV(u + Math.sign(vu) * m, v), !dgInUV(u, v + Math.sign(vv) * m)]; }
+  return [Math.abs(u) > ARENA.w / 2 - m && u * vu > 0, Math.abs(v) > ARENA.h / 2 - m && v * vv > 0];
+}
+var dgHas = (q, u, v, m = 0) => Math.abs(u - q.u) <= q.w / 2 - m && Math.abs(v - q.v) <= q.h / 2 - m;
+function dgAt() { const [u, v] = w2a(player.x, player.y); return dg.pieces.find(q => dgHas(q, u, v)) || dg.pieces.reduce((b, q) => { const d = Math.hypot(q.u - u, q.v - v); return !b || d < b.d ? { d, q } : b; }, null).q; }
+function dgSpot(q) { // place libre dans une salle, pas trop près du robot
+  let x = 0, y = 0;
+  for (let t = 0; t < 40; t++) { [x, y] = a2w(q.u + (Math.random() - 0.5) * (q.w - 160), q.v + (Math.random() - 0.5) * (q.h - 160)); if (Math.hypot(x - player.x, y - player.y) > (t < 25 ? 300 : 170) && !pillars.some(p => Math.hypot(x - p.x, y - p.y) < p.r + 50)) break; }
+  return { x, y };
+}
+function dgSee(q) { q.vis = q.seen = true; for (const c of dg.cors) { const a = dg.rooms[c.a], b = dg.rooms[c.b]; if (q === a || q === b) c.seen = true; if (q === c) a.seen = b.seen = true; } }
+// ---- le déroulé ----
+function dgTick(dt) {
+  dg.t += dt; const [u, v] = w2a(player.x, player.y), q = dgAt();
+  if (!q.vis) { dgSee(q); if (q.k === 'heal') banner('Une source !', '#7fe8ff', 'Elle rend 50 % de ta vie, une seule fois'); else if (q.k === 'hub' && dg.gate && dg.gate.c.sealed) banner(DG.pat[dg.pat][0], dg.lc, 'Deux ailes : une seule suffit pour ouvrir la porte'); }
+  dg.at = q;
+  if (!dg.cur) {
+    if (!q.done && !q.cor && (q.waves || q.k === 'boss') && dgHas(q, u, v, 120)) dgLock(q);
+    for (const c of dg.cors) if (c.foes && Math.hypot(c.u - u, c.v - v) < 480) { const al = c.ax === 'u', L = c.foes; c.foes = null; L.forEach((k, i) => { const d = (i - (L.length - 1) / 2) * 110, o = (i % 2 ? 1 : -1) * 50, [x, y] = a2w(c.u + (al ? d : o), c.v + (al ? o : d)); addEnemy(k, { x, y }); }); }
+    const G = dg.gate; if (G && G.c.sealed) { G.say = (G.say || 0) - dt; if (G.say <= 0 && Math.hypot(G.door.x - player.x, G.door.y - player.y) < 210) { G.say = 5; sfx('deny'); banner('Porte scellée', '#ff5a78', `Sceaux brisés : ${G.n} / ${G.need}`); } }
+  } else if (!dg.arena && !enemies.length && !queue.some(k => k.dg)) {
+    const r = dg.cur;
+    if (r.wi < r.waves.length) dgWave(r);
+    else { r.done = true; dg.cur = null; sfx('wave-start'); shake = 5; let t = ['Les portes s\'ouvrent !', '#3dff8a']; if (r.chest) { const R = RARITY[r.chest - 1]; t = [`Coffre ${R.name.toLowerCase()} !`, R.c]; }
+      const G = dg.gate; if (r.seal && G && G.c.sealed) { G.n++; if (G.n >= G.need) { G.c.sealed = false; dg.free = dg.pieces; sfx('charge'); t = ['La porte du boss s\'ouvre !', '#ffe14a', 'Suis la flèche verte']; } else t = [`Sceau brisé : ${G.n} / ${G.need}`, '#ffe14a']; }
+      banner(...t); }
+  }
+  // la source
+  const H = dg.rooms.find(r => r.k === 'heal');
+  if (!H.done && Math.hypot(H.u - u, H.v - v) < 95) { H.done = true; heal(curStats.hp * 0.5); sfx('charge'); fx.push({ kind: 'ring', x: player.x, y: player.y, r: 150, t: 0, life: 0.6, c: '#7fe8ff' }); burst(player.x, player.y, 26, '#7fe8ff', 260, 6); }
+  // les coffres
+  for (const h of dg.chests) {
+    if (h.open >= 0) { h.open += dt; continue; }
+    if (h.room.vis && Math.random() < dt * (2 + h.t * 3)) { const s = 60 + h.t * 8; fx.push({ kind: 'spark', x: h.x + (Math.random() - 0.5) * s * 2, y: h.y + (Math.random() - 0.5) * s, vx: 0, vy: -70 - h.t * 25, t: 0, life: 0.9, c: RARITY[h.t].c, s: 5 }); }
+    if ((h.room.done || !h.room.waves) && !(dg.cur && enemies.some(e => !e.dead)) && Math.hypot(h.x - player.x, h.y - player.y) < 92) dgChest(h);
+  }
+  if (dg.fin > 0) { dg.fin -= dt; if (dg.fin <= 0) endGame(true); }
+}
+function dgLock(q) {
+  dg.cur = q; q.wi = 0; sfx('slam'); shake = 7;
+  if (q.k !== 'boss') { dgWave(q); return; }
+  dg.arena = true; enemies.length = 0; eshots.length = 0; hazards.length = 0;
+  game.state = 'bossintro'; game.timer = 1.8; banner(BOSS.name, '#ff6b6b', 'Le gardien du donjon'); sfx('boss');
+}
+function dgWave(r) {
+  const L = r.waves[r.wi++], last = r.wi === r.waves.length;
+  if (r.wi === 1) banner(r.k === 'chest' ? 'Des gardiens !' : r.trap ? 'C\'est un piège !' : r.seal ? 'Salle du sceau' : 'Embuscade !', r.k === 'chest' ? '#ffe14a' : r.trap ? '#ff5a78' : '#ffffff', 'Les portes se ferment');
+  L.forEach((k, i) => queue.push({ dg: 1, t: 0.35 + i * 0.22, fn: () => { if (dg && dg.cur === r) addEnemy(k, dgSpot(r)); } }));
+  if (last && r.elite) queue.push({ dg: 1, t: 0.9, fn: () => { if (dg && dg.cur === r) addEnemy(r.elite, dgSpot(r), true); } });
+}
+function dgBossDown() { // le boss tombe : son coffre apparaît au milieu de la salle
+  boss = null; enemies = []; spawns.length = 0; game.state = 'wave'; $('wave').style.display = ''; dg.rooms[0].done = true; dg.end = true;
+  const h = { x: 0, y: 0, u: 0, v: 0, room: dg.rooms[0], open: -1, boss: true, t: dgTier(DG.lv[LV.dg.lv].chb), born: time }; if (Math.hypot(player.x, player.y) < 200) { [h.x, h.y] = [player.x, player.y - 210]; [h.x, h.y] = clampArena(h.x, h.y, 80); }
+  dg.chests.push(h); fx.push({ kind: 'ring', x: h.x, y: h.y, r: 260, t: 0, life: 1, c: RARITY[h.t].c }); burst(h.x, h.y, 50, RARITY[h.t].c, 380, 7); banner(`Coffre ${RARITY[h.t].name.toLowerCase()} !`, RARITY[h.t].c, 'Va l\'ouvrir'); sfx('win');
+}
+// ---- le butin ---- (donné tout de suite : on le garde même si le robot est détruit ensuite)
+function dgLoot(t) { // t : rareté du coffre. Rien n'est donné avant la victoire (dgRewards)
+  const Q = DG.loot[t], P = [], types = [...new Set([...BOSS.types, ...Object.keys(dg.cnt).map(k => MONSTERS[k].type)])];
+  P.push({ scopes: Math.round(Q.sc * (rnHas('glouton') ? 1 + rnV('glouton') / 100 : 1)) }, { xp: Q.xp });
+  const gear = () => { const g = types.filter(x => GEAR_TYPES.includes(x)), o = { type: pickOne(g.length ? g : gearOn()), cls: Math.random() < 0.5 ? roleOf(pickedRobot) : pickOne(GEAR_CLS) }; let it = rollItem(o); if (it.rarity < Q.min) it = rollItem({ ...o, rarity: Q.min }); P.push({ gear: it }); };
+  const frag = n => P.push({ frag: n, k: Math.random() < 0.5 ? pickedRobot : pickOne(ownedKeys()) });
+  if (Q.either) { if (Math.random() < 0.5) gear(); else frag(Q.fr); } else { if (Q.gear) gear(); if (Q.fr) frag(Q.fr); }
+  if (Math.random() < Q.rune) P.push({ rune: { k: pickOne(RUNES).k, l: 1 } });
+  if (Math.random() < Q.cap) P.push({ it: 'cap_epique', q: 1 });
+  return P;
+}
+function dgChest(h) {
+  h.open = 0; const P = dgLoot(h.t), c = RARITY[h.t].c; dg.got.push(...P); sfx('win'); shake = 4 + h.t * 2;
+  burst(h.x, h.y, 24 + h.t * 14, c, 260 + h.t * 50, 6); burst(h.x, h.y, 16, '#ffe14a', 240, 5); fx.push({ kind: 'ring', x: h.x, y: h.y, r: 120 + h.t * 35, t: 0, life: 0.6, c });
+  P.forEach((p, i) => dg.pops.push({ x: h.x, y: h.y, t: -0.35 - i * 0.7, ...dgPop(p) }));
+  if (h.boss) dg.fin = 1.8 + P.length * 0.7;
+}
+function dgSum() { const s = { scopes: 0, xp: 0, gear: 0, frag: 0, other: 0 }; for (const p of dg ? dg.got : []) { if (p.scopes) s.scopes += p.scopes; else if (p.xp) s.xp += p.xp; else if (p.gear) s.gear++; else if (p.frag) s.frag += p.frag; else s.other++; } return s; }
+var dgXp = win => win && dg && LV.dg ? dgSum().xp : 0;
+function dgLostText() { const s = dgSum(), L = []; if (s.scopes) L.push(`${s.scopes} Scopes`); if (s.gear) L.push(`${s.gear} équipement${s.gear > 1 ? 's' : ''}`); if (s.frag) L.push(`${s.frag} fragment${s.frag > 1 ? 's' : ''}`); if (s.other) L.push(`${s.other} autre${s.other > 1 ? 's' : ''} objet${s.other > 1 ? 's' : ''}`); return 'Ton robot a été détruit dans le donjon.' + (L.length ? ` Butin perdu : ${L.join(', ')}.` : ''); }
+function dgPop(p) {
+  if (p.gear) { const c = mk('canvas'); c.width = c.height = 32; drawGear(c.getContext('2d'), p.gear.slot, gearCol(p.gear), 0, 0, p.gear.cls); return { cv: c, txt: itemName(p.gear), c: RARITY[p.gear.rarity].c }; }
+  if (p.xp) return { cv: iconCv('xp'), txt: `+${p.xp} XP robot`, c: '#7fe07a' };
+  if (p.frag) return { cv: iconCv('frag'), txt: `+${p.frag} ${ROBOTS[p.k].name}`, c: '#d9b0ff' };
+  if (p.rune) return { cv: runeCv(p.rune.k, p.rune.l), txt: 'Rune ' + RN[p.rune.k].name, c: RN[p.rune.k].c };
+  if (p.scopes) return { cv: iconCv('scope'), txt: `+${p.scopes} Scopes`, c: '#ffd34d' };
+  return { cv: itemCanvas(ITEM[p.it]), txt: `+${p.q} ${ITEM[p.it].name}`, c: '#9ff0ff' };
+}
+function dgRewards(win, out) { // le butin des coffres n'est donné qu'ici, et seulement si le boss est vaincu
+  out.prize = []; out.scopes = 0; if (!win) return; const F = {}, I = {};
+  for (const p of dg ? dg.got : []) {
+    if (p.scopes) out.scopes += p.scopes;
+    else if (p.gear) { if (save.inv.length >= PROG.invMax) { out.scopes += 30; out.full = true; } else { save.inv.push(p.gear); out.items.push(p.gear); } }
+    else if (p.frag) { save.robots[p.k].frags += p.frag; F[p.k] = (F[p.k] || 0) + p.frag; }
+    else if (p.rune) { runeAdd(p.rune.k, p.rune.l); out.prize.push(p); }
+    else if (p.it) { giveRw(p); I[p.it] = (I[p.it] || 0) + p.q; }
+  }
+  save.acct.scopes += out.scopes;
+  for (const k in F) out.prize.push({ frag: F[k], k }); for (const it in I) out.prize.push({ it, q: I[it] });
+  const R = dgRec(), k = LV.dg.a + '_' + LV.dg.lv; if (!R.best[k] || stats.t < R.best[k]) { R.best[k] = Math.round(stats.t * 10) / 10; out.dgRec = true; }
+}
+function dgEndButtons() { $('again').textContent = 'Nouveau donjon'; $('again').style.display = ''; $('onext').style.display = 'none'; }
+function dgAgain() { openPick(dgLevel(LV.dg.a, LV.dg.lv), 'bots'); }
+function dgText() {
+  if (dg.end) return dg.fin > 0 ? 'Donjon terminé !' : 'Ouvre le coffre du boss';
+  const n = enemies.length + queue.filter(q => q.dg).length, foes = `${n} ennemi${n > 1 ? 's' : ''}`, q = dg.cur, G = dg.gate;
+  if (q) return `${q.waves.length > 1 ? `Vague ${q.wi} / ${q.waves.length}` : q.k === 'chest' ? 'Gardiens' : 'Combat'} · ${foes}`;
+  return n ? `Couloir · ${foes}` : G && G.c.sealed ? `Sceaux ${G.n} / ${G.need} · Explore` : dg.pat === 'labyrinthe' ? 'Trouve la sortie' : 'Trouve le boss';
+}
+// ---- dessin ----
+function dgPal() { const D = deco(), hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return { G: D.ground.map(hex), C: D.cliff.map(hex), GR: D.grass.map(hex), A: hex(dg.col) }; }
+function dgFloorTex(q) { // dallage usé, bordure, tapis dans les couloirs, grand cercle au milieu des salles
+  const w = Math.ceil(q.w / FLOOR_U), h = Math.ceil(q.h / FLOOR_U), c = mk('canvas'), g = c.getContext('2d'), P = dgPal(); c.width = w; c.height = h;
+  const im = g.createImageData(w, h), px = im.data, nz = makeNoise(rng(q.i * 31 + arenaIdx * 7 + 5)), hs = (x, y) => { let k = (x * 374761393 + y * 668265263 + q.i * 9157) | 0; k = (k ^ (k >>> 13)) * 1274126177; return ((k ^ (k >>> 16)) >>> 0) / 4294967296; };
+  const M = dg.a, T = [15, 22, 18, 20][M], R0 = Math.min(w, h) * 0.27;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const row = Math.floor(y / T), ox = x + (M === 1 || M === 3 ? 0 : (row % 2) * (T >> 1)), cx = Math.floor(ox / T), tx = ox % T, ty = y % T, n = nz(x * 0.05, y * 0.05), e = Math.min(x, y, w - 1 - x, h - 1 - y);
+    let k = 1.35 + hs(cx, row) * 0.8 + (n - 0.5) * 0.9; const gone = hs(cx + 91, row) > 0.93;
+    if (!tx || !ty) k = 0.55; else if (tx === 1 || ty === 1) k += 0.5; else if (tx === T - 1 || ty === T - 1) k -= 0.4;
+    if (M === 1 && (tx === 4 || tx === T - 4) && (ty === 4 || ty === T - 4)) k += 1; if (M === 3) k += (cx + row) % 2 ? 0.45 : -0.35; if (M === 2 && Math.abs(tx - ty) < 1 && hs(cx, row + 7) > 0.6) k += 0.7; // rivets, damier, givre
+    if (gone && tx && ty) k = 0.75 + hs(x, y) * 0.5; if (hs(x, y) > 0.985) k -= 0.5;
+    const i0 = Math.max(0, Math.min(2.99, k)), a = P.G[Math.floor(i0)], b = P.G[Math.floor(i0) + 1], f = i0 % 1; let col = [0, 1, 2].map(j => (a[j] + (b[j] - a[j]) * f) * 1.18);
+    if (n > 0.72 && hs(x, y) < (n - 0.72) * 6) col = P.GR[1 + (hs(y, x) > 0.6 ? 1 : 0)].slice();
+    const mix = (K, m) => { for (let j = 0; j < 3; j++) col[j] = col[j] * (1 - m) + K[j] * m; };
+    if (q.cor) { const d = q.ax === 'u' ? Math.abs(y - h / 2) : Math.abs(x - w / 2); if (d < 15 && hs(x >> 2, y >> 2) > 0.06) mix(P.A.map(v => v * 0.42), 0.62); if (d >= 15 && d < 17) mix(P.A, 0.4); }
+    else {
+      if (e < 9) { col = col.map(v => v * 0.72); if (e === 8) mix(P.A, 0.3); }
+      const d = Math.hypot(x - w / 2, y - h / 2); if (Math.abs(d - R0) < 1.3 || Math.abs(d - R0 * 0.86) < 0.7) mix(P.A, 0.42); else if (d < R0 * 0.86) { mix(P.A, 0.07); const an = Math.atan2(y - h / 2, x - w / 2), st = Math.abs(((an / Math.PI * [4, 3, 6, 2][M] + 12) % 2) - 1); if (M === 2 ? st > 0.88 || (st > 0.6 && Math.abs(d - R0 * 0.5) < 1.5) : M === 3 ? Math.abs(Math.abs(x - w / 2) + Math.abs(y - h / 2) - R0 * 0.8) < 2 || Math.abs(Math.max(Math.abs(x - w / 2), Math.abs(y - h / 2)) - R0 * 0.42) < 1.5 : d < R0 * (0.3 + st * 0.5) && d > R0 * (0.24 + st * 0.44)) mix(P.A, 0.32); }
+    }
+    const i = (y * w + x) * 4; px[i] = col[0]; px[i + 1] = col[1]; px[i + 2] = col[2]; px[i + 3] = 255;
+  }
+  g.putImageData(im, 0, 0); return c;
+}
+function dgWallTex() { // briques : côté clair, côté sombre, et les falaises de devant qui se perdent dans le noir
+  const w = 192, h = 64, P = dgPal(), R = rng(arenaIdx + 3), make = (k, fade) => {
+    const c = mk('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h), px = im.data;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const row = Math.floor(y / 8), ox = (x + (row % 2) * 8) % w, cx = Math.floor(ox / 16), tx = ox % 16, ty = y % 8, r = Math.abs(Math.sin(cx * 12.9 + row * 78.2) * 43758.5) % 1;
+      let m = 1.5 + r * 0.5; if (!tx || !ty) m = 0.7; else if (ty === 1) m = 2.1 + r * 0.4;
+      let b = P.C[2]; if (y < 5) { b = P.C[3]; m = y === 0 ? 2.2 : y === 4 ? 0.8 : 1.7; } const f = fade ? Math.max(0, 1 - y / h) ** 1.5 * 0.7 : 0.75 + 0.25 * (1 - y / h), i = (y * w + x) * 4;
+      for (let j = 0; j < 3; j++) px[i + j] = Math.min(255, b[j] * m * k * f); px[i + 3] = 255;
+    }
+    g.putImageData(im, 0, 0); return c; };
+  return { light: make(1.15), dark: make(0.72), fl: make(0.75, 1), fr: make(0.5, 1) };
+}
+function dgFace(img, s, H, down) {
+  const [x, y] = a2w(s.u, s.v), al = s.ax === 'u', Hh = H / K34, step = img.width * FLOOR_U; ctx.save(); ctx.translate(x, y); ctx.transform((al ? 1 : -1) * C45, C45, 0, 1, 0, 0);
+  for (let p = 0; p < s.len; p += step) { const n = Math.min(step, s.len - p); ctx.drawImage(img, 0, 0, n / FLOOR_U, img.height, p, down ? 0 : -Hh, n + 0.6, Hh); } ctx.restore();
+}
+function dgOn(u, v, w, h) { const [x, y] = a2w(u, v), r = (w + h) / 2 * C45; return Math.abs(x - cam.x) < r + W / 2 / zoom + 20 && Math.abs(y - cam.y) < r + H / 2 / zoom / K34 + 330; }
+var dgSegOn = s => { const al = s.ax === 'u'; return dgOn(s.u + (al ? s.len / 2 : 0), s.v + (al ? 0 : s.len / 2), al ? s.len : 0, al ? 0 : s.len); };
+var dgAl = q => 0.2 + 0.8 * q.lit;
+function dgDrawFloor(t) {
+  const T = dg.wall || (dg.wall = dgWallTex()), sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
+  for (const q of dg.pieces) q.lit += ((q.vis || (q.cor && q.seen) ? 1 : 0) - q.lit) * 0.06;
+  for (const s of dg.cliffs) if (dgSegOn(s)) { ctx.globalAlpha = dgAl(s.q); dgFace(s.ax === 'u' ? T.fl : T.fr, s, 150, true); }
+  const miss = dg.pieces.find(q => q.k !== 'boss' && !dg.tex[q.i]); if (miss) dg.tex[miss.i] = dgFloorTex(miss); // un sol par image, pendant l'entrée : pas d'à-coup ensuite
+  ctx.globalAlpha = 1; ctx.save(); ctx.rotate(Math.PI / 4);
+  for (const q of dg.pieces) { if (!dgOn(q.u, q.v, q.w, q.h)) continue; ctx.globalAlpha = dgAl(q);
+    const c = q.k === 'boss' ? floorImage().c : dg.tex[q.i] || (dg.tex[q.i] = dgFloorTex(q)); ctx.drawImage(c, q.u - q.w / 2, q.v - q.h / 2, q.w, q.h); if (q.k === 'boss') { ctx.globalAlpha = 1; if (q.lit > 0.5) drawLiquids(t); } }
+  ctx.restore(); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = sm;
+}
+function dgGlow(c = '#ff9a40') { const M = dg.glows || (dg.glows = {}); if (M[c]) return M[c]; const k = mk('canvas'); k.width = k.height = 64; const g = k.getContext('2d'), G = g.createRadialGradient(32, 32, 0, 32, 32, 32); G.addColorStop(0, c + '88'); G.addColorStop(0.5, c + '3a'); G.addColorStop(1, c + '00'); g.fillStyle = G; g.fillRect(0, 0, 64, 64); return M[c] = k; }
+function dgAura(h, t) { // aura au sol, de la couleur de la rareté
+  const a = h.open >= 0 ? Math.max(0, 1 - h.open * 0.5) : 1; if (!a || !dgOn(h.u, h.v, 300, 300) || !h.room.vis) return; const c = RARITY[h.t].c, k = h.boss ? 1.35 : 1, r = (120 + h.t * 22) * k * (1 + Math.sin(t * 3) * 0.05);
+  ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a * (0.75 + h.t * 0.06); ctx.drawImage(dgGlow(c), h.x - r, h.y - r, r * 2, r * 2); ctx.drawImage(dgGlow(c), h.x - r * 0.6, h.y - r * 0.6, r * 1.2, r * 1.2); ctx.globalCompositeOperation = 'source-over';
+  ctx.strokeStyle = c; ctx.lineWidth = 5; for (let i = 0; i <= Math.min(2, Math.ceil(h.t / 2)); i++) { const R = (74 + i * 20) * k, n = 6 + i * 2; ctx.globalAlpha = a * (0.95 - i * 0.22); for (let j = 0; j < n; j++) { const q = t * (i % 2 ? -0.7 : 0.7) + j / n * 6.283; ctx.beginPath(); ctx.arc(h.x, h.y, R, q, q + 3.6 / n); ctx.stroke(); } } ctx.globalAlpha = 1;
+}
+function dgDrawWalls(t) {
+  const T = dg.wall, sm = ctx.imageSmoothingEnabled, WH = 120; ctx.imageSmoothingEnabled = false;
+  for (const s of dg.walls) { if (!dgSegOn(s)) continue; const al = s.ax === 'u'; ctx.globalAlpha = dgAl(s.q); dgFace(al ? T.light : T.dark, s, WH, false);
+    // torches
+    const n = Math.floor(s.len / 330); for (let i = 0; i < n; i++) { const d = (i + 0.5) * s.len / n, [x, y0] = a2w(s.u + (al ? d : 0), s.v + (al ? 0 : d)), y = y0 - 62 / K34, f = Math.round(Math.sin(t * 11 + x) * 2) * 3, k = 1 / K34;
+      ctx.fillStyle = '#1a1014'; ctx.fillRect(x - 5, y, 10, 26 * k); ctx.fillStyle = '#ff5a1d'; ctx.fillRect(x - 8, y - (18 + f) * k, 16, (20 + f) * k); ctx.fillStyle = '#ffa02e'; ctx.fillRect(x - 5, y - (22 + f) * k, 10, (20 + f) * k); ctx.fillStyle = '#fff0a0'; ctx.fillRect(x - 3, y - 10 * k, 6, 9 * k);
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = dgAl(s.q) * (0.75 + Math.sin(t * 9 + x) * 0.08); const r = 150; ctx.drawImage(dgGlow(), x - r + (al ? -30 : 30), y0 - r * 0.7, r * 2, r * 1.7); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = dgAl(s.q); } }
+  ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = sm;
+  // portes d'énergie : fermées pendant un combat
+  for (const h of dg.chests) dgAura(h, t);
+  const G0 = dg.gate, shut = dg.cur && !(dg.arena && dg.end) ? dg.cur.doors.slice() : []; if (G0 && G0.c.sealed && !shut.includes(G0.door) && dgOn(G0.door.u, G0.door.v, 300, 300)) shut.push(G0.door);
+  for (const d of shut) { const dc = G0 && G0.c.sealed && d === G0.door ? '#ff3b5c' : dg.col; const [x, y] = a2w(d.u, d.v), al = d.ax === 'u', Hh = 80 / K34, L = DG.door * 2; ctx.save(); ctx.translate(x, y); ctx.transform((al ? 1 : -1) * C45, C45, 0, 1, 0, 0);
+    const G = ctx.createLinearGradient(0, -Hh, 0, 0); G.addColorStop(0, dc + '22'); G.addColorStop(1, dc + 'aa'); ctx.fillStyle = G; ctx.fillRect(0, -Hh, L, Hh); ctx.fillStyle = dc; for (let i = 0; i <= 10; i++) ctx.fillRect(i * (L - 6) / 10, -Hh - Math.round(Math.sin(t * 7 + i * 1.7) * 2) * 4, 6, Hh + 8); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, -Hh * ((t * 0.9) % 1), L, 5); ctx.restore(); }
+  // source : bassin de cristal
+  const H = dg.rooms.find(r => r.k === 'heal'); if (dgOn(H.u, H.v, 200, 200)) { const [x, y] = a2w(H.u, H.v), c = H.done ? '#33505c' : '#3fd0ff'; ctx.globalAlpha = dgAl(H); ctx.fillStyle = '#4a5468'; ctx.beginPath(); ctx.arc(x, y, 84, 0, 7); ctx.fill(); ctx.fillStyle = '#28303f'; ctx.beginPath(); ctx.arc(x, y, 72, 0, 7); ctx.fill(); ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y + 4, 66, 0, 7); ctx.fill();
+    if (!H.done) { ctx.strokeStyle = '#d8f8ff'; ctx.lineWidth = 4; for (let i = 0; i < 2; i++) { const p = (t * 0.6 + i / 2) % 1; ctx.globalAlpha = 1 - p; ctx.beginPath(); ctx.arc(x, y + 4, 8 + p * 54, 0, 7); ctx.stroke(); } if (Math.random() < 0.15 && !game.paused) fx.push({ kind: 'spark', x: x + (Math.random() - 0.5) * 90, y: y + (Math.random() - 0.5) * 60, vx: 0, vy: -90, t: 0, life: 0.8, c: '#bff4ff', s: 6 }); } ctx.globalAlpha = 1; }
+}
+// coffre vu en diagonale : deux faces, un couvercle bombé qui s'ouvre
+function dgChestDraw(h) {
+  const drop = h.born ? Math.max(0, 1 - (time - h.born) * 2.2) : 0, lock = !h.boss && h.room.waves && !h.room.done, big = h.boss, s = (big ? 1.5 : 1.12) + h.t * 0.05, fl = h.t === 4 && h.open < 0 ? 10 + Math.sin(time * 3) * 5 : 0;
+  if (h.t >= 3 && h.open < 0 && !drop) { const c = RARITY[h.t].c, G = ctx.createLinearGradient(0, h.y - 330, 0, h.y); G.addColorStop(0, c + '00'); G.addColorStop(1, c + '66'); ctx.fillStyle = G; const w = 40 + Math.sin(time * 4) * 5; ctx.beginPath(); ctx.moveTo(h.x - w * 1.3, h.y - 330); ctx.lineTo(h.x + w * 1.3, h.y - 330); ctx.lineTo(h.x + w, h.y); ctx.lineTo(h.x - w, h.y); ctx.fill(); }
+  ctx.save(); ctx.translate(h.x, h.y - drop * drop * 260); ctx.scale(s, s); if (!drop) { ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(4, 0, 46, 19, 0, 0, 7); ctx.fill(); }
+  ctx.translate(0, -fl); dgChestPaint(h.t, h.open, lock, time); ctx.restore();
+  if (h.open < 0 && !lock && !drop) { const y = h.y - (big ? 122 : 92) - h.t * 7 - Math.round(Math.abs(Math.sin(time * 4)) * 8); ctx.fillStyle = RARITY[h.t].c; ctx.beginPath(); ctx.moveTo(h.x - 11, y); ctx.lineTo(h.x + 11, y); ctx.lineTo(h.x, y + 14); ctx.closePath(); ctx.fill(); }
+}
+// un coffre par rareté : bois et fer, acier bleu, améthyste et or, or massif et rubis, obsidienne à cornes
+function dgChestPaint(t, open, lock, T) {
+  const op = Math.min(1, Math.max(0, open) * 3.2), [q, go] = [
+    [['#2e1a10', '#5a3218', '#8a5226', '#b87840'], ['#3c424c', '#7c8490', '#b8c0cc', '#eef2f8']],
+    [['#0c2038', '#1a4470', '#2c70ac', '#62b0ec'], ['#5a6c80', '#b0c4d8', '#e4f2ff', '#ffffff']],
+    [['#2a1040', '#4a1c70', '#7430a8', '#b060f0'], ['#8a5a10', '#d89a20', '#ffe14a', '#fff6c0']],
+    [['#5e3606', '#b07410', '#eab024', '#ffe884'], ['#7a1018', '#c8202c', '#ff6a5a', '#ffd8c8']],
+    [['#0a0408', '#24080e', '#48101a', '#7c1826'], ['#7a0a12', '#ff2626', '#ff8a70', '#ffffff']]][t], tr = ['#8a5a10', '#d89a20', '#ffe14a', '#fff6c0'];
+  const poly = (c, ...p) => { ctx.fillStyle = c; ctx.beginPath(); p.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath(); ctx.fill(); };
+  if (t === 4 && !op) for (const s of [-1, 1]) poly(go[0], [s * 24, -44], [s * 40, -56], [s * 44, -78], [s * 32, -66], [s * 14, -54]); // cornes
+  poly(q[2], [-36, -12], [10, 11], [10, -15], [-36, -38]); poly(q[1], [10, 11], [36, -2], [36, -28], [10, -15]); // face gauche claire, face droite sombre
+  if (t !== 1 && t !== 3) for (const k of [0.33, 0.66]) { ctx.lineWidth = 2; ctx.strokeStyle = q[1]; ctx.beginPath(); ctx.moveTo(-36, -12 - 26 * k); ctx.lineTo(10, 11 - 26 * k); ctx.stroke(); ctx.strokeStyle = q[0]; ctx.beginPath(); ctx.moveTo(10, 11 - 26 * k); ctx.lineTo(36, -2 - 26 * k); ctx.stroke(); }
+  else { poly(q[3], [-28, -15], [-4, -3], [-4, -13], [-28, -25]); poly(q[2], [-26, -15.5], [-6, -5.5], [-6, -12], [-26, -22]); poly(q[2], [16, 2], [30, -5], [30, -16], [16, -9]); } // panneaux en relief
+  const band = (x0, w) => { const y = x => -12 + (x + 36) * 0.5; poly(go[1], [x0, y(x0)], [x0 + w, y(x0 + w)], [x0 + w, y(x0 + w) - 26], [x0, y(x0) - 26]); }; band(-36, 6); band(4, 6); if (t >= 2) band(-17, 5); poly(go[0], [10, 11], [15, 8.5], [15, -17.5], [10, -15]); poly(go[0], [31, 0.5], [36, -2], [36, -28], [31, -25.5]);
+  if (op > 0) { // ouvert : trésor à l'intérieur, couvercle relevé derrière
+    poly(q[1], [-36, -38], [-10, -51], [-10, -51 - 26 * op], [-36, -38 - 26 * op]); poly(q[2], [-10, -51], [36, -28], [36, -28 - 26 * op], [-10, -51 - 26 * op]); poly(go[1], [-10, -47 - 26 * op], [36, -24 - 26 * op], [36, -29 - 26 * op], [-10, -52 - 26 * op]);
+    poly(q[0], [-36, -38], [10, -15], [36, -28], [-10, -51]); poly(tr[2], [-29, -38], [9, -19], [29, -28.5], [-9, -47.5]); for (let i = 0; i < 7; i++) { ctx.fillStyle = tr[i % 2 ? 3 : 1]; ctx.fillRect(-18 + i * 6, -39 + (i % 3) * 5, 5, 4); }
+    ctx.globalAlpha = Math.max(0, 0.6 - open * 0.3); poly(RARITY[t].c, [-29, -38], [29, -28], [46, -120], [-46, -130]); ctx.globalAlpha = 1; return;
+  }
+  poly(q[3], [-36, -38], [10, -15], [10, -24], [2, -34], [-28, -49], [-36, -46]); poly(q[2], [10, -15], [36, -28], [36, -37], [28, -47], [2, -34], [10, -24]); poly(q[3], [-28, -49], [2, -34], [28, -47], [-2, -62]); // couvercle bombé
+  poly(go[1], [-36, -38], [10, -15], [10, -20], [-36, -43]); poly(go[0], [10, -15], [36, -28], [36, -33], [10, -20]);
+  poly(go[2], [-19, -27], [-7, -21], [-7, -8], [-19, -14]); poly(lock ? '#ff3b5c' : '#3dff8a', [-15, -21], [-11, -19], [-11, -14], [-15, -16]);
+  if (t >= 2) { const y = -50 - (t - 2) * 3; if (t === 3) for (const [x, k] of [[-20, -3], [-10, 2], [10, 2], [20, -3]]) poly(go[1], [x - 5, y + 4 - k], [x + 5, y + 4 - k], [x, y - 12 - k]); poly(go[0], [-9, y], [0, y + 7], [9, y], [0, y - 13]); poly(RARITY[t].c, [-6, y - 1], [0, y + 4], [0, y - 10]); poly('#ffffff', [0, y + 4], [6, y - 1], [0, y - 10]); } // joyau
+  if (t === 4) for (let i = 0; i < 4; i++) { const a = T * 1.6 + i * 1.571, x = Math.cos(a) * 58, y = -30 + Math.sin(a) * 18; poly('#ff2626', [x - 4, y], [x, y - 9], [x + 4, y], [x, y + 9]); poly('#ffb0a0', [x - 1, y - 3], [x, y - 7], [x + 2, y - 1], [x, y + 1]); } // éclats qui tournent
+}
+function dgChestCv(t) { const c = mk('canvas'); c.width = 132; c.height = 132; const g = c.getContext('2d'), old = ctx; g.translate(66, 104); g.scale(1.25, 1.25); ctx = g; try { dgChestPaint(t, -1, false, 0.9); } finally { ctx = old; } c.title = 'Coffre ' + RARITY[t].name.toLowerCase(); return c; }
+function dgPost(x, y, c) { ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x, y, 26, 12, 0, 0, 7); ctx.fill(); // borne de pierre de chaque côté d'une porte
+  ctx.fillStyle = '#6c6474'; ctx.fillRect(x - 17, y - 70, 17, 72); ctx.fillStyle = '#403a4a'; ctx.fillRect(x, y - 70, 17, 72); ctx.fillStyle = '#9a92a2'; ctx.fillRect(x - 21, y - 80, 42, 12); ctx.fillStyle = '#24202a'; ctx.fillRect(x - 21, y - 68, 42, 3); ctx.fillStyle = c; ctx.fillRect(x - 7, y - 102, 14, 18); ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 4, y - 99, 4, 6); }
+function dgItems() { // objets debout, triés avec les robots
+  if (!dg) return []; const out = [], see = (x, y) => Math.abs(x - cam.x) < W / 2 / zoom + 140 && Math.abs(y - cam.y) < H / 2 / zoom / K34 + 200;
+  for (const h of dg.chests) if (h.room.vis && see(h.x, h.y)) out.push({ y: h.y, d: () => at34(h.y, () => dgChestDraw(h)) });
+  for (const q of dg.rooms) if (q.lit > 0.3) for (const d of q.doors) for (const k of [-14, DG.door * 2 + 14]) { const [x, y] = a2w(d.u + (d.ax === 'u' ? k : 0), d.v + (d.ax === 'u' ? 0 : k)); if (see(x, y)) out.push({ y, d: () => at34(y, () => dgPost(x, y, dg.cur === q || d.c.sealed ? '#ff3b5c' : dg.col)) }); }
+  return out;
+}
+function dgDrawTop(dt = 1 / 60) { // butin qui sort des coffres, au-dessus de tout
+  if (!dg) return; ctx.save(); ctx.translate(W / 2, H / 2); ctx.scale(zoom, zoom); ctx.translate(-cam.x, -cam.y * K34); ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.imageSmoothingEnabled = false;
+  const now = time; for (const p of dg.pops) { const d = p.at ? now - p.at : 0; p.at = now; p.t += d; } dg.pops = dg.pops.filter(p => p.t < 2.6);
+  dg.pops.forEach((p, i) => { if (p.t < 0) return; const k = Math.min(1, p.t * 3), y = p.y * K34 - 90 - (1 - (1 - k) ** 3) * 30 - p.t * 56; ctx.font = `900 19px ${UI_FONT}`; const w = ctx.measureText(p.txt).width + 46, x = p.x - w / 2; ctx.globalAlpha = Math.min(1, (2.6 - p.t) * 2) * k; ctx.fillStyle = 'rgba(8,5,18,.86)'; ctx.fillRect(x - 8, y - 20, w + 16, 40); ctx.fillStyle = p.c; ctx.fillRect(x - 8, y + 17, w + 16, 3); ctx.drawImage(p.cv, x, y - 17, 34, 34); ctx.fillText(p.txt, x + 42, y); });
+  ctx.restore(); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = true;
+}
+function dgNext() { // prochain endroit vers la suite : on suit les couloirs. Porte scellée : la salle au sceau la plus proche ; sinon le boss
+  const G = dg.gate, sealed = G && G.c.sealed, from = dg.at || dg.rooms[dg.start], end = q => sealed ? q.seal && !q.done : q.k === 'boss'; if (end(from)) return from.done ? null : from;
+  const adj = q => q.cor ? [dg.rooms[q.a], dg.rooms[q.b]] : dg.cors.filter(c => !c.sealed && (dg.rooms[c.a] === q || dg.rooms[c.b] === q)), prev = new Map([[from, null]]), Q = [from]; let goal = null;
+  while (Q.length) { const q = Q.shift(); if (end(q)) { goal = q; break; } for (const n of adj(q)) if (!prev.has(n)) { prev.set(n, q); Q.push(n); } }
+  if (!goal) return null; let q = goal; while (prev.get(q) && prev.get(q) !== from) q = prev.get(q); return q;
+}
+function dgHud() { // petite carte sous le bouton pause, et flèche vers la suite
+  if (!dg || !PLAYING[game.state]) return;
+  const sm = H < 340, w = sm ? 88 : 112, h = sm ? 50 : 74, x0 = sm ? W - w - 72 : W - w - 14, y0 = sm ? 8 : 62, P = dg.pieces, c4 = q => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([a, b]) => { const [x, y] = a2w(q.u + a * q.w / 2, q.v + b * q.h / 2); return [x, y * 0.62]; });
+  if (!dg.box || dg.box.w !== w) { const A = P.flatMap(c4), xs = A.map(p => p[0]), ys = A.map(p => p[1]), a = Math.min(...xs), b = Math.max(...xs), c = Math.min(...ys), d = Math.max(...ys); dg.box = { w, x: (a + b) / 2, y: (c + d) / 2, k: Math.min((w - 12) / (b - a), (h - 12) / (d - c)) }; }
+  const B = dg.box, to = ([x, y]) => [x0 + w / 2 + (x - B.x) * B.k, y0 + h / 2 + (y - B.y) * B.k], ofw = (x, y) => to([x, y * 0.62]);
+  ctx.save(); ctx.fillStyle = 'rgba(8,5,18,.72)'; ctx.fillRect(x0, y0, w, h); ctx.fillStyle = dg.col; ctx.fillRect(x0, y0 + h - 2, w, 2);
+  for (const q of [...dg.cors, ...dg.rooms]) { if (!q.seen && !q.vis) continue; ctx.beginPath(); c4(q).map(to).forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath();
+    ctx.fillStyle = q === dg.at ? '#29e7ff' : !q.vis ? 'rgba(120,130,170,.28)' : q.cor ? '#4a5478' : '#6a78a8'; if (q.k === 'boss') ctx.fillStyle = q === dg.at ? '#ff5a78' : '#a3203c'; ctx.fill(); }
+  const dot = (p, c, r) => { ctx.fillStyle = c; ctx.fillRect(p[0] - r, p[1] - r, r * 2, r * 2); };
+  for (const o of dg.chests) if (o.open < 0 && o.room.vis) dot(ofw(o.x, o.y), RARITY[o.t].c, 3); if (dg.gate && dg.gate.c.sealed && dg.gate.c.seen) dot(ofw(dg.gate.door.x, dg.gate.door.y), '#ff3b5c', 2.5); const H0 = dg.rooms.find(r => r.k === 'heal'); if (H0.vis && !H0.done) dot(ofw(...a2w(H0.u, H0.v)), '#7fe8ff', 2.5);
+  if (time % 0.8 < 0.55) dot(ofw(player.x, player.y), '#ffffff', 2.5); ctx.restore();
+  if (dg.cur && !dg.end || enemies.length || (dg.pat === 'labyrinthe' && !dg.end && !(dg.at && dg.at.k === 'heal'))) return; // labyrinthe : pas de flèche
+  const h1 = dg.end && dg.chests.find(o => o.boss && o.open < 0), n = dg.end ? h1 : dgNext(); if (!n) return; const [gx, gy] = dg.end ? [h1.x, h1.y] : a2w(n.u, n.v), dx = gx - player.x, dy = (gy - player.y) * K34; if (Math.hypot(dx, dy) < 120) return;
+  const a = Math.atan2(dy, dx), px = (player.x - cam.x) * zoom + W / 2, py = (player.y - cam.y) * K34 * zoom + H / 2 - 30 * zoom, r = (112 + Math.sin(time * 6) * 7) * zoom; // flèche autour du robot
+  ctx.save(); ctx.translate(px + Math.cos(a) * r, py + Math.sin(a) * r * 0.8); ctx.rotate(a); ctx.scale(zoom, zoom); ctx.fillStyle = 'rgba(5,3,10,.7)'; ctx.beginPath(); ctx.moveTo(25, 0); ctx.lineTo(-14, -19); ctx.lineTo(-6, 0); ctx.lineTo(-14, 19); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#3dff8a'; ctx.beginPath(); ctx.moveTo(19, 0); ctx.lineTo(-9, -13); ctx.lineTo(-3, 0); ctx.lineTo(-9, 13); ctx.closePath(); ctx.fill(); ctx.restore();
+}
+// ---- l'onglet Donjons ----
+function dgIcon(cv, c, off) { cv.width = 44; cv.height = 40; const g = cv.getContext('2d'), r = (k, x, y, w, h) => { g.fillStyle = k; g.fillRect(x, y, w, h); }; if (off) c = '#4a4f68';
+  r('#2a2636', 4, 8, 36, 32); r('#46404e', 4, 8, 8, 32); r('#46404e', 32, 8, 8, 32); r('#6c6474', 2, 4, 12, 6); r('#6c6474', 30, 4, 12, 6); r('#6c6474', 12, 10, 20, 5); for (let i = 0; i < 4; i++) { r('#5a5264', 5, 14 + i * 7, 5, 2); r('#5a5264', 34, 17 + i * 6, 5, 2); }
+  r('#0a0714', 14, 18, 16, 22); r('#0a0714', 16, 15, 12, 3); r(c, 17, 22, 10, 18); r('#0a0714', 19, 26, 6, 14); r(c, 5, 0, 6, 4); r(c, 33, 0, 6, 4); r('#ffffff', 7, 1, 2, 2); r('#ffffff', 35, 1, 2, 2); }
+function showDungeon() { if (needRobot()) return; showActList(); advTab = 'dungeon'; renderAdvTabs(); }
+function renderDungeon() {
+  const B = $('dgBox'); B.innerHTML = ''; const R = dgRec(); if (!dgOpen(R.a)) R.a = 0;
+  const L = el('div', 'dgl'), D = DG.list[R.a], V = DG.lv[R.l], ci = R.a * 6 + V.ch, open = dgOpen(R.a);
+  DG.list.forEach((Q, i) => { const on = dgOpen(i), b = el('button', i === R.a && on ? 'on' : on ? '' : 'lock'), cv = mk('canvas'), t = el('span'); b.type = 'button'; b.style.setProperty('--c', Q.c); dgIcon(cv, Q.c, !on); t.append(el('b', '', Q.n), el('small', '', on ? `Acte ${i + 1}` : `🔒 Bats le boss du chapitre 2 de l'acte ${i + 1}`)); b.append(cv, t);
+    onTap(b, () => { if (!on) { sfx('deny'); toast(`Bats le boss du chapitre 2 de l'acte ${i + 1} pour l'ouvrir`, 2400); return; } R.a = i; persist(); sfx('auto'); renderDungeon(); }); L.append(b); });
+  const I = el('div', 'twinf bdr dgr'), hd = el('div', 'twh'), q = el('button', 'twq', '?'); I.style.setProperty('--c', D.c); q.type = 'button'; q.style.marginLeft = 'auto'; hd.append(el('b', '', D.n), q); onTap(q, dgHelp);
+  const lvs = el('div', 'bdlv'); DG.lv.forEach((v, i) => { const b = el('button', i === R.l ? 'on' : ''); b.type = 'button'; b.style.setProperty('--c', v.c); b.append(document.createTextNode(v.name), el('small', '', '⚡ ' + DIFF[R.a * 6 + v.ch].p[1])); onTap(b, () => { if (R.l === i) return; R.l = i; persist(); sfx('auto'); renderDungeon(); }); lvs.append(b); });
+  const pz = el('div', 'twps dgcs'), line = (t, w) => { const d = el('div'); d.append(el('small', '', t)); w.forEach((p, i) => { if (!p) return; const s = el('span', '', p + ' %'); s.style.color = RARITY[i].c; s.prepend(dgChestCv(i)); d.append(s); }); pz.append(d); }; line('Coffres', V.ch1); line('Boss', V.chb);
+  const best = R.best[R.a + '_' + R.l], row = el('div', 'twr'), go = el('button', 'pxb gr', 'Entrer'); go.type = 'button'; if (!open) go.classList.add('gy');
+  onTap(go, () => { if (!open) { sfx('deny'); toast('Bats le boss du chapitre 2 de l\'acte 1 pour ouvrir les donjons', 2400); return; } unlockAudio(); openPick(dgLevel(R.a, R.l), 'bots'); }); row.append(go, el('small', 'twl', `${DG.cost} d'énergie · puissance ${DIFF[ci].p[1]}${best ? ` · record ${fmtTime(best)}` : ''}`));
+  I.append(hd, el('p', '', D.d), lvs, pz, row); B.append(L, I);
+}
+function dgHelp() {
+  const L = el('div', 'gqhow gqvL'), add = (ic, t, p) => { const d = el('div'), i = el('i'); i.append(ic); d.append(i, el('b', '', t), el('span', '', p)); L.append(d); };
+  add('🗺', 'Six plans différents', 'Chaque donjon en a trois. Serpent, carrefour, deux sceaux, deux ailes, labyrinthe ou grande arène : tu découvres lequel en entrant.');
+  add('💀', 'Tout ou rien', 'Le butin est à toi seulement si tu bats le boss. Si ton robot est détruit ou si tu quittes, tout est perdu.');
+  add('💧', 'Une seule source', 'Aucun soin entre les salles. Juste avant le boss, la source rend 50 % de ta vie, une fois.');
+  add('👑', 'Le boss', 'Son coffre est au moins épique. Il change à chaque donjon.');
+  DG.loot.forEach((Q, t) => { add(dgChestCv(t), 'Coffre ' + RARITY[t].name.toLowerCase(), dgLootTxt(Q)); L.lastChild.classList.add('dgch'); L.lastChild.style.setProperty('--c', RARITY[t].c); });
+  const row = el('div', 'tw-row'), b = el('button', 'tw-go', 'Compris'); b.type = 'button'; onTap(b, () => $('gqDlg').classList.add('off')); row.append(b); gqDlg(el('h3', '', 'Les donjons'), L, row);
+}
+function dgLootTxt(Q) { const fr = `${Q.fr} fragment${Q.fr > 1 ? 's' : ''}`, ge = `1 équipement${Q.min ? ' ' + RARITY[Q.min].name.toLowerCase() + ' ou mieux' : ''}`; return `${Q.sc} Scopes, ${Q.xp} XP de robot` + (Q.either ? `, et ${fr} ou ${ge}` : Q.gear ? `, ${ge}, ${fr}` : '') + (Q.rune ? `, rune ${Math.round(Q.rune * 100)} %` : '') + (Q.cap ? `, capsule épique ${Math.round(Q.cap * 100)} %` : '') + '.'; }
 window.__olin = { GQ, GQN, GQ_LIST, GQ_BOSS, GQ_LV, get gqF() { return gqF; }, live4, burns, FORGE, itStats, itemPower, upOf, forgeBonus, acts, bullets, NK, spellArt, spellSheet, spellInfo, SPELL_ART, SPELL_DESC, FB, LB, chatTest: l => { chatMsgs = l; $('hubChat').classList.add('on'); chatDraw(); }, get obj() { return obj; }, eshots, hubP, ACTS, ALL_LEVELS, setAct, weather, strikes, twisters, hazards, showRank, showGuild, ITEMS, usePot, showShop, buyItem, ROBOTS, drawRobot34, player, joy, cds, cast, buttons, game, get enemies() { return enemies; }, restart, MONSTERS, get WAVES() { return WAVES; }, typeMult, get BOSS() { return BOSS; }, ARENAS, ACT, allLevels, startLevel, showActs, showChapter, get LV() { return LV; }, get CUR() { return CUR; }, hit, get boss() { return boss; }, hazards, zones, turrets, applyStatus, step: dt => update(dt), stats, showTitle, endGame, pickRobot, get robot() { return robot; }, SPELLS, get save() { return save; }, robotStats, powerOf, rollItem, openGarage, showBag, showRoster, showCapsules, openCapsule, CAPS, rollStars, get curStats() { return curStats; }, get boss34cv() { return BP.cv; }, bossDraw, hub: { hbuf, hubP, hubFx, get HPX() { return HPX; }, get cam() { return [hubCamX, hubCamY]; } } };
 }
 </script>
