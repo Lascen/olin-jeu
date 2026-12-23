@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="381364234">
+<meta name="olin-build" content="2582743352">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -4707,6 +4707,7 @@ function drawMirrors() {
 // ce qui flotte dans l'air de l'arène : neige, spores, étincelles
 // vy : vitesse vers le bas (négatif : ça monte), dx : dérive, s : taille, c : deux couleurs
 const AIRS = {
+  poussiere: { vy: -8, vr: 14, dx: 14, s: 2, sr: 3, al: 0.4, c: ['#b8c8e8', '#ffffff'] },
   neige: { vy: 110, vr: 90, dx: 50, s: 4, sr: 5, al: 0.8, c: ['#ffffff', '#ffffff'] }, spore: { vy: -40, vr: -70, dx: 12, s: 4, sr: 6, c: ['#a6e022', '#e8ff8a'] }, feu: { vy: -40, vr: -70, dx: 12, s: 3, sr: 4, c: ['#ff8a2a', '#ffe14a'] },
   sable: { vy: 30, vr: 30, dx: 230, s: 3, sr: 3, al: 0.5, c: ['#e2c08a', '#fff0cc'] }, psy: { vy: -25, vr: -50, dx: 20, s: 4, sr: 5, c: ['#ff4fa8', '#ffe0f2'] }, cendre: { vy: 35, vr: 40, dx: -40, s: 3, sr: 4, al: 0.6, c: ['#8a7aa8', '#cfb0ff'] },
   petale: { vy: 70, vr: 60, dx: 70, s: 5, sr: 4, al: 0.9, c: ['#ff9ac0', '#ffe4ee'] }, etoile: { vy: -60, vr: -120, dx: 0, s: 2, sr: 5, c: ['#cfb0ff', '#ffffff'] },
@@ -8578,6 +8579,147 @@ function makeNoise(R) {
     return (v(xi, yi) * (1 - u) + v(xi + 1, yi) * u) * (1 - w) + (v(xi, yi + 1) * (1 - u) + v(xi + 1, yi + 1) * u) * w; };
   return (x, y) => n(x, y) * 0.55 + n(x * 2.1 + 17, y * 2.1 + 9) * 0.3 + n(x * 4.3 + 41, y * 4.3 + 23) * 0.15;
 }
+// ---------- L'espace autour des arènes (23 décembre 2026) ----------
+// Chaque arène est un morceau de planète détruite ou de station qui dérive : ciel qui bouge derrière, sol vitré, murs percés, épaves autour.
+// st : coque (station), roche (bout de planète), ruine (temple) ; pl : part du sol couverte de plaques ; f : forme de la grande vitre (0 rond, 1 hexagone, 2 carré, 3 croix, 4 anneau)
+// sky : fond, nébuleuse 1, nébuleuse 2 ; a : astre [genre, 4 tons, x, y, rayon, anneaux ?] (x, y en part de l'écran) ; b : second astre
+const COSMOS = {
+  a1: { st: 'coque', pl: 0.55, f: 0, sky: ['#0a0510', '#5a1420', '#c0481c'], a: ['eclate', ['#1c0a0c', '#5a2018', '#a04a2a', '#e89a5a'], 0.7, 0.3, 0.42], obst: ['engine', 'meteor', 'hull', 'ladle', 'meteor', 'cargo'] },
+  a2: { st: 'coque', pl: 0.6, f: 0, sky: ['#040a1a', '#103a6a', '#1c8a9a'], a: ['terre', ['#08183a', '#154a8c', '#2f8cd8', '#c8f0ff'], 0.68, 0.36, 0.46], b: ['lune', ['#141a28', '#3a4660', '#76869e', '#c8d4e4'], 0.16, 0.24, 0.1], obst: ['pod', 'dome', 'hull', 'pipes', 'dish', 'dome', 'pod', 'cargo'] },
+  a3: { st: 'coque', pl: 0.55, f: 1, sky: ['#050f10', '#14483a', '#4a8a2a'], a: ['terre', ['#0a2014', '#1c5a30', '#4a9a48', '#d0f0a0'], 0.3, 0.32, 0.4], b: ['lune', ['#1a1a18', '#4a4a3c', '#8a8a6a', '#d8d8b0'], 0.82, 0.2, 0.12], obst: ['dome', 'tree', 'dome', 'hull', 'tree', 'dish', 'dome', 'tree'] },
+  a4: { st: 'coque', pl: 0.85, f: 2, sky: ['#070914', '#1e2c5a', '#8a5a2a'], a: ['gaz', ['#2a1a1c', '#7a4a34', '#c08a54', '#f4d8a0'], 0.68, 0.34, 0.44, 1], obst: ['cargo', 'engine', 'pipes', 'wreck', 'cargo', 'dish'] },
+  a5: { st: 'roche', pl: 0.2, f: 0, sky: ['#04100c', '#12503a', '#5a7a18'], a: ['eclate', ['#08140e', '#1c4430', '#3e7a4a', '#9ad88a'], 0.28, 0.32, 0.4], obst: ['deadtree', 'pod', 'mush', 'hull', 'deadtree', 'sat', 'mush', 'engine'] },
+  a6: { st: 'coque', pl: 0.7, f: 4, sky: ['#10060a', '#6a1c10', '#e07a20'], a: ['soleil', ['#a82a0a', '#f0641a', '#ffb03a', '#fff2b0'], 0.7, 0.3, 0.36], obst: ['ladle', 'engine', 'press', 'hull', 'ladle', 'cargo', 'press', 'meteor'] },
+  a7: { st: 'roche', pl: 0.12, f: 0, sky: ['#0c0810', '#5a3420', '#b07a3a'], a: ['gaz', ['#2c1a14', '#8a5630', '#cc9450', '#ffe0a0'], 0.3, 0.3, 0.38, 1], obst: ['spire', 'meteor', 'spire', 'sat', 'boulder', 'spire', 'hull', 'meteor'] },
+  a8: { st: 'roche', pl: 0.1, f: 1, sky: ['#060814', '#26386a', '#7a86c0'], a: ['lune', ['#14161e', '#3c4252', '#7c869c', '#dce4f2'], 0.7, 0.34, 0.44], obst: ['spire', 'crystal', 'dish', 'spire', 'meteor', 'crystal'] },
+  a9: { st: 'coque', pl: 0.85, f: 1, sky: ['#080812', '#2a2a5a', '#b09020'], a: ['soleil', ['#9a5a0a', '#e8a81a', '#ffe04a', '#fffbd0'], 0.74, 0.26, 0.26], b: ['lune', ['#101018', '#30323e', '#606474', '#b0b4c4'], 0.2, 0.36, 0.18], obst: ['pylon', 'dish', 'crystal', 'pylon', 'cargo', 'engine'] },
+  a10: { st: 'roche', pl: 0.15, f: 0, sky: ['#0e0608', '#5a1e18', '#c86a2a'], a: ['eclate', ['#1a0e0c', '#54301e', '#a06a3e', '#f0c088'], 0.68, 0.36, 0.46], obst: ['meteor', 'crystal', 'spire', 'sat', 'meteor', 'boulder', 'crystal', 'pod'] },
+  a11: { st: 'roche', pl: 0.2, f: 1, sky: ['#080616', '#3a2478', '#8a6ae0'], a: ['gaz', ['#140e2c', '#3c2a70', '#7a62c0', '#dccaff'], 0.3, 0.32, 0.46], obst: ['crystal', 'spire', 'sat', 'pylon', 'crystal', 'meteor', 'spire', 'crystal'] },
+  a12: { st: 'ruine', pl: 0.6, f: 2, sky: ['#070a1c', '#2c4a8a', '#a0c0e8'], a: ['terre', ['#0c1c3c', '#2c64a8', '#7ab4e4', '#ffffff'], 0.5, 0.42, 0.56], obst: ['obelisk', 'crystal', 'dish', 'ruin', 'crystal', 'spire', 'ruin', 'sat'] },
+  a13: { st: 'roche', pl: 0.12, f: 1, sky: ['#050c1e', '#1c4a80', '#6ac0e8'], a: ['lune', ['#16344c', '#3c749c', '#8ac4e4', '#f4fcff'], 0.7, 0.32, 0.4, 1], obst: ['icespike', 'icewall', 'sat', 'icespike', 'pod', 'icewall', 'hull', 'icespike'] },
+  a14: { st: 'coque', pl: 0.4, f: 4, sky: ['#0a0c06', '#3c4a10', '#8a6a20'], a: ['eclate', ['#12100a', '#443a1a', '#847634', '#d8d080'], 0.28, 0.3, 0.36], obst: ['scrap', 'engine', 'hull', 'drums', 'magnet', 'sat', 'scrap', 'cargo'] },
+  a15: { st: 'coque', pl: 0.92, f: 1, sky: ['#040c0e', '#10484a', '#5a9a20'], a: ['gaz', ['#0a1c14', '#2a5a30', '#6aa83a', '#dcf88a'], 0.72, 0.32, 0.34, 1], obst: ['tube', 'console', 'tube', 'dome', 'console', 'tube', 'dish', 'pod'] },
+  a16: { st: 'roche', pl: 0.1, f: 0, sky: ['#040a20', '#1c3c90', '#4aa8f0'], a: ['eclate', ['#0e2848', '#2c68a4', '#74b8ec', '#f0fcff'], 0.68, 0.34, 0.46], obst: ['icespike', 'icespike', 'icewall', 'meteor', 'icewall', 'icespike', 'engine', 'icespike'] },
+  a17: { st: 'coque', pl: 0.85, f: 2, sky: ['#0c070a', '#4a1c20', '#c85a20'], a: ['soleil', ['#7a1408', '#c8380e', '#ff7a2a', '#ffd890'], 0.3, 0.32, 0.42], obst: ['press', 'engine', 'ladle', 'cargo', 'magnet', 'hull', 'pipes', 'engine'] },
+  a18: { st: 'coque', pl: 0.8, f: 4, sky: ['#060c06', '#2a5018', '#a0c820'], a: ['soleil', ['#3a5a08', '#7ab018', '#c8f03a', '#fbffd0'], 0.7, 0.28, 0.3], obst: ['core', 'pipes', 'tube', 'core', 'engine', 'drums', 'core', 'cargo'] },
+  a19: { st: 'ruine', pl: 0.75, f: 0, sky: ['#0e0810', '#6a3420', '#e0a040'], a: ['gaz', ['#38201a', '#a06838', '#e4b468', '#fff0c0'], 0.68, 0.32, 0.4, 1], obst: ['statue', 'ruin', 'hull', 'statue', 'rack', 'gong', 'engine', 'statue'] },
+  a20: { st: 'ruine', pl: 0.7, f: 2, sky: ['#0c0618', '#5a1c6a', '#e04a9a'], a: ['terre', ['#240c34', '#6a2478', '#c050a8', '#ffd0ec'], 0.32, 0.3, 0.36, 1], b: ['lune', ['#1c1430', '#4a3a70', '#8c78b8', '#e4d8ff'], 0.78, 0.26, 0.16], obst: ['obelisk', 'orb', 'dish', 'obelisk', 'miroir', 'orb', 'dome', 'miroir'] },
+  a21: { st: 'roche', pl: 0.3, f: 3, sky: ['#07050e', '#2a1c4e', '#5a4a80'], a: ['eclate', ['#0e0c16', '#2e283e', '#5c5474', '#b0a4cc'], 0.7, 0.32, 0.44], obst: ['tomb', 'hull', 'coffin', 'pod', 'tomb', 'engine', 'deadtree', 'sat'] },
+  a22: { st: 'ruine', pl: 0.65, f: 4, sky: ['#100814', '#7a2c50', '#ff9a8a'], a: ['soleil', ['#b03a50', '#f0707a', '#ffb0a0', '#fff0dc'], 0.7, 0.3, 0.32], obst: ['sakura', 'lantern', 'dome', 'sakura', 'torii', 'dish', 'lantern', 'bamboo'] },
+  a23: { st: 'roche', pl: 0.12, f: 0, sky: ['#10040e', '#6a1850', '#ff5a9a'], a: ['oeil', ['#3a0c2a', '#8a2c5c', '#d8608e', '#ffc8d8'], 0.68, 0.34, 0.44], obst: ['bocal', 'tige', 'meteor', 'bocal', 'orb', 'tige', 'pod', 'tige'] },
+  a24: { st: 'ruine', pl: 0.6, f: 4, sky: ['#030208', '#2a1060', '#7a3ad8'], a: ['trou', ['#5a24b0', '#a060ff', '#e0b8ff', '#ffffff'], 0.5, 0.36, 0.3], obst: ['eclat', 'porte', 'hull', 'obelisk', 'eclat', 'engine', 'miroir', 'eclat'] },
+  gq1: { st: 'ruine', pl: 0.75, f: 1, sky: ['#02060a', '#0c4a58', '#6a3ad0'], a: ['trou', ['#0e6a74', '#2fd3c8', '#a0fff0', '#ffffff'], 0.5, 0.36, 0.34], obst: ['porte', 'obelisk', 'eclat', 'porte', 'engine', 'eclat'] },
+};
+for (const k in COSMOS) Object.assign(ARENA_DECO[k], { sp: COSMOS[k], obst: COSMOS[k].obst, air: ARENA_DECO[k].air || 'poussiere' });
+const cosRgb = c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
+const SKY_W = 600, SKY_H = 340;
+// un astre dans une image en pixels : genre, 4 tons, centre, rayon
+function skyBody(px, W0, H0, a, R) {
+  const [kind, tones, fx, fy, fr, ring] = a, C = tones.map(cosRgb), cx = fx * W0, cy = fy * H0, r = fr * H0, nz = makeNoise(R), nb = makeNoise(R), BY = [0, 0.5, 0.75, 0.25];
+  const put = (x, y, c, al) => { if (x < 0 || y < 0 || x >= W0 || y >= H0) return; const i = (y * W0 + x) * 4; for (let j = 0; j < 3; j++) px[i + j] = px[i + j] * (1 - al) + c[j] * al; };
+  const ramp = (k, x, y) => { k = Math.max(0, Math.min(3, Math.floor((k - 0.35) * 3 + (BY[(x & 1) + (y & 1) * 2] - 0.375) * 0.8) / 3)); const q = Math.min(2, Math.floor(k)), f = k - q; return C[q].map((v, j) => v + (C[q + 1][j] - v) * f); };
+  const far = r * (kind === 'soleil' || kind === 'trou' ? 2.4 : 2.2), x0 = Math.floor(cx - far), x1 = Math.ceil(cx + far), y0 = Math.floor(cy - far), y1 = Math.ceil(cy + far);
+  const hot = kind === 'eclate' ? [[120, 24, 10], [255, 110, 30], [255, 226, 130]] : null, cut = [0.62, 0.62], tilt = -0.32, ct = Math.cos(tilt), st = Math.sin(tilt);
+  const chunks = []; if (hot) for (let i = 0; i < 16; i++) { const an = 0.78 + (R() - 0.5) * 1.5, d = r * (0.62 + R() * 1.1); chunks.push([cx + Math.cos(an) * d, cy + Math.sin(an) * d, r * (0.04 + R() * 0.13) * (d < r ? 1.3 : 0.8)]); }
+  const ringAt = (x, y, front) => { const u = (x - cx) * ct + (y - cy) * st, v = (-(x - cx) * st + (y - cy) * ct) / 0.26; if ((v > 0) !== front) return; const d = Math.hypot(u, v) / r; if (d < 1.32 || d > 2.08) return; const b = nb(d * 26, 3); if (b < 0.4) return; const sh = u > 0 && v < 0 && d < 1.7 ? 0.35 : 1; put(x, y, C[b > 0.6 ? 3 : 2].map(q => q * sh), 0.45 + b * 0.5); };
+  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+    const dx = (x - cx) / r, dy = (y - cy) / r, d = Math.hypot(dx, dy);
+    if (kind === 'trou') { // disque de lumière qui s'enroule autour du noir
+      const u = (x - cx) * 0.97 - (y - cy) * 0.24, v = ((x - cx) * 0.24 + (y - cy) * 0.97) / 0.24, q = Math.hypot(u, v) / r, an = Math.atan2(v, u), w = nb(q * 9 + an * 1.2 + 20, an * 2.2 + 20);
+      if (d < 1.9) put(x, y, C[0], Math.max(0, 1 - d / 1.9) ** 2 * 0.9);
+      if (Math.abs(d - 0.66) < 0.075 + w * 0.05) put(x, y, C[d < 0.66 ? 3 : 2], 0.72);
+      if (d < 0.6) put(x, y, [2, 1, 6], 1);
+      if (q > 0.8 && q < 2.3 && (d > 0.6 || v > 0)) { const k = (2.3 - q) / 1.5 * 3.2 + (w - 0.5) * 2.6; if (k > 0.35) put(x, y, ramp(k, x, y).map(v => v * 0.74), Math.min(1, k * 0.6)); }
+      continue;
+    }
+    if (kind === 'soleil') {
+      if (d > 1) { const an = Math.atan2(dy, dx), g = Math.max(0, 1 - (d - 1) / (0.55 + nb(an * 3 + 12, 5) * 0.9)); if (g > 0) put(x, y, C[g > 0.75 ? 2 : g > 0.4 ? 1 : 0], Math.round(g * g * 6 + BY[(x & 1) + (y & 1) * 2] - 0.4) / 6 * 0.85); continue; }
+      const n = nz(x * 0.06, y * 0.06), k = 3.5 - d * 1.3 + (n - 0.5) * 3.4; put(x, y, ramp(k, x, y).map(v => v * 0.58), 1); continue;
+    }
+    if (ring) ringAt(x, y, false);
+    if (d <= 1) {
+      const z = Math.sqrt(1 - d * d), sx = dx / (0.45 + z * 0.55), sy = dy / (0.45 + z * 0.55), li = -dx * 0.62 - dy * 0.5 + z * 0.6; let k = li * 3.1 + 0.35, c = null;
+      const n = nz(sx * 5 + 20, sy * 5 + 20);
+      if (kind === 'gaz') k += (nb(sx * 1.2 + 10, sy * 9 + n * 1.6 + 20) - 0.5) * 3.4;
+      else if (kind === 'terre') { const cl = nb(sx * 3.4 + 12, sy * 8 + n * 2 + 9); k = li * 2.1 + (n > 0.52 ? 0.85 : 0) + 0.15; if (cl > 0.6 && li > 0.05) k = 3.2; }
+      else if (kind === 'oeil') { k += Math.sin(n * 34) * 0.9; const e = Math.hypot(sx + 0.05, sy * 1.25); if (e < 0.42) c = e < 0.13 ? [16, 2, 14] : e < 0.27 ? (Math.abs(Math.sin(Math.atan2(sy, sx) * 9)) > 0.5 ? [120, 255, 230] : [30, 160, 170]) : [255, 236, 240]; else if (e < 0.47) c = C[0]; }
+      else { k += (n - 0.5) * 2.6; const g = 4.2, gx = Math.floor(sx * g + 30), gy = Math.floor(sy * g + 30), h = nb(gx * 7.7, gy * 5.3), ox = sx * g + 30 - gx - 0.5, oy = sy * g + 30 - gy - 0.5, q = Math.hypot(ox, oy), cr = 0.16 + h * 0.34; if (h > 0.42) { if (q < cr - 0.07) k -= 0.9; else if (q < cr) k += ox + oy > 0 ? 0.9 : -0.7; } }
+      if (hot) { // planète brisée : un quartier a sauté, on voit le cœur en feu
+        const s = dx * cut[0] + dy * cut[1], w = 0.3 + (nb(dx * 7 + 20, dy * 7 + 20) - 0.5) * 0.75, vein = Math.abs(nb(sx * 3 + 40, sy * 3 + 9) - 0.5);
+        if (s > w) continue; const q = w - s; if (q < 0.1) c = hot[q < 0.035 ? 2 : 1]; else if (q < 0.15) c = hot[0]; else if (vein < 0.014 + Math.max(0, 0.03 - q * 0.05)) c = hot[1];
+      }
+      put(x, y, (c || ramp(k, x, y)).map(v => v * 0.76), 1); if (d > 0.955 && li > 0.1) put(x, y, C[3], 0.6);
+    } else if (d < 1.09 && kind !== 'lune' && !hot) { if (-dx - dy > -0.2) put(x, y, C[2], (1.09 - d) * 4); }
+    if (ring) ringAt(x, y, true);
+  }
+  for (const [qx, qy, qr] of chunks) for (let y = Math.floor(qy - qr * 1.4); y <= qy + qr * 1.4; y++) for (let x = Math.floor(qx - qr * 1.4); x <= qx + qr * 1.4; x++) {
+    const dx = (x - qx) / qr, dy = (y - qy) / qr, d = Math.hypot(dx, dy) - (nz(x * 0.14 + qx, y * 0.14) - 0.5) * 1.1; if (d > 1) continue;
+    const k = (-dx * 0.7 - dy * 0.6) * 1.6 + 1.5; put(x, y, d > 0.62 && dx + dy < -0.5 ? hot[1] : ramp(k, x, y), 1);
+  }
+}
+function cosmosIcon(a) { const c = document.createElement('canvas'); c.width = c.height = 60; const g = c.getContext('2d'), im = g.createImageData(60, 60), px = im.data; for (let i = 0; i < 3600; i++) { px[i * 4] = 10; px[i * 4 + 1] = 8; px[i * 4 + 2] = 24; px[i * 4 + 3] = 255; if (i % 211 === 7) px[i * 4] = px[i * 4 + 1] = px[i * 4 + 2] = 220; } skyBody(px, 60, 60, a, rng(9)); g.putImageData(im, 0, 0); return c; } // petite planète pour la fenêtre Nouveautés
+// le ciel complet d'une arène : fond, nébuleuses, étoiles, astres (gardé pour l'arène en cours seulement)
+let skyKeep = null;
+function skyImage() {
+  if (skyKeep && skyKeep.k === CUR.key) return skyKeep;
+  const S = deco().sp || COSMOS.a1, R = rng(4001 + arenaIdx * 97), nz = makeNoise(R), nb = makeNoise(R), c = document.createElement('canvas'); c.width = SKY_W; c.height = SKY_H;
+  const g = c.getContext('2d'), im = g.createImageData(SKY_W, SKY_H), px = im.data, [D0, N1, N2] = S.sky.map(cosRgb), BY = [0, 0.5, 0.75, 0.25];
+  for (let y = 0; y < SKY_H; y++) for (let x = 0; x < SKY_W; x++) {
+    const i = (y * SKY_W + x) * 4, w = nb(x * 0.008 + 5, y * 0.008), b = (BY[(x & 1) + (y & 1) * 2] - 0.375) * 0.9, a = nz(x * 0.011 + w * 3, y * 0.019 + w * 2);
+    const q1 = Math.max(0, Math.min(7, Math.floor((a - 0.36) * 17 + b))) / 7, q2 = Math.max(0, Math.min(6, Math.floor((nb(x * 0.016 + a * 3, y * 0.024 + 30) - 0.5) * 20 * q1 + b))) / 6, dk = nz(x * 0.03 + 40, y * 0.05 + 40) > 0.62 ? 0.55 : 1;
+    for (let j = 0; j < 3; j++) px[i + j] = D0[j] + (N1[j] - D0[j]) * q1 * 0.75 * dk + N2[j] * q2 * 0.5 * dk; px[i + 3] = 255;
+  }
+  const dot = (x, y, v, col = [255, 255, 255]) => { x |= 0; y |= 0; if (x < 0 || y < 0 || x >= SKY_W || y >= SKY_H) return; const i = (y * SKY_W + x) * 4; for (let j = 0; j < 3; j++) px[i + j] += (col[j] - px[i + j]) * v; };
+  for (let k = 0; k < 760; k++) dot(R() * SKY_W, R() * SKY_H, 0.25 + R() * R() * 0.75, R() < 0.2 ? [255, 214, 170] : R() < 0.3 ? [170, 210, 255] : undefined);
+  for (let k = 0; k < 26; k++) { const x = R() * SKY_W, y = R() * SKY_H, n = R() < 0.3 ? 3 : 1; dot(x, y, 1); for (let q = 1; q <= n; q++) for (const [a, b] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) dot(x + a * q, y + b * q, 0.7 / q); }
+  if (S.b) skyBody(px, SKY_W, SKY_H, S.b, R); skyBody(px, SKY_W, SKY_H, S.a, R);
+  g.putImageData(im, 0, 0);
+  const tw = []; for (let k = 0; k < 18; k++) tw.push([R() * SKY_W, R() * SKY_H, R() * 6, 1 + R() * 2]);
+  return skyKeep = { k: CUR.key, c, tw, deb: spaceDebris(R) };
+}
+// épaves et rochers qui dérivent autour de l'arène
+function debrisImg(kind, r, R) {
+  const D = deco(), w = Math.ceil(r * 2.5), c = document.createElement('canvas'); c.width = c.height = w; const g = c.getContext('2d'), im = g.createImageData(w, w), px = im.data, nz = makeNoise(R), m = w / 2, BY = [0, 0.5, 0.75, 0.25];
+  const P = (kind === 'roche' ? (D.rock || D.cliff) : ['#1a1f2c', '#394356', '#65738c', '#b4c0d4']).map(cosRgb), A = cosRgb(D.glow), th = R() * 0.8 - 0.4, ct = Math.cos(th), st = Math.sin(th), L = 0.9 + R() * 0.2, H = 0.3 + R() * 0.16;
+  for (let y = 0; y < w; y++) for (let x = 0; x < w; x++) {
+    const X = (x - m) / r, Y = (y - m) / r, b = BY[(x & 1) + (y & 1) * 2] - 0.375, n = nz(x * 0.13, y * 0.13); let k = -1, gl = false;
+    if (kind === 'roche') { const d = Math.hypot(X, Y * 1.25) - (n - 0.5) * 1.1; if (d < 0.9) { const e = nz(x * 0.13 + 1.2, y * 0.13 + 1.2); k = 1.4 - X * 1.1 - Y * 1.5 + (n - e) * 9; gl = Math.abs(nz(x * 0.07 + 30, y * 0.07) - 0.5) < 0.012; } }
+    else { const u = X * ct + Y * st, v = -X * st + Y * ct, tail = L * (0.75 + n * 0.5) - (n > 0.55 ? 0.3 : 0), hh = H * (u < -0.6 ? 1 - (-0.6 - u) * 2.2 : 1); // morceau de vaisseau : nez, hublots, arrière arraché
+      if (u > -1 && u < tail && Math.abs(v) < hh) { k = 2.3 - (v / hh + 1) * 1.1; const pu = Math.floor((u + 1) * r / 7), fu = ((u + 1) * r) % 7; if (fu < 1) k -= 1; if (Math.abs(v + hh * 0.2) < 0.07 && fu > 2 && fu < 5 && u > -0.7) gl = pu % 3 !== 1; if (u > tail - 0.12) k = 0.2; }
+      else if (Math.abs(u - 0.1) < 0.22 && v < 0 && v > -H - 0.34 + Math.abs(u) * 0.8) k = 1.2; else if (u >= tail && u < tail + 0.25 && Math.abs(Math.abs(v) - hh * 0.5) < 0.04) k = 1; }
+    if (k < -0.9) continue; const q = (y * w + x) * 4, col = gl ? A : P[Math.max(0, Math.min(3, Math.floor(k + b)))]; px[q] = col[0] * 0.8; px[q + 1] = col[1] * 0.8; px[q + 2] = col[2] * 0.8; px[q + 3] = 255;
+  }
+  g.putImageData(im, 0, 0); return c;
+}
+function spaceDebris(R) {
+  const S = deco().sp || COSMOS.a1, imgs = [], out = [], a = ARENA.w / 2, b = ARENA.h / 2;
+  for (let i = 0; i < 6; i++) imgs.push(debrisImg(i < (S.st === 'coque' ? 2 : 4) ? 'roche' : 'epave', i % 3 === 0 ? 30 : i % 3 === 1 ? 18 : 11, R));
+  imgs.push(debrisImg('epave', 34, R));
+  for (let i = 0; i < 26; i++) { // autour des quatre côtés, plus au-dessus du mur du fond
+    const side = i % 4, k = (R() * 2 - 1) * 1.15, d = 190 + R() * 420, [u, v] = side === 0 ? [k * a, -b - d - 160] : side === 1 ? [-a - d - 160, k * b] : side === 2 ? [k * a, b + d + 260] : [a + d + 260, k * b], [x, y] = a2w(u, v);
+    out.push({ x, y, im: imgs[Math.floor(R() * imgs.length)], s: 3 + R() * 1.6, p: 0.12 + R() * 0.3, ph: R() * 6, f: R() < 0.5 ? -1 : 1 });
+  }
+  return out;
+}
+// dessine le ciel sur tout l'écran (il glisse un peu quand on avance), puis ce qui dérive autour
+function drawSpace(t, toWorld) {
+  const Q = skyImage(), s = Math.max(W * 1.24 / SKY_W, H * 1.24 / SKY_H), mx = (SKY_W * s - W) / 2, my = (SKY_H * s - H) / 2, k = 2 / Math.PI, ox = -mx - Math.atan(cam.x / 1300) * k * mx, oy = -my - Math.atan(cam.y / 1300) * k * my;
+  ctx.setTransform(1 / PXS, 0, 0, 1 / PXS, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(Q.c, ox, oy, SKY_W * s, SKY_H * s);
+  ctx.fillStyle = '#ffffff'; for (const [x, y, p, r] of Q.tw) { const v = Math.sin(t * r + p); if (v < 0) continue; ctx.globalAlpha = v; const X = ox + x * s, Y = oy + y * s; ctx.fillRect(X - s * 2, Y, s * 5, s); ctx.fillRect(X, Y - s * 2, s, s * 5); }
+  const sh = t % 7; if (sh < 0.7) { const n = Math.floor(t / 7), x = ((n * 0.618) % 1) * W + sh * 420, y = ((n * 0.377) % 1) * H * 0.5 + sh * 170; for (let i = 0; i < 9; i++) { ctx.globalAlpha = (1 - i / 9) * (1 - sh / 0.7); ctx.fillRect(x - i * 9, y - i * 3.6, 7, s); } } // étoile filante
+  ctx.globalAlpha = 1; toWorld(ctx); ctx.imageSmoothingEnabled = false;
+  if (!dg) { const vw = W / 2 / zoom, vh = H / 2 / zoom / K34;
+    for (const d of Q.deb) { const w = d.im.width * d.s, x = d.x + (cam.x - d.x) * d.p * 0.5 + Math.sin(t * 0.21 + d.ph) * 18, y = d.y + (cam.y - d.y) * d.p * 0.5 + Math.sin(t * 0.5 + d.ph) * 14, h = w / K34; if (Math.abs(x - cam.x) > vw + w || Math.abs(y - cam.y) > vh + h) continue; ctx.save(); ctx.translate(x, y); ctx.scale(d.f, 1); ctx.drawImage(d.im, -w / 2, -h / 2, w, h); ctx.restore(); } }
+  ctx.imageSmoothingEnabled = true;
+}
+// vitres du sol : la distance au bord de la forme (négatif = dedans)
+function glassEdge(f, dx, dy, r) {
+  const ax = Math.abs(dx), ay = Math.abs(dy);
+  if (f === 1) return Math.max(ax * 0.866 + ay * 0.5, ay) - r * 0.92; if (f === 2) return Math.max(ax, ay) - r * 0.82;
+  if (f === 3) return Math.min(Math.max(ax - r * 0.34, ay - r), Math.max(ay - r * 0.34, ax - r)); if (f === 4) return Math.abs(Math.hypot(dx, dy) - r * 0.72) - r * 0.3; return Math.hypot(dx, dy) - r;
+}
+const hexEdge = (x, y, s) => { const h = s * 0.866, q = Math.round(y / (s * 0.75)); let b = 1e9, b2 = 1e9; for (let j = q - 1; j <= q + 1; j++) { const o = (j & 1) * h / 2, i = Math.round((x - o) / h); for (let k = i - 1; k <= i + 1; k++) { const d = Math.hypot(x - o - k * h, y - j * s * 0.75); if (d < b) { b2 = b; b = d; } else if (d < b2) b2 = d; } } return b2 - b; };
+const HULL = ['#141926', '#222a3a', '#33405a', '#56678a'].map(cosRgb);
 const floorCache = {};
 function floorImage() {
   const key = arenaIdx;
@@ -8616,6 +8758,10 @@ function floorImage() {
   const pools = [];
   for (let k = 0; k < (D.lava.pools || 0); k++) { const p = pool(lavaE, 12); if (p) pools.push({ lava: true, x: p[0], y: p[1], r: p[2] }); }
   for (let k = 0; k < (D.water.pools || 0); k++) { const p = pool(watE, D.swamp ? 15 : 9); if (p) pools.push({ lava: false, x: p[0], y: p[1], r: p[2] }); }
+  // grandes vitres (ou champs de force) dans le sol : on voit l'espace dessous
+  const SP = D.sp || COSMOS.a1, ST = SP.st, gls = [[Wd / 2, Hd / 2, 58, SP.f]], glE = new Float32Array(N).fill(99);
+  for (let k = 0, q = 0; k < 260 && q < 9; k++) { const x = 30 + R() * (Wd - 60), y = 30 + R() * (Hd - 60), r = 15 + R() * 17, i = (y | 0) * Wd + (x | 0); if (blocked(x, y, r) || lavaE[i] < r + 6 || watE[i] < r + 6 || gls.some(o => Math.hypot(o[0] - x, o[1] - y) < o[2] + r + 14)) continue; q++; gls.push([x, y, r, ST === 'roche' ? 0 : [1, 2, 0][q % 3]]); }
+  for (const [cx, cy, r, sf] of gls) for (let y = Math.max(0, cy - r - 9 | 0); y < Math.min(Hd, cy + r + 9); y++) for (let x = Math.max(0, cx - r - 9 | 0); x < Math.min(Wd, cx + r + 9); x++) { const e = glassEdge(sf, x - cx, y - cy, r) + (ST === 'roche' ? (nz2(x * 0.09, y * 0.09) - 0.5) * r * 0.5 : 0), i = y * Wd + x; if (e < glE[i]) glE[i] = e; }
   // dalles en ruine : restes d'un ancien pavage, il manque des dalles
   const slab = new Uint8Array(N);
   for (let k = 0; k < D.slabs; k++) {
@@ -8627,31 +8773,47 @@ function floorImage() {
   }
   const BY = [0, 0.5, 0.75, 0.25], lavaGlow = [255, 106, 29];
   const hex = c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
+  const mixC = (a, b, k) => a.map((v, j) => v + (b[j] - v) * k), PLC = D.ground.map((c, j) => mixC(hex(c), HULL[j], ST === 'ruine' ? 0.2 : 0.62)), GLW = hex(D.glow), PT = ST === 'ruine' ? 20 : 28, cover = 0.5 + (0.5 - SP.pl) * 0.62;
   const G = D.ground.map(hex), GR = D.grass.map(hex), LV = LAVA.map(hex), WT = (D.liq || (D.swamp ? SWAMP : WATERP)).map(hex);
   const c = document.createElement('canvas'); c.width = Wd; c.height = Hd;
   const g = c.getContext('2d'), img = g.createImageData(Wd, Hd), px = img.data;
   const h01 = (x, y) => { let h = (x * 374761393 + y * 668265263 + key * 9157) | 0; h = (h ^ (h >>> 13)) * 1274126177; return ((h ^ (h >>> 16)) >>> 0) / 4294967296; };
   for (let y = 0; y < Hd; y++) for (let x = 0; x < Wd; x++) {
     const i = y * Wd + x, b = BY[(x & 1) + (y & 1) * 2] - 0.375, le = lavaE[i], we = watE[i];
-    let col;
+    let col, al = 255; const ge = le < 3 || we < 3 ? 99 : glE[i];
     if (le < 0) { const k = -le + b * 1.4; col = LV[k > 4 ? 3 : k > 1.8 ? 2 : k > 0.6 ? 1 : 0]; if (k > 4 && h01(x, y) < 0.25) col = LV[2]; }
     else if (we < 0) { const k = -we + b * 1.4; col = WT[k > 5 ? 0 : k > 2 ? 1 : 2]; if (h01(x >> 1, y) > 0.985) col = WT[3]; }
     else {
       const n = nz(x * 0.045, y * 0.045), gn = nz2(x * 0.03 + 50, y * 0.03 + 50) + (we < 10 ? (10 - we) * 0.025 : 0) - (le < 14 ? 0.4 : 0);
       const edge = Math.min(x, y, Wd - 1 - x, Hd - 1 - y), shade = Math.max(0, 1 - edge / 26) * 0.9;
-      if (gn > 1 - D.grassAmt && !slab[i]) { const k = (gn - (1 - D.grassAmt)) * 5 + (h01(x, y) - 0.5) * 1.2 + b; col = GR[k > 1.6 ? 3 : k > 0.7 ? 2 : k > 0.15 ? 1 : 0]; }
+      // plaques de métal ou dalles du temple : par morceaux entiers, il en manque
+      const pr = Math.floor(y / PT), pw = h01(pr * 3, 7) > 0.5 ? PT * 2 : PT, po = x + pr * 13, pc = Math.floor(po / pw), px0 = po % pw, py0 = y % PT, on = nz2((pc * pw - pr * 13) * 0.02 + 90, pr * PT * 0.02 + 11) + (h01(pc, pr + 400) - 0.5) * 0.14 > cover;
+      if (ge < 0) { // vitre : presque transparente, avec ses montants et un reflet ; sur la roche, un champ de force en hexagones
+        const rx = (x + y) % 74, hx = ST === 'roche' ? hexEdge(x, y, 11) < 1.1 : ge > -1.6 || x % 24 === 0 || y % 24 === 0;
+        if (hx) { col = ST === 'roche' ? GLW : PLC[3]; al = ST === 'roche' ? 74 : 200; } else { col = mixC(GLW, [200, 225, 255], 0.35); al = rx < 9 || (rx > 13 && rx < 16) ? 46 : 20; }
+      }
+      else if (ge < 5) { const k = ge + b * 0.6; col = ST === 'roche' ? (k < 1.4 ? mixC(GLW, [255, 255, 255], 0.25) : k < 3 ? mixC(G[0], GLW, 0.4) : G[0]) : k < 1 ? HULL[0] : k < 3 ? (Math.floor((x + y) / 9) % 5 === 0 ? GLW : HULL[3]) : k < 4 ? HULL[2] : HULL[0]; }
+      else if (on && !slab[i]) {
+        let k = 1.05 + h01(pc + 31, pr) * 0.75 + (n - 0.5) * 1.1; if (!px0 || !py0) k = 0; else if (px0 === 1 || py0 === 1) k += 0.75; else if (px0 === pw - 1 || py0 === PT - 1) k -= 0.6;
+        if (ST === 'coque') { const kd = h01(pc + 7, pr + 90); if ((px0 === 4 || px0 === pw - 4) && (py0 === 4 || py0 === PT - 4)) k += 1.3; if (kd > 0.86 && px0 > 7 && px0 < pw - 7 && py0 > 7 && py0 < PT - 7) k = py0 % 4 < 2 ? 0.1 : 1.9; else if (kd < 0.1 && py0 > 11 && py0 < 16 && px0 > 5 && px0 < pw - 5) { k = py0 === 12 || py0 === 15 ? 0 : -9; } }
+        else { const q = Math.min(px0, pw - px0, py0, PT - py0); if (q === 4) k -= 0.7; if (h01(pc + 3, pr + 50) > 0.84 && q === 6) k = -9; }
+        if (k < -5) col = mixC(PLC[1], GLW, 0.62); else { k = Math.max(0, Math.min(2.99, k + b * 0.35)); col = mixC(PLC[Math.floor(k)], PLC[Math.floor(k) + 1], k % 1); }
+      }
+      else if (gn > 1 - D.grassAmt && !slab[i]) { const k = (gn - (1 - D.grassAmt)) * 5 + (h01(x, y) - 0.5) * 1.2 + b; col = GR[k > 1.6 ? 3 : k > 0.7 ? 2 : k > 0.15 ? 1 : 0]; }
       else if (slab[i]) col = slab[i] === 9 ? G[0] : G[Math.min(3, slab[i])];
-      else { const k = n * 3.6 + b * 0.9 - 0.4; col = G[Math.max(0, Math.min(3, Math.floor(k)))]; }
+      else { const k = n * 3.6 + b * 0.9 - 0.4; col = G[Math.max(0, Math.min(3, Math.floor(k)))]; if (ST === 'roche') col = col.map(v => v * 1.18); }
+      if (ST === 'roche' && ge > 7 && le > 6 && we > 6) { const vn = Math.abs(nz2(x * 0.017 + 130, y * 0.017 + 70) - 0.5), vm = nz(x * 0.02 + 60, y * 0.02 + 30); if (vm > 0.5) { if (vn < 0.003) col = mixC(GLW, [255, 255, 255], 0.15); else if (vn < 0.013) col = mixC(G[0], GLW, 0.32); } } // failles qui luisent
       col = col.slice();
       if (le < 2.5 && le >= 0) col = [42, 12, 8];                         // croûte noire au bord de la lave
       else if (we < 2.2 && we >= 0) col = col.map(v => v * 0.6);           // bord mouillé
       const glow = le < 16 ? (1 - le / 16) * 0.45 : 0;                     // la lave éclaire le sol autour
       for (let k = 0; k < 3; k++) col[k] = col[k] * (1 - shade * 0.55) * (1 - glow) + lavaGlow[k] * glow;
     }
-    px[i * 4] = col[0]; px[i * 4 + 1] = col[1]; px[i * 4 + 2] = col[2]; px[i * 4 + 3] = 255;
+    if (al === 255 && ST !== 'roche') { const q = Math.hypot(x - Wd / 2, y - Hd / 2); if (Math.abs(q - 84) < 1.2 || Math.abs(q - 89) < 0.7) col = mixC(col, GLW, 0.38); } // anneau peint autour de la grande vitre
+    px[i * 4] = col[0]; px[i * 4 + 1] = col[1]; px[i * 4 + 2] = col[2]; px[i * 4 + 3] = al;
   }
   // fissures et cratères, en pixels sombres (jamais dans la lave ni l'eau)
-  const dry = (x, y) => { const i = (y | 0) * Wd + (x | 0); return x >= 0 && y >= 0 && x < Wd && y < Hd && lavaE[i] > 1 && watE[i] > 1; };
+  const dry = (x, y) => { const i = (y | 0) * Wd + (x | 0); return x >= 0 && y >= 0 && x < Wd && y < Hd && lavaE[i] > 1 && watE[i] > 1 && glE[i] > 5; };
   const dot = (x, y, k) => { if (!dry(x, y)) return; const i = ((y | 0) * Wd + (x | 0)) * 4; px[i] *= k; px[i + 1] *= k; px[i + 2] *= k; };
   for (let k = 0; k < 40; k++) { let x = R() * Wd, y = R() * Hd, a = R() * 6.3; const L = 10 + R() * 40; for (let s = 0; s < L; s++) { a += (R() - 0.5) * 0.9; x += Math.cos(a); y += Math.sin(a); dot(x, y, 0.45); if (R() < 0.3) dot(x + 1, y, 0.75); } }
   for (let k = 0; k < 7; k++) { const cx = R() * Wd, cy = R() * Hd, r = 5 + R() * 9; if (blocked(cx, cy, r)) continue;
@@ -8665,7 +8827,7 @@ function floorImage() {
   const fires = [];
   for (let k = 0; k < D.fires * 6 && fires.length < D.fires; k++) {
     const fx = (R() - .5) * ARENA.w * 0.9, fy = (R() - .5) * ARENA.h * 0.9, fi = Math.floor((fx + hw) / FLOOR_U) + Math.floor((fy + hh) / FLOOR_U) * Wd;
-    if (Math.hypot(fx, fy) < 340 || CUR.pillars.some(p => Math.hypot(p.x - fx, p.y - fy) < p.r + 60) || watE[fi] < 4 || lavaE[fi] < 1) continue;
+    if (Math.hypot(fx, fy) < 340 || CUR.pillars.some(p => Math.hypot(p.x - fx, p.y - fy) < p.r + 60) || watE[fi] < 4 || lavaE[fi] < 1 || glE[fi] < 12) continue;
     if (D.lava.rivers + D.lava.pools > 0 && lavaE[fi] > 30 && k < D.fires * 4) continue;
     fires.push({ x: fx, y: fy });
   }
@@ -8764,23 +8926,49 @@ function groundEffects(dt) {
   player.lavaT = (player.lavaT || 0) - dt;
   if (player.lavaT <= 0) { player.lavaT = GROUND_FX.lavaEvery; hurt(curStats.hp * GROUND_FX.lavaDmg / CUR.dmgMult, 'feu'); }
 }
-// falaise du fond : roche en couches, bord du haut cassé
+// mur du fond : coque percée de baies vitrées, roche déchiquetée ou colonnes de temple ; l'espace se voit à travers
 function backWallImage(D, R) {
-  const Wd = Math.ceil((ARENA.w + 80) / FLOOR_U), Hs = Math.ceil(170 / K34 / FLOOR_U) + 8;
+  const Wd = Math.ceil((ARENA.w + 80) / FLOOR_U), Hs = Math.ceil(170 / K34 / FLOOR_U) + 8, ST = (D.sp || COSMOS.a1).st;
   const c = document.createElement('canvas'); c.width = Wd; c.height = Hs;
-  const g = c.getContext('2d'), img = g.createImageData(Wd, Hs), px = img.data, nz = makeNoise(R);
-  const C = D.cliff.map(h => [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)]);
+  const g = c.getContext('2d'), img = g.createImageData(Wd, Hs), px = img.data, nz = makeNoise(R), BY = [0, 0.5, 0.75, 0.25];
+  const mixC = (a, b, k) => a.map((v, j) => v + (b[j] - v) * k), C = D.cliff.map(cosRgb), S = (D.rock || D.cliff).map(cosRgb), A = cosRgb(D.glow), M = D.cliff.map((h, j) => mixC(cosRgb(h), HULL[j].map(v => v * 1.15), 0.7)), B = 64;
   for (let x = 0; x < Wd; x++) {
-    const top = Math.round(nz(x * 0.06, 1) * 14 + (nz(x * 0.4, 7) > 0.62 ? 3 : 0));
-    for (let y = top; y < Hs; y++) {
-      const band = nz(x * 0.02, y * 0.18) * 4 + (y / Hs) * -1.2 + ([0, 0.5, 0.75, 0.25][(x & 1) + (y & 1) * 2] - 0.375) * 0.6;
-      let col = C[Math.max(0, Math.min(3, Math.floor(band)))];
-      if (y === top) col = C[3]; else if (y > Hs - 4) col = C[0];
-      if (nz(x * 0.3, y * 0.05) > 0.78) col = C[0]; // fissures verticales
-      const i = (y * Wd + x) * 4; px[i] = col[0]; px[i + 1] = col[1]; px[i + 2] = col[2]; px[i + 3] = 255;
+    const bay = Math.floor(x / B), bx = x % B, hb = Math.abs(Math.sin(bay * 91.7 + arenaIdx * 3.1) * 4375.5) % 1, jag = nz(x * 0.4, 7) * 7;
+    const peak = Hs * (0.12 + Math.abs(nz(x * 0.035, 1) - 0.5) * 2.4) + jag * 1.4, broken = hb > 0.72;
+    for (let y = 0; y < Hs; y++) {
+      const b = BY[(x & 1) + (y & 1) * 2] - 0.375, v = Hs - y; let col = null, al = 255;
+      if (ST === 'roche') {
+        if (y < Math.min(Hs * 0.86, peak)) continue; const band = nz(x * 0.03, y * 0.12) * 4.4 - (y / Hs) * 0.9 + b * 0.6; col = C[Math.max(0, Math.min(3, Math.floor(band)))];
+        if (y < peak + 2.5) col = C[3]; if (nz(x * 0.3, y * 0.05) > 0.78) col = C[0]; if (Math.abs(nz(x * 0.05 + 20, y * 0.06 + 9) - 0.5) < 0.012) col = mixC(A, [255, 255, 255], 0.2); // veines qui brillent
+      } else if (ST === 'coque') {
+        const top = broken ? Hs * 0.42 + jag * 1.6 + Math.abs(bx - B / 2) * -0.35 : 5; if (y < top) continue;
+        const rib = bx < 7 || bx > B - 4, win = v > 27 && y > 15 && !rib;
+        if (win && !broken) { const e = v < 30 || y < 18 || bx < 9 || bx > B - 6; if (e) col = M[3]; else if (bx === 32) col = M[1]; else { const s = (bx + y) % 40; col = mixC(A, [210, 230, 255], 0.5); al = s < 6 || (s > 9 && s < 11) ? 60 : 22; } }
+        else { let k = 1.7 + (nz(x * 0.1, y * 0.1) - 0.5) * 1.2 + b * 0.5; if (rib) k += bx === 1 ? 1.2 : bx > 5 && bx < 7 ? -1.2 : 0.4; if (y < 8 || v === 26 || v === 10) k += 0.9; if (v === 25 || v === 9 || (v < 26 && bx % 16 === 0)) k -= 1.2; if (y < top + 2) k = 0; col = M[Math.max(0, Math.min(3, Math.floor(k)))]; if (v > 15 && v < 19 && bx > 12 && bx < B - 10 && bx % 16 > 3 && hb > 0.2) col = bx % 16 < 12 ? A : col; }
+      } else { // ruine : colonnes, linteau, arches ouvertes sur l'espace
+        const sub = x % 32, col1 = sub > 3 && sub < 15, cut = hb < 0.45 ? Hs * (0.3 + hb) + jag : 4; const low = v < 16; if (!low && (y < cut || (!col1 && y > 14))) { if (y < cut || y > 14) continue; }
+        let k = 1.6 + (nz(x * 0.12, y * 0.12) - 0.5) * 1.8 + b * 0.5; if (col1 && !low) { const u = (sub - 9) / 5.5; k += -u * 1.1 + ((sub & 1) ? 0.35 : -0.2); if (y > 14 && y < 18) k += 1; } else if (low) { if (v === 15) k = 3; if (v === 14 || (v > 3 && (x + (v > 9 ? 9 : 0)) % 19 === 0)) k -= 1.2; if (v > 5 && v < 9 && x % 19 === 8) { col = A; } } else if (y === 4 || y === 13) k += 1.2;
+        if (!col) col = S[Math.max(0, Math.min(3, Math.floor(k)))];
+      }
+      const sh = al === 255 ? 0.62 + 0.38 * Math.min(1, v / Hs * 1.6) : 1, i = (y * Wd + x) * 4; px[i] = col[0] * sh; px[i + 1] = col[1] * sh; px[i + 2] = col[2] * sh; px[i + 3] = al;
     }
   }
   g.putImageData(img, 0, 0); return c;
+}
+// dessous de l'arène, devant : la croûte arrachée (ou la coque et ses tuyaux) qui pend dans le vide ; deep = 1 côté coin du bas
+function underImage(len, dark, flip) {
+  const D = deco(), ST = (D.sp || COSMOS.a1).st, w = Math.ceil(len / FLOOR_U), h = Math.ceil(ISO_CLIFF * 1.25 / K34 / FLOOR_U), R = rng(arenaIdx * 5 + (dark ? 71 : 17)), nz = makeNoise(R), c = document.createElement('canvas'); c.width = w; c.height = h;
+  const g = c.getContext('2d'), im = g.createImageData(w, h), px = im.data, C = D.cliff.map(cosRgb), K = (D.rock || D.cliff).map(cosRgb), A = cosRgb(D.lava.rivers + D.lava.pools ? '#ff6a1d' : D.glow), BY = [0, 0.5, 0.75, 0.25], hull = ST === 'roche' ? 0 : ST === 'coque' ? 34 : 14;
+  for (let x = 0; x < w; x++) {
+    const q = x / w, dep = h * (0.3 + 0.42 * q + (nz(x * 0.03, 4) - 0.5) * 0.75 + (nz(x * 0.16, 9) - 0.5) * 0.3), bx = x % 40;
+    for (let y = 0; y < Math.min(h, Math.max(hull + 4, dep)); y++) {
+      const b = BY[(x & 1) + (y & 1) * 2] - 0.375; let col, lit = 0;
+      if (y < hull) { let k = 1.7 + b * 0.5 + (nz(x * 0.1, y * 0.1) - 0.5) * 1.3; if (y < 2) k = 3; else if (y === 2 || y === hull - 1 || bx === 0) k = 0; else if (bx === 1) k += 1; col = ST === 'coque' ? HULL[Math.max(0, Math.min(3, Math.floor(k)))] : K[Math.max(0, Math.min(3, Math.floor(k)))]; if (ST === 'coque' && y > 11 && y < 19 && bx > 9 && bx < 31) { col = bx % 11 < 2 ? HULL[0] : A; lit = 1; } }
+      else { const band = nz(x * 0.035 + 7, y * 0.1) * 4.6 - 0.5 + b * 0.6 - y / h; col = C[Math.max(0, Math.min(3, Math.floor(band)))]; if (nz(x * 0.22, y * 0.045) > 0.68) col = C[0]; if (y > dep - 3) col = C[3]; if (Math.abs(nz(x * 0.045 + 33, y * 0.055 + 5) - 0.5) < 0.008) { col = A; lit = 1; } }
+      const s = lit ? 0.9 : (dark ? 0.62 : 1) * (1 - y / h * 0.45), i = (y * w + (flip ? w - 1 - x : x)) * 4; px[i] = col[0] * s; px[i + 1] = col[1] * s; px[i + 2] = col[2] * s; px[i + 3] = 255;
+    }
+  }
+  g.putImageData(im, 0, 0); return c;
 }
 // lave et eau qui coulent, bulles, reflets (dessinés chaque image par-dessus le sol)
 function drawLiquids(t) {
@@ -8842,10 +9030,12 @@ function drawArena(t) {
   ctx.drawImage(FI.c, -hw, -hh, FI.c.width * FLOOR_U, FI.c.height * FLOOR_U);
   ctx.imageSmoothingEnabled = sm;
   drawLiquids(t);
-  // bords de l'arène : roche sombre, sans liseré lumineux
-  ctx.fillStyle = C[1];
+  // bords de l'arène : rebord de coque ou de roche, avec de petites lampes
+  const hl = (deco().sp || COSMOS.a1).st === 'coque'; ctx.fillStyle = hl ? '#232b3b' : C[1];
   ctx.fillRect(-hw - 40, -hh - 40, ARENA.w + 80, 40); ctx.fillRect(-hw - 40, hh, ARENA.w + 80, 40);
   ctx.fillRect(-hw - 40, -hh, 40, ARENA.h); ctx.fillRect(hw, -hh, 40, ARENA.h);
+  if (hl) { ctx.fillStyle = '#3c4860'; ctx.fillRect(-hw - 40, hh + 28, ARENA.w + 80, 8); ctx.fillRect(hw + 28, -hh - 40, 8, ARENA.h + 80); }
+  ctx.fillStyle = deco().glow; for (let x = -hw + 96; x < hw; x += 256) { ctx.globalAlpha = 0.55 + 0.45 * Math.sin(t * 2.5 + x * 0.01); ctx.fillRect(x, hh + 14, 20, 8); } for (let y = -hh + 96; y < hh; y += 256) { ctx.globalAlpha = 0.55 + 0.45 * Math.sin(t * 2.5 + y * 0.01); ctx.fillRect(hw + 14, y, 8, 20); } ctx.globalAlpha = 1;
   ctx.fillStyle = C[0];
   for (let x = -hw; x < hw; x += 64) { const n = Math.abs((x * 7919) % 5); ctx.fillRect(x, hh, 32 + n * 8, 8 + n * 4); }
   for (let y = -hh; y < hh; y += 64) { const n = Math.abs((y * 104729) % 5); ctx.fillRect(-hw - 8 - n * 4, y, 8 + n * 4, 32 + n * 6); ctx.fillRect(hw, y + 20, 8 + n * 4, 28 + n * 6); }
@@ -8855,7 +9045,7 @@ function drawArena(t) {
 function isoWalls() { // le mur du fond en 3 éclairages : côté clair, côté sombre, falaise de devant qui se perd dans le noir
   const F = floorImage(); if (F.iso) return F.iso;
   const tint = (a0, a1) => { const c = document.createElement('canvas'), w = F.wall; c.width = w.width; c.height = w.height; const g = c.getContext('2d'); g.drawImage(w, 0, 0); g.globalCompositeOperation = 'source-atop'; const G = g.createLinearGradient(0, 0, 0, c.height); G.addColorStop(0, `rgba(5,3,10,${a0})`); G.addColorStop(1, `rgba(5,3,10,${a1})`); g.fillStyle = G; g.fillRect(0, 0, c.width, c.height); return c; };
-  return F.iso = { light: tint(0, 0.25), dark: tint(0.4, 0.62), frontL: tint(0.96, 0.35), frontR: tint(0.98, 0.6) };
+  return F.iso = { light: tint(0, 0.25), dark: tint(0.4, 0.62), frontL: underImage(ARENA.w + 80, false), frontR: underImage(ARENA.h + 80, true) };
 }
 const ISO_WALL = 190, ISO_CLIFF = 230; // hauteur des murs et des falaises
 // une face debout, posée le long d'un bord : part du point (x, y), longueur len, sens dx (1 : vers la droite, -1 : vers la gauche)
@@ -8871,7 +9061,9 @@ function isoFace(img, x, y, dx, len, h, down) {
 }
 function drawIsoCliffs() { // devant : l'arène est un plateau au-dessus du vide
   const I = isoWalls(), a = ARENA.w / 2 + 40, b = ARENA.h / 2 + 40, L = a2w(-a, b), R = a2w(a, -b);
-  isoFace(I.frontL, L[0], L[1], 1, a * 2, ISO_CLIFF, true); isoFace(I.frontR, R[0], R[1], -1, b * 2, ISO_CLIFF, true);
+  const under = (img, x, y, dx, len) => { ctx.save(); ctx.translate(x, y); ctx.transform(dx * C45, C45, 0, 1, 0, 0); ctx.drawImage(img, 0, 0, len, img.height * FLOOR_U); ctx.restore(); }, sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
+  under(I.frontL, L[0], L[1], 1, a * 2); under(I.frontR, R[0], R[1], -1, b * 2); ctx.imageSmoothingEnabled = sm;
+
 }
 function drawIsoBack() {
   const I = isoWalls(), a = ARENA.w / 2 + 40, b = ARENA.h / 2 + 40, T = a2w(-a, -b);
@@ -8909,6 +9101,7 @@ const STONE = ['#24202a', '#46404e', '#6c6474', '#9a92a2'], CHAR = ['#0c0a0a', '
 // acte 3 : neige, glace, fourrure, acier, acide, sapin, verre vert, champignon, métal chaud, laiton
 const SNOW = ['#5a86ac', '#9cc4e0', '#d8eefa', '#ffffff'], ICEB = ['#1e5a8c', '#4a9cd0', '#94d8f6', '#f0fcff'], FUR = ['#241a24', '#46343e', '#6e5660', '#a48c92'], STEEL = ['#1e2430', '#465266', '#7e8ca4', '#d0dae8'];
 const TOXB = ['#2c420a', '#5c8812', '#a6e022', '#f0ffa0'], PINE = ['#0e2a2a', '#1a4844', '#2e6e60', '#62a88c'], GLASSG = ['#2a5210', '#5a9a1e', '#9ade3a', '#e8ffa8'], MUSH = ['#3a1446', '#6e2a80', '#b04ac0', '#ee9af0'], HOT = ['#a8280c', '#ff5a1d', '#ffa02e', '#fff0a0'], /* acte 4 */ SANDS = ['#5a4028', '#94704a', '#ccaa78', '#f4dcae'], LACQ = ['#3a0a0c', '#7a1a1c', '#c03830', '#ff8a6a'], BLOS = ['#8a3460', '#d0608e', '#ff9ac0', '#ffe4ee'], BAMB = ['#24441a', '#4a7a2a', '#8cb84a', '#dcf09a'], DUSK = ['#1a1230', '#342658', '#58448c', '#9c86d4'], PSYG = ['#6a1650', '#b03a88', '#f080c0', '#ffe0f2'], CHAIR = ['#581c38', '#983e60', '#d8708e', '#ffc0cc'], VOIDC = ['#12081e', '#341c60', '#6a3cb8', '#d8b8ff'], BRASS = ['#3a2408', '#7a5418', '#c89a3a', '#ffe08a'];
+const SOLAR = ['#0e1c48', '#1e3c8c', '#3c70d0', '#a0d0ff'];
 const OB_U = 2.6; // unités de l'arène par pixel du dessin
 function obstacleSprite(p) {
   const D = deco(), st = p.temp ? 'boulder' : (D.obst[(p.oi != null ? p.oi : CUR.pillars.indexOf(p)) % D.obst.length] || 'boulder'), ck = CUR.key + st + p.r + ISO;
@@ -8949,6 +9142,35 @@ function obstacleSprite(p) {
     bpLimb(Rr * 0.6, -Rr * 1.3, Rr * 0.6, -Rr * 2.1, Rr * 0.2, Rr * 0.2, IRON); bpLimb(Rr * 0.6, -Rr * 2.1, Rr * 0.1, -Rr * 2.3, Rr * 0.18, Rr * 0.18, IRON);
     for (const [x, y] of [[-0.8, -1], [0.8, -1], [-0.8, -0.25], [0.8, -0.25]]) bpPx(x * Rr, y * Rr, 2, 2, BONE[2]);
     bpBox(-Rr * 0.3, -Rr * 0.8, Rr * 0.6, Rr * 0.3, 1, A, false);
+  } else if (st === 'sat') { // satellite écrasé : corps doré, panneaux solaires tordus
+    bpBlob(0, -Rr * 0.05, Rr * 1.05, Rr * 0.34, D.rock || ROCK); bpBox(-Rr * 0.42, -Rr * 1.35, Rr * 0.84, Rr * 1.15, 2, BRASS); bpBox(-Rr * 0.5, -Rr * 1.5, Rr * 1.0, Rr * 0.2, 1, STEEL); bpPx(-Rr * 0.2, -Rr * 1.0, Rr * 0.4, Rr * 0.26, A[3]);
+    for (const s of [-1, 1]) { const y = s < 0 ? -1.55 : -0.85; bpLimb(s * Rr * 0.4, -Rr * 0.95, s * Rr * 0.65, y * Rr + Rr * 0.3, Rr * 0.07, Rr * 0.07, STEEL); bpBox(s * Rr * 1.05 - Rr * 0.42, y * Rr, Rr * 0.84, Rr * 0.72, 1, SOLAR); for (let k = 0; k < 4; k++) bpPx(s * Rr * 1.05 - Rr * 0.42 + k * Rr * 0.21, y * Rr, 1, Rr * 0.72, SOLAR[0]); bpPx(s * Rr * 1.05 - Rr * 0.42, y * Rr + Rr * 0.34, Rr * 0.84, 1, SOLAR[0]); }
+    bpLimb(0, -Rr * 1.5, Rr * 0.12, -Rr * 2.05, 1.2, 1, STEEL); bpDisk(Rr * 0.14, -Rr * 2.2, Rr * 0.42, Rr * 0.34, Rr * 0.12, STEEL); bpBlob(Rr * 0.14, -Rr * 2.2, Rr * 0.1, Rr * 0.1, A, false);
+  } else if (st === 'pod') { // capsule de survie plantée dans le sol
+    bpBlob(0, -Rr * 0.05, Rr * 1.15, Rr * 0.36, D.rock || ROCK); bpLimb(-Rr * 0.12, -Rr * 0.55, Rr * 0.12, -Rr * 1.65, Rr * 0.72, Rr * 0.55, STEEL); bpBox(-Rr * 0.72, -Rr * 0.72, Rr * 1.36, Rr * 0.22, 2, LACQ); bpSpike(Rr * 0.12, -Rr * 2.0, Rr * 0.2, -Rr * 2.75, Rr * 0.22, STEEL);
+    bpDz(Rr * 0.34); bpBlob(Rr * 0.05, -Rr * 1.42, Rr * 0.36, Rr * 0.4, A); bpDz(0); bpPx(-Rr * 0.08, -Rr * 1.62, 2, 3, '#ffffff'); for (const s of [-1, 1]) bpSpike(s * Rr * 0.6, -Rr * 0.3, s * Rr * 1.1, -Rr * 0.95, Rr * 0.2, LACQ);
+  } else if (st === 'dish') { // grande antenne parabolique
+    bpBox(-Rr * 0.75, -Rr * 0.35, Rr * 1.5, Rr * 0.35, 2, STEEL); for (const s of [-1, 1]) bpLimb(s * Rr * 0.5, -Rr * 0.3, 0, -Rr * 1.35, Rr * 0.12, Rr * 0.1, IRON); bpBox(-Rr * 0.2, -Rr * 1.5, Rr * 0.4, Rr * 0.45, 1, IRON);
+    bpDisk(0, -Rr * 2.0, Rr * 0.98, Rr * 0.86, Rr * 0.2, STEEL); bpDz(Rr * 0.12); bpDisk(0, -Rr * 2.0, Rr * 0.74, Rr * 0.64, Rr * 0.16, SLATE); bpDz(Rr * 0.3); bpLimb(0, -Rr * 2.0, 0, -Rr * 2.05, Rr * 0.1, Rr * 0.08, IRON); bpBlob(0, -Rr * 2.02, Rr * 0.17, Rr * 0.17, A); bpDz(0); bpPx(Rr * 0.4, -Rr * 0.26, 3, 2, A[3]);
+  } else if (st === 'engine') { // réacteur arraché d'un vaisseau, encore chaud
+    bpBlob(0, -Rr * 0.04, Rr * 1.15, Rr * 0.34, CHAR, false); bpLimb(Rr * 0.75, -Rr * 0.72, -Rr * 0.3, -Rr * 0.85, Rr * 0.6, Rr * 0.66, STEEL); for (const x of [0.55, 0.15, -0.25]) bpBox(x * Rr - Rr * 0.07, -Rr * 1.5, Rr * 0.14, Rr * 1.4, 1, IRON);
+    bpDisk(-Rr * 0.72, -Rr * 0.88, Rr * 0.5, Rr * 0.72, Rr * 0.66, SLATE); bpDz(Rr * 0.3); bpDisk(-Rr * 0.86, -Rr * 0.86, Rr * 0.34, Rr * 0.5, Rr * 0.5, A); bpBlob(-Rr * 0.94, -Rr * 0.86, Rr * 0.16, Rr * 0.24, ['#ffffff', '#ffffff', '#ffffff', '#ffffff'], false); bpDz(0);
+    bpBox(-Rr * 0.05, -Rr * 1.9, Rr * 0.6, Rr * 0.5, 1, LACQ); bpLimb(Rr * 0.7, -Rr * 1.2, Rr * 1.1, -Rr * 1.7, 1.6, 1, COPPER);
+  } else if (st === 'meteor') { // météorite tombée, fendue par la chaleur
+    const M0 = D.rock || ROCK; for (const [x, w, z] of [[-0.85, 0.34, 0.3], [0.8, 0.36, 0.2], [0.1, 0.42, 0.75], [-0.4, 0.3, 0.7]]) { bpDz(z * Rr); bpBlob(x * Rr, -Rr * 0.12, w * Rr, w * Rr * 0.6, M0); } bpDz(0);
+    bpBlob(0, -Rr * 0.95, Rr * 0.92, Rr * 0.86, M0); bpBlob(Rr * 0.38, -Rr * 1.4, Rr * 0.5, Rr * 0.46, M0); bpBlob(-Rr * 0.45, -Rr * 0.7, Rr * 0.5, Rr * 0.48, M0);
+    for (const [x0, y0, a0] of [[-0.55, -1.35, 0.7], [0.15, -1.6, 1.4], [0.3, -0.95, 2.2]]) { let x = x0, y = y0, a = a0; for (let k = 0; k < 11; k++) { bpPx(x * Rr, y * Rr, 2, 2, k % 4 ? A[2] : A[3]); a += (R() - 0.5) * 1.3; x += Math.cos(a) * 0.075; y += Math.sin(a) * 0.075; } }
+  } else if (st === 'hull') { // pan de coque de vaisseau, hublots encore allumés
+    bpBlob(0, -Rr * 0.05, Rr * 1.1, Rr * 0.34, CHAR, false); bpBox(-Rr * 0.95, -Rr * 1.5, Rr * 1.9, Rr * 1.45, 2, STEEL); bpBox(-Rr * 1.0, -Rr * 0.72, Rr * 2.0, Rr * 0.2, 1, LACQ);
+    for (const [x, h] of [[-0.75, 0.7], [-0.3, 1.0], [0.12, 0.5], [0.6, 0.85]]) bpBox((x - 0.17) * Rr, -Rr * (1.45 + h), Rr * 0.36, Rr * h, 1, STEEL); for (const x of [-0.52, 0.4]) bpLimb(x * Rr, -Rr * 1.4, x * Rr * 1.15, -Rr * 2.2, 1.2, 1, COPPER);
+    for (const x of [-0.6, 0, 0.6]) { bpBlob(x * Rr, -Rr * 1.12, Rr * 0.2, Rr * 0.2, IRON); bpPx(x * Rr - Rr * 0.1, -Rr * 1.22, Rr * 0.2, Rr * 0.2, x ? A[3] : '#0c1018'); } for (let k = 0; k < 6; k++) bpPx(-Rr * 0.85 + k * Rr * 0.32, -Rr * 0.3, 2, 2, STEEL[0]);
+  } else if (st === 'dome') { // petite serre sous verre
+    bpBox(-Rr * 0.95, -Rr * 0.45, Rr * 1.9, Rr * 0.45, 3, STEEL); for (let k = 0; k < 5; k++) bpPx(-Rr * 0.75 + k * Rr * 0.34, -Rr * 0.28, 3, 2, A[2]); bpLimb(0, -Rr * 0.4, 0, -Rr * 1.1, Rr * 0.12, Rr * 0.1, BARK);
+    for (const [x, y, q, z] of [[-0.35, -1.15, 0.42, 0], [0.35, -1.2, 0.42, 0], [0, -1.6, 0.46, 0], [0.05, -1.05, 0.36, 0.4]]) { bpDz(z * Rr); bpBlob(x * Rr, y * Rr, q * Rr, q * Rr * 0.85, LEAF); } bpDz(Rr * 0.5);
+    for (const s of [-1, 1]) for (let k = 0; k <= 12; k++) { const a = k / 12 * Math.PI / 2; bpPx(s * Math.cos(a) * Rr * 0.9, -Rr * 0.45 - Math.sin(a) * Rr * 1.75, 2, 2, '#c8f0ff'); } bpDz(0); for (let k = 0; k < 7; k++) bpPx(-Rr * 0.6 + k * 1.2, -Rr * (1.25 + k * 0.1), 2, 2, '#ffffff'); bpBlob(0, -Rr * 2.24, Rr * 0.16, Rr * 0.12, STEEL);
+  } else if (st === 'cargo') { // conteneurs de fret empilés
+    for (const [x, y, z, w, pal] of [[-0.3, 0, -0.1, 1.3, LACQ], [0.35, 0, 0.55, 1.1, SOLAR], [0, 1, 0, 1.4, STEEL]]) { bpDz(z * Rr); const X0 = (x - w / 2) * Rr, Y0 = -(y + 0.95) * Rr; bpBox(X0, Y0, w * Rr, Rr * 0.92, 1, pal); for (let k = 1; k < 6; k++) bpPx(X0 + k * w * Rr / 6, Y0 + 2, 1, Rr * 0.92 - 4, pal[0]); bpPx(X0 + 3, Y0 + 3, 4, 3, A[3]); }
+    bpDz(0); bpLimb(Rr * 0.45, -Rr * 1.95, Rr * 0.45, -Rr * 2.5, 1.2, 1, STEEL); bpBlob(Rr * 0.45, -Rr * 2.55, 2.4, 2.4, A, false);
   } else if (st === 'spire') { // pic de roche en couches, très haut, cassé en haut
     const S2 = D.rock || ROCK;
     bpBlob(0, -Rr * 0.15, Rr * 1.05, Rr * 0.45, S2);
@@ -11362,7 +11584,7 @@ function render(t) {
   const toWorld = (c, lift = 0) => { c.setTransform(1 / PXS, 0, 0, 1 / PXS, 0, 0); c.translate(W / 2 + sx, H / 2 + sy - lift * zoom); c.scale(zoom, zoom * K34); c.translate(-cam.x, -cam.y); };
   // 1. sol, zones rouges, visée : directement sur l'écran (pas de calque en plus)
   ctx = main; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.imageSmoothingEnabled = true; ctx.fillStyle = '#05030a'; ctx.fillRect(0, 0, main.canvas.width, main.canvas.height);
-  if (ISO) { const C = deco().cliff, G = ctx.createLinearGradient(0, 0, 0, main.canvas.height); G.addColorStop(0, '#05030a'); G.addColorStop(1, C[0]); ctx.globalAlpha = 0.7; ctx.fillStyle = G; ctx.fillRect(0, 0, main.canvas.width, main.canvas.height); ctx.globalAlpha = 1; } // brume autour du plateau
+  drawSpace(t, toWorld);
   toWorld(ctx);
   drawArena(t);
   drawBackWall(t);
@@ -17632,6 +17854,9 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 17, d: '23 décembre · Dans l\'espace', L: [
+    { ic: () => cosmosIcon(['gaz', ['#2c1a14', '#8a5630', '#cc9450', '#ffe0a0'], 0.5, 0.5, 0.23, 1]), t: 'Les arènes changent de décor', x: 'Planètes brisées, stations abandonnées, trou noir : chaque arène dérive maintenant dans son propre coin d\'espace.' },
+    { ic: () => cosmosIcon(['eclate', ['#0e2848', '#2c68a4', '#74b8ec', '#f0fcff'], 0.46, 0.46, 0.36]), t: 'Les donjons aussi', x: 'Passerelles et salles au sol de verre, au-dessus du vide.' }] },
   { id: 16, d: '23 décembre · Titres et succès', L: [
     { ic: () => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 48; g.fillStyle = '#ffe14a'; g.beginPath(); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5 - Math.PI / 2, r = i % 2 ? 9 : 21; g.lineTo(24 + Math.cos(a) * r, 25 + Math.sin(a) * r); } g.fill(); return c; }, t: `${ACHIEVEMENTS.length} succès`, x: 'Des faciles, et d\'autres qui demandent des mois. Ce que tu as déjà fait compte en partie.' },
     { ic: () => iconCv('xp'), t: `${TITLES.length} titres à porter`, x: 'Choisis le tien dans ton profil, onglet Titres et succès. Les autres joueurs le voient.' }] },
@@ -18301,7 +18526,7 @@ function dgPal() { const D = deco(), hex = c => [1, 3, 5].map(i => parseInt(c.sl
 function dgFloorTex(q) { // dallage usé, bordure, tapis dans les couloirs, grand cercle au milieu des salles
   const w = Math.ceil(q.w / FLOOR_U), h = Math.ceil(q.h / FLOOR_U), c = mk('canvas'), g = c.getContext('2d'), P = dgPal(); c.width = w; c.height = h;
   const im = g.createImageData(w, h), px = im.data, nz = makeNoise(rng(q.i * 31 + arenaIdx * 7 + 5)), hs = (x, y) => { let k = (x * 374761393 + y * 668265263 + q.i * 9157) | 0; k = (k ^ (k >>> 13)) * 1274126177; return ((k ^ (k >>> 16)) >>> 0) / 4294967296; };
-  const M = dg.a, T = [15, 22, 18, 20][M], R0 = Math.min(w, h) * 0.27;
+  const M = dg.a, T = [15, 22, 18, 20][M], R0 = Math.min(w, h) * 0.27, dome = !q.cor && q.i % 3 !== 1; P.G = P.G.map((g0, j) => g0.map((v, i) => v + (HULL[j][i] - v) * (M === 3 ? 0.3 : 0.6)));
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
     const row = Math.floor(y / T), ox = x + (M === 1 || M === 3 ? 0 : (row % 2) * (T >> 1)), cx = Math.floor(ox / T), tx = ox % T, ty = y % T, n = nz(x * 0.05, y * 0.05), e = Math.min(x, y, w - 1 - x, h - 1 - y);
     let k = 1.35 + hs(cx, row) * 0.8 + (n - 0.5) * 0.9; const gone = hs(cx + 91, row) > 0.93;
@@ -18310,27 +18535,31 @@ function dgFloorTex(q) { // dallage usé, bordure, tapis dans les couloirs, gran
     if (gone && tx && ty) k = 0.75 + hs(x, y) * 0.5; if (hs(x, y) > 0.985) k -= 0.5;
     const i0 = Math.max(0, Math.min(2.99, k)), a = P.G[Math.floor(i0)], b = P.G[Math.floor(i0) + 1], f = i0 % 1; let col = [0, 1, 2].map(j => (a[j] + (b[j] - a[j]) * f) * 1.18);
     if (n > 0.72 && hs(x, y) < (n - 0.72) * 6) col = P.GR[1 + (hs(y, x) > 0.6 ? 1 : 0)].slice();
-    const mix = (K, m) => { for (let j = 0; j < 3; j++) col[j] = col[j] * (1 - m) + K[j] * m; };
-    if (q.cor) { const d = q.ax === 'u' ? Math.abs(y - h / 2) : Math.abs(x - w / 2); if (d < 15 && hs(x >> 2, y >> 2) > 0.06) mix(P.A.map(v => v * 0.42), 0.62); if (d >= 15 && d < 17) mix(P.A, 0.4); }
+    let al = 255; const mix = (K, m) => { for (let j = 0; j < 3; j++) col[j] = col[j] * (1 - m) + K[j] * m; };
+    if (q.cor) { const d = q.ax === 'u' ? Math.abs(y - h / 2) : Math.abs(x - w / 2); const L = q.ax === 'u' ? x : y, side = (q.ax === 'u' ? h : w) / 2; // passerelle au milieu, tube de verre des deux côtés
+      if (d < 15) { k = L % 6 === 0 ? 0.4 : L % 6 === 1 ? 2.2 : 1.5; if (d > 12) k = 2.6; const a0 = P.G[Math.floor(k)], b0 = P.G[Math.min(3, Math.floor(k) + 1)]; col = a0.map((v, j) => (v + (b0[j] - v) * (k % 1)) * 1.1); } else if (d < 17) col = L % 24 < 10 ? P.A.slice() : P.G[0].slice(); else if (side - d > 4) { const bar = L % 28; if (bar < 3) col = P.G[bar === 1 ? 3 : 1].slice(); else { al = (L + d) % 40 < 5 ? 58 : 24; col = P.A.map(v => (v + 220) / 2); } } else col = P.G[side - d > 3 ? 3 : 1].slice(); }
     else {
       if (e < 9) { col = col.map(v => v * 0.72); if (e === 8) mix(P.A, 0.3); }
-      const d = Math.hypot(x - w / 2, y - h / 2); if (Math.abs(d - R0) < 1.3 || Math.abs(d - R0 * 0.86) < 0.7) mix(P.A, 0.42); else if (d < R0 * 0.86) { mix(P.A, 0.07); const an = Math.atan2(y - h / 2, x - w / 2), st = Math.abs(((an / Math.PI * [4, 3, 6, 2][M] + 12) % 2) - 1); if (M === 2 ? st > 0.88 || (st > 0.6 && Math.abs(d - R0 * 0.5) < 1.5) : M === 3 ? Math.abs(Math.abs(x - w / 2) + Math.abs(y - h / 2) - R0 * 0.8) < 2 || Math.abs(Math.max(Math.abs(x - w / 2), Math.abs(y - h / 2)) - R0 * 0.42) < 1.5 : d < R0 * (0.3 + st * 0.5) && d > R0 * (0.24 + st * 0.44)) mix(P.A, 0.32); }
+      const d = Math.hypot(x - w / 2, y - h / 2); if (Math.abs(d - R0) < 1.3 || Math.abs(d - R0 * 0.86) < 0.7) mix(P.A, 0.42); else if (d < R0 * 0.86) { mix(P.A, 0.07); const an = Math.atan2(y - h / 2, x - w / 2), st = Math.abs(((an / Math.PI * [4, 3, 6, 2][M] + 12) % 2) - 1); if (M === 2 ? st > 0.88 || (st > 0.6 && Math.abs(d - R0 * 0.5) < 1.5) : M === 3 ? Math.abs(Math.abs(x - w / 2) + Math.abs(y - h / 2) - R0 * 0.8) < 2 || Math.abs(Math.max(Math.abs(x - w / 2), Math.abs(y - h / 2)) - R0 * 0.42) < 1.5 : d < R0 * (0.3 + st * 0.5) && d > R0 * (0.24 + st * 0.44)) mix(P.A, 0.32); 
+        if (dome) { const e2 = d - R0; if (e2 >= 0 && e2 < 5) col = e2 < 1 ? P.G[0].slice() : e2 < 3 ? (Math.floor((Math.atan2(y - h / 2, x - w / 2) + 4) * 6) % 5 === 0 ? P.A.slice() : HULL[3].slice()) : HULL[1].slice();
+          else if (d < R0) { const rib = Math.abs(d - R0 * 0.5) < 1 || Math.abs(((Math.atan2(y - h / 2, x - w / 2) / Math.PI * 4 + 8) % 1) - 0.5) * d < 0.9 * 1.3, line = Math.abs(d - R0 * 0.86) < 0.7; if (rib && d > 5) { col = HULL[2].slice(); al = 225; } else if (line) { col = P.A.slice(); al = 120; } else { const s = (x + y) % 60; al = s < 8 || (s > 12 && s < 15) ? 52 : 22; col = P.A.map(v => (v + 215) / 2); } } } }
     }
-    const i = (y * w + x) * 4; px[i] = col[0]; px[i + 1] = col[1]; px[i + 2] = col[2]; px[i + 3] = 255;
+    const i = (y * w + x) * 4; px[i] = col[0]; px[i + 1] = col[1]; px[i + 2] = col[2]; px[i + 3] = al;
   }
   g.putImageData(im, 0, 0); return c;
 }
-function dgWallTex() { // briques : côté clair, côté sombre, et les falaises de devant qui se perdent dans le noir
-  const w = 192, h = 64, P = dgPal(), R = rng(arenaIdx + 3), make = (k, fade) => {
-    const c = mk('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h), px = im.data;
-    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-      const row = Math.floor(y / 8), ox = (x + (row % 2) * 8) % w, cx = Math.floor(ox / 16), tx = ox % 16, ty = y % 8, r = Math.abs(Math.sin(cx * 12.9 + row * 78.2) * 43758.5) % 1;
-      let m = 1.5 + r * 0.5; if (!tx || !ty) m = 0.7; else if (ty === 1) m = 2.1 + r * 0.4;
-      let b = P.C[2]; if (y < 5) { b = P.C[3]; m = y === 0 ? 2.2 : y === 4 ? 0.8 : 1.7; } const f = fade ? Math.max(0, 1 - y / h) ** 1.5 * 0.7 : 0.75 + 0.25 * (1 - y / h), i = (y * w + x) * 4;
-      for (let j = 0; j < 3; j++) px[i + j] = Math.min(255, b[j] * m * k * f); px[i + 3] = 255;
-    }
+function dgWallTex() { // coque de station : baies vitrées, panneaux, câbles ; devant, la structure arrachée qui pend dans le vide
+  const w = 192, h = 64, P = dgPal(), nz = makeNoise(rng(arenaIdx + 3)), mixC = (a, b, k) => a.map((v, j) => v + (b[j] - v) * k), M = P.C.map((c, j) => mixC(c, HULL[j], dg.a === 3 ? 0.35 : 0.68)), make = (k, under) => {
+    const c = mk('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h), px = im.data, tone = (q, m = 1) => { q = Math.max(0, Math.min(2.99, q)); return mixC(M[Math.floor(q)], M[Math.floor(q) + 1], q % 1).map(v => v * k * m); };
+    for (let x = 0; x < w; x++) { const bx = x % 48, bay = Math.floor(x / 48), dep = 24 + Math.abs(nz(x * 0.07, 3) - 0.5) * 90 + (x % 7 < 2 ? 5 : 0);
+      for (let y = 0; y < h; y++) { let col, al = 255; const n = (nz(x * 0.12, y * 0.12) - 0.5) * 1.1;
+        if (under) { if (y > dep * (1 - Math.max(0, 5 - Math.min(x, w - 1 - x)) * 0.04)) continue; let q = 1.6 + n - y / h * 1.2; if (y < 2) q = 2.9; else if (y === 2 || y === 15 || (y < 15 && bx === 0)) q = 0; else if (y > 15 && (x % 12 < 2 || (y + x) % 17 === 0)) q += 1; col = tone(q, 1 - y / h * 0.5); if (y > 6 && y < 10 && bx > 14 && bx < 32) col = P.A.map(v => v * k); }
+        else { const rib = bx < 5, win = bay !== 2 && y > 9 && y < 42 && !rib && bx > 6 && bx < 46; let q = 1.55 + n;
+          if (win) { const e = y === 10 || y === 41 || bx === 7 || bx === 45; if (e) col = tone(2.9); else if (bx === 26) col = tone(0.8); else { al = (bx + y) % 34 < 5 ? 66 : 24; col = P.A.map(v => (v + 220) / 2); } }
+          else { if (rib) q += bx === 1 ? 1.2 : bx === 4 ? -1.3 : 0.3; if (y < 3 || y === 46) q += 1.1; if (y === 3 || y === 47 || (y > 47 && x % 16 === 0)) q -= 1.3; if (bay === 2 && !rib && y > 8 && y < 42) { q -= 0.5; if (y % 8 === 0) q = 0.2; if (nz(x * 0.2, 9) > 0.6 && y % 8 > 2) q += 0.8; } col = tone(q, 0.8 + 0.2 * (1 - y / h)); if (y > 53 && y < 57 && bx > 14 && bx < 38) col = mixC(col, P.A, 0.75); if (bay === 2 && y > 14 && y < 20 && bx > 16 && bx < 32) col = (bx + y) % 5 < 2 ? P.A : [10, 14, 22]; } }
+        const i = (y * w + x) * 4; px[i] = Math.min(255, col[0]); px[i + 1] = Math.min(255, col[1]); px[i + 2] = Math.min(255, col[2]); px[i + 3] = al; } }
     g.putImageData(im, 0, 0); return c; };
-  return { light: make(1.15), dark: make(0.72), fl: make(0.75, 1), fr: make(0.5, 1) };
+  return { light: make(1.15), dark: make(0.78), fl: make(0.95, 1), fr: make(0.62, 1) };
 }
 function dgFace(img, s, H, down) {
   const [x, y] = a2w(s.u, s.v), al = s.ax === 'u', Hh = H / K34, step = img.width * FLOOR_U; ctx.save(); ctx.translate(x, y); ctx.transform((al ? 1 : -1) * C45, C45, 0, 1, 0, 0);
@@ -18358,10 +18587,11 @@ function dgAura(h, t) { // aura au sol, de la couleur de la rareté
 function dgDrawWalls(t) {
   const T = dg.wall, sm = ctx.imageSmoothingEnabled, WH = 120; ctx.imageSmoothingEnabled = false;
   for (const s of dg.walls) { if (!dgSegOn(s)) continue; const al = s.ax === 'u'; ctx.globalAlpha = dgAl(s.q); dgFace(al ? T.light : T.dark, s, WH, false);
-    // torches
-    const n = Math.floor(s.len / 330); for (let i = 0; i < n; i++) { const d = (i + 0.5) * s.len / n, [x, y0] = a2w(s.u + (al ? d : 0), s.v + (al ? 0 : d)), y = y0 - 62 / K34, f = Math.round(Math.sin(t * 11 + x) * 2) * 3, k = 1 / K34;
-      ctx.fillStyle = '#1a1014'; ctx.fillRect(x - 5, y, 10, 26 * k); ctx.fillStyle = '#ff5a1d'; ctx.fillRect(x - 8, y - (18 + f) * k, 16, (20 + f) * k); ctx.fillStyle = '#ffa02e'; ctx.fillRect(x - 5, y - (22 + f) * k, 10, (20 + f) * k); ctx.fillStyle = '#fff0a0'; ctx.fillRect(x - 3, y - 10 * k, 6, 9 * k);
-      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = dgAl(s.q) * (0.75 + Math.sin(t * 9 + x) * 0.08); const r = 150; ctx.drawImage(dgGlow(), x - r + (al ? -30 : 30), y0 - r * 0.7, r * 2, r * 1.7); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = dgAl(s.q); } }
+    // lampes de la station
+    const n = Math.floor(s.len / 330); for (let i = 0; i < n; i++) { const d = (i + 0.5) * s.len / n, [x, y0] = a2w(s.u + (al ? d : 0), s.v + (al ? 0 : d)), y = y0 - 62 / K34, k = 1 / K34;
+      const on = Math.sin(x * 3.7 + y0) > 0.75 ? (Math.sin(t * 23 + x) * Math.sin(t * 7.3) > -0.1 ? 1 : 0.25) : 1, w0 = ctx.globalAlpha; ctx.fillStyle = '#10141e'; ctx.fillRect(x - 9, y - 34 * k, 18, 62 * k); ctx.fillStyle = '#56678a'; ctx.fillRect(x - 9, y - 34 * k, 18, 5 * k); ctx.fillRect(x - 9, y + 23 * k, 18, 5 * k); ctx.globalAlpha = w0 * on; ctx.fillStyle = dg.col; ctx.fillRect(x - 5, y - 27 * k, 10, 48 * k); ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 2, y - 25 * k, 4, 44 * k); // tube de lumière, certains clignotent
+
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = dgAl(s.q) * 0.7 * on; const r = 150; ctx.drawImage(dgGlow(dg.col), x - r + (al ? -30 : 30), y0 - r * 0.7, r * 2, r * 1.7); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = dgAl(s.q); } }
   ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = sm;
   // portes d'énergie : fermées pendant un combat
   for (const h of dg.chests) dgAura(h, t);
