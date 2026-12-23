@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="3905976135">
+<meta name="olin-build" content="1474084646">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -17837,7 +17837,7 @@ var dgOpen = a => !!ACTS[a] && actOpen(ACTS[a]) && ACTS[a].chapters[1].levels.ev
 function dgMake(ai, lv, arena, pat) {
   const L = DG.lv[lv], A = ARENAS[arena], rr = (a, b) => a + Math.random() * (b - a), W = DG.door;
   const near2 = (p, q, g) => Math.abs(p.u - q.u) < (p.w + q.w) / 2 + g && Math.abs(p.v - q.v) < (p.h + q.h) / 2 + g;
-  const size = { heal: () => [640, 640], start: () => [620, 620], hub: () => [1240, 1240], chest: () => [720, 720], big: () => [rr(1000, 1280), rr(940, 1200)], small: () => [rr(720, 860), rr(720, 860)], hall: () => Math.random() < 0.5 ? [rr(1300, 1500), 800] : [800, rr(1300, 1500)], giant: () => [1750, 1500] };
+  const size = { calme: () => [560, 560], start: () => [620, 620], hub: () => [1240, 1240], chest: () => [720, 720], big: () => [rr(1000, 1280), rr(940, 1200)], small: () => [rr(720, 860), rr(720, 860)], hall: () => Math.random() < 0.5 ? [rr(1300, 1500), 800] : [800, rr(1300, 1500)], giant: () => [1750, 1500] };
   for (let tries = 0; tries < 260; tries++) {
     const rooms = [{ k: 'boss', u: 0, v: 0, w: A.w, h: A.h }], cors = []; let ok = true, gate = null;
     // accroche une salle à une autre ; k : sorte de salle, z : taille, o : réglages (wv vagues, mn monstres en plus, seal sceau, t rareté de coffre en plus, el gardien d'élite)
@@ -17857,7 +17857,7 @@ function dgMake(ai, lv, arena, pat) {
     };
     const fight = (p, z, o) => at(p, 'fight', z, { wv: 2, ...o }), any = () => Math.random() < 0.35 ? 'hall' : 'big';
     const chests = (from, n, o = {}) => { const F = from.slice().sort(() => Math.random() - 0.5); for (let i = 0; i < n; i++) at(F[i % F.length], 'chest', 'chest', { wv: 1, mn: -1, t: 0, el: lv > 0 && !i, ...o }); };
-    const heal = at(0, 'heal'); // en remontant du boss vers l'entrée
+    const heal = at(0, 'calme'); // petite salle vide avant le boss ; en remontant du boss vers l'entrée
     if (pat === 'serpent') { let p = heal; const F = []; for (let i = 0; i < L.fights; i++) F.push(p = fight(p, any())); at(p, 'start'); chests(F, L.side); if (ok) rooms[pickOne(F)].t = 0; }
     else if (pat === 'carrefour') { const hub = at(heal, 'start', 'hub'); gate = { c: 1, need: 3 }; const F = [0, 1, 2].map(i => fight(lv === 2 && !i ? fight(hub, 'small', { wv: 1 }) : hub, any(), { seal: true })); // l'entrée est au milieu des ailes
       if (ok) rooms[pickOne(F)].t = 0; chests(F, L.side); }
@@ -17904,7 +17904,7 @@ function dgBegin(l) { // copie du plan : on peut recommencer le même donjon
   pillars = [...pillars]; for (const q of dg.rooms) for (const o of q.pil) { const [x, y] = a2w(o.u, o.v); pillars.push({ x, y, r: o.r, oi: o.oi, dg: 1 }); }
   for (const h of dg.chests) [h.x, h.y] = a2w(h.u, h.v);
   dgWallsMake();
-  if (dg.gate) { const d = dg.gate.door = dg.rooms.filter(q => q.k !== 'heal').flatMap(q => q.doors).find(q => q.c === dg.gate.c), k = DG.door; [d.x, d.y] = a2w(d.u + (d.ax === 'u' ? k : 0), d.v + (d.ax === 'u' ? 0 : k)); }
+  if (dg.gate) { const d = dg.gate.door = dg.rooms.filter(q => q.k !== 'calme').flatMap(q => q.doors).find(q => q.c === dg.gate.c), k = DG.door; [d.x, d.y] = a2w(d.u + (d.ax === 'u' ? k : 0), d.v + (d.ax === 'u' ? 0 : k)); }
   const s = dg.rooms[dg.start], [x, y] = a2w(s.u, s.v); player.x = x; player.y = y; cam.x = x; cam.y = y - 60; s.done = true; dgSee(s);
 }
 // murs : au fond de chaque salle et de chaque couloir, avec un trou là où passe un couloir ; falaises devant
@@ -17945,7 +17945,7 @@ function dgSee(q) { q.vis = q.seen = true; for (const c of dg.cors) { const a = 
 // ---- le déroulé ----
 function dgTick(dt) {
   dg.t += dt; const [u, v] = w2a(player.x, player.y), q = dgAt();
-  if (!q.vis) { dgSee(q); if (q.k === 'heal') banner('Une source !', '#7fe8ff', 'Elle rend 50 % de ta vie, une seule fois'); else if (q.k === 'hub' && dg.gate && dg.gate.c.sealed) banner(DG.pat[dg.pat][0], dg.lc, 'Deux ailes : une seule suffit pour ouvrir la porte'); }
+  if (!q.vis) { dgSee(q); if (q.k === 'calme') banner('Le boss est juste derrière', '#ff5a78', 'Aucun soin : tu y vas avec la vie qu\'il te reste'); else if (q.k === 'hub' && dg.gate && dg.gate.c.sealed) banner(DG.pat[dg.pat][0], dg.lc, 'Deux ailes : une seule suffit pour ouvrir la porte'); }
   dg.at = q;
   if (!dg.cur) {
     if (!q.done && !q.cor && (q.waves || q.k === 'boss') && dgHas(q, u, v, 120)) dgLock(q);
@@ -17958,9 +17958,6 @@ function dgTick(dt) {
       const G = dg.gate; if (r.seal && G && G.c.sealed) { G.n++; if (G.n >= G.need) { G.c.sealed = false; dg.free = dg.pieces; sfx('charge'); t = ['La porte du boss s\'ouvre !', '#ffe14a', 'Suis la flèche verte']; } else t = [`Sceau brisé : ${G.n} / ${G.need}`, '#ffe14a']; }
       banner(...t); }
   }
-  // la source
-  const H = dg.rooms.find(r => r.k === 'heal');
-  if (!H.done && Math.hypot(H.u - u, H.v - v) < 95) { H.done = true; heal(curStats.hp * 0.5); sfx('charge'); fx.push({ kind: 'ring', x: player.x, y: player.y, r: 150, t: 0, life: 0.6, c: '#7fe8ff' }); burst(player.x, player.y, 26, '#7fe8ff', 260, 6); }
   // les coffres
   for (const h of dg.chests) {
     if (h.open >= 0) { h.open += dt; continue; }
@@ -18107,9 +18104,7 @@ function dgDrawWalls(t) {
   const G0 = dg.gate, shut = dg.cur && !(dg.arena && dg.end) ? dg.cur.doors.slice() : []; if (G0 && G0.c.sealed && !shut.includes(G0.door) && dgOn(G0.door.u, G0.door.v, 300, 300)) shut.push(G0.door);
   for (const d of shut) { const dc = G0 && G0.c.sealed && d === G0.door ? '#ff3b5c' : dg.col; const [x, y] = a2w(d.u, d.v), al = d.ax === 'u', Hh = 80 / K34, L = DG.door * 2; ctx.save(); ctx.translate(x, y); ctx.transform((al ? 1 : -1) * C45, C45, 0, 1, 0, 0);
     const G = ctx.createLinearGradient(0, -Hh, 0, 0); G.addColorStop(0, dc + '22'); G.addColorStop(1, dc + 'aa'); ctx.fillStyle = G; ctx.fillRect(0, -Hh, L, Hh); ctx.fillStyle = dc; for (let i = 0; i <= 10; i++) ctx.fillRect(i * (L - 6) / 10, -Hh - Math.round(Math.sin(t * 7 + i * 1.7) * 2) * 4, 6, Hh + 8); ctx.fillStyle = '#ffffff'; ctx.fillRect(0, -Hh * ((t * 0.9) % 1), L, 5); ctx.restore(); }
-  // source : bassin de cristal
-  const H = dg.rooms.find(r => r.k === 'heal'); if (dgOn(H.u, H.v, 200, 200)) { const [x, y] = a2w(H.u, H.v), c = H.done ? '#33505c' : '#3fd0ff'; ctx.globalAlpha = dgAl(H); ctx.fillStyle = '#4a5468'; ctx.beginPath(); ctx.arc(x, y, 84, 0, 7); ctx.fill(); ctx.fillStyle = '#28303f'; ctx.beginPath(); ctx.arc(x, y, 72, 0, 7); ctx.fill(); ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y + 4, 66, 0, 7); ctx.fill();
-    if (!H.done) { ctx.strokeStyle = '#d8f8ff'; ctx.lineWidth = 4; for (let i = 0; i < 2; i++) { const p = (t * 0.6 + i / 2) % 1; ctx.globalAlpha = 1 - p; ctx.beginPath(); ctx.arc(x, y + 4, 8 + p * 54, 0, 7); ctx.stroke(); } if (Math.random() < 0.15 && !game.paused) fx.push({ kind: 'spark', x: x + (Math.random() - 0.5) * 90, y: y + (Math.random() - 0.5) * 60, vx: 0, vy: -90, t: 0, life: 0.8, c: '#bff4ff', s: 6 }); } ctx.globalAlpha = 1; }
+
 }
 // coffre vu en diagonale : deux faces, un couvercle bombé qui s'ouvre
 function dgChestDraw(h) {
@@ -18174,9 +18169,9 @@ function dgHud() { // petite carte sous le bouton pause, et flèche vers la suit
   for (const q of [...dg.cors, ...dg.rooms]) { if (!q.seen && !q.vis) continue; ctx.beginPath(); c4(q).map(to).forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y)); ctx.closePath();
     ctx.fillStyle = q === dg.at ? '#29e7ff' : !q.vis ? 'rgba(120,130,170,.28)' : q.cor ? '#4a5478' : '#6a78a8'; if (q.k === 'boss') ctx.fillStyle = q === dg.at ? '#ff5a78' : '#a3203c'; ctx.fill(); }
   const dot = (p, c, r) => { ctx.fillStyle = c; ctx.fillRect(p[0] - r, p[1] - r, r * 2, r * 2); };
-  for (const o of dg.chests) if (o.open < 0 && o.room.vis) dot(ofw(o.x, o.y), RARITY[o.t].c, 3); if (dg.gate && dg.gate.c.sealed && dg.gate.c.seen) dot(ofw(dg.gate.door.x, dg.gate.door.y), '#ff3b5c', 2.5); const H0 = dg.rooms.find(r => r.k === 'heal'); if (H0.vis && !H0.done) dot(ofw(...a2w(H0.u, H0.v)), '#7fe8ff', 2.5);
+  for (const o of dg.chests) if (o.open < 0 && o.room.vis) dot(ofw(o.x, o.y), RARITY[o.t].c, 3); if (dg.gate && dg.gate.c.sealed && dg.gate.c.seen) dot(ofw(dg.gate.door.x, dg.gate.door.y), '#ff3b5c', 2.5);
   if (time % 0.8 < 0.55) dot(ofw(player.x, player.y), '#ffffff', 2.5); ctx.restore();
-  if (dg.cur && !dg.end || enemies.length || (dg.pat === 'labyrinthe' && !dg.end && !(dg.at && dg.at.k === 'heal'))) return; // labyrinthe : pas de flèche
+  if (dg.cur && !dg.end || enemies.length || (dg.pat === 'labyrinthe' && !dg.end && !(dg.at && dg.at.k === 'calme'))) return; // labyrinthe : pas de flèche
   const h1 = dg.end && dg.chests.find(o => o.boss && o.open < 0), n = dg.end ? h1 : dgNext(); if (!n) return; const [gx, gy] = dg.end ? [h1.x, h1.y] : a2w(n.u, n.v), dx = gx - player.x, dy = (gy - player.y) * K34; if (Math.hypot(dx, dy) < 120) return;
   const a = Math.atan2(dy, dx), px = (player.x - cam.x) * zoom + W / 2, py = (player.y - cam.y) * K34 * zoom + H / 2 - 30 * zoom, r = (112 + Math.sin(time * 6) * 7) * zoom; // flèche autour du robot
   ctx.save(); ctx.translate(px + Math.cos(a) * r, py + Math.sin(a) * r * 0.8); ctx.rotate(a); ctx.scale(zoom, zoom); ctx.fillStyle = 'rgba(5,3,10,.7)'; ctx.beginPath(); ctx.moveTo(25, 0); ctx.lineTo(-14, -19); ctx.lineTo(-6, 0); ctx.lineTo(-14, 19); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#3dff8a'; ctx.beginPath(); ctx.moveTo(19, 0); ctx.lineTo(-9, -13); ctx.lineTo(-3, 0); ctx.lineTo(-9, 13); ctx.closePath(); ctx.fill(); ctx.restore();
@@ -18202,7 +18197,7 @@ function dgHelp() {
   const L = el('div', 'gqhow gqvL'), add = (ic, t, p) => { const d = el('div'), i = el('i'); i.append(ic); d.append(i, el('b', '', t), el('span', '', p)); L.append(d); };
   add('🗺', 'Six plans différents', 'Chaque donjon en a trois. Serpent, carrefour, deux sceaux, deux ailes, labyrinthe ou grande arène : tu découvres lequel en entrant.');
   add('💀', 'Tout ou rien', 'Le butin est à toi seulement si tu bats le boss. Si ton robot est détruit ou si tu quittes, tout est perdu.');
-  add('💧', 'Une seule source', 'Aucun soin entre les salles. Juste avant le boss, la source rend 50 % de ta vie, une fois.');
+  add('💔', 'Aucun soin', 'Le donjon ne te rend jamais de vie, même avant le boss. Fais attention à chaque salle.');
   add('👑', 'Le boss', 'Son coffre est au moins épique. Il change à chaque donjon.');
   DG.loot.forEach((Q, t) => { add(dgChestCv(t), 'Coffre ' + RARITY[t].name.toLowerCase(), dgLootTxt(Q)); L.lastChild.classList.add('dgch'); L.lastChild.style.setProperty('--c', RARITY[t].c); });
   const row = el('div', 'tw-row'), b = el('button', 'tw-go', 'Compris'); b.type = 'button'; onTap(b, () => $('gqDlg').classList.add('off')); row.append(b); gqDlg(el('h3', '', 'Les donjons'), L, row);
