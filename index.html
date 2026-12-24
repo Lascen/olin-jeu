@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="876123047">
+<meta name="olin-build" content="91192816">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -3921,7 +3921,7 @@ try { Object.assign(SET, JSON.parse(localStorage.getItem('olin-settings') || '{}
 isoOn = () => !!SET.iso;
 // ---------- Batterie : on ne dessine pas plus d'images que nécessaire ----------
 // limite d'images par seconde (les téléphones à 120 Hz dessinaient 2 fois trop) ; vrai quand c'est le moment de dessiner
-const FPS = { game: 60, hubIdle: 30, menu: 30, pause: 4 };
+const FPS = { get game() { return SET.eco ? 30 : 60; }, get hubIdle() { return SET.eco ? 15 : 20; }, hubDlg: 8, menu: 20, pause: 4 }; // hubDlg : vaisseau derrière une fenêtre (tchat, profil…)
 let fpsN = 0; // images vraiment dessinées (compteur FPS)
 function fpsGate() { let due = 0; return (now, fps) => { const step = 1000 / fps; if (now < due + step - 4) return false; due = Math.max(due + step, now - step); return true; }; } // due : moment de la dernière image
 const devDpr = cap => Math.min(window.devicePixelRatio || 1, SET.eco ? 1.25 : cap);
@@ -10979,7 +10979,7 @@ function drawPlayer() {
   ctx.beginPath(); ctx.ellipse(p.x, p.y + 8, p.r, p.r * .6, 0, 0, Math.PI * 2); ctx.fill();
   const f = p.spin ? { back: Math.sin(time * 28) > 0, lean: Math.cos(time * 28), diag: ISO } : { ...facing34(p.angle), ...diagOpts(p.angle) }; // tourbillon : il tourne sur lui-même
   const z = p.z || 0, sw = p.swingT > 0 ? 1 - p.swingT / 0.22 : 0;
-  blitRobot34(p.x, p.y + 8 - z, robot, { t: time, back: f.back, lean: f.lean, diag: f.diag, aim: f.aim, moving: moving && p.dashT <= 0 && !z, step: p.step, white: p.hurtT > 0, swing: sw, spin: !!p.spin, kick: Math.max(0, 1 - (time - kickAt) / 0.14) }, p.buf.stealth > 0 ? 0.4 : 1);
+  blitRobot34(p.x, p.y + 8 - z, robot, { hold: 'moi', t: time, back: f.back, lean: f.lean, diag: f.diag, aim: f.aim, moving: moving && p.dashT <= 0 && !z, step: p.step, white: p.hurtT > 0, swing: sw, spin: !!p.spin, kick: Math.max(0, 1 - (time - kickAt) / 0.14) }, p.buf.stealth > 0 ? 0.4 : 1);
   drawBuffs34(p);
   if (player.shieldT > 0) { // bouclier autour du robot
     ctx.save(); ctx.strokeStyle = tc(robot.type).c2; ctx.lineWidth = 4; ctx.globalAlpha = 0.5 + 0.4 * Math.sin(time * 20);
@@ -11835,14 +11835,14 @@ function render(t) {
   items.push({ y: player.y, d: () => at34(player.y, () => { drawPlayer(); if (obj && obj.held) drawCrate(player.x, player.y - 78 - Math.round(Math.abs(Math.sin(time * 6)) * 3), 0.85); }) });
   items.sort((a, b) => a.y - b.y).forEach(i => i.d());
   ectx.setTransform(1, 0, 0, 1, 0, 0);
-  sctx.globalCompositeOperation = 'source-over'; sctx.clearRect(0, 0, ew, eh); sctx.drawImage(ecv, 0, 0);
+  sctx.globalCompositeOperation = 'copy'; sctx.drawImage(ecv, 0, 0); // copy : remplace tout, pas besoin d'effacer avant
   sctx.globalCompositeOperation = 'source-in'; sctx.fillStyle = '#05030a'; sctx.fillRect(0, 0, ew, eh);
   sctx.globalCompositeOperation = 'source-over';
   // 3. assemblage : robots nets avec contour, par-dessus le sol
   ctx = main;
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   ctx.imageSmoothingEnabled = false;
-  for (const [ox, oy] of [[2, 0], [-2, 0], [0, 2], [0, -2], [1.5, 1.5], [-1.5, 1.5], [1.5, -1.5], [-1.5, -1.5]]) ctx.drawImage(scv, ox, oy, W, H);
+  for (const [ox, oy] of [[1.75, 1.75], [-1.75, 1.75], [1.75, -1.75], [-1.75, -1.75]]) ctx.drawImage(scv, ox, oy, W, H); // 4 poses suffisent (8 avant) : chacune repeint tout l'écran
   ctx.drawImage(ecv, 0, 0, W, H);
   ctx.imageSmoothingEnabled = true;
   // 4. sorts, tirs, explosions : directement sur l'écran, par-dessus
@@ -13077,9 +13077,10 @@ function capDraw(now) {
     g.fillStyle = fg; g.fillRect(0, 0, 260, 260);
   }
 }
-let capLoopOn = false;
+let capLoopOn = false; const capGate = fpsGate();
 function capLoop(now) {
   if ($('caps').classList.contains('off')) { capLoopOn = false; capAnim = null; return; }
+  if (!capAnim && !capGate(now, 30)) { requestAnimationFrame(capLoop); return; } // la pierre au repos : 30 images par seconde
   capDraw(now);
   const A = capAnim;
   if (A) {
@@ -13291,6 +13292,7 @@ function drawRobot34(g, R, x, y, o = {}) {
   // finesse : combien de pixels de l'écran pour un pixel du robot (plafonnée pour rester fluide)
   const T = g.getTransform(), sc = Math.hypot(T.a, T.b);
   const res = Math.max(o.fine || 1, sc < 1.5 ? 1 : Math.min(3, Math.round(sc * 2) / 2)); // fine : finesse minimale, pour un petit robot net
+  if (o.hold) { rbHeld(g, R, x, y, o, res, sk); if (SKN && SKN.spark) skSparks(g, SKN, x, y, o.t || 0); return; }
   // les toiles ne font que grandir : les recréer à chaque changement de finesse faisait ramer
   const w = Math.ceil(RB_W * res), h = Math.ceil(RB_H * res);
   if (rbA.width < w || rbA.height < h) { rbA.width = rbB.width = Math.max(rbA.width, w); rbA.height = rbB.height = Math.max(rbA.height, h); }
@@ -13314,7 +13316,21 @@ function drawRobot34(g, R, x, y, o = {}) {
   if (res > 1) { g.drawImage(rbB, 0, 0, w, h, x - RB_X, y - RB_Y, RB_W, RB_H); g.drawImage(rbA, 0, 0, w, h, x - RB_X, y - RB_Y, RB_W, RB_H); }
   else { x = Math.round(x); y = Math.round(y); g.drawImage(rbB, 0, 0, w, h, x - RB_X, y - RB_Y, w, h); g.drawImage(rbA, 0, 0, w, h, x - RB_X, y - RB_Y, w, h); }
   g.imageSmoothingEnabled = sm;
-  if (SKN && SKN.spark) skSparks(g, SKN, x, y, o.t || 0);
+  if (SKN && SKN.spark && !o.held) skSparks(g, SKN, x, y, o.t || 0);
+}
+// Batterie : le robot du joueur est la chose la plus chère à dessiner. Son image est refaite 30 fois par seconde (20 au repos), et tout de suite s'il se retourne ou prend un coup ; il se déplace toujours à 60.
+const rbHolds = {};
+function rbHeld(g, R, x, y, o, res, sk) {
+  const H = rbHolds[o.hold] || (rbHolds[o.hold] = { cv: document.createElement('canvas'), k: '', at: 0 }), w = Math.ceil(RB_W * res), h = Math.ceil(RB_H * res), now = performance.now();
+  const k = [robotKeyOf(R), sk, o.hat || '', res, !!o.back, !!o.diag, !!o.white, o.lean < 0].join(), busy = o.moving || o.swing > 0 || o.kick > 0 || o.spin;
+  if (H.k !== k || now - H.at > (busy && !SET.eco ? 29 : 46)) {
+    H.k = k; H.at = now; if (H.cv.width !== w || H.cv.height !== h) { H.cv.width = w; H.cv.height = h; }
+    const c = H.cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h); c.setTransform(res, 0, 0, res, 0, 0);
+    drawRobot34(c, R, RB_X, RB_Y, { ...o, hold: '', held: true, noShadow: true, fine: res });
+  }
+  const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = res > 1;
+  if (res > 1) g.drawImage(H.cv, x - RB_X, y - RB_Y, RB_W, RB_H); else g.drawImage(H.cv, Math.round(x) - RB_X, Math.round(y) - RB_Y);
+  g.imageSmoothingEnabled = sm;
 }
 // Robots décoratifs (capsules du Codex, traînées du dash) : redessinés quelques fois par seconde seulement, puis réutilisés.
 // Un robot complet coûte cher à dessiner ; inutile de le refaire 60 fois par seconde quand il bouge à peine.
@@ -14795,10 +14811,13 @@ function hubDrawLabel(S, t, g, k) {
 }
 
 const hubGate = fpsGate();
+const hubDlgOn = () => ['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'nameDlg', 'ppDlg', 'pbDlg', 'calDlg', 'qstDlg', 'nwDlg', 'netDlg'].some(d => $(d).classList.contains('on')) || !$('gqDlg').classList.contains('off'); // pas setDlg : on y voit le zoom changer
 function hubFrame(now) {
   if ($('title').classList.contains('off')) { hubLoopId = 0; return; }
   hubLoopId = requestAnimationFrame(hubFrame);
-  if (!hubGate(now, hubP.moving || hubP.target || hubInput() || Object.values(NET.bots).some(b => b.moving) ? FPS.game : FPS.hubIdle)) return; // à l'arrêt : 30 images par seconde suffisent
+  if (menuBg.classList.contains('on')) return; // un écran entier cache le vaisseau : rien à dessiner
+  const me = hubP.moving || hubP.target || hubInput();
+  if (!hubGate(now, me ? FPS.game : hubDlgOn() ? FPS.hubDlg : Object.values(NET.bots).some(b => b.moving) ? 30 : FPS.hubIdle)) return; // à l'arrêt : 20 images par seconde suffisent, 30 si un autre joueur marche
   fpsN++;
   const t = now / 1000, dt = Math.min(0.05, t - hubLast || 0); hubLast = t; hubT = t;
   hubUpdate(dt); netMove(dt);
@@ -14924,7 +14943,7 @@ function hubRobot(R, x, y, o, alpha = 1) {
   if (hubDirty || !o.net) { hubFlush(); hubDirty = false; } // plusieurs robots à la suite : une seule pose
   if (xmOn()) o.hat = xmNy() ? 'ny' : 'noel';
   const g = hubHiG || hb, s = hubHiW / HBW;
-  g.save(); g.setTransform(s, 0, 0, s, 0, 0); g.translate(x, y); g.scale(k, k); g.globalAlpha = alpha; if (o.net) drawRobot34Cached(o.net, o.moving ? 18 : 8, g, R, 0, 0, { ...o, noShadow: false, fine: 2 }); else drawRobot34(g, R, 0, 0, { ...o, fine: 2 }); g.restore();
+  g.save(); g.setTransform(s, 0, 0, s, 0, 0); g.translate(x, y); g.scale(k, k); g.globalAlpha = alpha; if (o.net) drawRobot34Cached(o.net, o.moving ? 18 : 8, g, R, 0, 0, { ...o, noShadow: false, fine: 2 }); else drawRobot34(g, R, 0, 0, { ...o, fine: 2, hold: 'hub' }); g.restore();
 }
 function hubRender(t) {
   const vw = HBW, vh = HBH;
@@ -15913,7 +15932,7 @@ const SET_ROWS = [
   { k: 'zoom', l: 'Zoom caméra', d: 'en combat', min: 70, max: 140, step: 5, apply: () => resize() },
   { k: 'shake', l: "Tremblement", d: "de l'écran", min: 0, max: 100, step: 10 },
   { k: 'hzoom', l: 'Zoom caméra', d: 'en menu (vaisseau)', min: 70, max: 140, step: 5, apply: () => hubResize() },
-  { k: 'eco', l: 'Graphismes', d: 'Économie : moins de batterie', opts: [[false, 'Haute qualité'], [true, 'Économie']], apply: () => { resize(); hubResize(); } },
+  { k: 'eco', l: 'Graphismes', d: 'Économie : préserve la batterie', opts: [[false, 'Haute qualité'], [true, 'Économie']], apply: () => { resize(); hubResize(); } },
   { k: 'iso', l: 'Vue du jeu', d: 'arènes et vaisseau', opts: [[true, 'Isométrique'], [false, 'Classique']], apply: () => {} },
   { k: 'scan', l: 'Lignes rétro', d: "effet d'écran ancien", opts: [[true, 'Oui'], [false, 'Non']], apply: () => document.body.classList.toggle('noscan', !SET.scan) },
   { sec: 'Combat' },
