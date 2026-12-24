@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="1532485771">
+<meta name="olin-build" content="2591882823">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -2883,7 +2883,7 @@ const ARENAS = [
     waves: [], xpWin: 420, fragWin: 0,
     boss: {
       key: 'perenoel', name: 'Père Noël détraqué', le: 'le ', Le: 'Le ', r: 88, hp: 16000, speed: 90, keep: 300,
-      types: ['glace', 'feu'], pause: [1.35, 1.0],
+      types: ['glace', 'feu'], pause: [1.15, 0.85],
       stages: [
         { above: 75, attacks: ['cadeaux', 'boules'] },
         { above: 50, attacks: ['cadeaux', 'sucres', 'boules'] },
@@ -3332,16 +3332,16 @@ const SKINS = [
 // ---------- Événement de Noël 2026 : dates, boutique, difficultés du boss (le reste est dans le module « Le Noël des Mécheux ») ----------
 var XM = {
   from: +new Date(2026, 11, 24, 18), to: +new Date(2027, 0, 4), ny0: +new Date(2026, 11, 31), ny: +new Date(2027, 0, 1), // heure du téléphone
-  cap: 100, arena: 25, tree: [-72, 60],
-  gain: { mission: 12, boss: 18, tour: 10, dj: [20, 30, 40], bdj: 20, guilde: 12, assaut: 12, lutin: 8 },
-  lv: [{ name: 'Normal', c: '#3dff8a', ci: 5, hp: 10000, fl: 40, sc: 300 }, { name: 'Difficile', c: '#ffd34d', ci: 11, hp: 17500, fl: 50, sc: 600 }, { name: 'Cauchemar', c: '#ff3b5c', ci: 19, hp: 28000, fl: 60, sc: 1000 }],
-  shop: [
-    { k: 'sk_noel', n: 'Tenue de Noël', p: 500, max: 1, c: '#ff5a5a', x: 'Une tenue exclusive avec son bonnet, pour tous tes robots. Elle est à mettre dans le Garage, onglet Skins.' },
-    { k: 'sk_ny', n: 'Tenue Nouvel An', p: 400, max: 1, c: '#ffd34d', ny: 1, x: 'Une tenue de fête avec son chapeau, pour tous tes robots. Elle est à mettre dans le Garage, onglet Skins.' },
-    { k: 'cap', n: 'Capsule légendaire', p: 150, max: 2, c: '#ffd400', it: 'cap_legendaire', x: 'Elle t\'attend au poste Capsule du vaisseau.' },
-    { k: 'box', n: 'Coffre d\'équipement', p: 80, max: 3, c: '#b06aff', it: 'gb_epique', x: 'Un coffre épique, à ouvrir dans ton Sac.' },
-    { k: 'titre', n: 'Titre Père Fouettard', p: 60, max: 1, c: '#3dff8a', x: 'Un titre à afficher sous ton nom, dans ton profil.' },
-    { k: 'avatar', n: 'Image de profil', p: 40, max: 1, c: '#5ab0ff', x: 'Le Père Noël robot, à choisir dans ton profil.' },
+  cap: 300, arena: 25, tree: [-72, 60],
+  gain: { mission: 10, boss: 14, tour: 8, dj: [18, 26, 34], bdj: 18, guilde: 10, assaut: 10, lutin: 6 },
+  lv: [{ name: 'Normal', c: '#3dff8a', ci: 8, hp: 15000, fl: 35, sc: 300 }, { name: 'Difficile', c: '#ffd34d', ci: 14, hp: 23000, fl: 45, sc: 600 }, { name: 'Cauchemar', c: '#ff3b5c', ci: 21, hp: 34000, fl: 55, sc: 1000 }],
+  shop: [ // tout acheter = 1800 flocons, soit 6 jours pleins (voulu : aucune frustration)
+    { k: 'sk_noel', n: 'Tenue de Noël', p: 550, max: 1, c: '#ff5a5a', x: 'Une tenue exclusive avec son bonnet, pour tous tes robots. Elle est à mettre dans le Garage, onglet Skins.' },
+    { k: 'sk_ny', n: 'Tenue Nouvel An', p: 450, max: 1, c: '#ffd34d', ny: 1, x: 'Une tenue de fête avec son chapeau, pour tous tes robots. Elle est à mettre dans le Garage, onglet Skins.' },
+    { k: 'cap', n: 'Capsule légendaire', p: 180, max: 2, c: '#ffd400', it: 'cap_legendaire', x: 'Elle t\'attend au poste Capsule du vaisseau.' },
+    { k: 'box', n: 'Coffre d\'équipement', p: 100, max: 3, c: '#b06aff', it: 'gb_epique', x: 'Un coffre épique, à ouvrir dans ton Sac.' },
+    { k: 'titre', n: 'Titre Père Fouettard', p: 80, max: 1, c: '#3dff8a', x: 'Un titre à afficher sous ton nom, dans ton profil.' },
+    { k: 'avatar', n: 'Image de profil', p: 60, max: 1, c: '#5ab0ff', x: 'Le Père Noël robot, à choisir dans ton profil.' },
   ],
 };
 function xmOn() { const n = Date.now(); return n >= XM.from && n < XM.to; }
@@ -18340,7 +18340,7 @@ setInterval(bdInvites, 1500);
 // ---------- Le Noël des Mécheux : du 24 décembre 2026, 18 h, au 3 janvier 2027, 23 h 59 (réglages dans XM) ----------
 // =====================================================================
 // save.xm = { f: flocons, d: jour, g: gagnés aujourd'hui, buy: { objet: nombre acheté }, bd: { tries, won, sel }, hi: fenêtre de début vue, hy: fenêtre du Nouvel An vue }
-// Les flocons : 100 par jour au plus, partout où on gagne. Le boss reprend tout le moteur du Boss du jour (bd.xm = 1), dans la salle rooms/xm_{organisateur}.
+// Les flocons : XM.cap par jour au plus, partout où on gagne. Le boss reprend tout le moteur du Boss du jour (bd.xm = 1), dans la salle rooms/xm_{organisateur}.
 var xmL = null, xmFw = []; // le lutin en cours, et les feux d'artifice
 function xmRec() {
   const N = (v, m) => Math.max(0, Math.min(m, Math.floor(+v) || 0)), d = dayKey(); let R = save.xm; if (!R || typeof R !== 'object' || Array.isArray(R)) R = save.xm = {};
@@ -18416,7 +18416,7 @@ function xmHelp() {
   add('❄', 'Les flocons', `Mission ${G.mission}, boss ${G.boss}, étage de Tour ${G.tour}, donjon ${G.dj[0]} à ${G.dj[2]}, Boss du jour ${G.bdj}. ${XM.cap} par jour au maximum, en tout.`);
   add('🎅', 'Père Noël détraqué', `3 essais par jour, sans énergie. ${XM.lv[0].fl} à ${XM.lv[2].fl} flocons une fois par jour, seul ou avec ta guilde.`);
   add('🎒', 'Lutins voleurs', `Un lutin traverse parfois une mission de l'histoire. Touche-le avant qu'il s'enfuie : ${G.lutin} flocons et des Scopes.`);
-  add('🎁', 'La boutique', 'Tu ne pourras pas tout acheter : choisis bien. Elle ferme le 3 janvier à 23 h 59, et les flocons restants sont perdus. Tes achats restent à toi.');
+  add('🎁', 'La boutique', `Avec 6 jours à ${XM.cap} flocons, tu peux tout acheter. Elle ferme le 3 janvier à 23 h 59, et les flocons restants sont perdus. Tes achats restent à toi.`);
   const row = el('div', 'tw-row'), b = el('button', 'tw-go', 'Compris'); b.type = 'button'; onTap(b, () => $('gqDlg').classList.add('off')); row.append(b); gqDlg(el('h3', '', 'Le Noël des Mécheux'), L, row);
 }
 // ---- Fenêtre du début, puis celle du Nouvel An (une fois chacune, appelées par calAuto) ----
@@ -18557,7 +18557,7 @@ const NEWS = [
     { ic: () => iconCv('frag'), t: 'Kata, Rōnin et Monolithe s\'en vont', x: 'Rien n\'est perdu : Kyudo reprend Kata et Rōnin, Silex reprend Monolithe, avec leurs étoiles, niveaux, sorts et runes. Leurs pièces sont dans ton sac.' }] },
 
   { id: 21, d: '24 décembre · Le Noël des Mécheux', L: [
-    { ic: () => xmIcon(), t: 'Un événement jusqu\'au 3 janvier', x: 'Il commence le 24 décembre à 18 h. Gagne des flocons partout, 100 par jour au maximum, et dépense-les dans la boutique de Noël.' },
+    { ic: () => xmIcon(), t: 'Un événement jusqu\'au 3 janvier', x: 'Il commence le 24 décembre à 18 h. Gagne des flocons partout, 300 par jour au maximum, et dépense-les dans la boutique de Noël.' },
     { ic: () => { const c = document.createElement('canvas'); c.width = 162; c.height = 177; bossPortrait(c, ARENAS[XM.arena].boss, 0.4); return c; }, t: 'Le Père Noël détraqué', x: 'Un nouveau boss, seul ou avec ta guilde (Aventures, onglet Noël). Et attention aux lutins voleurs dans les missions !' },
     { ic: () => { const c = document.createElement('canvas'); skDraw(c, bestRobot() || 'feu', 'noel', 1); return c; }, t: 'Des tenues de fête', x: 'La tenue de Noël, puis celle du Nouvel An dès le 31. Une fois achetée, tous tes robots peuvent la porter.' }] },
   { id: 20, d: '23 décembre · Donjons à plusieurs', L: [
