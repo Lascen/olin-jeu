@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="4025679111">
+<meta name="olin-build" content="2407029289">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1169,6 +1169,7 @@ canvas.gbx{display:block;width:104px;height:104px;margin:14px auto;image-renderi
 #gqDlgIn .tw-row{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:8px} #gqDlgIn .tw-row button{min-height:38px;padding:0 18px;border:0;clip-path:var(--ch);font:900 12px var(--mono);text-transform:uppercase} #gqDlgIn .tw-go{background:linear-gradient(180deg,#ffe14a,#ff9f1a);color:#1a0f00} #gqDlgIn .tw-x{background:#2e3650;color:#dfe8ff} #gqDlgIn .tw-lock{font:700 11px var(--mono);color:#93a4c7}
 .gqbr div{display:flex;gap:10px;align-items:center;padding:4px 10px;margin:3px 0;background:rgba(10,7,22,.8);border-radius:5px;font:700 11px var(--mono);color:#93a4c7;text-align:left} .gqbr div.on{color:#fff;box-shadow:inset 0 0 0 1.5px #ffe14a} .gqbr b{min-width:46px;color:#ffe14a} .gqnt{font:700 10.5px/1.4 var(--mono);color:#93a4c7;margin:6px 0 0}
 .gqroom{display:flex;flex-wrap:wrap;gap:6px;justify-content:center} .gqroom div{display:flex;flex-direction:column;align-items:center;gap:1px;width:92px;padding:6px 4px;background:rgba(10,7,22,.85);border-radius:7px;box-shadow:inset 0 0 0 1.5px #5c8bff} .gqroom div.me{box-shadow:inset 0 0 0 2px #ffe14a} .gqroom canvas{width:34px!important;height:34px!important} .gqroom b{font:900 11px var(--mono);color:#fff;max-width:86px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .gqroom small{font:700 9px var(--mono);color:#93a4c7} .gqroom i{font:800 9px var(--mono);font-style:normal;color:#3dff8a}
+#coBar{display:none;position:absolute;left:50%;bottom:max(8px,env(safe-area-inset-bottom));transform:translateX(-50%);align-items:center;gap:8px;padding:6px 10px;background:rgba(10,6,22,.85);border:2px solid #ff6b6b;white-space:nowrap;pointer-events:auto} #coBar.on{display:flex} #hud.fell #hp{display:none} #coBar b{font-size:12px;color:#fff} #coBar button{font-size:11px;padding:7px 10px;min-height:32px}
 #gqHud{display:none;margin-top:3px;font:800 11px var(--mono);color:#fff;text-shadow:0 1px 3px #000;white-space:nowrap} #gqHud.on{display:block}
 /* ---------- Classement et Guilde ---------- */
 #rank{--hc:#ffc83d} #guild{--hc:#5c8bff}
@@ -1338,6 +1339,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
   <div id="boss"><div id="bname"><span id="bnm">Titan Noyau</span><span id="btype">FEU</span></div><div id="bbar"><div id="bfill"></div><div class="bmark" style="left:25%"></div><div class="bmark" style="left:50%"></div><div class="bmark" style="left:75%"></div><div class="bmark" data-g="1" style="left:10%"></div><div class="bmark" data-g="1" style="left:25%"></div><div class="bmark" data-g="1" style="left:40%"></div><div class="bmark" data-g="1" style="left:55%"></div><div class="bmark" data-g="1" style="left:70%"></div><div class="bmark" data-g="1" style="left:85%"></div><div id="btxt"></div></div><div id="gqHud"></div></div>
   <div id="banner"></div>
   <div id="tuto"><span id="tuDots"></span><b id="tuTxt"></b><small id="tuSub"></small><button id="tuSkip" type="button">Passer le tuto</button></div>
+  <div id="coBar"><b id="coTxt"></b><button id="coNext" class="pxb" type="button">Changer</button><button id="coQuit" class="pxb vi" type="button">Quitter</button></div>
   <button id="pauseBtn" type="button" aria-label="Menu"><i></i><i></i></button>
 </div>
 <div id="pause"><div class="pcard pxp cy dmg">
@@ -3863,7 +3865,7 @@ function grantRewards(win, wavesDone, newStars = 0) {
   const key = pickedRobot, r = save.robots[key];
   const RW = LV.kind === 'boss' ? { xpWin: CUR.xpWin, fragWin: CUR.fragWin, loot1: PROG.loot1, loot2: PROG.loot2 } : MISSION_REWARD;
   const out = { xp: stats.xp + (win ? RW.xpWin : 0) + (LV.dg ? dgXp(win) : 0), frags: LV.kind === 'boss' && !LV.bd && !LV.dg ? wavesDone * PROG.fragWave + (win ? RW.fragWin : 0) : 0, lvlFrom: r.lvl, xpFrom: r.xp, items: [], full: false };
-  if (LV.gq && LV.gq.boss && !win && gqBossDone.n > 0) { const k = 0.6 * Math.min(1, stats.t / GQ_TIME); out.xp = Math.round(CUR.xpWin * k); out.frags = Math.round(CUR.fragWin * k); } // assaut de guilde : on gagne selon le temps tenu
+  if (LV.gq && LV.gq.boss && !win && gqBossDone.n > 0) { const k = 0.6 * Math.min(1, coLived() / GQ_TIME); out.xp = Math.round(CUR.xpWin * k); out.frags = Math.round(CUR.fragWin * k); } // assaut de guilde : on gagne selon le temps tenu
   // XP et passages de niveau (bloqué au niveau max des étoiles)
   r.xp += out.xp;
   while (r.lvl < lvlCap(r) && r.xp >= PROG.xpNeed(r.lvl)) { r.xp -= PROG.xpNeed(r.lvl); r.lvl++; }
@@ -5135,6 +5137,7 @@ function ohShow(key, rw, wait) {
 }
 
 function endGame(win) {
+  const fell = game.fell; coBar(false);
   if (bdF && game.paused) closePause(); // à plusieurs le combat continue derrière le menu pause
   game.state = win ? 'win' : 'lose'; gqKeep(true); const gqB = LV.gq && LV.gq.boss; if (gqB) gqBossDone(win);
   aim.id = null; aim.spell = null; joy.id = null; joy.dx = 0; joy.dy = 0;
@@ -5149,6 +5152,7 @@ function endGame(win) {
     : `Ton robot a été détruit pendant la vague ${game.wave + 1} / ${WAVES.length}.`;
   if (LV.gq) { const v = gqPc(pickedRobot); $('otext').textContent += v ? ` Vie restante de ${ROBOTS[pickedRobot].name} : ${v} %.` : ` ${ROBOTS[pickedRobot].name} est hors combat.`; }
   if (LV.tw) { const v = twPc(pickedRobot), nm = ROBOTS[pickedRobot].name; $('otext').textContent += v ? ` Vie restante de ${nm} : ${v} %.` + (win && LV.tw.n % 10 === 0 ? ' Tes robots encore debout récupèrent 50 % de vie.' : '') : ` ${nm} ne peut plus monter avant lundi.` + (twUp().length ? '' : ' Tous tes robots sont détruits : la Tour est finie pour cette semaine.'); }
+  if (win && fell) $('otext').textContent += ' Ton robot est tombé, mais ton équipe a tenu bon : tu reçois quand même tes récompenses.';
   // étoiles : victoire, au moins la moitié des PV, sous le temps (survie : au moins 75 % des PV)
   const hpPct = 100 * Math.max(0, player.hp) / curStats.hp;
   const conds = starConds(LV);
@@ -6194,7 +6198,7 @@ function starsInto(node, n) {
 
 function restart() {
   if (game.down) { game.down = false; $('gqDlg').classList.add('off'); }
-  $('over').classList.remove('on');
+  $('over').classList.remove('on'); game.fell = null; coBar();
   Object.assign(stats, { t: 0, kills: 0, dealt: 0, taken: 0, dashes: 0, xp: 0 });
   game.slow = 0;
   curStats = robotStats(pickedRobot);
@@ -6321,7 +6325,7 @@ function runeBolt(x0, y0) { // Éclair : décharge le long du dash
   for (const e of [...enemies]) if (alive(e) && !e.dead && distToSegment(e.x, e.y, x0, y0, x1, y1) < 55 + e.r) hit(e, d, null);
 }
 function cast(id, manual) {
-  if (game.state === 'win' || game.state === 'lose' || game.state === 'title') return;
+  if (game.fell || game.state === 'win' || game.state === 'lose' || game.state === 'title') return;
   if (cds[id] > 0) { deny[id] = 0.25; sfx('deny'); return; }
   press[id] = 0.12;
   const S = SPELLS[id];
@@ -6578,7 +6582,7 @@ function hit(e, base, atkType, big, dotCol) { // dotCol : dégâts sur la durée
 
 // Dégâts reçus par le joueur (aucun pendant le dash)
 function hurt(base, atkType) {
-  if (player.dashT > 0 || player.invT > 0 || player.shieldT > 0 || game.state === 'lose' || game.state === 'win') return;
+  if (game.fell || player.dashT > 0 || player.invT > 0 || player.shieldT > 0 || game.state === 'lose' || game.state === 'win') return;
   const mult = typeMult(atkType, robot.type) * (robotT2 ? typeMult(atkType, robotT2) : 1); // double type : les deux comptent
   let dmg = Math.round(base * mult * CUR.dmgMult);
   if (player.riposte) { // en garde : il bloque tout et garde les dégâts pour la riposte
@@ -6624,7 +6628,7 @@ function hurt(base, atkType) {
   if (player.hp <= 0) {
     player.hp = 0; if (gqDown()) return; // potion de résurrection (quête de guilde)
     burst(player.x, player.y, 30, robot.core, 260, 7);
-    endGame(false);
+    if (!coFall()) endGame(false);
   }
 }
 
@@ -6720,7 +6724,7 @@ function drawStatus(e, top) {
 
 // ---------- Bonus du robot ----------
 function heal(v, quiet) {
-  const h = Math.min(curStats.hp - player.hp, v); if (h <= 0 || game.state === 'lose') return;
+  const h = Math.min(curStats.hp - player.hp, v); if (h <= 0 || game.fell || game.state === 'lose') return;
   player.hp += h;
   if (!quiet) texts.push({ x: player.x, y: player.y - 50, v: '+' + Math.round(h), c: '#8fffc0', t: 0, size: 22 });
   else { player.healAcc = (player.healAcc || 0) + h; if (player.healAcc >= 10) { texts.push({ x: player.x + (Math.random() - .5) * 30, y: player.y - 50, v: '+' + Math.round(player.healAcc), c: '#8fffc0', t: 0, size: 14 }); player.healAcc = 0; } } // petits soins regroupés
@@ -8629,7 +8633,7 @@ function separate() {
       }
     }
     // le joueur ne passe pas à travers les monstres (sauf en dash)
-    if (alive(a) && player.dashT <= 0 && a.state !== 'lunge') {
+    if (alive(a) && !game.fell && player.dashT <= 0 && a.state !== 'lunge') {
       const dx = player.x - a.x, dy = player.y - a.y, d = Math.hypot(dx, dy), min = a.r + player.r;
       const wp = a.kind === 'boss' ? 1 : 0.7;
       if (d < min && d > 0) { const k = (min - d) / d; player.x += dx * k * wp; player.y += dy * k * wp; a.x -= dx * k * (1 - wp); a.y -= dy * k * (1 - wp); }
@@ -8643,8 +8647,8 @@ function update(dt) {
   time += dt;
   for (const k in cds) { cds[k] = Math.max(0, cds[k] - dt * (k !== 'dash' && player.buf.frenzy > 0 ? 1.5 : 1)); // frénésie : recharges plus rapides
  press[k] = Math.max(0, press[k] - dt); deny[k] = Math.max(0, deny[k] - dt); }
-  updateGame(dt); if (gqF) gqTick(dt); if (bdF) bdTick(dt); if (xmL) xmTick(dt); tutoUpdate(dt);
-  const dead = game.state === 'lose';
+  updateGame(dt); if (gqF) gqTick(dt); if (bdF) bdTick(dt); if (game.fell) coTick(dt); if (xmL) xmTick(dt); tutoUpdate(dt);
+  const dead = game.state === 'lose' || !!game.fell;
 
   const inp = dead ? { x: 0, y: 0, m: 0 } : input();
   if (player.leap) { updateLeap(dt); player.vx = player.vy = 0; } // en plein bond
@@ -11973,7 +11977,7 @@ function render(t) {
   for (const u of turrets) items.push({ y: u.y, d: () => at34(u.y, () => drawTurret(u)) });
   for (const o of acts) if (NK[o.k].draw) items.push({ y: o.y, d: () => at34(o.y, () => NK[o.k].draw(o)) });
   items.push(...objItems(), ...xmItems(), ...dgItems(), ...gqItems(), ...bdItems());
-  items.push({ y: player.y, d: () => at34(player.y, () => { drawPlayer(); if (obj && obj.held) drawCrate(player.x, player.y - 78 - Math.round(Math.abs(Math.sin(time * 6)) * 3), 0.85); }) });
+  if (game.fell) items.push({ y: game.fell.y, d: () => at34(game.fell.y, () => coWreck(game.fell.x, game.fell.y, robot, save.acct.name || 'Toi', 'moi')) }); else items.push({ y: player.y, d: () => at34(player.y, () => { drawPlayer(); if (obj && obj.held) drawCrate(player.x, player.y - 78 - Math.round(Math.abs(Math.sin(time * 6)) * 3), 0.85); }) });
   items.sort((a, b) => a.y - b.y).forEach(i => i.d());
   ectx.setTransform(1, 0, 0, 1, 0, 0);
   sctx.globalCompositeOperation = 'copy'; sctx.drawImage(ecv, 0, 0); // copy : remplace tout, pas besoin d'effacer avant
@@ -12002,8 +12006,7 @@ function render(t) {
   // voile rouge quand le robot prend un coup
   if (player.hurtT > 0) { ctx.fillStyle = `rgba(255,30,30,${player.hurtT * 0.6})`; ctx.fillRect(0, 0, W, H); }
   drawOffscreen(); drawObjArrows(); xmArrow(); if (dg) { dgDrawTop(); dgHud(); }
-  drawJoystick();
-  drawButtons();
+  if (!game.fell) { drawJoystick(); drawButtons(); }
   drawTuto();
 }
 
@@ -15739,7 +15742,7 @@ function cntEnd(win, hpPct) { // fin d'un combat
   if (LV.gq && !gb && win) cntAdd('gqm');
   if (!win) { if (!gb) cntAdd('lose'); if (LV.dg && dg && dg.got.length) cntAdd('djl'); return; }
   if (stats.taken < 1) { cntAdd('nohit'); if (LV.kind === 'boss') cntAdd('nohitb'); }
-  if (hpPct <= 5) cntAdd('clutch'); if (h >= 2 && h < 5) cntAdd('night');
+  if (hpPct > 0 && hpPct <= 5) cntAdd('clutch'); if (h >= 2 && h < 5) cntAdd('night');
   if (LV.dg) { cntAdd('dj'); if (LV.dg.lv === 2) cntAdd('djc'); (cntRec().pat || (cntRec().pat = {}))[dg.pat] = 1; }
 }
 // ---------- Succès ----------
@@ -17551,7 +17554,7 @@ function gqDown() {
   if (game.down) return true; const R = LV.gq && gqRec(); if (!R || R.res || !itemN('ares')) return false;
   game.down = true; $('hpfill').style.width = '0%'; $('hptxt').textContent = `0 / ${curStats.hp}`; gqKeep(); resetInputs(); sfx('hurt'); if (gqF) { gqF.j = gqNow(); gqJoin(); } // un autre joueur mène le boss en attendant
   let s = 10; const end = yes => {
-    if (!game.down) return; clearInterval(gqDown.t); game.down = false; $('gqDlg').classList.add('off'); if (!yes) { endGame(false); return; }
+    if (!game.down) return; clearInterval(gqDown.t); game.down = false; $('gqDlg').classList.add('off'); if (!yes) { if (!coFall()) endGame(false); return; }
     save.items.ares--; R.res = 1; if (gqF) gqF.todo = null; player.hp = Math.round(curStats.hp * 0.5); player.invT = 3; gqKeep(); persist();
     texts.push({ x: player.x, y: player.y - 70, v: 'RÉSURRECTION', c: '#ffd34d', t: 0, size: 22 }); fx.push({ kind: 'ring', x: player.x, y: player.y, r: 220, t: 0, life: 0.8, c: '#ffd34d' }); burst(player.x, player.y, 40, '#ffd34d', 320, 6); sfx('phase');
   };
@@ -17625,14 +17628,14 @@ function gqSpawn(e) { // réglages du boss à son arrivée
 function gqHear() { // du neuf dans la salle
   const A = GQ.room.a, F = gqF; if (A && A.i !== F.last && A.by !== GQ.me) { F.last = A.i; if (gqNow() - A.t < 1600 && boss && !boss.dead && BOSS.stages && typeof A.k === 'string' && BOSS[A.k] && Array.isArray(A.ts) && A.ts.length) F.todo = A; }
 }
-var gqAlive = () => [{ id: GQ.me, x: player.x, y: player.y, j: gqF.j }, ...gqThere('f').map(p => ({ id: p.id, x: +p.x || 0, y: +p.y || 0, j: +p.j || 0 }))];
+var gqAlive = () => { const L = [{ id: GQ.me, x: player.x, y: player.y, j: gqF.j, h: coHp() }, ...gqThere('f').map(p => ({ id: p.id, x: +p.x || 0, y: +p.y || 0, j: +p.j || 0, h: p.h == null ? 100 : +p.h || 0 }))], up = L.filter(p => p.h > 0); return up.length ? up : L; }; // les robots encore debout
 function gqTick(dt) { // à chaque image du combat
   const F = gqF; if (!F) return; const L = gqAlive(); F.host = !GQ.live || L.slice().sort((a, b) => a.j - b.j || (a.id < b.id ? -1 : 1))[0].id === GQ.me;
   // les copains
   const here = {}; for (const p of gqThere('f')) {
     here[p.id] = 1; const m = F.mates[p.id] || (F.mates[p.id] = { x: +p.x || 0, y: +p.y || 0, b: +p.b || 0, step: 0, a: 0, vx: 0 }); Object.assign(m, { n: String(p.n).slice(0, 16), R: ROBOTS[p.r] || ROBOTS.feu, sk: SKIN[p.k] ? p.k : '', tx: +p.x || 0, ty: +p.y || 0, a: (+p.a || 0) / 100, h: Math.max(0, Math.min(100, +p.h || 0)) });
     const k = 1 - Math.exp(-dt * 9), ox = m.x, oy = m.y; if (Math.hypot(m.tx - m.x, m.ty - m.y) > 500) { m.x = m.tx; m.y = m.ty; } m.x += (m.tx - m.x) * k; m.y += (m.ty - m.y) * k; m.v = Math.hypot(m.x - ox, m.y - oy) / Math.max(dt, 0.001); m.step += m.v * dt * 0.045;
-    thHear(F, p);
+    thHear(F, p); coSee(m);
     const d = (+p.b || 0) - m.b; m.sw = Math.max(0, (m.sw || 0) - dt); m.re = (m.re || 0) - dt; if (d > 0) { if (m.re <= 0) { m.sw = 0.22; m.re = 0.45; } m.b = +p.b; if (boss && !boss.dead) F.orbs.push({ x: m.x, y: m.y, t: 0, d, c: tc(m.R.type) }); }
   }
   for (const u in F.mates) if (!here[u]) { const m = F.mates[u]; burst(m.x, m.y, 16, tc(m.R.type).c2, 220, 5); delete F.mates[u]; }
@@ -17645,10 +17648,10 @@ function gqTick(dt) { // à chaque image du combat
   }
   if ((F.save -= dt) <= 0) { F.save = 25; gqPut(); } // sauvé pendant l'assaut : rien n'est perdu si l'appli se ferme
   if ((F.send -= dt) <= 0 && GQ.live) {
-    F.send = 0.16; gqTry(() => GQN.send(GQ.rid, { x: Math.round(player.x), y: Math.round(player.y), a: Math.round(player.angle * 100) || 0, h: Math.round(100 * Math.max(0, player.hp) / curStats.hp), b: Math.round(F.r.dmg), s: 'f', hl: thOut(F) }));
+    F.send = 0.16; gqTry(() => GQN.send(GQ.rid, { ...coXY(), a: Math.round(player.angle * 100) || 0, h: coHp(), b: Math.round(F.r.dmg), s: 'f', hl: thOut(F) }));
     if (F.host && boss && Object.keys(F.mates).length) gqTry(() => GQN.set(GQ.rid, 'b', [Math.round(boss.x), Math.round(boss.y)]));
   }
-  const left = GQ_TIME - stats.t, n = Object.keys(F.mates).length + 1; if (left <= 30 && !F.warn) { F.warn = 1; banner('Plus que 30 secondes !', '#ffd34d'); }
+  const left = GQ_TIME - stats.t, n = L.length; if (left <= 30 && !F.warn) { F.warn = 1; banner('Plus que 30 secondes !', '#ffd34d'); }
   $('gqHud').textContent = `${Math.floor(Math.max(0, left) / 60)}:${String(Math.floor(Math.max(0, left) % 60)).padStart(2, '0')} · ${n} robot${n > 1 ? 's' : ''} · Tes dégâts ${fmtNum(Math.round(boss && boss.mine || 0))}`;
   if (left <= 0 && PLAYING[game.state]) { F.why = 'time'; endGame(false); }
 }
@@ -17675,6 +17678,48 @@ function gqCast(e, A) { // même hasard et même cible chez tout le monde : les 
   try { Math.random = R; if (!S.local) { player.x = tx; player.y = ty; } BOSS_ATK3[A.k].start(e, { S, wm: BOSS.windMult[e.phase - 1] / CUR.tempo, toP, dist: Math.hypot(tx - A.x, ty - A.y), rage: !!A.g, ts: A.ts, form: A.f || 0 }); }
   finally { Math.random = rnd; if (!S.local) { player.x = px; player.y = py; } }
 }
+// ---------- Robot détruit à plusieurs : on regarde la fin du combat, et on gagne si l'équipe gagne ----------
+// game.fell = { x, y : où il est tombé ; t : quand ; u : copain regardé ; w : attente avant la défaite }. Le jeu continue de tourner chez lui, et « player » suit le copain
+// regardé (caméra, salles du donjon) sans jamais prendre de coup ni agir. Dans la salle, sa ligne reste là avec h = 0 : il ne mène plus, il n'est plus visé.
+var coF = () => gqF || bdF, coUp = () => { const F = coF(); return F ? Object.entries(F.mates).filter(([, m]) => m.h > 0) : []; };
+var coHp = () => player.hp > 0 && !game.fell ? Math.max(1, Math.round(100 * player.hp / curStats.hp)) : 0; // jamais 0 tant qu'il est debout
+var coXY = () => { const p = game.fell || player; return { x: Math.round(p.x), y: Math.round(p.y) }; };
+var coDmg = () => Math.round(boss ? boss.mine || 0 : bdF && bdF.b0 || 0);
+var coLived = () => game.fell ? game.fell.t : stats.t; // temps tenu par mon robot
+function coFall() { // rend true s'il reste un copain debout (ou si le combat vient d'être gagné)
+  const F = coF(); if (game.fell || !F || !PLAYING[game.state]) return false; if (!coUp().length && !F.won && !(boss && boss.dead) && !(dg && dg.end)) return false;
+  player.hp = 0; game.fell = { x: player.x, y: player.y, t: stats.t, u: null, w: 0, at: performance.now() }; gqKeep(); resetInputs(); if (aim) aim.id = aim.spell = null;
+  player.leap = player.spin = player.orbit = player.charge = player.riposte = player.link = player.channel = null; player.z = player.dashT = player.vx = player.vy = player.absorb = player.hideT = 0; for (const k in player.buf) player.buf[k] = 0;
+  zones.length = turrets.length = acts.length = bullets.length = ghosts.length = 0; for (let i = queue.length - 1; i >= 0; i--) if (!queue[i].dg) queue.splice(i, 1);
+  F.send = 0; sfx('lose'); shake = 10; banner('Ton robot est à terre !', '#ff6b6b', 'Si ton équipe gagne, tu reçois quand même tes récompenses'); coBar(); return true;
+}
+function coTick(dt) {
+  const D = game.fell, F = coF(); if (!D || !F || !PLAYING[game.state]) return; const L = coUp();
+  if (!L.some(([u]) => u === D.u)) { D.u = L.length ? L[0][0] : null; coBar(); }
+  if (D.u) { const m = F.mates[D.u]; D.w = 0; player.x = m.x; player.y = m.y; player.vx = player.vy = 0; player.angle = m.a; return; }
+  if (F.won || boss && boss.dead || dg && dg.fin > 0) return; // gagné : la suite arrive
+  D.w += dt; const rows = gqF ? gqThere() : bdThere(), cut = Object.keys(D.all || {}).some(u => !rows.some(p => p.id === u)); // une ligne disparue : peut-être une petite coupure, on attend un peu plus
+  if (D.w < (cut ? 6 : 1.2)) return;
+  if (dg && dg.end) { const h = dg.chests.find(o => o.boss && o.open < 0); if (h) dgChest(h); return; } // le boss est tombé mais plus personne pour ouvrir son coffre
+  endGame(false);
+}
+function coSee(m) { // un copain tombe : on le dit une fois
+  const D = game.fell; if (D && m.h > 0) (D.all || (D.all = {}))[Object.keys(coF().mates).find(u => coF().mates[u] === m)] = 1;
+  if (m.h > 0) m.dn = 0; else if (!m.dn) { m.dn = 1; burst(m.x, m.y, 24, tc(m.R.type).c2, 240, 6); toast(`${m.n} est à terre`, 2200); }
+}
+function coBar(on = !!game.fell) { // bandeau du spectateur
+  const B = $('coBar'), D = game.fell; B.classList.toggle('on', !!(on && D)); $('hud').classList.toggle('fell', !!(on && D)); if (!on || !D) return; const F = coF(), L = coUp(), m = D.u && F ? F.mates[D.u] : null;
+  $('coTxt').textContent = m ? `Tu regardes ${m.n}` : 'Tu regardes le combat'; $('coNext').style.display = L.length > 1 ? '' : 'none'; $('coQuit').textContent = 'Quitter'; D.ask = 0;
+}
+onTap($('coNext'), () => { const D = game.fell, L = coUp(); if (!D || L.length < 2) return; D.u = L[(L.findIndex(([u]) => u === D.u) + 1) % L.length][0]; sfx('auto'); coBar(); });
+onTap($('coQuit'), () => { const D = game.fell; if (!D || performance.now() - D.at < 900) return; if (!D.ask) { D.ask = 1; $('coQuit').textContent = 'Sûr ? Tu perds tout'; if (gqF) $('coQuit').textContent = 'Sûr ?'; setTimeout(() => { if (game.fell === D && D.ask) coBar(); }, 3000); return; } endGame(false); });
+function coWreck(x, y, R, n, key, sk) { // robot à terre : couché, éteint, avec un peu de fumée
+  const T = tc(R.type); ctx.save(); ctx.fillStyle = 'rgba(0,0,0,.5)'; ctx.beginPath(); ctx.ellipse(x, y + 6, 46, 20, 0, 0, 7); ctx.fill();
+  ctx.save(); ctx.translate(x - 34, y + 2); ctx.rotate(1.35); blitRobot34(0, 0, R, { t: 0, lean: 1, diag: ISO, skin: sk || undefined, cacheKey: 'ko' + key, fps: 1 }, 0.62); ctx.restore();
+  for (let i = 0; i < 4; i++) { const k = (time * 0.45 + i / 4) % 1; ctx.globalAlpha = 0.4 * (1 - k); ctx.fillStyle = i % 2 ? '#3a3a4c' : '#5a5a70'; ctx.beginPath(); ctx.arc(x + Math.sin(i * 2.4 + k * 3) * 14, y - 18 - k * 62, 6 + k * 12, 0, 7); ctx.fill(); }
+  if (Math.sin(time * 9) > 0.6) { ctx.globalAlpha = 1; ctx.fillStyle = T.c2; ctx.fillRect(x + 12 + Math.sin(time * 31) * 10, y - 22, 4, 4); }
+  ctx.globalAlpha = 1; ctx.font = '800 14px ' + UI_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineWidth = 4; ctx.strokeStyle = '#05030a'; const s = `${n} · à terre`; ctx.strokeText(s, x, y - 58); ctx.fillStyle = '#ff8a7a'; ctx.fillText(s, x, y - 58); ctx.restore();
+}
 // ---------- Soins partagés : à plusieurs, les soins de zone des soigneurs soignent aussi les copains dans la zone ----------
 // Chaque joueur envoie, dans sa ligne de la salle, le total des soins qu'il a donnés à chaque copain (hl = { uid: ‰ des PV max }).
 // Le copain soigné compare avec le dernier total reçu et se soigne de la différence : rien ne se perd, même si un envoi saute.
@@ -17700,6 +17745,7 @@ function thHear(F, p) { // les soins reçus d'un copain soigneur
 // les copains, dessinés debout avec leur nom et leur vie
 function gqItems() { return gqF ? Object.entries(gqF.mates).map(([u, m]) => ({ y: m.y, d: () => at34(m.y, () => gqMate(u, m)) })) : []; }
 function gqMate(u, m) {
+  if (!(m.h > 0)) { coWreck(m.x, m.y, m.R, m.n, 'mate' + u, m.sk); return; }
   const T = tc(m.R.type), f = { ...facing34(m.a), ...diagOpts(m.a) }, mv = m.v > 25; ctx.strokeStyle = `rgba(${T.rgb},.7)`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(m.x, m.y + 6, 32, 32 * K34, 0, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(m.x, m.y + 8, 22, 13, 0, 0, Math.PI * 2); ctx.fill();
   blitRobot34(m.x, m.y + 8, m.R, { t: time, back: f.back, lean: f.lean, diag: f.diag, aim: f.aim, moving: mv, step: m.step, skin: m.sk, swing: m.sw > 0 ? 1 - m.sw / 0.22 : 0, kick: m.sw > 0.08 ? (m.sw - 0.08) / 0.14 : 0, cacheKey: 'mate' + u, fps: m.sw > 0 ? 30 : 10 });
   const y = m.y - 104; ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(m.x - 31, y, 62, 8); ctx.fillStyle = m.h > 35 ? '#3dff8a' : '#ff5a4a'; ctx.fillRect(m.x - 30, y + 1, 60 * m.h / 100, 6); ctx.font = '800 15px ' + UI_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineWidth = 4; ctx.strokeStyle = '#05030a'; ctx.strokeText(m.n, m.x, y - 5); ctx.fillStyle = '#ffffff'; ctx.fillText(m.n, m.x, y - 5);
@@ -18067,14 +18113,14 @@ function bdTick(dt) {
     const m = F.mates[p.id] || (F.mates[p.id] = { x: +p.x || 0, y: +p.y || 0, b: +p.b || 0, step: 0, a: 0, j: +p.j || 0 });
     Object.assign(m, { n: String(p.n).slice(0, 16), R: ROBOTS[p.r] || ROBOTS.feu, sk: SKIN[p.k] ? p.k : '', tx: +p.x || 0, ty: +p.y || 0, a: (+p.a || 0) / 100, h: Math.max(0, Math.min(100, +p.h || 0)), j: +p.j || 0 });
     const k = 1 - Math.exp(-dt * 9), ox = m.x, oy = m.y; if (Math.hypot(m.tx - m.x, m.ty - m.y) > 500) { m.x = m.tx; m.y = m.ty; } m.x += (m.tx - m.x) * k; m.y += (m.ty - m.y) * k; m.v = Math.hypot(m.x - ox, m.y - oy) / Math.max(dt, 0.001); m.step += m.v * dt * 0.045;
-    thHear(F, p);
+    thHear(F, p); coSee(m);
     const d = (+p.b || 0) - m.b; m.sw = Math.max(0, (m.sw || 0) - dt); m.re = (m.re || 0) - dt;
     if (d > 0) { if (m.re <= 0) { m.sw = 0.22; m.re = 0.45; } m.b = +p.b; if (boss && !boss.dead) texts.push({ x: boss.x + (Math.random() - .5) * 90, y: boss.y - boss.r - Math.random() * 30, v: Math.round(d), t: 0, c: tc(m.R.type).c2, size: 15 }); }
   }
   for (const u in F.mates) if (!here[u]) { const m = F.mates[u]; burst(m.x, m.y, 16, tc(m.R.type).c2, 220, 5); if (dg && !dg.end) toast(`${m.n} n'est plus dans le donjon`, 2200); delete F.mates[u]; }
   // le meneur : le premier arrivé encore en vie (remplacé tout seul s'il part)
-  const L = [{ id: FB.uid, j: F.j }, ...Object.entries(F.mates).map(([u, m]) => ({ id: u, j: m.j }))];
-  F.hid = L.sort((a, b) => a.j - b.j || (a.id < b.id ? -1 : 1))[0].id; F.host = F.hid === FB.uid; if (dg) dgCoTick(F);
+  const L = [{ id: FB.uid, j: F.j, h: coHp() }, ...Object.entries(F.mates).map(([u, m]) => ({ id: u, j: m.j, h: m.h }))], up = L.filter(p => p.h > 0);
+  F.hid = (up.length ? up : L).sort((a, b) => a.j - b.j || (a.id < b.id ? -1 : 1))[0].id; F.host = F.hid === FB.uid; if (dg) dgCoTick(F);
   if (boss && !boss.dead && boss.state !== 'spawn') {
     const tot = (boss.mine || 0) + Object.values(F.seen).reduce((a, b) => a + b, 0); boss.hp = Math.max(0, boss.max - tot);
     const pc = 100 * boss.hp / boss.max;
@@ -18085,7 +18131,7 @@ function bdTick(dt) {
     if (boss.hp <= 0) { boss.dead = true; burst(boss.x, boss.y, 90, '#ffd34d', 460, 9); shake = 20; sfx('slam'); game.slow = 1.4; fx.push({ kind: 'ring', x: boss.x, y: boss.y, r: 480, t: 0, life: 1, c: '#ffd34d' }); }
   }
   if ((F.send -= dt) <= 0) {
-    F.send = 0.16; gqTry(() => GQN.send(F.rid, { x: Math.round(player.x), y: Math.round(player.y), a: Math.round(player.angle * 100) || 0, h: Math.round(100 * Math.max(0, player.hp) / curStats.hp), b: Math.round(boss && boss.mine || 0), s: 'f', hl: thOut(F), ...(dg ? dgCoRow(F) : {}) }));
+    F.send = 0.16; gqTry(() => GQN.send(F.rid, { ...coXY(), a: Math.round(player.angle * 100) || 0, h: coHp(), b: coDmg(), s: 'f', hl: thOut(F), ...(dg ? dgCoRow(F) : {}) }));
     if (F.host && boss && Object.keys(F.mates).length) gqTry(() => GQN.set(F.rid, 'b', [Math.round(boss.x), Math.round(boss.y)]));
   }
 }
@@ -18104,7 +18150,7 @@ function bdReplay(e, A, wm) { // même hasard et même cible chez tout le monde 
 }
 function bdItems() { return bdF ? Object.entries(bdF.mates).map(([u, m]) => ({ y: m.y, d: () => at34(m.y, () => gqMate('bd' + u, m)) })) : []; }
 function bdAbort(win) { // fin ou abandon d'un combat à plusieurs : on dit aux autres si le boss est mort, puis on quitte la salle
-  if (!bdF) return; const id = bdF.rid, b = Math.round(boss && boss.mine || 0); bdF = null; bdUnlisten();
+  if (!bdF) return; const id = bdF.rid, b = coDmg(); bdF = null; bdUnlisten();
   gqTry(() => GQN.send(id, { s: win ? 'w' : 'q', b })); setTimeout(() => { if (BD.rid !== id) gqTry(() => GQN.leave(id)); }, 15000);
 }
 // ---- Récompenses (appelé par grantRewards) ----
@@ -18274,7 +18320,7 @@ function xmRec() {
 }
 function xmGain(n) { if (!xmOn() || !(n > 0)) return 0; const R = xmRec(), k = Math.min(Math.round(n), XM.cap - R.g); if (k <= 0) return 0; R.g += k; R.f += k; return k; }
 function xmWin(win) { // flocons d'un combat gagné
-  const G = XM.gain, l = LV; if (!xmOn() || tuto.on) return 0; if (l.gq && l.gq.boss) return stats.t >= 30 || win ? G.assaut : 0; if (!win) return 0;
+  const G = XM.gain, l = LV; if (!xmOn() || tuto.on) return 0; if (l.gq && l.gq.boss) return coLived() >= 30 || win ? G.assaut : 0; if (!win) return 0;
   return l.tw ? G.tour : l.dg ? G.dj[l.dg.lv] || G.dj[0] : l.bd ? G.bdj : l.gq ? G.guilde : l.kind === 'boss' ? G.boss : G.mission;
 }
 function xmIcon() { // un flocon
@@ -18472,6 +18518,9 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 23, d: '24 décembre · Un pour tous', L: [
+    { ic: () => avCv('r:source', ''), t: 'À terre, mais pas perdu', x: 'En équipe, si ton robot est détruit, tu restes regarder le combat. Si tes potes battent le boss, tu reçois quand même tes récompenses.' },
+    { ic: () => iconCv('xp'), t: 'Où ça ?', x: 'Donjons, Boss du jour, boss de Noël et boss de guilde.' }] },
   { id: 22, d: '24 décembre · Deux nouveaux tireurs', L: [
     { ic: () => avCv('r:kyudo', ''), t: 'Kyudo-62, l\'archer (Combat)', x: 'Ses flèches frappent plus fort de loin, et sa Flèche hydre se divise à chaque ennemi touché.' },
     { ic: () => avCv('r:silex', ''), t: 'Silex-63, l\'explorateur (Roche)', x: 'Pierres qui ricochent, sables mouvants et dynamite.' },
@@ -18909,7 +18958,7 @@ var POT_CD = 1.5, potReady = 0;
 function usePot(k) {
   if (k === 'pv' && LV && LV.tw) { sfx('deny'); toast('Pas de potion de PV dans la Tour'); return; }
   if (player.potUsed[k]) { sfx('deny'); toast('Une seule potion de chaque par combat'); return; }
-  const key = potKey(k); if (!itemN(key) || game.paused || game.down || ['title', 'lose', 'win'].includes(game.state) || time < potReady) { sfx('deny'); return; }
+  const key = potKey(k); if (!itemN(key) || game.paused || game.down || game.fell || ['title', 'lose', 'win'].includes(game.state) || time < potReady) { sfx('deny'); return; }
   save.items[key]--; persist(); potReady = time + POT_CD; player.potUsed[k] = true;
   const it = ITEM[key];
   if (k === 'pv') heal(curStats.hp * 0.4);
@@ -19083,11 +19132,11 @@ function dgTick(dt) {
   dg.t += dt; const [u, v] = w2a(player.x, player.y), q = dgAt();
   if (!q.vis) { dgSee(q); if (q.k === 'calme') banner('Le boss est juste derrière', '#ff5a78', 'Aucun soin : tu y vas avec la vie qu\'il te reste'); else if (q.k === 'hub' && dg.gate && dg.gate.c.sealed) banner(DG.pat[dg.pat][0], dg.lc, 'Deux ailes : une seule suffit pour ouvrir la porte'); }
   dg.at = q;
-  if (!dg.cur) {
+  if (!dg.cur) { if (!game.fell) {
     if (!q.done && !q.cor && (q.waves || q.k === 'boss') && dgHas(q, u, v, 120)) dgLock(q);
     for (const c of dg.cors) if (c.foes && Math.hypot(c.u - u, c.v - v) < 480) dgWake(c);
     const G = dg.gate; if (G && G.c.sealed) { G.say = (G.say || 0) - dt; if (G.say <= 0 && Math.hypot(G.door.x - player.x, G.door.y - player.y) < 210) { G.say = 5; sfx('deny'); banner('Porte scellée', '#ff5a78', `Sceaux brisés : ${G.n} / ${G.need}`); } }
-  } else if (!dg.arena && !enemies.length && !queue.some(k => k.dg)) {
+  } } else if (!dg.arena && !enemies.length && !queue.some(k => k.dg)) {
     const r = dg.cur, F = dgCo(); if (F && r.wi) F.fin.add(dgKey(r, r.wi - 1));
     if (r.wi < r.waves.length) dgWave(r); else dgClear(r);
   }
@@ -19106,7 +19155,7 @@ function dgTickChests(dt) {
   for (const h of dg.chests) {
     if (h.open >= 0) { h.open += dt; continue; }
     if (h.room.vis && Math.random() < dt * (2 + h.t * 3)) { const s = 60 + h.t * 8; fx.push({ kind: 'spark', x: h.x + (Math.random() - 0.5) * s * 2, y: h.y + (Math.random() - 0.5) * s, vx: 0, vy: -70 - h.t * 25, t: 0, life: 0.9, c: RARITY[h.t].c, s: 5 }); }
-    if ((h.room.done || !h.room.waves) && !(dg.cur && enemies.some(e => !e.dead)) && Math.hypot(h.x - player.x, h.y - player.y) < 92 && !(h.boss && bdF && time - h.born < 1.2)) dgChest(h);
+    if (!game.fell && (h.room.done || !h.room.waves) && !(dg.cur && enemies.some(e => !e.dead)) && Math.hypot(h.x - player.x, h.y - player.y) < 92 && !(h.boss && bdF && time - h.born < 1.2)) dgChest(h);
   }
   if (dg.fin > 0) { dg.fin -= dt; if (dg.fin <= 0) endGame(true); }
 }
@@ -19128,6 +19177,7 @@ function dgWave(r) {
   if (last && r.elite) queue.push({ dg: 1, t: 0.9, fn: () => { if (dg && dg.cur === r) addEnemy(r.elite, dgSpot(r), true); } });
 }
 function dgBossDown() { // le boss tombe : son coffre apparaît au milieu de la salle
+  if (bdF && boss) bdF.b0 = boss.mine || 0; // mes dégâts restent envoyés : les autres voient aussi le boss tomber
   boss = null; enemies = []; spawns.length = 0; game.state = 'wave'; $('wave').style.display = ''; dg.rooms[0].done = true; dg.end = true;
   const h = { x: 0, y: 0, u: 0, v: 0, room: dg.rooms[0], open: -1, boss: true, t: 0, born: time }, rnd = Math.random; if (bdF) Math.random = rng(dg.sd); try { h.t = dgTier(DG.lv[LV.dg.lv].chb); } finally { Math.random = rnd; } // à plusieurs : même rareté pour tous
   if (!bdF && Math.hypot(player.x, player.y) < 200) { [h.x, h.y] = [player.x, player.y - 210]; [h.x, h.y] = clampArena(h.x, h.y, 80); }
@@ -19266,13 +19316,13 @@ function dgCoTick(F) {
   // les salles : une salle fermée par un copain se ferme aussi pour moi
   if (L && L.q !== dg.cur) {
     const me = dg.cur && F.lk; if (me && (L.k[3] < me[3] || L.k[3] === me[3] && L.k[0] < me[0])) dgUnlock(F);
-    if (!dg.cur) { dgPull(L.q, L.k, L.n); dgLock(L.q, L.k); }
+    if (!dg.cur) { if (game.fell) dgSee(L.q); else dgPull(L.q, L.k, L.n); dgLock(L.q, L.k); }
   }
   for (const q of dg.rooms) if (q.waves && !q.done && q !== dg.cur && q.waves.every((_, i) => F.fin.has(dgKey(q, i)))) dgClear(q);
   for (const c of dg.cors) { if (c.foes && F.op.has(c.i)) dgWake(c); const k = 'c' + c.i; if (F.op.has(c.i) && !c.foes && !F.fin.has(k) && !enemies.some(e => e.g === k && !e.dead)) F.fin.add(k); }
   dg.chests.forEach((h, i) => { if (h.open < 0 && F.ch.has(h.boss ? 'b' : String(i))) dgChest(h); });
   // ma ligne a disparu (petite coupure, appli mise de côté) : je la remets
-  if (!((BD.room.p || {})[FB.uid] || {}).n && gqNow() - F.back > 2500) { F.back = gqNow(); gqTry(() => GQN.join(F.rid, { ...F.base, s: 'f', x: Math.round(player.x), y: Math.round(player.y), h: Math.round(100 * Math.max(0, player.hp) / curStats.hp), b: Math.round(boss && boss.mine || 0) })); }
+  if (!((BD.room.p || {})[FB.uid] || {}).n && gqNow() - F.back > 2500) { F.back = gqNow(); gqTry(() => GQN.join(F.rid, { ...F.base, s: 'f', ...coXY(), h: coHp(), b: coDmg() })); }
 }
 // un monstre à plusieurs : il vise le robot choisi par le meneur ; ses coups sont calculés chez chacun, sur son propre robot
 function coEnemy(e, dt) {
@@ -19454,7 +19504,7 @@ function dgHud() { // petite carte sous le bouton pause, et flèche vers la suit
   for (const o of dg.chests) if (o.open < 0 && o.room.vis) dot(ofw(o.x, o.y), RARITY[o.t].c, 3); if (dg.gate && dg.gate.c.sealed && dg.gate.c.seen) dot(ofw(dg.gate.door.x, dg.gate.door.y), '#ff3b5c', 2.5);
   if (bdF) for (const u in bdF.mates) { const m = bdF.mates[u]; dot(ofw(m.x, m.y), '#05030a', 3.5); dot(ofw(m.x, m.y), '#3dff8a', 2.5); } // les copains
   if (time % 0.8 < 0.55) dot(ofw(player.x, player.y), '#ffffff', 2.5); ctx.restore();
-  if (dg.cur && !dg.end || enemies.length || (dg.pat === 'labyrinthe' && !dg.end && !(dg.at && dg.at.k === 'calme'))) return; // labyrinthe : pas de flèche
+  if (game.fell || dg.cur && !dg.end || enemies.length || (dg.pat === 'labyrinthe' && !dg.end && !(dg.at && dg.at.k === 'calme'))) return; // labyrinthe : pas de flèche
   const h1 = dg.end && dg.chests.find(o => o.boss && o.open < 0), n = dg.end ? h1 : dgNext(); if (!n) return; const [gx, gy] = dg.end ? [h1.x, h1.y] : a2w(n.u, n.v), dx = gx - player.x, dy = (gy - player.y) * K34; if (Math.hypot(dx, dy) < 120) return;
   const a = Math.atan2(dy, dx), px = (player.x - cam.x) * zoom + W / 2, py = (player.y - cam.y) * K34 * zoom + H / 2 - 30 * zoom, r = (112 + Math.sin(time * 6) * 7) * zoom; // flèche autour du robot
   ctx.save(); ctx.translate(px + Math.cos(a) * r, py + Math.sin(a) * r * 0.8); ctx.rotate(a); ctx.scale(zoom, zoom); ctx.fillStyle = 'rgba(5,3,10,.7)'; ctx.beginPath(); ctx.moveTo(25, 0); ctx.lineTo(-14, -19); ctx.lineTo(-6, 0); ctx.lineTo(-14, 19); ctx.closePath(); ctx.fill(); ctx.fillStyle = '#3dff8a'; ctx.beginPath(); ctx.moveTo(19, 0); ctx.lineTo(-9, -13); ctx.lineTo(-3, 0); ctx.lineTo(-9, 13); ctx.closePath(); ctx.fill(); ctx.restore();
