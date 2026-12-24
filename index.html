@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="91192816">
+<meta name="olin-build" content="1935927186">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1674,15 +1674,6 @@ ROBOTS.brutus = {
     s3: { name: 'Poing-fusée', kind: 'rocket', cd: 11, dmg: 190, range: 640, speed: 620, r: 24, blast: 150, spread: 0.05, manual: 0, stun: 0.6 },
   },
 };
-ROBOTS.kata = {
-  name: 'Kata-05', type: 'combat', hp: 500, hpMul: 0.95, spdAdd: 30, deco: 'band',
-  body: '#c9661c', core: '#ffe0b0', shoulder: '#3a1e0c', edge: '#ffb066',
-  spells: {
-    s1: { name: 'Shurikens',       kind: 'volley', cd: 1.6, dmg: 22, shots: 3, gap: 0, fan: 0.3, r: 8, range: 600, speed: 950, spread: 0.1, manual: 0.02, pierce: true, bleed: [6, 3] },
-    s2: { name: 'Contre',          kind: 'nova',   cd: 7,  dmg: 50, radius: 150, push: 60, shield: 1 },
-    s3: { name: 'Shuriken géant', kind: 'boom', cd: 12, dmg: 60, range: 400, speed: 760, r: 46, hold: 0.8, bleed: [10, 3] },
-  },
-};
 ROBOTS.bastion = {
   name: 'Bastion-06', type: 'roche', hp: 500, hpMul: 1.3, spdAdd: -35, deco: 'rock',
   body: '#a8894f', core: '#ffe9a8', shoulder: '#4a3a20', edge: '#e2cc94',
@@ -1731,7 +1722,6 @@ ROBOTS.volta = {
 // ---- Guerriers : corps à corps (coup de base en arc, PV ×1,2, plus rapides, 3 % de vol de vie) ----
 const WAR = { role: 'guerrier', hp: 500, hpMul: 1.2, spdAdd: 25 };
 Object.assign(ROBOTS.brutus, { role: 'guerrier', hpMul: 1.3, spdAdd: 5 }); // gros poings
-Object.assign(ROBOTS.kata, { role: 'guerrier', hpMul: 1.25, spdAdd: 45, weapon: 'daggers' }); // deux lames
 ROBOTS.pyrolame = { ...WAR, name: 'Pyrolame-11', type: 'feu', weapon: 'sword',
   body: '#d8321f', core: '#ffd34d', shoulder: '#4a140c', edge: '#ff9a6a',
   spells: {
@@ -1752,13 +1742,6 @@ ROBOTS.faucheuse = { ...WAR, name: 'Faucheuse-13', type: 'plante', weapon: 'scyt
     s1: { name: 'Fauche',             kind: 'arc',     cd: 1.8, dmg: 38, range: 170, width: 1.6, poison: [5, 4] },
     s2: { name: 'Liane-grappin',      kind: 'grapple', cd: 6,   dmg: 40, range: 520, root: 1.2 },
     s3: { name: 'Moisson', kind: 'harvest', cd: 12, dmg: 45, per: 30, radius: 280, heal: 0.03 },
-  } };
-ROBOTS.ronin = { ...WAR, name: 'Rōnin-14', type: 'combat', weapon: 'katana', deco: 'band',
-  body: '#b85c14', core: '#fff0d0', shoulder: '#3a1e0c', edge: '#ffc07a',
-  spells: {
-    s1: { name: 'Combo',           kind: 'arc',   cd: 1.6, dmg: 26, range: 150, width: 0.9, hits: 3, gap: 0.14, finisher: true, bleed: [12, 3] },
-    s2: { name: 'Vent tranchant', kind: 'front', look: 'lame', cd: 7, dmg: 75, range: 640, speed: 900, width: 75, bleed: [8, 3] },
-    s3: { name: 'Danse des lames', kind: 'blink', cd: 12,  dmg: 55, hits: 5, range: 560, bleed: [12, 3] },
   } };
 ROBOTS.marteau = { ...WAR, name: 'Marteau-15', type: 'roche', weapon: 'hammer', deco: 'rock', hpMul: 1.35, spdAdd: 0,
   body: '#8a6f3e', core: '#ffe9a8', shoulder: '#3a2e18', edge: '#e2cc94',
@@ -1825,13 +1808,6 @@ ROBOTS.rempart = { ...TANK, name: 'Rempart-23', type: 'combat',
     s1: { name: 'Coup de garde', kind: 'arc', cd: 1.8, dmg: 46, range: 125, width: 0.7, guard: 0.04 },
     s2: { name: 'Provocation', kind: 'nova',    cd: 9,   dmg: 15, radius: 420, push: -260, buff: { reduce: [0.4, 4] } },
     s3: { name: 'Riposte',     kind: 'riposte', cd: 12,  dur: 2, dmg: 40, mult: 2, radius: 230 },
-  } };
-ROBOTS.monolithe = { ...TANK, name: 'Monolithe-24', type: 'roche', deco: 'rock', hpMul: 1.75, spdAdd: -50,
-  body: '#7a6a4a', core: '#ffe9a8', shoulder: '#3a2e18', edge: '#e2cc94',
-  spells: {
-    s1: { name: 'Écrasement',    kind: 'arc',     cd: 2.2, dmg: 70, range: 140, width: 1.1, crush: 0.7 },
-    s2: { name: 'Mur de pierre', kind: 'wall',    cd: 9,   dist: 120, r: 46, life: 7 },
-    s3: { name: 'Séisme', kind: 'quake', cd: 14, n: 3, gap: 0.45, dmg: 55, radius: 300, stun: 0.7 },
   } };
 ROBOTS.egide = { ...TANK, name: 'Égide-25', type: 'vol', deco: 'wings', spdAdd: -20,
   body: '#2fb8c8', core: '#ffffff', shoulder: '#0c4048', edge: '#b8f6ff',
@@ -2099,6 +2075,21 @@ ROBOTS.rouage = { ...MAGE, name: 'Rouage-61', type: 'acier', hpMul: 0.9,
     s1: { name: 'Engrenages', kind: 'mgGears', cd: 2, n: 2, dmg: 20, speed: 560, life: 2.4, r: 20, rust: 1, fan: 0.5 },
     s2: { name: 'Aimant', kind: 'mgMagnet', cd: 12, life: 5, reach: 330, pull: 110, catchR: 190, dmg: 9, every: 0.5, self: true },
     s3: { name: 'Épées runiques', kind: 'mgSwords', cd: 14, n: 8, ring: 165, gap: 0.08, r: 62, dmg: 72, rust: 2, range: 560, dist: 210 },
+  } };
+// ---- Tireurs Combat et Roche : ils remplacent Kata-05, Rōnin-14 et Monolithe-24 (retirés, voir RB_SWAP) ----
+ROBOTS.kyudo = { name: 'Kyudo-62', type: 'combat', hp: 500, hpMul: 0.95, spdAdd: 15,
+  body: '#e8913a', core: '#fff0c8', shoulder: '#3a1c10', edge: '#ffd9a0',
+  spells: {
+    s1: { name: 'Flèche lourde', kind: 'kyShot', cd: 1.8, dmg: 58, range: 700, speed: 1250, r: 16, far: 0.6, bleed: [8, 3] },
+    s2: { name: 'Kiai', kind: 'kiai', cd: 9, dmg: 48, range: 300, cone: 0.75, push: 130, stun: 0.9 },
+    s3: { name: 'Flèche hydre', kind: 'hydra', cd: 12, dmg: 46, range: 640, speed: 820, r: 14, gens: 2, reach: 420 },
+  } };
+ROBOTS.silex = { name: 'Silex-63', type: 'roche', hp: 500, hpMul: 1.05, spdAdd: 0, deco: 'rock',
+  body: '#b5854a', core: '#ffd97a', shoulder: '#4a2f1a', edge: '#f0d4a0',
+  spells: {
+    s1: { name: 'Pierre qui saute', kind: 'skip', cd: 2, n: 4, hop: 140, air: 0.2, dmg: 40, range: 600, r: 64 },
+    s2: { name: 'Sables mouvants', kind: 'quick', cd: 10, dmg: 9, every: 0.5, range: 520, dist: 240, r: 150, life: 5, sink: 1.5, hold: 1.4 },
+    s3: { name: 'Dynamite', kind: 'dyna', cd: 12, dmg: 135, range: 560, dist: 280, fuse: 1.5, r: 165, n: 6, sdmg: 26, sr: 58 },
   } };
 const STARTERS = ['feu', 'plante', 'eau']; // les 3 robots du début ; les autres s'obtiennent en capsule
 // Types en pause : leurs robots sont retirés du jeu (capsules, Codex, Garage…) mais restent dans les sauvegardes.
@@ -3201,7 +3192,7 @@ selectArena(0);
 
 // Visée manuelle : maintenir le bouton 1 ou 3 et glisser le doigt ; lâcher = tirer
 const AIMABLE = { s1: true, s3: true };
-const aimable = id => AIMABLE[id] && !['blink', 'turret', 'buff', 'spin', 'orbit', 'grapple', 'riposte', 'wall', 'link', 'curse', 'channel', 'crystal', 'swarm', 'beast', 'harvest', 'collide', 'clone', 'summon', 'mines', 'quake', 'erupt', 'rain', 'tomb', 'iceage', 'flakes', 'snowman', 'aurora', 'plague', 'venom', 'antidote', 'shrooms', 'lances', 'saws', 'tether', 'nanites', 'gatling'].includes(SPELLS[id].kind) && !SPELLS[id].self; // ces sorts ne se visent pas
+const aimable = id => AIMABLE[id] && !['blink', 'turret', 'buff', 'spin', 'orbit', 'grapple', 'riposte', 'wall', 'link', 'curse', 'channel', 'crystal', 'swarm', 'beast', 'harvest', 'collide', 'clone', 'summon', 'mines', 'quake', 'erupt', 'rain', 'tomb', 'iceage', 'flakes', 'snowman', 'aurora', 'plague', 'venom', 'antidote', 'shrooms', 'lances', 'saws', 'tether', 'nanites', 'gatling', 'kiai'].includes(SPELLS[id].kind) && !SPELLS[id].self; // ces sorts ne se visent pas
 const aim = { id: null, spell: null, sx: 0, sy: 0, x: 0, y: 0, dragged: false, cancel: false, angle: 0 };
 const AIM_DEAD = 16; // pixels : en dessous, c'est un simple appui (visée auto)
 
@@ -3217,7 +3208,7 @@ const game = { state: 'title', wave: -1, timer: 2, slow: 0 }; // title, intro, w
 const stats = { t: 0, kills: 0, dealt: 0, taken: 0, dashes: 0, xp: 0 };
 let curStats = { hp: 500, atk: 100, spd: 300, crit: 5 }; // statistiques du robot pendant la partie
 // meilleur temps de chaque robot
-let pickedRobot = 'feu'; try { pickedRobot = localStorage.getItem('olin-robot') || 'feu'; } catch (_) {}
+let pickedRobot = 'feu'; try { pickedRobot = localStorage.getItem('olin-robot') || 'feu'; pickedRobot = { kata: 'kyudo', ronin: 'kyudo', monolithe: 'silex' }[pickedRobot] || pickedRobot; } catch (_) {} // robots retirés : leur remplaçant
 const fmtTime = s => `${Math.floor(s / 60)} min ${String(Math.floor(s % 60)).padStart(2, '0')} s`;
 
 // =====================================================================
@@ -3466,6 +3457,42 @@ const actStars = () => allLevels.reduce((a, l) => a + lvSave(l.id).stars, 0);
 const bestKey = robotKey => arenaIdx === 0 ? robotKey : `${robotKey}-${CUR.key}`;
 // l'arène 2 se débloque en gagnant l'arène 1 (un ancien record de l'arène 1 compte aussi)
 const arenaOpen = i => i === 0 || !!save.cleared[ARENAS[i - 1].key] || (i === 1 && Object.keys(save.bests).some(k => !k.includes('-')));
+// Robots retirés (24/12/2026) : tout ce que le joueur avait passe au nouveau robot du même type. Peut être relancé sans risque.
+const RB_SWAP = { kata: 'kyudo', ronin: 'kyudo', monolithe: 'silex' };
+function swapRobots(s) {
+  const R = s.robots, N = (x, d = 0) => isFinite(+x) ? Math.max(d, Math.floor(+x)) : d, spc = [0, 5, 15, 30, 50]; if (!R || typeof R !== 'object') return;
+  const olds = Object.keys(RB_SWAP).filter(k => R[k]); if (!olds.length) return;
+  s.items = s.items && typeof s.items === 'object' ? s.items : {}; const give = (k, n) => { if (n > 0) s.items[k] = N(s.items[k]) + n; };
+  for (const k of olds) { // copie de l'ancienne fiche, puis ses pièces et ses runes retournent dans le sac
+    const r = R[k], cls = k === 'monolithe' ? 'tank' : 'guerrier', type = ROBOTS[RB_SWAP[k]].type; r.frags = N(r.frags);
+    if (r.owned || r.frags) (s.oldRobots || (s.oldRobots = {}))[k] = JSON.parse(JSON.stringify(r));
+    for (const id of Object.values(r.gear || {})) { const it = s.inv.find(i => i.id === id); if (it) { it.type = it.type || type; it.cls = it.cls || cls; } } r.gear = {};
+  }
+  for (const nk of new Set(olds.map(k => RB_SWAP[k]))) {
+    const L = [nk, ...olds.filter(k => RB_SWAP[k] === nk)].filter(k => R[k]).map(k => R[k]), own = L.filter(r => r.owned), base = Object.assign(newRobotSave(), own.sort((a, b) => N(b.stars, 1) - N(a.stars, 1) || N(b.lvl, 1) - N(a.lvl, 1))[0] || L[0]);
+    base.owned = own.length > 0; base.sp = { ...newRobotSave().sp, ...(base.sp || {}) }; base.sk = { k: 0, b: 0, p: 0, t: 0, ...(base.sk || {}) };
+    const B0 = own[0] || L[0]; base.gear = B0.gear || {};
+    for (const r of L) { if (r === B0) continue; base.frags += N(r.frags); const q = r.sk || {}; for (const c of ['k', 'b', 'p']) base.sk[c] = N(base.sk[c]) + N(q[c]); base.sk.t = Math.max(N(base.sk.t), N(q.t)); }
+    for (const r of own) { if (r === B0) continue; // il en avait deux : l'expérience s'ajoute, le reste est rendu
+      for (let i = 1; i < N(r.stars, 1); i++) base.frags += PROG.fragNeed[i] || 0; base.frags += CAPSULE_DUP; s.acct.scopes = N(s.acct.scopes) + ACCT.scopes.dup * N(r.stars, 1);
+      for (const id of ['s1', 's2', 's3']) { const a = N(base.sp[id], 1), b = N((r.sp || {})[id], 1); base.sp[id] = Math.max(a, b); for (let l = 1; l < Math.min(a, b); l++) give('m_' + ROBOTS[nk].type, spc[l]); }
+      let xp = N(r.xp); for (let l = 1; l < N(r.lvl, 1); l++) xp += PROG.xpNeed(l); base.xp = N(base.xp) + xp; const cap = Math.min(50, base.stars * PROG.lvlPerStar); while (base.lvl < cap && base.xp >= PROG.xpNeed(base.lvl)) { base.xp -= PROG.xpNeed(base.lvl); base.lvl++; } if (base.lvl >= cap) base.xp = Math.min(base.xp, PROG.xpNeed(base.lvl));
+      if (r.type2) { if (!base.type2) base.type2 = r.type2; else give('typecap', 1); }
+      for (const q of Array.isArray(r.runes) ? r.runes : []) if (runeOk(q)) { if (!s.runes || typeof s.runes !== 'object') s.runes = {}; const a = Array.isArray(s.runes[q.k]) ? s.runes[q.k] : (s.runes[q.k] = [0, 0, 0, 0, 0]); a[q.l - 1] = N(a[q.l - 1]) + 1; }
+      if (!base.skin && r.skin) base.skin = r.skin;
+    }
+    R[nk] = base;
+  }
+  for (const k of olds) delete R[k];
+  const keys = (o, better) => { if (!o || typeof o !== 'object') return; for (const k of Object.keys(o)) { const [a, ...b] = k.split('-'), n = Object.hasOwn(RB_SWAP, a) && [RB_SWAP[a], ...b].join('-'); if (!n) continue; o[n] = o[n] === undefined ? o[k] : better(o[n], o[k]); delete o[k]; } }, tOf = x => +(x && typeof x === 'object' ? x.t : x) || 1e9;
+  keys(s.bests, (a, b) => tOf(a) <= tOf(b) ? a : b); if (s.tour) keys(s.tour.hp, Math.max);
+  for (const b of Object.values(s.brec || {})) if (b && Object.hasOwn(RB_SWAP, b.robot)) b.robot = RB_SWAP[b.robot];
+  for (const q of Object.values(s.gq && typeof s.gq === 'object' ? s.gq : {})) if (q && typeof q === 'object') {
+    keys(q.hp, Math.max); if (!Array.isArray(q.team)) continue; const n = q.team.length; q.team = [...new Set(q.team.map(k => RB_SWAP[k] || k))];
+    if (q.team.length < n) { const f = Object.keys(R).filter(k => ROBOTS[k] && R[k].owned && !q.team.includes(k)).sort((a, b) => N(R[b].stars) - N(R[a].stars) || N(R[b].lvl) - N(R[a].lvl)); q.team.push(...f.slice(0, n - q.team.length)); } // deux robots devenus un seul : son meilleur robot libre complète l'équipe
+  }
+}
+const CAPSULE_DUP = 15; // fragments offerts en plus pour un robot en double
 function fixSave(s) {
   s = (s && typeof s === 'object') ? s : freshSave();
   const d = newSave();
@@ -3484,6 +3511,7 @@ function fixSave(s) {
   if (!s.gifts.caps4) { s.gifts.caps4 = 1; s.caps.rare++; s.caps.epique++; } // nouvelles capsules : 1 rare et 1 épique offertes
   s.acct = Object.assign(newAcct(), (s.acct && typeof s.acct === 'object') ? s.acct : {});
   for (const k of ['lvl', 'xp', 'scopes', 'tavuk', 'en', 'enT']) if (typeof s.acct[k] !== 'number' || !isFinite(s.acct[k])) s.acct[k] = newAcct()[k];
+  swapRobots(s);
   for (const key in ROBOTS) {
     const r = s.robots[key] = Object.assign(newRobotSave(), s.robots[key] || {});
     if (r.owned === undefined) r.owned = STARTERS.includes(key);
@@ -6392,7 +6420,7 @@ function cast(id, manual) {
 // ---------- Bout de l'arme : les tirs partent du canon (ou du haut du bâton) ----------
 // Chaque robot a son gabarit (jambes, torse) : la main n'est pas à la même place. On reprend donc la vraie pose du dessin (pose34).
 // bout du canon, en pixels du robot, depuis la main
-const GUN_TIP = { pistol: [11, -4], blaster: [13, -4.5], smg: [15, -4], tesla: [14, -4], orb: [13, -3.5], aqua: [14, -4], rifle: [25, -4], shotgun: [18, -4.5], cannon: [23, -6] };
+const GUN_TIP = { pistol: [11, -4], blaster: [13, -4.5], smg: [15, -4], tesla: [14, -4], orb: [13, -3.5], aqua: [14, -4], rifle: [25, -4], shotgun: [18, -4.5], cannon: [23, -6], bow: [20, -4], sling: [8, -14] };
 // longueur des armes tenues debout (bâton : milieu du cristal)
 const MELEE_TIP = { sword: 33, katana: 32, psyblade: 33, daggers: 15, trident: 50, hammer: 38, scythe: 38, darkscythe: 38, axe: 27, mace: 31, blade: 24, spear: 46, staff: 43 };
 let dualK = 0; // deux pistolets : l'un puis l'autre
@@ -6454,7 +6482,7 @@ function autoShot(t) {
     const v = MAGE_ORB.speed; bullets.push({ h: m.h, x: m.ox ? m.x : player.x + Math.cos(a) * 28, y: m.ox ? m.y : player.y + Math.sin(a) * 28, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: 10, dmg: AUTO.dmg, life: AUTO.range / v, big: true, type: robot.type, look: 'mgorb', st: { type: robot.type, orb: MAGE_ORB.blast, dmg: AUTO.dmg * MAGE_ORB.k } });
     return;
   }
-  const gn = robot.gun, style = ['pistol', 'dual', 'smg', 'rifle', 'shotgun', 'cannon'].includes(gn) ? 'slug' : 'laser'; // vraie balle ou petit laser
+  const gn = robot.gun, style = ['pistol', 'dual', 'smg', 'rifle', 'shotgun', 'cannon', 'bow', 'sling'].includes(gn) ? 'slug' : 'laser'; // vraie balle ou petit laser
   bullets.push({ style, h: m.h, x: m.ox ? m.x : player.x + Math.cos(a) * 28, y: m.ox ? m.y : player.y + Math.sin(a) * 28, vx: Math.cos(a) * 850, vy: Math.sin(a) * 850, r: 6, dmg: AUTO.dmg, life: 0.7, big: false, type: robot.type });
 }
 
@@ -7689,6 +7717,100 @@ function mgAllies(S, mk, n, A, at) {
   }
   texts.push({ x: x0, y: y0 - 90, v: n > 1 ? 'ALLIÉS !' : 'ALLIÉ !', c: '#3dff8a', t: 0, size: 18 }); sfx('charge');
 }
+// ---------- Sorts de Kyudo-62 et Silex-63 ----------
+const kyStop = o => !inArena(o.x, o.y, -20) || pillars.some(p => Math.hypot(p.x - o.x, p.y - o.y) < p.r);
+const kyFrom = (S, a, o) => { const m = muzzle(a); muzzleFlash(m, S.type); return { x: m.ox ? m.x : player.x + Math.cos(a) * 30, y: m.ox ? m.y : player.y + Math.sin(a) * 30, a, ...o }; };
+const kyArrow = (o, k, c) => { // flèche dessinée dans le sens du vol, à hauteur des tirs
+  ctx.save(); ctx.translate(o.x, o.y); disc(0, 0, 16 * k, 4 * k, 'rgba(0,0,0,.3)'); ctx.translate(0, -TIR_H); ctx.rotate(Math.atan2(Math.sin(o.a) * K34, Math.cos(o.a))); ctx.scale(k, k);
+  ctx.globalAlpha = 0.45; shape([[-78, 0], [-20, -6], [-20, 6]], c); ctx.globalAlpha = 1;
+  shape([[-30, -2], [18, -2], [18, 2], [-30, 2]], '#5a3a24'); shape([[-30, -2], [18, -2], [18, -0.4], [-30, -0.4]], '#d8b080'); shape([[-34, -9], [-20, -2], [-20, 2], [-34, 9], [-28, 0]], c); shape([[-34, -9], [-20, -2], [-20, 0], [-28, 0]], '#ffffff'); shape([[34, 0], [12, -9], [17, 0], [12, 9]], '#7d8798'); shape([[34, 0], [12, -9], [17, 0]], '#ffffff'); ctx.restore();
+};
+const siRock = (x, y, r, rot) => { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); const P = []; for (let i = 0; i < 8; i++) { const a = i / 8 * Math.PI * 2, R = r * (0.88 + 0.14 * Math.sin(i * 4.1)); P.push([Math.cos(a) * R, Math.sin(a) * R]); } shape(P, '#5a4426'); for (let i = 0; i < 8; i++) shape([[0, 0], P[i], P[(i + 1) % 8]], ['#e2cc94', '#a88a5a', '#7d6538'][i % 3]); ctx.restore(); };
+Object.assign(NK, {
+  // flèche lourde : elle traverse tout, et frappe plus fort quand elle vient de loin
+  kyShot: { cast(S, manual) { const a = aimAt(S, manual, S.range + 40); newAct('kyFly', S, kyFrom(S, a, { d: 0, life: 3, seen: new Set() })); sfx('swish'); } },
+  kyFly: {
+    up(o, dt) {
+      const S = o.S, v = S.speed * dt; o.x += Math.cos(o.a) * v; o.y += Math.sin(o.a) * v; o.d += v;
+      near(o.x, o.y, S.r, e => { if (o.seen.has(e)) return; o.seen.add(e); strike(e, S, S.dmg * (1 + S.far * Math.min(1, o.d / S.range)), true); burst(e.x, e.y, 6, tc(S.type).c2, 220, 4); });
+      if (o.d >= S.range || kyStop(o)) { o.t = o.life; burst(o.x, o.y, 5, tc(S.type).c2, 160, 4); }
+    },
+    draw(o) { kyArrow(o, 1 + 0.35 * Math.min(1, o.d / o.S.range), tc(o.S.type).c2); },
+  },
+  // Kiai : un cri en cône qui repousse, paralyse et efface les tirs ennemis
+  kiai: {
+    cast(S) {
+      const a = aimAt(S, null, S.range + 120); newAct('kiai', S, { x: player.x, y: player.y, a, life: 0.5 }); const L = []; near(player.x, player.y, S.range, e => { if (kyIn(player, e, a, S.cone)) L.push(e); });
+      for (const e of L) { strike(e, S, S.dmg, true); shove(e, Math.atan2(e.y - player.y, e.x - player.x), S.push); }
+      texts.push({ x: player.x, y: player.y - 80, v: 'KIAI !', c: tc(S.type).c2, t: 0, size: 24 }); sfx('slam'); shake = Math.max(shake, 9);
+    },
+    up(o) { for (let i = eshots.length - 1; i >= 0; i--) { const s = eshots[i]; if (s.t >= 0 && Math.hypot(s.x - o.x, s.y - o.y) < o.S.range && kyIn(o, s, o.a, o.S.cone)) { burst(s.x, s.y, 6, '#ffffff', 180, 4); eshots.splice(i, 1); } } },
+    floor(o) { const u = o.t / o.life, S = o.S, T = tc(S.type); ctx.fillStyle = T.c; ctx.globalAlpha = 0.28 * (1 - u); ctx.beginPath(); ctx.moveTo(o.x, o.y); ctx.arc(o.x, o.y, S.range, o.a - S.cone, o.a + S.cone); ctx.fill(); ctx.globalAlpha = 1; },
+    top(o) { const S = o.S, T = tc(S.type); ctx.lineCap = 'round'; for (let i = 0; i < 4; i++) { const u = o.t / o.life * 1.5 - i * 0.16; if (u <= 0 || u >= 1) continue; const r = 30 + (S.range - 30) * u; for (const [c, w] of [[T.c, 13], ['#ffffff', 5]]) { ctx.globalAlpha = 1 - u; ctx.strokeStyle = c; ctx.lineWidth = w * (1 - u * 0.5); ctx.beginPath(); ctx.arc(o.x, o.y - 24 / K34, r, o.a - S.cone * 0.9, o.a + S.cone * 0.9); ctx.stroke(); } } ctx.lineCap = 'butt'; ctx.globalAlpha = 1; },
+  },
+  // flèche hydre : chaque flèche qui touche se divise en deux (1, puis 2, puis 4)
+  hydra: {
+    cast(S, manual) { const a = aimAt(S, manual, S.range + 40); newAct('hydFly', S, kyFrom(S, a, { g: 0, e: manual == null ? nearestTarget(S.range + 40) : null, life: 2.4 })); sfx('swish'); },
+  },
+  hydFly: {
+    up(o, dt) {
+      const S = o.S, T = tc(S.type), v = S.speed * dt; if (o.e && o.e.dead) o.e = nearestTo(o.x, o.y, S.reach);
+      if (o.e && o.t > (o.g ? 0.14 : 0)) { let d = Math.atan2(o.e.y - o.y, o.e.x - o.x) - o.a; d = Math.atan2(Math.sin(d), Math.cos(d)); const m = (9 + o.t * 22) * dt; o.a += Math.max(-m, Math.min(m, d)); }
+      o.x += Math.cos(o.a) * v; o.y += Math.sin(o.a) * v; let h = null; near(o.x, o.y, S.r, e => { if (!h && !(e === o.from && o.t < 0.3)) h = e; });
+      if (h) {
+        strike(h, S, S.dmg * Math.pow(0.8, o.g), true); burst(o.x, o.y, 8, T.c2, 260, 5); o.t = o.life; if (o.g >= S.gens) return;
+        const L = []; near(h.x, h.y, S.reach, e => { if (e !== h) L.push(e); }); L.sort((p, q) => Math.hypot(p.x - h.x, p.y - h.y) - Math.hypot(q.x - h.x, q.y - h.y));
+        [-1, 1].forEach((s, i) => newAct('hydFly', S, { x: o.x, y: o.y, a: o.a + s * 1.3, g: o.g + 1, e: L[i] || L[0] || (h.dead ? null : h), from: h, life: 1.6 })); sfx('swish');
+      } else if (!inArena(o.x, o.y, -40) || (o.t < 0.1 && !o.g && kyStop(o))) o.t = o.life;
+    },
+    draw(o) { kyArrow(o, 1.1 - o.g * 0.18, ['#ff5a3a', '#ff9a3a', '#ffd34d'][o.g] || '#ffd34d'); },
+  },
+  // pierre qui saute : elle rebondit au sol et frappe autour de chaque rebond, de plus en plus fort
+  skip: { cast(S, manual) {
+    const a = aimAt(S, manual, S.range), e = manual == null ? nearestTarget(S.range) : null, d = e ? Math.hypot(e.x - player.x, e.y - player.y) : 0, L = e ? d / Math.max(1, Math.min(S.n, Math.round(d / S.hop))) : S.hop;
+    newAct('skipFly', S, { x: player.x, y: player.y, a, L: Math.max(70, L), i: 0, u: 0, z: 0, life: 4 }); muzzleFlash(muzzle(a), S.type); sfx('ball');
+  } },
+  skipFly: {
+    up(o, dt) {
+      const S = o.S, v = o.L / S.air * dt; o.x += Math.cos(o.a) * v; o.y += Math.sin(o.a) * v; o.u += dt / S.air; o.z = Math.sin(Math.min(1, o.u) * Math.PI) * (52 - o.i * 7) + (o.i ? 0 : (1 - Math.min(1, o.u)) * 24);
+      if (o.u < 1) { if (kyStop(o)) { boomAt(o.x, o.y, S, S.r); o.t = o.life; } return; }
+      o.u -= 1; boomAt(o.x, o.y, S, S.r, S.dmg * (1 + 0.15 * o.i)); if (++o.i >= S.n || !inArena(o.x, o.y, 0)) { o.t = o.life; burst(o.x, o.y, 14, '#c4a66a', 260, 6); }
+    },
+    draw(o) { disc(o.x, o.y, 14, 6, 'rgba(0,0,0,.4)'); siRock(o.x, o.y - 12 - o.z, 15, time * 14); },
+  },
+  // sables mouvants : on s'y enfonce, puis on ne bouge plus
+  quick: {
+    cast(S, manual) { mgOne('quick'); const [x, y] = spotOf(S, manual); newAct('quick', S, { x, y, tick: 0.3, into: new Map() }); sfx('wave'); },
+    up(o, dt) {
+      const S = o.S; near(o.x, o.y, S.r - 10, e => { if (e.kind === 'boss') return; const a = Math.atan2(o.y - e.y, o.x - e.x); if (Math.hypot(o.x - e.x, o.y - e.y) > 20) { e.x += Math.cos(a) * 45 * dt; e.y += Math.sin(a) * 45 * dt; } });
+      o.tick -= dt; if (o.tick > 0) return; o.tick += S.every;
+      near(o.x, o.y, S.r, e => { strike(e, { type: S.type, slow: 0.7 }, S.dmg); const n = (o.into.get(e) || 0) + S.every; o.into.set(e, n); if (n >= S.sink && n < 90 && !e.dead) { o.into.set(e, 99); mgRoot(e, S.hold); texts.push({ x: e.x, y: e.y - e.r - 34, v: 'ENLISÉ', c: '#ffe9a8', t: 0, size: 15 }); } });
+    },
+    floor(o) {
+      const S = o.S, k = mgK(o); ctx.globalAlpha = 0.85 * k; disc(o.x, o.y, S.r, S.r, '#8a6a3a'); disc(o.x, o.y, S.r * 0.93, S.r * 0.93, '#c4a066'); ctx.lineCap = 'round';
+      for (let i = 0; i < 4; i++) { const u = 1 - (time * 0.35 + i / 4) % 1, r = S.r * (0.12 + 0.78 * u); ctx.globalAlpha = 0.8 * k * Math.min(1, (1 - u) * 5); ctx.strokeStyle = i % 2 ? '#8a6636' : '#ecd49c'; ctx.lineWidth = 6; ctx.beginPath(); ctx.arc(o.x, o.y, r, time * 1.4 + i * 1.7, time * 1.4 + i * 1.7 + 4.2); ctx.stroke(); }
+      ctx.lineCap = 'butt'; ctx.globalAlpha = k; disc(o.x, o.y, S.r * 0.16, S.r * 0.16, '#4a3418'); ctx.globalAlpha = 1;
+    },
+  },
+  // dynamite : elle se colle, la mèche brûle, puis tout saute et les rochers retombent
+  dyna: {
+    cast(S, manual) { const [x, y] = spotOf(S, manual); newAct('dyna', S, { x, y, x0: player.x, y0: player.y, e: nearestTo(x, y, manual == null ? 30 : 90), life: S.fuse + 1.1, R: null }); player.swingT = 0.22; sfx('dash'); },
+    up(o) {
+      const S = o.S; if (!o.R) { if (o.e && !o.e.dead) { o.x = o.e.x; o.y = o.e.y; } if (o.t < S.fuse) return;
+        boomAt(o.x, o.y, S, S.r); burst(o.x, o.y, 34, '#ffb35a', 420, 7); shake = Math.max(shake, 14);
+        o.R = Array.from({ length: S.n }, (_, i) => { const a = i * 2.4 + 0.5, d = 40 + (i % 3) * 45, [x, y] = clampArena(o.x + Math.cos(a) * d, o.y + Math.sin(a) * d, 15); return { x, y, at: S.fuse + 0.45 + i * 0.09, ok: false }; }); }
+      for (const q of o.R) if (!q.ok && o.t >= q.at) { q.ok = true; near(q.x, q.y, S.sr, e => strike(e, S, S.sdmg)); fx.push({ kind: 'slam', x: q.x, y: q.y, r: S.sr, t: 0, life: 0.25, c: tc(S.type).c2 }); burst(q.x, q.y, 6, '#c4a66a', 220, 5); sfx('auto'); }
+    },
+    floor(o) { if (!o.R) ringAt(o.x, o.y, o.S.r * Math.min(1, o.t / o.S.fuse), '#ff8a3a', 4, 0.6); else for (const q of o.R) if (!q.ok) ringAt(q.x, q.y, o.S.sr * 0.7, '#ffe9a8', 3, 0.5); },
+    draw(o) {
+      if (o.R) { for (const q of o.R) if (!q.ok) { const u = Math.max(0, (q.at - o.t) / 0.6); siRock(q.x, q.y - 14 - u * 330, 14, time * 9 + q.at * 9); } return; }
+      const k = Math.min(1, o.t / 0.25), x = o.x0 + (o.x - o.x0) * k, y = o.y0 + (o.y - o.y0) * k, top = o.e && !o.e.dead ? o.e.r * 1.5 : 12, z = 20 + (top - 20) * k + Math.sin(k * Math.PI) * 70, b = 1 + Math.sin(time * (10 + o.t * 14)) * 0.08;
+      ctx.save(); ctx.translate(x, y + 1 - z); ctx.rotate(k < 1 ? time * 16 : -0.2); ctx.scale(b, b); for (const X of [-10, 0, 10]) { shape([[X - 5, -14], [X + 5, -14], [X + 5, 14], [X - 5, 14]], X ? '#b8202e' : '#e0364a'); shape([[X - 5, -14], [X - 2, -14], [X - 2, 14], [X - 5, 14]], '#ff8a8a'); } shape([[-16, -4], [16, -4], [16, 4], [-16, 4]], '#3a2414');
+      ctx.strokeStyle = '#e8dcc0'; ctx.lineWidth = 2.5; const f = 1 - Math.min(1, o.t / o.S.fuse), fx1 = 12 * f + 2, fy = -14 - 14 * f; ctx.beginPath(); ctx.moveTo(0, -14); ctx.quadraticCurveTo(0, -14 - 12 * f, fx1, fy); ctx.stroke(); disc(fx1, fy, 6 + Math.random() * 3, 6 + Math.random() * 3, '#ffb02e'); disc(fx1, fy, 3.5, 3.5, '#ffffff'); ctx.restore();
+    },
+  },
+});
+function kyIn(p, e, a, w) { const d = Math.atan2(e.y - p.y, e.x - p.x) - a; return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))) < w; }
 // ---------- Sorts des mages (Ignis-50 à Rouage-61) ----------
 const mgK = o => Math.max(0, Math.min(1, o.t * 5, (o.life - o.t) * 3)); // apparition / disparition
 const mgShot = (S, a, o) => { const m = muzzle(a); bullets.push({ h: m.h, x: m.ox ? m.x : player.x + Math.cos(a) * 30, y: m.ox ? m.y : player.y + Math.sin(a) * 30, vx: Math.cos(a) * S.speed, vy: Math.sin(a) * S.speed, r: S.r, dmg: S.dmg, life: S.range / S.speed, big: true, type: S.type, st: S, ...o }); };
@@ -11332,13 +11454,13 @@ const ART_PAL = {
 // motif de chaque sort : [sort 1, sort 2, sort 3] ; chaque motif est dessiné dans paintSpell
 const SPELL_ART = {
   feu: ['shots:3', 'core', 'beam'], plante: ['fan:5', 'brambles', 'sunpillar'], eau: ['bubbles', 'wave', 'beam'],
-  brutus: ['punches', 'rage', 'rocket'], kata: ['shuriken', 'parry', 'bigstar'], bastion: ['shots:3', 'stoneshield', 'boulder'],
+  brutus: ['punches', 'rage', 'rocket'], bastion: ['shots:3', 'stoneshield', 'boulder'],
   rafale: ['fan:6', 'tailwind', 'twisters'], mira: ['orbs', 'collide', 'eye'], nox: ['crescents', 'drain', 'bats'], volta: ['chain', 'tesla', 'rail'],
   pyrolame: ['cut:sword', 'impact', 'dragon'], trident: ['thrust', 'surge', 'shark'], faucheuse: ['cut:scythe', 'hook', 'harvest'],
-  ronin: ['cut:katana:3', 'bladewave', 'slashes:5'], marteau: ['smash', 'crack', 'meteor'], zephyr: ['daggers', 'blades', 'tornado'],
+  marteau: ['smash', 'crack', 'meteor'], zephyr: ['daggers', 'blades', 'tornado'],
   psylame: ['cut:psy', 'teleport', 'orbit:blade'], faucheur: ['cut:scythe', 'hood', 'skull'], ampere: ['fist', 'storm', 'thunder'],
   fournaise: ['bash', 'armor', 'volcano'], recif: ['bash', 'dome', 'geyser'], chene: ['fist', 'armor', 'forest'],
-  rempart: ['bash', 'taunt', 'reflect'], monolithe: ['smash:2', 'wall', 'quake'], egide: ['toss', 'reflect', 'tornado:2'],
+  rempart: ['bash', 'taunt', 'reflect'], egide: ['toss', 'reflect', 'tornado:2'],
   prisme: ['prismshot', 'clone', 'stasis'], abysse: ['claws', 'pact', 'rift:2'], dynamo: ['pulse', 'magnet', 'blast'],
   phenix: ['sparks', 'healfire', 'phoenix'], source: ['shots:4', 'rain', 'heart'], floreal: ['pollen', 'sprout', 'flowermines'],
   moine: ['palm', 'lotus', 'giantpalm'], geode: ['crystals', 'healcrystal', 'shatter'], brise: ['fan:4', 'veil', 'wings'],
@@ -11346,6 +11468,7 @@ const SPELL_ART = {
   givre: ['flakeshot', 'rink', 'comet'], boreal: ['cut:sword', 'tomb', 'snowroll'], iceberg: ['bash', 'iceblock', 'iceage'], flocon: ['flakes', 'snowman', 'aurora'],
   toxine: ['flasks', 'fog', 'virus'], cobra: ['fangs', 'coil', 'venombomb'], bubon: ['tongue', 'toxskin', 'swamp'], mycelle: ['hopshroom', 'antidote', 'shroomring'],
   rivet: ['rivets', 'gatling', 'spears'], scie: ['saw', 'saw:4', 'jaws'], enclume: ['press', 'plates', 'chains'], soudeur: ['wrenches', 'weld', 'nanites'],
+  kyudo: ['kybow', 'kykiai', 'kyhydra'], silex: ['siskip', 'siquick', 'sidyna'],
   ignis: ['mgfireball', 'mgfirering', 'mgsolar'], druide: ['mgleaves', 'mgcall', 'mgroots'], nautile: ['mgsphere', 'mgbubble', 'mgdeluge'], chakra: ['mgki', 'mgseal', 'mgfist'],
   menhir: ['mgstones', 'mggolem', 'mgmenhirs'], nimbus: ['mgwind', 'mglevitate', 'mgcyclone'], oracle: ['mgcards', 'mgdistort', 'mggravity'], necro: ['mgskulls', 'mgcurse', 'mgshades'],
   tesla: ['mgplasma', 'mgcage', 'mgtempest'], blizzard: ['mglance', 'mgfrostwall', 'mgblizzard'], chaudron: ['mgtoxbubbles', 'mgfrog', 'mgcauldron'], rouage: ['mggears', 'mgmagnet', 'mgswords'],
@@ -11429,6 +11552,10 @@ function paintSpell(g, type, spec) {
     line([[-w * 0.2, h * 0.85], [-w * 0.2, -h * 0.25], [0, -h]], 1.1, 'rgba(255,255,255,.85)'); line([[-w * 0.65, -h * 0.2], [-w * 0.6, h * 0.35]], 1.6, 'rgba(255,255,255,.8)');
   });
   const moon = (x, y, r, a) => at(x, y, a, () => { const pa = () => { g.beginPath(); g.arc(0, 0, r, -PI * 0.62, PI * 0.62); g.quadraticCurveTo(r * 0.55, 0, Math.cos(PI * 0.62) * r, -Math.sin(PI * 0.62) * r); g.closePath(); }; add(() => { g.shadowColor = C; g.shadowBlur = r * 0.7; pa(); g.fillStyle = C; g.fill(); }); pa(); g.fillStyle = lin(0, 0, r, 0, D, C, L, W); g.fill(); });
+  const kyart = k => { // une flèche, pointe vers la droite
+    shadow(() => line([[-44 * k, 0], [28 * k, 0]], 5, '#3a2414')); line([[-44 * k, -1], [28 * k, -1]], 2, '#e8c79a'); for (const s of [-1, 1]) { poly([[-54 * k, s * 11], [-34 * k, s * 2], [-22 * k, 0], [-46 * k, 0]], s < 0 ? W : L); }
+    shadow(() => poly([[52 * k, 0], [24 * k, -13], [31 * k, 0], [24 * k, 13]], D)); poly([[52 * k, 0], [24 * k, -13], [31 * k, 0]], '#ffffff'); poly([[52 * k, 0], [31 * k, 0], [24 * k, 13]], C);
+  };
   const streak = (x, y, a, l, w, c0 = C, al = 0.5) => add(() => at(x, y, a, () => poly([[-l, 0], [0, -w], [w * 0.4, 0], [0, w]], lin(-l, 0, 0, 0, rgba(c0, 0), rgba(c0, al)))));
   const elem = (x, y, r, a) => { // projectile du type, qui file vers l'angle a
     streak(x, y, a, r * 5, r * 0.9); glow(x, y, r * 2.3, C, 0.5);
@@ -11557,6 +11684,13 @@ function paintSpell(g, type, spec) {
     hopshroom() { ground(40); for (const [x, y] of [[-30, 48], [26, 46]]) oval(x, y, 16, 5, 'rgba(0,0,0,.5)'); for (const q of [[-28, 14, 0.85], [24, -10, 1.15]]) { glow(q[0], q[1], 40 * q[2], C, 0.4); champiAt = [...q, L, C, D]; A.champi1(); } for (const [a, b] of [[-28, 42], [24, 30]]) add(() => line([[a - 8, b], [a, b + 8], [a + 8, b]], 3, rgba(W, 0.8))); embers(16); },
     antidote() { rays(0, 0, 16, 12, 64, '#8fffc0', 0.5); flaskAt = [0, 4, 1.7, 0]; A.flask1(); cross(0, 24, 12); for (const s of [-1, 1]) at(s * 40, 4, 0, () => { for (let i = 0; i < 12; i++) { const u = i / 12; circ(Math.sin(u * 9) * 7 * s, 38 - u * 76, 4.6 - u, i % 2 ? C : D); } circ(s * 3, -42, 6, L); circ(s * 4, -43, 1.4, '#1a0408'); }); embers(16, '#8fffc0'); },
     shroomring() { ground(10); ring(0, 26, 52, 24, 3.5, 0.9); for (const [x, y, s] of [[-36, 2, 0.5], [0, -8, 0.5], [36, 2, 0.5], [-48, 28, 0.58], [48, 28, 0.58], [-24, 46, 0.66], [24, 46, 0.66]]) { champiAt = [x, y, s, '#ffb3dc', '#e05a9a', '#7a1c4e']; A.champi1(); } cross(0, 22, 14); embers(20, '#8fffc0', 0, 10, 46); },
+    // ---- Kyudo et Silex ----
+    kybow() { rays(20, -20, 10, 6, 60, L, 0.45); g.lineCap = 'round'; const bow = () => { g.beginPath(); g.moveTo(-34, -50); g.quadraticCurveTo(2, -58, 14, -14); g.quadraticCurveTo(58, -2, 50, 34); }; shadow(() => { bow(); g.lineWidth = 11; g.strokeStyle = N; g.stroke(); }); bow(); g.lineWidth = 8; g.strokeStyle = lin(-40, -50, 50, 40, L, C, D); g.stroke(); bow(); g.lineWidth = 2; g.strokeStyle = W; g.stroke(); line([[-34, -50], [-28, 28], [50, 34]], 1.8, '#ffffff'); at(4, -4, dir, () => kyart(1.15)); embers(16); },
+    kykiai() { glow(-34, 26, 40, L, 0.8); for (let i = 0; i < 4; i++) add(() => { for (const [w, c, a] of [[13 - i * 2, C, 0.35], [6 - i, L, 0.8], [2, '#ffffff', 1]]) { g.beginPath(); g.arc(-34, 28, 34 + i * 19, dir - 0.62, dir + 0.62); g.lineWidth = w; g.lineCap = 'round'; g.strokeStyle = rgba(c, a * (1 - i * 0.14)); g.stroke(); } }); fig(-32, 34, 1.15, L, D); for (const [x, y] of [[40, -6], [6, -46], [48, -48]]) { streak(x, y, dir, 20, 5, W, 0.7); circ(x, y, 4, W); } embers(14); },
+    kyhydra() { glow(-20, 20, 40, C, 0.7); for (const [x, y, a, s, d] of [[-24, 24, dir, 0.95, 60], [6, -22, dir - 0.75, 0.72, 34], [30, 8, dir + 0.75, 0.72, 34], [-14, -48, dir - 1.2, 0.42, 18], [22, -50, dir - 0.2, 0.42, 18], [50, -18, dir + 0.2, 0.42, 18], [50, 30, dir + 1.2, 0.42, 18]]) { streak(x, y, a, d, 8 * s, L, 0.7); at(x, y, a, () => kyart(1), s); } rays(0, 0, 9, 3, 26, W, 0.9); embers(12); },
+    siskip() { ground(26); for (const [x, y, w] of [[-44, 40, 15], [-8, 42, 19], [34, 46, 24]]) { ring(x, y, w, w * 0.4, 2.4, 0.8); cracks(x, y, 5, w * 0.8); } add(() => { for (const [a, b, h] of [[-60, -44, -6], [-44, -8, -34], [-8, 34, -44]]) { g.beginPath(); g.moveTo(a, 38); g.quadraticCurveTo((a + b) / 2, h, b, 40); g.lineWidth = 4; g.setLineDash([3, 8]); g.lineCap = 'round'; g.strokeStyle = rgba(L, 0.9); g.stroke(); } g.setLineDash([]); }); rock(36, -10, 27); streak(20, -26, 0.9, 40, 12, L, 0.5); debris(9, 30, 42, 34); embers(10); },
+    siquick() { ground(0); for (let i = 0; i < 5; i++) { const w = 58 - i * 11; oval(0, 26 + i * 2, w, w * 0.5, i % 2 ? '#8a6432' : lin(-w, 0, w, 50, '#f4dca4', '#c49a58', '#7a5628')); } spiral(0, 30, 54, 0.5, 3, false); circ(0, 36, 6, '#2a1a08'); at(0, 24, -0.25, () => { plate(-9, -44, 18, 16, L, D, 5); plate(-14, -28, 28, 24, C, N, 5); line([[-14, -22], [-30, -46]], 7, C); line([[14, -22], [32, -40]], 7, C); circ(-4, -37, 2.4, W); circ(4, -37, 2.4, W); }); add(() => { g.beginPath(); g.ellipse(0, 24, 24, 9, 0, 0, PI); g.lineWidth = 4; g.strokeStyle = rgba(L, 0.8); g.stroke(); }); embers(12); },
+    sidyna() { glow(4, 6, 58, '#ff7a2a', 0.6); rays(28, -44, 12, 4, 34, '#ffe0a0', 0.9); at(-4, 12, 0.32, () => { for (const x of [-24, 0, 24]) { plate(x - 11, -32, 22, 66, '#ff6a6a', '#8a1220', 5); plate(x - 11, -32, 22, 8, '#f0d8b0', '#8a6a40', 3); } plate(-39, -6, 78, 13, '#7a5636', '#2a1a0e', 3); for (const x of [-24, 0, 24]) circ(x, 0, 2.4, L); }); line([[8, -24], [8, -38], [20, -34], [28, -44]], 3.4, '#f4e8c8'); glow(28, -44, 22, '#ffd34d', 1); circ(28, -44, 4.4, '#ffffff'); debris(7, 0, 54, 50, 0.4); embers(20, '#ffd08a', 20, -30, 40); },
     // ---- acier ----
     rivets() { for (let i = 0; i < 6; i++) { const x = -46 + i * 18, y = 44 - i * 17 + (i % 2 ? 9 : -5); streak(x, y, dir, 46, 6, '#ffb35a'); at(x, y, dir, () => { plate(-12, -3.4, 18, 7, W, D, 1); shadow(() => oval(8, 0, 5, 9, C), 3, 1); oval(8, 0, 5, 9, lin(4, -8, 12, 8, '#ffffff', L, D)); }); } glow(-52, 50, 34, '#ffb35a', 0.9); embers(18, '#ffd08a'); },
     gatling() { glow(44, -34, 34, '#ffb35a', 1); rays(46, -36, 12, 3, 34, '#ffe0a8', 0.9); at(-4, 6, dir * 0.82, () => { plate(-50, -17, 36, 34, L, N, 6); for (const y of [-12, -5, 2, 9]) { plate(-16, y - 3, 62, 6.4, W, D, 2); circ(46, y, 2.4, '#0a0c12'); } plate(2, -17, 9, 34, C, N, 2); plate(30, -17, 9, 34, C, N, 2); plate(-40, 14, 11, 24, C, N, 3); circ(-32, 0, 8, '#ffb35a'); circ(-32, 0, 4, W); }); for (let i = 0; i < 6; i++) at(-30 + i * 13, 46 + (i % 2) * 7, i, () => plate(-5, -2, 10, 4, '#ffd88a', '#8a5a14', 1)); embers(16, '#ffd08a'); },
@@ -11887,7 +12021,6 @@ const SPELL_DESC = {
   plante: { s1: '5 épines, poison qui se cumule', s2: 'Blesse et immobilise', s3: 'Colonne de lumière qui suit les ennemis 4 s' },
   eau:    { s1: '4 bulles qui ralentissent', s2: 'Vague qui emporte les ennemis, soigne 8 %', s3: 'Jet d\'eau continu 2 s, suit la cible et repousse' },
   brutus:  { s1: '4 coups de poing, saignement', s2: 'Plus il est blessé, plus il tape fort ; −40 % de dégâts reçus', s3: 'Son poing s\'envole et explose, paralyse' },
-  kata:    { s1: '3 shurikens qui traversent, saignement', s2: 'Invincible 1 s et frappe', s3: 'Part, tourne sur place et revient ; recharge les shurikens' },
   bastion: { s1: '3 gros éclats lents qui repoussent', s2: 'Repousse, bouclier de 30 % des PV', s3: 'Roule, écrase et rebondit sur les bords' },
   rafale:  { s1: '6 plumes en large éventail', s2: 'Hâte 4 s, dash rechargé, sillage qui blesse', s3: '3 tornades avancent et attirent les ennemis' },
   mira:    { s1: '3 orbes qui suivent la cible', s2: 'Jette les ennemis les uns contre les autres et les marque', s3: 'Un œil avance et tire tout seul 5 s' },
@@ -11895,7 +12028,6 @@ const SPELL_DESC = {
   pyrolame:  { s1: 'Taille en arc qui brûle', s2: 'Bond : le sol prend feu', s3: 'Crache des flammes devant lui 2,2 s' },
   trident:   { s1: 'Coup long qui ralentit', s2: 'Charge qui repousse', s3: 'Un requin d\'eau mord les ennemis un par un' },
   faucheuse: { s1: 'Grand arc, poison', s2: 'Attire un ennemi et l\'immobilise', s3: 'Fait éclater le poison des ennemis et soigne' },
-  ronin:     { s1: '3 coups, le dernier fait saigner', s2: 'Grande lame de vent qui traverse tout', s3: '5 coups en se téléportant' },
   marteau:   { s1: 'Coup de masse qui paralyse', s2: 'Des pics sortent du sol en ligne, ralentissent', s3: 'Énorme saut, paralyse' },
   zephyr:    { s1: '2 coups rapides', s2: '5 s : chaque coup lance une lame de vent', s3: 'Cyclone 3 s' },
   psylame:   { s1: 'Arc qui marque (+25 % dégâts)', s2: 'Téléport derrière la cible', s3: '4 lames tournent autour 6 s' },
@@ -11905,7 +12037,6 @@ const SPELL_DESC = {
   recif:     { s1: 'Coup de bouclier qui ralentit', s2: 'Dôme : −50 % de dégâts dedans', s3: 'Un geyser jaillit sous chaque ennemi, paralyse' },
   chene:     { s1: 'Poing qui immobilise', s2: 'Bouclier + régénération', s3: 'Forêt qui immobilise en boucle' },
   rempart:   { s1: 'Chaque ennemi touché donne du bouclier', s2: 'Attire les ennemis, −40 % de dégâts', s3: 'Bloque 2 s puis renvoie les dégâts ×2' },
-  monolithe: { s1: '×1,6 sur un ennemi au-dessus de 70 % de vie', s2: 'Mur de pierre 7 s', s3: '3 ondes de plus en plus larges, paralysent' },
   egide:     { s1: 'Le bouclier ricoche sur 4 ennemis', s2: '5 s : renvoie les tirs, −30 % de dégâts', s3: 'Ouragan qui repousse et ralentit' },
   prisme:    { s1: 'Coup qui lance 3 éclats de lumière', s2: 'Un double attire les monstres puis explose', s3: 'Fige les ennemis autour 2,5 s' },
   abysse:    { s1: 'Griffe qui ramène les ennemis vers lui', s2: '−10 % de PV, bouclier de 30 %', s3: 'Trou noir qui aspire tout' },
@@ -11931,6 +12062,8 @@ const SPELL_DESC = {
   scie:    { s1: 'Une scie avance et ronge sur place', s2: '4 scies rebondissent partout 5 s', s3: 'Se referment ; ×1,5 si l\'armure est percée' },
   enclume: { s1: 'Coup lourd qui perce l\'armure', s2: '4 plaques : chacune bloque un coup entier', s3: 'Attache 6 ennemis : ils partagent les dégâts' },
   soudeur: { s1: '2 clés font l\'aller-retour en se croisant', s2: 'Soin 24 %, le surplus devient un bouclier', s3: 'Attaquent 8 s, te réparent si tu es blessé' },
+  kyudo:   { s1: 'Traverse tout, plus fort de loin', s2: 'Repousse, paralyse, efface les tirs', s3: 'Se divise en 2 à chaque touche : 1, 2, puis 4 flèches' },
+  silex:   { s1: '4 rebonds au sol, de plus en plus forts', s2: 'Ralentit puis enlise les ennemis', s3: 'Se colle, explose, puis des rochers retombent' },
   ignis:    { s1: 'Grosse boule qui explose et brûle', s2: 'Cercle de flammes autour de toi 5 s', s3: 'Se charge 1 s puis énorme explosion' },
   druide:   { s1: 'Spirale de feuilles qui empoisonnent', s2: '2 Rôdeurs liane alliés pendant 10 s', s3: 'Racines en ligne : immobilisent' },
   nautile:  { s1: 'Sphère qui éclabousse et ralentit', s2: 'Enferme un ennemi dans une bulle', s3: 'Pluie torrentielle : ralentit et blesse' },
@@ -11950,7 +12083,7 @@ let gKey = 'feu';
 const SPELL_IDS = ['s1', 's2', 's3', 'dash'];
 const spellPic = (key, id) => { const cv = document.createElement('canvas'); cv.width = cv.height = 128; cv.className = 'spic'; cv.getContext('2d').drawImage(spellArt(key, id), 0, 0); return cv; };
 const spellInfo = (key, id) => id === 'dash' ? { name: 'Propulsion', desc: 'Bond rapide, invincible pendant le bond' } : { name: ROBOTS[key].spells[id].name, desc: spDesc(key, id, SPELL_DESC[key][id]).replace(/(\d) (s|%|ennemis|PV)/g, "$1\u00a0$2") };
-const KIND_TXT = { comet: 'Comète', tomb: 'Prison de glace', snow: 'Avalanche', iceage: 'Onde de gel', flakes: 'Spirale', snowman: 'Invocation', aurora: 'Lumière', lob: 'Jet en cloche', plague: 'Contagion', coil: 'Étreinte', venom: 'Bombe', tongue: 'Langue', hopper: 'Invocation', antidote: 'Soin', shrooms: 'Pièges', gatling: 'Tir continu', lances: 'Pluie de lances', saw: 'Scie', saws: 'Rebonds', jaws: 'Mâchoires', tether: 'Chaînes', wrench: 'Aller-retour', nanites: 'Nuée', front: 'Traverse tout', stream: 'Jet continu', twister: 'Tornades', boom: 'Aller-retour', eye: 'Invocation', swarm: 'Nuée', beast: 'Invocation', harvest: 'Moisson', crackline: 'Fissure', rocket: 'Fusée', collide: 'Télékinésie', clone: 'Leurre', summon: 'Invocation', mines: 'Pièges', quake: 'Séisme', erupt: 'Geysers', rain: 'Pluie de lave', toss: 'Ricochet', volley: 'Tir', nova: 'Onde autour de soi', beam: 'Rayon', buff: 'Bonus', chain: 'Éclair', turret: 'Tourelle', blink: 'Téléportation', zone: 'Zone au sol', arc: 'Corps à corps', leap: 'Saut', charge: 'Charge', spin: 'Tourbillon', orbit: 'Orbite', grapple: 'Grappin', riposte: 'Garde', wall: 'Mur', link: 'Lien', curse: 'Malédiction', channel: 'Méditation', crystal: 'Cristal' };
+const KIND_TXT = { kyShot: 'Flèche', kiai: 'Cri', hydra: 'Se divise', skip: 'Rebonds', quick: 'Piège', dyna: 'Bombe', comet: 'Comète', tomb: 'Prison de glace', snow: 'Avalanche', iceage: 'Onde de gel', flakes: 'Spirale', snowman: 'Invocation', aurora: 'Lumière', lob: 'Jet en cloche', plague: 'Contagion', coil: 'Étreinte', venom: 'Bombe', tongue: 'Langue', hopper: 'Invocation', antidote: 'Soin', shrooms: 'Pièges', gatling: 'Tir continu', lances: 'Pluie de lances', saw: 'Scie', saws: 'Rebonds', jaws: 'Mâchoires', tether: 'Chaînes', wrench: 'Aller-retour', nanites: 'Nuée', front: 'Traverse tout', stream: 'Jet continu', twister: 'Tornades', boom: 'Aller-retour', eye: 'Invocation', swarm: 'Nuée', beast: 'Invocation', harvest: 'Moisson', crackline: 'Fissure', rocket: 'Fusée', collide: 'Télékinésie', clone: 'Leurre', summon: 'Invocation', mines: 'Pièges', quake: 'Séisme', erupt: 'Geysers', rain: 'Pluie de lave', toss: 'Ricochet', volley: 'Tir', nova: 'Onde autour de soi', beam: 'Rayon', buff: 'Bonus', chain: 'Éclair', turret: 'Tourelle', blink: 'Téléportation', zone: 'Zone au sol', arc: 'Corps à corps', leap: 'Saut', charge: 'Charge', spin: 'Tourbillon', orbit: 'Orbite', grapple: 'Grappin', riposte: 'Garde', wall: 'Mur', link: 'Lien', curse: 'Malédiction', channel: 'Méditation', crystal: 'Cristal' };
 const fr1 = n => String(Math.round(n * 100) / 100).replace('.', ','), pct = n => (n < 0.02 ? fr1(n * 100) : Math.round(n * 100)) + ' %', secs = n => fr1(n) + ' s';
 // tout est calculé à partir des vraies valeurs du sort et de l'attaque actuelle du robot
 function spellSheet(key, id, lv = spLv(key, id)) {
@@ -11959,10 +12092,10 @@ function spellSheet(key, id, lv = spLv(key, id)) {
   const S = spellAt(key, id, lv), B = S.buff || {}, D = n => Math.round(n * st.atk / 100), hp = k => `${pct(k)} de la vie (${Math.round(st.hp * k)} PV)`;
   // ---- chiffres ----
   const hits = S.shots || S.hits || (['swarm', 'rain', 'quake', 'lob', 'snow', 'lances', 'saws', 'flakes', 'wrench', 'hopper'].includes(S.kind) ? S.n : 1);
-  if (S.dmg) tiles.push(['Dégâts', ['spin', 'turret', 'link', 'stream', 'eye', 'aurora', 'nanites', 'saw', 'gatling'].includes(S.kind) ? `${D(S.dmg / (S.every || { saw: 0.14, gatling: 0.08 }[S.kind] || 0.25))} / s` : (hits > 1 ? hits + ' × ' : '') + D(S.dmg)]);
+  if (S.dmg) tiles.push(['Dégâts', ['spin', 'turret', 'link', 'stream', 'eye', 'aurora', 'nanites', 'saw', 'gatling', 'quick'].includes(S.kind) ? `${D(S.dmg / (S.every || { saw: 0.14, gatling: 0.08 }[S.kind] || 0.25))} / s` : (hits > 1 ? hits + ' × ' : '') + D(S.dmg)]);
   tiles.push(['Recharge', secs(S.cd)]);
   const far = S.length || S.range || S.reach || (S.kind === 'charge' && S.dist) || 0; if (far) tiles.push(['Portée', far <= 220 ? 'Courte' : far <= 480 ? 'Moyenne' : 'Longue']);
-  const rad = S.radius || S.healR || (['zone', 'erupt', 'rain', 'mines', 'comet', 'tomb', 'venom', 'coil', 'jaws'].includes(S.kind) && (S.grow || S.r)) || S.blast || 0; if (rad) tiles.push(['Zone', rad <= 160 ? 'Petite' : rad <= 220 ? 'Moyenne' : 'Grande']);
+  const rad = S.radius || S.healR || (['zone', 'erupt', 'rain', 'mines', 'comet', 'tomb', 'venom', 'coil', 'jaws', 'skip', 'quick', 'dyna'].includes(S.kind) && (S.grow || S.r)) || S.blast || 0; if (rad) tiles.push(['Zone', rad <= 160 ? 'Petite' : rad <= 220 ? 'Moyenne' : 'Grande']);
   const dur = S.life || S.dur; if (dur && !['charge', 'leap'].includes(S.kind)) tiles.push(['Durée', secs(dur)]);
   // ---- comment il marche ----
   if (S.kind === 'volley') fx.push(['Tir', S.gap > 0 ? `${S.shots} tirs l'un après l'autre` : `${S.shots} tirs en même temps, en éventail`]);
@@ -11970,6 +12103,9 @@ function spellSheet(key, id, lv = spLv(key, id)) {
   if (S.kind === 'orbit') fx.push(['Orbite', `${S.n} ${S.n > 2 ? 'lames tournent' : 'boucliers tournent'} autour de toi et touchent ceux qui approchent`]);
   if (S.kind === 'turret') fx.push(['Tourelle', 'posée au sol, elle vise seule l\'ennemi le plus proche']);
   if (S.kind === 'blink') fx.push(['Téléportation', S.hits > 1 ? 'saute d\'un ennemi à l\'autre en frappant, invincible pendant ce temps' : 'arrive derrière l\'ennemi le plus proche et le frappe']);
+  if (S.kind === 'quick') fx.push(['Enlise', `ralentit, puis bloque ${secs(S.hold)} après ${secs(S.sink)} dedans (moins longtemps les boss)`]);
+  if (S.kind === 'dyna') fx.push(['Éboulis', `puis ${S.n} rochers retombent autour (${D(S.sdmg)} dégâts chacun)`]);
+  const KY = { kyShot: ['De loin', `jusqu'à +${pct(S.far)} de dégâts, traverse tous les ennemis`], kiai: ['Efface', 'détruit les tirs ennemis devant toi'], hydra: ['Se divise', '1 flèche, puis 2, puis 4 : elles cherchent d\'autres ennemis, ou reviennent sur le même'], skip: ['Ricoche', `${S.n} rebonds au sol, chacun plus fort que le précédent`], dyna: ['Mèche', `se colle à l'ennemi et explose après ${secs(S.fuse)}`] }[S.kind]; if (KY) fx.push(KY);
   const NT = { mgFirering: ['Suit', 'le cercle de flammes reste autour de toi'], mgSolar: ['Charge', 'explose autour de toi après un court instant'], mgFlytrap: ['Plante', 'mord l\'ennemi le plus proche et l\'immobilise'], mgBubble: ['Bulle', 'l\'ennemi ne bouge plus (les boss sont seulement ralentis), puis la bulle éclate'], mgDeluge: ['Pluie', 'ralentit tous les ennemis dessous'], mgSeal: ['Sceau', 'les ennemis dessus prennent plus de dégâts'], mgGolem: ['Golem', 'les monstres l\'attaquent à ta place (pas les boss)'], mgMenhirs: ['Menhirs', 'bloquent les monstres et les tirs, puis explosent'], mgCyclone: ['Tornade', 'aspire les ennemis (pas les boss), puis les projette'], mgDistort: ['Temps', 'ralentit aussi les tirs ennemis'], mgCurse: ['Malédiction', 'un ennemi maudit explose à sa mort'], mgShades: ['Alliés', 'les ombres attaquent pour toi, aveuglent et te soignent un peu'], mgCall: ['Alliés', 'les rôdeurs attaquent pour toi et immobilisent'], mgCauldron: ['Alliés', '2 crapauds toxiques sortent du chaudron et crachent sur les ennemis'], mgCage: ['Cage', 'un ennemi qui en sort est paralysé'], mgFrostwall: ['Mur', 'bloque les monstres et les tirs'], mgFrog: ['Grenouille', 'l\'ennemi ne peut plus attaquer (les boss sont trop gros)'], mgMagnet: ['Aimant', 'avale les tirs ennemis proches'], mgGears: ['Rebonds', 'sur les bords de l\'arène'], comet: ['Éclats', `${S.shards} morceaux de glace partent autour (${D(S.sdmg)} dégâts chacun)`], tomb: ['Éclatement', 'blesse aussi tous les ennemis autour'], snow: ['Boules', 'plus elles roulent loin, plus elles sont grosses et fortes'], iceage: ['Éclatement', `${D(S.dmg2)} dégâts de plus quand toute la glace se brise`],
     flakes: ['Spirale', 'les flocons tournent autour de toi en s\'éloignant'], snowman: ['Bonhomme', `une boule de neige toutes les ${secs(S.every)} sur l'ennemi le plus proche`], aurora: ['Voile', 'tourne autour de toi et te suit'], lob: ['En cloche', 'les fioles passent par-dessus les obstacles'],
     plague: ['Virus', 'se propage aux ennemis proches, 10 au maximum'], coil: ['Étreinte', `${D(S.tdmg)} dégâts à chaque tour, les ennemis sont ramenés au centre (pas les boss)`], venom: ['Bombe', `garde ${pct(S.share)} des dégâts que tu fais à la cible, puis explose`], tongue: ['Ramène', 'tous les ennemis touchés reviennent vers toi (pas les boss)'],
@@ -12575,7 +12711,7 @@ function renderBagInfo() {
 // ---------- Robots : la collection de tous les robots du jeu ----------
 // =====================================================================
 const ROBOT_ROLE = { feu: 'Attaquant · dégâts rapides', plante: 'Contrôle · immobilise', eau: 'Soutien · repousse et soigne',
-  brutus: 'Cogneur · corps à corps', kata: 'Duelliste · rapide, contre', bastion: 'Tank · très résistant', rafale: 'Éclaireur · très rapide',
+  brutus: 'Cogneur · corps à corps', bastion: 'Tank · très résistant', rafale: 'Éclaireur · très rapide',
   mira: 'Mage · orbes qui suivent', nox: 'Assassin · vol de vie' };
 const ROSTER_SOON = 0; // emplacements « à découvrir » (futurs robots, capsules)
 function drawRobotCard(c, key) {
@@ -13167,12 +13303,12 @@ function sh(c, k) {
 const LOOK = {
   feu: { gun: 'blaster' }, plante: { gun: 'shotgun' }, eau: { gun: 'aqua' }, brutus: { gun: 'fists' },
   bastion: { tw: 'mace' }, rafale: { gun: 'smg' }, mira: { gun: 'orb' }, nox: { gun: 'rifle' }, volta: { gun: 'tesla' },
-  fournaise: { tw: 'axe' }, recif: { tw: 'spear' }, chene: { tw: 'mace' }, rempart: { tw: 'blade' }, monolithe: { tw: 'hammer' },
+  fournaise: { tw: 'axe' }, recif: { tw: 'spear' }, chene: { tw: 'mace' }, rempart: { tw: 'blade' },
   egide: { tw: 'blade' }, prisme: { tw: 'mace' }, abysse: { tw: 'axe' }, dynamo: { tw: 'hammer' },
   phenix: { top: 'flame', off: 'lantern' }, source: { top: 'orb', off: 'rosary' }, floreal: { top: 'crystal', off: 'tome' },
   moine: { top: 'ring', off: 'rosary' }, geode: { top: 'crystal', off: 'orb' }, brise: { top: 'crescent', off: 'tome' },
   aura: { top: 'orb', off: 'tome' }, lune: { top: 'crescent', off: 'lantern' }, recharge: { top: 'cross', off: 'orb' },
-  givre: { gun: 'dual' }, toxine: { gun: 'cannon' }, rivet: { gun: 'smg' }, iceberg: { tw: 'mace' }, bubon: { tw: 'spear' }, enclume: { tw: 'hammer' },
+  givre: { gun: 'dual' }, toxine: { gun: 'cannon' }, rivet: { gun: 'smg' }, kyudo: { gun: 'bow' }, silex: { gun: 'sling' }, iceberg: { tw: 'mace' }, bubon: { tw: 'spear' }, enclume: { tw: 'hammer' },
   flocon: { top: 'crystal', off: 'lantern' }, mycelle: { top: 'ring', off: 'tome' }, soudeur: { top: 'cross', off: 'lantern' },
 };
 for (const k in LOOK) if (ROBOTS[k]) Object.assign(ROBOTS[k], LOOK[k]);
@@ -13192,7 +13328,6 @@ const CH = {
   plante:    { legs: 'digi',   torso: 'slim',   head: 'crest',   back: 'fins',    sh: 'none',   paint: '#8a5a2a', metal: 'bronze' },
   eau:       { legs: 'hover',  torso: 'core',   head: 'dome',    back: 'none',    sh: 'std',    paint: '#e6f4ff', metal: 'white' },
   brutus:    { legs: 'heavy',  torso: 'barrel', head: 'mono',    back: 'tanks',   sh: 'big',    paint: '#3a3a48', metal: 'black' },
-  kata:      { legs: 'digi',   torso: 'slim',   head: 'visor',   back: 'cape',    sh: 'none',   paint: '#2a2436', metal: 'black' },
   bastion:   { legs: 'tread',  torso: 'block',  head: 'sensor',  back: 'none',    sh: 'cannon', paint: '#5a4a30', metal: 'bronze' },
   rafale:    { legs: 'hover',  torso: 'slim',   head: 'beak',    back: 'wings',   sh: 'none',   paint: '#ffffff', metal: 'white' },
   mira:      { legs: 'spider', torso: 'core',   head: 'dome',    back: 'halo',    sh: 'none',   paint: '#b23cff', metal: 'white' },
@@ -13201,7 +13336,6 @@ const CH = {
   pyrolame:  { legs: 'digi',   torso: 'block',  head: 'knight',  back: 'wings',   sh: 'spikes', paint: '#ffb02e', metal: 'black' },
   trident:   { legs: 'quad',   torso: 'slim',   head: 'crest',   back: 'fins',    sh: 'std',    paint: '#e8d080', metal: 'gold' },
   faucheuse: { legs: 'spider', torso: 'hunch',  head: 'skull',   back: 'fins',    sh: 'spikes', paint: '#5a3a1a', metal: 'bronze' },
-  ronin:     { legs: 'biped',  torso: 'slim',   head: 'crest',   back: 'cape',    sh: 'big',    paint: '#9a1a1a', metal: 'black' },
   marteau:   { legs: 'heavy',  torso: 'barrel', head: 'visor',   back: 'exhaust', sh: 'big',    paint: '#3a3a3a', metal: 'steel' },
   zephyr:    { legs: 'digi',   torso: 'slim',   head: 'beak',    back: 'wings',   sh: 'none',   paint: '#1a4a6a', metal: 'white' },
   psylame:   { legs: 'hover',  torso: 'slim',   head: 'mono',    back: 'halo',    sh: 'spikes', paint: '#ffffff', metal: 'white' },
@@ -13211,7 +13345,6 @@ const CH = {
   recif:     { legs: 'quad',   torso: 'block',  head: 'crest',   back: 'fins',    sh: 'std',    paint: '#ff8a6a', metal: 'white' },
   chene:     { legs: 'heavy',  torso: 'barrel', head: 'knight',  back: 'cape',    sh: 'big',    paint: '#7a4f2a', metal: 'bronze' },
   rempart:   { legs: 'biped',  torso: 'block',  head: 'knight',  back: 'tanks',   sh: 'big',    paint: '#c8c8d0', metal: 'steel' },
-  monolithe: { legs: 'heavy',  torso: 'block',  head: 'sensor',  back: 'fins',    sh: 'spikes', paint: '#8a8a96', metal: 'steel' },
   egide:     { legs: 'hover',  torso: 'block',  head: 'beak',    back: 'wings',   sh: 'big',    paint: '#ffffff', metal: 'white' },
   prisme:    { legs: 'spider', torso: 'block',  head: 'dome',    back: 'ring',    sh: 'std',    paint: '#ffe6f4', metal: 'white' },
   abysse:    { legs: 'quad',   torso: 'hunch',  head: 'skull',   back: 'tail',    sh: 'spikes', paint: '#0a1a2a', metal: 'black' },
@@ -13237,6 +13370,8 @@ const CH = {
   scie:      { legs: 'wheel',  torso: 'block',  head: 'mono',    back: 'exhaust', sh: 'spikes', paint: '#ffb35a', metal: 'black' },
   enclume:   { legs: 'heavy',  torso: 'block',  head: 'mono',    back: 'tanks',   sh: 'cannon', paint: '#ffb35a', metal: 'steel' },
   soudeur:   { legs: 'biped',  torso: 'core',   head: 'sensor',  back: 'tanks',   sh: 'vents',  paint: '#ffb35a', metal: 'blue' },
+  kyudo:     { legs: 'digi',   torso: 'slim',   head: 'mono',    back: 'quiver',  sh: 'std',    paint: '#f4e8d0', metal: 'black' },
+  silex:     { legs: 'heavy',  torso: 'core',   head: 'visor',   back: 'pack',    sh: 'std',    paint: '#2f7f86', metal: 'bronze' },
   ignis:     { legs: 'biped',  torso: 'slim',   head: 'mono',    back: 'cape',    sh: 'none',   paint: '#b8321f', metal: 'black' },
   druide:    { legs: 'digi',   torso: 'hunch',  head: 'dome',    back: 'cape',    sh: 'none',   paint: '#4e8a3a', metal: 'bronze' },
   nautile:   { legs: 'hover',  torso: 'core',   head: 'dome',    back: 'fins',    sh: 'none',   paint: '#2c7fd0', metal: 'white' },
@@ -13378,6 +13513,7 @@ function pose34(R, o = {}) {
     wh = [shX, B - 25];
     if (twoGun) { oh = [shX + 9, B - 24]; offFront = true; }
     else if (gun === 'dual') { oh = [-shX + 2, B - 26]; offFront = true; }
+    else if (gun === 'bow' || gun === 'sling') { oh = [shX - 8, B - (gun === 'bow' ? 28 : 34)]; offFront = true; } // l'autre main tend la corde
   } else if (twoMelee) {
     wa = o.spin ? Math.PI / 2 : sw > 0 ? -1.3 + ez * 2.9 : 0.35 + Math.sin(t * 2.2 - 0.6) * 0.03;
     wh = [shX, B - 21]; if (sw > 0 && !o.spin) wh = [wh[0] + Q(Math.sin(wa) * 4 * Math.sin(sw * Math.PI)), wh[1] - Q(Math.cos(wa) * 5 * Math.sin(sw * Math.PI))]; oh = [wh[0] + Math.round(Math.sin(wa) * 9), wh[1] - Math.round(Math.cos(wa) * 9)]; offFront = true;
@@ -13534,6 +13670,14 @@ function drawRobotBody(g, R, x, y, o = {}) {
       poly([[15, -10], [22, -13], [22, 1], [15, -2]], F); r(21, -13, 2, 14, FL); r(22, -9, 1.6, 6, GL); break;
     case 'rivet': // cloueur : tambour de clous et tête carrée
       r(-4, -7, 13, 6, M2); r(-4, -7, 13, 1.6, M0); r(8, -9, 5, 9, FD); r(8, -9, 5, 1.4, P); for (const y of [-7, -4.5, -2]) r(12, y, 3, 1, M1); disc(3, 2, 4.4, P); disc(3, 2, 2.8, FD); spun(3, 2, t * 2, () => { for (let i = 0; i < 4; i++) spun(0, 0, i * 1.57, () => r(-0.6, -4, 1.2, 2.6, M1)); }); r(-1, -5, 5, 1.4, G); break;
+    case 'kyudo': // grand arc : branche du haut plus longue, corde tendue, flèche prête
+      for (const [x1, y1, x2, y2, a, b] of [[4, -6, 6, -16, 3, 2.6], [6, -16, 1, -27, 2.6, 1.6], [1, -27, 4.4, -30.4, 1.6, 1.2], [4, 0, 6, 7, 3, 2.4], [6, 7, 1, 15, 2.4, 1.6], [1, 15, 4, 17.6, 1.6, 1.2]]) limb(x1, y1, x2, y2, a, b, '#a02818', '#ff8a5a');
+      limb(1, -27, -8, -4, 0.8, 0.8, GL); limb(-8, -4, 1, 15, 0.8, 0.8, GL); r(3, -8, 3.4, 9, FD); r(3, -8, 3.4, 1.4, '#ffd34d'); r(3, -0.4, 3.4, 1.4, '#ffd34d'); r(5.4, -17, 2, 1.6, '#ffd34d'); r(5.4, 6, 2, 1.6, '#ffd34d');
+      r(-8, -4.7, 24, 1.5, '#e8c79a'); poly([[15, -7], [21.5, -4], [15, -1]], M1); poly([[15, -7], [21.5, -4], [15, -4]], M0); poly([[-10, -7.4], [-4, -4.7], [-9, -4.7]], PL); poly([[-10, -0.6], [-4, -3.2], [-9, -3.2]], M0); break;
+    case 'silex': { // fronde géante : fourche de bois, élastiques et caillou prêt à partir
+      limb(1, 7, 2, -6, 4, 4.4, '#6a4426', '#a87848'); limb(2, -6, -3.6, -17, 3.6, 2.8, '#6a4426', '#a87848'); limb(2, -6, 9.6, -16, 3.6, 2.8, '#6a4426', '#a87848'); for (const y of [0, 2.6, 5.2]) r(-1, y, 4.6, 1.3, '#e8dcc0');
+      limb(9.4, -15, -7, -10, 1.8, 1.6, '#c8303a'); limb(-3.4, -16, -8, -11, 1.8, 1.6, '#e85a5a'); r(-5.4, -18, 3.6, 3, '#c8d0dc'); r(8, -17.4, 3.6, 3, '#c8d0dc');
+      disc(-8, -11.4, 4.8, '#6b5630'); disc(-8.8, -12.4, 3.6, '#c4a66a'); disc(-9.8, -13.6, 1.5, '#f4e4b4'); break; }
     default: r(-3, -7, 13, 6, AD); r(-3, -7, 13, 1, AL); r(10, -7, 3, 5, F); r(11, -6, 2, 3, GL);
     }
     g.restore();
@@ -13552,13 +13696,8 @@ function drawRobotBody(g, R, x, y, o = {}) {
     case 'scie': { // épée-tronçonneuse : la chaîne tourne
       r(-1.5, 1, 3.2, 7, FD); r(-6, -8, 12, 9, P); r(-6, -8, 12, 2, PL); r(4, -6, 4, 5, F); disc(-1, -3, 2.4, FD); disc(-1, -3, 1.1, G); r(-3.5, -31, 7, 24, M2); disc(0, -31, 3.5, M2); r(-1.5, -29, 3, 20, FD);
       const q = (t * 26) % 4; for (let i = 0; i < 6; i++) { poly([[3.2, -9 - i * 4 - q], [6.4, -10.5 - i * 4 - q], [3.2, -12 - i * 4 - q]], M0); poly([[-3.2, -31 + i * 4 + q], [-6.4, -29.5 + i * 4 + q], [-3.2, -28 + i * 4 + q]], M1); } break; }
-    case 'ronin': // katana courbe, manche tressé, garde dorée
-      r(-1.4, 0, 3, 9, '#7a1020'); for (let i = 0; i < 3; i++) poly([[-1.4, 1 + i * 3], [0.1, 2.4 + i * 3], [1.6, 1 + i * 3], [0.1, -0.2 + i * 3]], '#ffe9b0'); r(-4, -2.2, 8, 2.4, '#ffd34d'); r(-2, -3.6, 4, 1.6, '#b8862a');
-      poly([[-1.6, -3.5], [2, -3.5], [3, -14], [6, -25], [10, -34], [4.4, -27], [0.6, -16]], M1); poly([[-1.6, -3.5], [-0.2, -3.5], [2, -16], [5.4, -26.5], [10, -34], [4.4, -27], [0.6, -16]], M0); poly([[2, -3.5], [3, -14], [6, -25], [4.8, -23], [1.6, -10]], '#ff5a6a'); break;
     case 'psylame': { // lame psychique : éclats qui flottent autour d'un rayon
       r(-1.8, 0, 3.8, 7, S2); poly([[-6, -5], [-2, -1], [2, -1], [6, -5], [3, 1], [-3, 1]], E); r(-0.7, -32, 1.6, 29, M0); for (let i = 0; i < 4; i++) { const y = -8 - i * 7.2 + Math.sin(t * 3 + i) * 0.8, w = 5 - i * 0.7; poly([[0, y - 5], [w, y], [0, y + 3.4], [-w, y]], E); poly([[0, y - 5], [0, y + 3.4], [-w, y]], '#ffd6f0'); } break; }
-    case 'kata': // lames droites au tranchant qui brille
-      r(-1.3, 0, 2.8, 5, FD); r(-3.4, -1.6, 7, 1.8, E); poly([[-2, -2], [2.4, -2], [2.6, -11], [-1.6, -16]], '#3d3454'); poly([[1.2, -2], [2.6, -2], [2.8, -11], [1.4, -12.6]], GL); r(-1.2, -9, 1.2, 6, '#7a6a96'); break;
     case 'zephyr': // deux plumes d'acier
       r(-1.3, 0, 2.8, 4, FD); disc(0, -1, 2.2, E); poly([[0, -1], [-4, -5], [-4.4, -10], [0, -18], [3.4, -10], [3, -5]], '#e8fdff'); poly([[0, -1], [3, -5], [3.4, -10], [0, -18]], '#8fd0da'); r(-0.4, -15, 0.9, 13, S2); for (const y of [-5, -8.5]) poly([[-4.4, y], [-1, y + 0.6], [-4.2, y + 1.8]], S2); break;
     case 'cobra': // crocs courbes qui gouttent
@@ -13597,8 +13736,6 @@ function drawRobotBody(g, R, x, y, o = {}) {
       r(-1.5, 0, 3.2, 6, FD); r(-2.4, 6, 5, 2.2, E); r(-7, -3, 14, 3, S2); for (const X of [-7, -2, 3.6]) r(X, -5, 3.4, 2.4, S2); poly([[-4.4, -5], [-5.4, -17], [0, -26], [5.4, -17], [4.4, -5]], M1); poly([[-4.4, -5], [-5.4, -17], [0, -26], [0, -5]], M0); r(-1, -19, 2, 14, A); r(-1, -19, 2, 3, G); break;
     case 'egide': // épée ailée
       r(-1.4, 0, 3, 6, '#b8862a'); disc(0, 7, 2, G); for (const s of [-1, 1]) { poly([[0, -1], [s * 5, -8], [s * 13, -10], [s * 9, -5.6], [s * 11, -4.4], [s * 6, -2], [s * 7, -0.6], [0, 1.4]], M0); poly([[0, 1.4], [s * 7, -0.6], [s * 5, -2.4], [0, -0.6]], S2); } poly([[-2.8, -3], [-2.2, -19], [0, -26], [2.2, -19], [2.8, -3]], '#ffd34d'); poly([[-2.8, -3], [-2.2, -19], [0, -26], [0, -3]], '#fff3c0'); disc(0, -2, 2.2, G); break;
-    case 'monolithe': // stèle gravée de runes
-      pole(-22, 8, F, FL, E); r(-8, -35, 16, 14, '#6d6d7c'); r(-8, -35, 16, 2.6, '#b4b4c4'); r(5, -33, 3, 12, '#43434f'); poly([[-8, -35], [-5, -38], [5, -38], [8, -35]], '#92929f'); { const c = k => Math.sin(t * 3 + k) > -0.3 ? G : '#3a3a48'; r(-5, -31, 1.4, 6, c(0)); r(-5, -31, 4, 1.4, c(0)); r(0, -29, 1.4, 5, c(1.4)); r(-1.4, -27, 4.4, 1.4, c(1.4)); } break;
     case 'dynamo': // marteau-aimant : l'arc saute d'un pôle à l'autre
       pole(-22, 8, F, FL, E); poly([[-10, -36], [-10, -26], [-6, -21.5], [6, -21.5], [10, -26], [10, -36], [4.6, -36], [4.6, -28], [2.6, -26.4], [-2.6, -26.4], [-4.6, -28], [-4.6, -36]], '#e0364a'); poly([[-10, -36], [-10, -26], [-6, -21.5], [-3, -21.5], [-7.6, -27], [-7.6, -36]], '#ff8a94'); r(-10, -36, 5.4, 4.4, M0); r(4.6, -36, 5.4, 4.4, M1); zap(-5, -34, 5, -34, G); break;
     case 'enclume': // une enclume au bout d'un manche
@@ -13671,7 +13808,6 @@ function drawRobotBody(g, R, x, y, o = {}) {
       for (const [X, Y] of [[-10, -11], [10, -11], [0, -14.8], [0, 14.6]]) disc(X, Y, 1.3, '#fff0c0'); break;
 
     case 'rempart': poly([[-10, -13], [-6, -13], [-6, -10], [-2, -10], [-2, -13], [2, -13], [2, -10], [6, -10], [6, -13], [10, -13], [10, 5], [0, 13], [-10, 5]], '#9a9aa8'); poly([[-10, -13], [-6, -13], [-6, -10], [-7.6, -8], [-7.6, 5], [0, 11], [0, 13], [-10, 5]], '#dcdce6'); for (const [X, Y] of [[-6, -6], [1, -6], [-3, -1.6], [-6, 3], [1, 3]]) r(X, Y, 5.4, 1, '#6a6a78'); poly([[0, -6], [4, -1], [0, 6], [-4, -1]], A); disc(0, -0.6, 1.6, GL); break; // mur de château
-    case 'monolithe': poly([[-7, -14], [6, -15], [8, 12], [-8, 13]], '#6d6d7c'); poly([[-7, -14], [6, -15], [5.4, -12.4], [-5, -11.4], [-5.6, 13], [-8, 13]], '#b4b4c4'); for (let i = 0; i < 3; i++) { const c = Math.sin(t * 3 - i) > -0.2 ? G : '#3f3f4c', y = -9 + i * 7; r(-3, y, 6, 1.3, c); r(i % 2 ? 1.6 : -3, y, 1.3, 4.6, c); r(-1, y + 3, 3, 1.3, c); } break; // stèle à runes
     case 'egide': for (const s of [-1, 1]) { poly([[s * 5, -9], [s * 14, -14], [s * 12, -7], [s * 14, -5], [s * 11, -1], [s * 12, 2], [s * 5, 6]], M0); poly([[s * 5, 6], [s * 12, 2], [s * 10, 0.4], [s * 5, 2]], S2); } poly([[-7.4, -11], [0, -13], [7.4, -11], [7, 3], [0, 12], [-7, 3]], '#ffd34d'); poly([[-5.4, -9], [0, -10.6], [5.4, -9], [5, 2], [0, 9], [-5, 2]], S2); poly([[-5.4, -9], [0, -10.6], [0, 9], [-5, 2]], '#e8fdff'); disc(0, -2, 2.6, GL); break; // écu ailé
     case 'prisme': { const a = g.globalAlpha; g.globalAlpha = a * 0.8; poly([[0, -14], [10, -7], [10, 6], [0, 13], [-10, 6], [-10, -7]], '#ff9ad8'); g.globalAlpha = a; poly([[0, -14], [-10, -7], [-3.4, -3]], M0); poly([[-10, -7], [-10, 6], [-3.4, 3], [-3.4, -3]], '#ffd6f0'); poly([[10, 6], [0, 13], [3.4, 3]], '#c04a96'); poly([[0, -6], [4.4, -3], [4.4, 3], [0, 6], [-4.4, 3], [-4.4, -3]], GL); break; } // hexagone de cristal
     case 'abysse': disc(0, 0, 11.8, '#4a3878'); disc(0, 0, 10, '#1a1230'); for (let i = 0; i < 10; i++) spun(0, 0, i * 0.628, () => poly([[-2, -9.6], [2, -9.6], [0, -4.8]], '#efe6ff')); disc(0, 0, 3.8, E); disc(0, 0, 2.4, GL); r(-0.5, -2, 1.1, 4, '#0a0612'); break; // gueule des abysses
@@ -13723,11 +13859,11 @@ function drawRobotBody(g, R, x, y, o = {}) {
     case 'givre': for (const [X, h, k] of [[-5, 6, -4], [-2, 10, -3], [2, 8, -1.4]]) { poly([[X - 2, 1], [X + 2, 1], [X + k, -h]], '#7cc4f2'); poly([[X - 2, 1], [X, 1], [X + k, -h]], '#eaf8ff'); } break; // crête de glace
     case 'toxine': r(-3, -2, 6, 2.4, FD); limb(-5, 9, -8, 3, 2, 2, P); disc(6, 8.4, 3.2, FD); disc(6, 8.4, 2, M2); disc(6, 8.4, 0.9, G); r(-1.6, -4, 3.2, 2.4, P); break; // filtre de masque à gaz
     case 'rivet': for (const X of [-4, 0, 4]) { r(X - 0.6, -7, 1.4, 7, M1); r(X - 2, -8.4, 4.2, 1.8, M0); } break; // trois clous
-    case 'kata': { const w = Math.sin(t * 6) * 2; r(-6, 6, 12, 2.6, '#ff3b5c'); poly([[-6, 6], [-15, 4 + w], [-13, 7 + w], [-6, 8.4]], '#ff3b5c'); poly([[-3, 0], [-7, -6], [-13, -7 + w], [-9, -3 + w], [-5, 1]], PL); break; } // masque et queue de cheval
+    case 'kyudo': { const w = Math.sin(t * 5) * 1.6; poly([[-6, 2], [-15, 1 + w], [-13.4, 4 + w], [-6, 4]], '#f4e8d0'); poly([[-6, 3], [-13, 7 - w], [-10.6, 9 - w], [-5, 5]], '#d8c4a0'); r(-6.4, 1, 13, 2.6, '#f4e8d0'); disc(3.4, 2.3, 1.5, '#e0364a'); limb(-10, -1.4, 6, -8.6, 1.1, 1.1, '#ffd34d'); poly([[6, -10.4], [10.4, -10.4], [7, -6.8]], M0); poly([[-13, -2.6], [-8.6, -3.2], [-9.4, -0.4], [-12.6, 0.6]], '#e0364a'); disc(-2, -4.6, 4.2, '#2a1a20'); disc(-3, -6, 1.8, '#5a3a48'); r(-4.4, -1.8, 5, 1.6, '#e0364a'); break; } // chignon traversé d'une flèche, bandeau
+    case 'silex': poly([[-14, 1.4], [-8, 3], [8, 3], [14, 1.4], [8, -1], [-8, -1]], '#5a3a20'); poly([[-14, 1.4], [-8, -1], [8, -1], [14, 1.4], [7, 0.8], [-7, 0.8]], '#a87848'); poly([[-7, 0], [-6.4, -7], [-3, -9], [0, -7.4], [3.4, -9], [6.4, -6.6], [7, 0]], '#8a5c34'); poly([[-7, 0], [-6.4, -7], [-3, -9], [-2, -7.6], [-3.6, 0]], '#b98a54'); r(-7, -2.6, 14, 2.2, '#3a2414'); poly([[2.4, -0.6], [4.4, -6], [6.4, -0.6]], '#dfe6f2'); poly([[2.4, -0.6], [4.4, -6], [4.4, -0.6]], M0); break; // chapeau d'explorateur, pointe de silex
     case 'pyrolame': flame(-3, 1, 5, 14); poly([[-7, 1], [6, 1], [5, -1.6], [-5, -1.6]], E); break; // plumet de flammes
     case 'trident': poly([[-6, 1], [-7, -7], [-3.4, -3], [0, -9], [3.4, -3], [7, -7], [6, 1]], '#ffd34d'); poly([[-6, 1], [-7, -7], [-3.4, -3], [0, -9], [0, 1]], '#ffe9a0'); disc(0, -2, 1.5, G); break; // couronne
     case 'faucheuse': for (const s of [-1, 1]) { limb(s * 3, 1, s * 8, -7, 2, 1.4, '#7a5030'); limb(s * 6, -3, s * 11, -4, 1.4, 1, '#7a5030'); leaf(s * 8, -7, s * 0.4, 6, A, AL); leaf(s * 11, -4, s * 1.1, 5, A, AL); } break; // bois et feuilles
-    case 'ronin': poly([[-9, 9], [-8, 2], [-4, -2], [5, -2], [7, 2], [-3, 3]], '#9a1a1a'); for (const s of [-1, 1]) poly([[s * 1.4, -1], [s * 7, -5], [s * 9, -12], [s * 4.6, -8], [s * 0.4, -4]], '#ffd34d'); disc(1, -1.6, 1.8, '#ffe9a0'); break; // kabuto
     case 'marteau': r(-7, -2, 14, 3.4, '#ffb02e'); poly([[-6, -2], [-4, -5.4], [4, -5.4], [6, -2]], '#ffcf6a'); disc(5, -2.6, 2.6, FD); disc(5.6, -2.6, 1.7, M0); break; // casque de mineur
     case 'zephyr': for (const [a, l] of [[-1.25, 15], [-0.85, 13]]) spun(-3, 2, a, () => { poly([[0, 0], [-2.4, -l * 0.6], [0, -l], [1.6, -l * 0.5]], M0); poly([[0, 0], [0, -l], [1.6, -l * 0.5]], S2); }); break; // deux longues plumes
     case 'psylame': { const f = Math.sin(t * 3); poly([[0, -12 + f], [2.6, -6 + f], [0, -1 + f], [-2.6, -6 + f]], E); poly([[0, -12 + f], [0, -1 + f], [-2.6, -6 + f]], '#ffd6f0'); break; } // cristal qui flotte
@@ -13744,7 +13880,6 @@ function drawRobotBody(g, R, x, y, o = {}) {
       r(-6.4, 0.4, 12.8, 2.2, '#ffcf5a'); r(-6.4, 0.4, 12.8, 0.7, '#fff0c0'); poly([[-2.4, 1], [0, -4], [2.4, 1], [0, 3.6]], '#ffcf5a'); disc(0, 0.6, 1.3, GL); break;
 
     case 'rempart': r(-7, -3, 14, 4, '#9a9aa8'); for (const X of [-7, -2, 3.4]) { r(X, -6.4, 3.6, 3.6, '#c8c8d4'); } r(-1, -16, 1.2, 11, FL); { const w = Math.sin(t * 5); poly([[0, -16], [-8, -14.6 + w], [0, -11]], A); } break; // créneaux et drapeau
-    case 'monolithe': { const f = Math.sin(t * 1.8); poly([[-3, -4 + f], [-3.6, -12 + f], [0, -16 + f], [3.6, -12 + f], [3, -4 + f]], '#8a8a9a'); poly([[-3, -4 + f], [-3.6, -12 + f], [0, -16 + f], [-0.6, -4 + f]], '#c8c8d8'); r(-0.6, -12 + f, 1.4, 5, G); break; } // pierre qui lévite
     case 'egide': for (const s of [-1, 1]) { poly([[s * 4, 4], [s * 7, -4], [s * 13, -9], [s * 11, -4], [s * 13, -2], [s * 9, 2], [s * 6, 6]], '#ffd34d'); poly([[s * 7, -4], [s * 13, -9], [s * 8, -1]], '#fff0b0'); } break; // ailes d'or
     case 'prisme': for (const [X, h] of [[-5, 6], [0, 11], [5, 6]]) { poly([[X - 2.2, 0], [X, -h], [X + 2.2, 0]], '#ff9ad8'); poly([[X - 2.2, 0], [X, -h], [X, 0]], '#ffe6f4'); } r(-6.6, -0.6, 13, 1.8, M0); break; // diadème de cristal
     case 'abysse': limb(-1, 1, 3, -9, 1.8, 1.4, PL); limb(3, -9, 11, -7, 1.4, 1, PL); disc(12, -4.6, 2.4, GL); break; // leurre lumineux
@@ -13780,7 +13915,7 @@ function drawRobotBody(g, R, x, y, o = {}) {
     }
   };
   // ===== Autour du cou ou en travers du torse =====
-  const NECK = { ignis: 'sash', druide: 'leaves', nautile: 'shell', chakra: 'beads', menhir: 'medal', nimbus: 'scarf', oracle: 'gem', necro: 'chain', tesla: 'hose', blizzard: 'fur', chaudron: 'pouch', rouage: 'chain', feu: 'pouch', plante: 'bando', brutus: 'chain', rafale: 'scarf', mira: 'gem', nox: 'bando', volta: 'hose', givre: 'fur', toxine: 'hose', rivet: 'bando', eau: 'shell', pyrolame: 'sash', trident: 'shell', faucheuse: 'leaves', ronin: 'sash', marteau: 'pouch', zephyr: 'scarf', psylame: 'gem', faucheur: 'chain', ampere: 'hose', boreal: 'fur', cobra: 'scarf', scie: 'pouch', bastion: 'medal', fournaise: 'chain', recif: 'shell', chene: 'leaves', rempart: 'medal', monolithe: 'gem', egide: 'sash', prisme: 'gem', abysse: 'chain', dynamo: 'hose', iceberg: 'fur', bubon: 'hose', enclume: 'pouch', phenix: 'sash', source: 'scarf', floreal: 'leaves', moine: 'beads', geode: 'gem', brise: 'scarf', aura: 'gem', lune: 'medal', recharge: 'hose', flocon: 'scarf', mycelle: 'beads', soudeur: 'pouch' };
+  const NECK = { ignis: 'sash', druide: 'leaves', nautile: 'shell', chakra: 'beads', menhir: 'medal', nimbus: 'scarf', oracle: 'gem', necro: 'chain', tesla: 'hose', blizzard: 'fur', chaudron: 'pouch', rouage: 'chain', feu: 'pouch', plante: 'bando', brutus: 'chain', rafale: 'scarf', mira: 'gem', nox: 'bando', volta: 'hose', givre: 'fur', toxine: 'hose', rivet: 'bando', kyudo: 'sash', silex: 'bando', eau: 'shell', pyrolame: 'sash', trident: 'shell', faucheuse: 'leaves', marteau: 'pouch', zephyr: 'scarf', psylame: 'gem', faucheur: 'chain', ampere: 'hose', boreal: 'fur', cobra: 'scarf', scie: 'pouch', bastion: 'medal', fournaise: 'chain', recif: 'shell', chene: 'leaves', rempart: 'medal', egide: 'sash', prisme: 'gem', abysse: 'chain', dynamo: 'hose', iceberg: 'fur', bubon: 'hose', enclume: 'pouch', phenix: 'sash', source: 'scarf', floreal: 'leaves', moine: 'beads', geode: 'gem', brise: 'scarf', aura: 'gem', lune: 'medal', recharge: 'hose', flocon: 'scarf', mycelle: 'beads', soudeur: 'pouch' };
   const neck = (yb2, x0) => { // yb2 : bas du torse, x0 : décalage du torse
     const k = NECK[id], w = tw; if (!k || ext) return;
     if (k === 'scarf') { const f = Math.sin(t * 5) * 1.4, c = id === 'flocon' ? '#ff6a7a' : E; r(-w + 1 + x0, ty - 1, (w - 1) * 2, 3.6, c); poly([[-w + 2 + x0, ty + 1], [-w - 5 + x0 + f, ty + 9], [-w - 1 + x0 + f, ty + 11], [-w + 6 + x0, ty + 2]], c); r(-w + 1 + x0, ty + 1.8, (w - 1) * 2, 0.8, FD); }
@@ -14008,6 +14143,13 @@ function drawRobotBody(g, R, x, y, o = {}) {
     } else if (Bk === 'cape') {
       const wv = Math.round(Math.sin(t * 4) * 2);
       r(-tw + 1, ty + 1, (tw - 1) * 2, 4, PD); poly([[-tw + 1, ty + 4], [tw - 1, ty + 4], [tw + 2 + wv, yb + 12], [-tw - 2 - wv, yb + 13]], P); r(-tw - 2 - wv, yb + 12, tw * 2 + 4, 1, E);
+    } else if (Bk === 'quiver') spun(-3, ty + 6, -0.45, () => { // carquois rempli de flèches
+      for (const [X, y, c] of [[-4, -23, '#e0364a'], [0, -26, '#f4e8d0'], [4, -22, '#ffd34d']]) { r(X - 0.6, y, 1.2, 14, '#e8c79a'); poly([[X, y - 4], [X + 2.6, y - 1], [X + 2.2, y + 5], [X, y + 3], [X - 2.2, y + 5], [X - 2.6, y - 1]], c); }
+      poly([[-7, -13], [7, -13], [5.4, 13], [-5.4, 13]], '#7a2a18'); poly([[-7, -13], [-3, -13], [-2.6, 13], [-5.4, 13]], '#b04a2a'); r(-7.4, -14, 14.8, 3, '#ffd34d'); r(-6.2, 6, 12.4, 2, '#ffd34d'); });
+    else if (Bk === 'pack') { // sac à dos : pioche en travers et bâtons de dynamite
+      limb(14, ty + th + 2, -14, ty - 12, 2.4, 2.4, '#7a5030', '#b98a54'); spun(-14, ty - 12, -0.76, () => { poly([[-10, 2], [-5, -2.4], [5, -2.4], [10, 2], [4, 1], [-4, 1]], '#8695ad'); poly([[-10, 2], [-5, -2.4], [5, -2.4], [4, -1], [-4, -1]], M0); });
+      for (const X of [-3, 1.6, 6.2]) { r(X, ty - 9, 4, 11, '#d0303e'); r(X, ty - 9, 1.4, 11, '#ff7a7a'); r(X + 1.6, ty - 12, 0.9, 3.4, '#f4e8c8'); } if (blink) disc(3.6, ty - 13, 1.4, '#ffd34d');
+      r(-10, ty - 1, 20, th + 2, '#6a4426'); r(-10, ty - 1, 20, 4, '#a87848'); r(-10, ty + 5, 20, 1.6, '#3a2414'); r(-2, ty + 4, 4, 4, '#ffd34d');
     } else if (Bk === 'tanks') for (const s of [-1, 1]) { r(s * 5 - 3, ty - 4, 6, th + 2, F); r(s * 5 - 3, ty - 4, 2, th + 2, FL); r(s * 5 - 3, ty, 6, 2, P); r(s * 5 - 2, ty - 6, 4, 2, blink ? G : FD); }
     else if (Bk === 'fins') for (let k = 0; k < 3; k++) { const fx = -6 + k * 6, fh = 9 + (k === 1 ? 5 : 0); poly([[fx - 3, ty + 4], [fx + 3, ty + 4], [fx - 1, ty - fh]], k === 1 ? P : PD); r(fx - 1, ty - fh, 1, 2, E); }
     else if (Bk === 'exhaust') for (const s of [-1, 1]) {
@@ -17519,7 +17661,7 @@ Object.assign(BOSS_ATK3, {
 // =====================================================================
 // ---------- Images des joueurs, amis (Social) et tchat général ----------
 // =====================================================================
-// image envoyée aux autres : un dessin choisi (« planete »), ou son meilleur robot (« r:kata »)
+// image envoyée aux autres : un dessin choisi (« planete »), ou son meilleur robot (« r:volta »)
 const bestRobot = () => ownedKeys().sort((x, y) => powerOf(robotStats(y)) - powerOf(robotStats(x)))[0];
 const myAv = () => { const b = avKey() ? '' : bestRobot(); return avKey() || (b ? 'r:' + b : ''); };
 const avSrc = {}; // chaque image n'est dessinée qu'une fois, puis recopiée
@@ -18262,6 +18404,11 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 22, d: '24 décembre · Deux nouveaux tireurs', L: [
+    { ic: () => avCv('r:kyudo', ''), t: 'Kyudo-62, l\'archer (Combat)', x: 'Ses flèches frappent plus fort de loin, et sa Flèche hydre se divise à chaque ennemi touché.' },
+    { ic: () => avCv('r:silex', ''), t: 'Silex-63, l\'explorateur (Roche)', x: 'Pierres qui ricochent, sables mouvants et dynamite.' },
+    { ic: () => iconCv('frag'), t: 'Kata, Rōnin et Monolithe s\'en vont', x: 'Rien n\'est perdu : Kyudo reprend Kata et Rōnin, Silex reprend Monolithe, avec leurs étoiles, niveaux, sorts et runes. Leurs pièces sont dans ton sac.' }] },
+
   { id: 21, d: '24 décembre · Le Noël des Mécheux', L: [
     { ic: () => xmIcon(), t: 'Un événement jusqu\'au 3 janvier', x: 'Il commence le 24 décembre à 18 h. Gagne des flocons partout, 100 par jour au maximum, et dépense-les dans la boutique de Noël.' },
     { ic: () => { const c = document.createElement('canvas'); c.width = 162; c.height = 177; bossPortrait(c, ARENAS[XM.arena].boss, 0.4); return c; }, t: 'Le Père Noël détraqué', x: 'Un nouveau boss, seul ou avec ta guilde (Aventures, onglet Noël). Et attention aux lutins voleurs dans les missions !' },
@@ -18302,11 +18449,11 @@ const NEWS = [
   { id: 8, d: '21 décembre · Équipes de guilde', L: [
     { ic: () => avCv('r:bastion', 'Bastion'), t: 'Les joueurs de la quête', x: 'Quête de guilde, bouton Joueurs sous le temps restant : les robots de chacun et leur vie.' }] },
   { id: 7, d: '21 décembre · Vaisseau partagé', L: [
-    { ic: () => { const c = document.createElement('canvas'); c.width = c.height = 72; const g = c.getContext('2d'); for (const [k, x, y] of [['volta', 20, 60], ['kata', 50, 60], ['feu', 35, 68]]) { g.save(); g.translate(x, y); g.scale(0.72, 0.72); drawRobot34(g, ROBOTS[k], 0, 0, { t: 1, lean: 1, diag: true, noShadow: true, fine: 2 }); g.restore(); } return c; }, t: 'Tous à bord !', x: 'Les joueurs connectés se promènent dans ton vaisseau, en direct. Touche-en un pour voir son profil.' },
+    { ic: () => { const c = document.createElement('canvas'); c.width = c.height = 72; const g = c.getContext('2d'); for (const [k, x, y] of [['volta', 20, 60], ['kyudo', 50, 60], ['feu', 35, 68]]) { g.save(); g.translate(x, y); g.scale(0.72, 0.72); drawRobot34(g, ROBOTS[k], 0, 0, { t: 1, lean: 1, diag: true, noShadow: true, fine: 2 }); g.restore(); } return c; }, t: 'Tous à bord !', x: 'Les joueurs connectés se promènent dans ton vaisseau, en direct. Touche-en un pour voir son profil.' },
     { ic: () => gearIcon({ slot: 'casque', rarity: 3, type: 'electrique', cls: 'tireur' }), t: 'Robots des autres joueurs', x: 'Sur un profil, touche un robot : ses équipements et ses runes s\'affichent.' }] },
   { id: 6, d: '21 décembre · Skins', L: [
     { ic: () => { const c = document.createElement('canvas'); skDraw(c, 'feu', 'galaxie', 1, 1); return c; }, t: '5 skins par robot', x: 'Camouflage, Néon, Chrome, Or et Galaxie. Au Garage, onglet Skins.' },
-    { ic: () => { const c = document.createElement('canvas'); skDraw(c, 'kata', 'or', 1, 1); return c; }, t: 'Des défis à relever', x: 'Chaque robot débloque ses tenues en combattant. Elles ne changent pas sa puissance.' }] },
+    { ic: () => { const c = document.createElement('canvas'); skDraw(c, 'kyudo', 'or', 1, 1); return c; }, t: 'Des défis à relever', x: 'Chaque robot débloque ses tenues en combattant. Elles ne changent pas sa puissance.' }] },
   { id: 5, d: '21 décembre · Robots articulés', L: [
     { ic: () => { const c = document.createElement('canvas'); c.width = c.height = 72; const g = c.getContext('2d'); g.translate(34, 70); g.scale(0.95, 0.95); drawRobot34(g, ROBOTS.feu, 0, 0, { t: 1, lean: 1, diag: true, noShadow: true, moving: true, step: 3.4, fine: 2 }); return c; }, t: 'Des robots plus vivants', x: 'Bras, jambes, tête et armes bougent vraiment. Regarde-les marcher et frapper !' }] },
   { id: 4, d: '21 décembre · Tour infinie', L: [
