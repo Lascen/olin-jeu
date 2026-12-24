@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2910015629">
+<meta name="olin-build" content="1196560916">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -547,7 +547,7 @@ canvas.scoin{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5
 #tbLvl{width:34px;height:34px;flex:none;display:flex;align-items:center;justify-content:center;font:900 15px var(--mono);color:#16121e;background:linear-gradient(180deg,#ffb03d,#ff7a1a);clip-path:polygon(30% 0,70% 0,100% 30%,100% 70%,70% 100%,30% 100%,0 70%,0 30%);box-shadow:inset 0 0 0 2px #ffe14a}
 #tbPic{position:relative;flex:none;display:block} #tbAv{display:none}
 #tbPic.pic #tbAv{display:block;width:36px;height:36px;clip-path:polygon(12% 0,88% 0,100% 12%,100% 88%,88% 100%,12% 100%,0 88%,0 12%)}
-#tbPic.pic #tbLvl{position:absolute;right:-6px;bottom:-4px;width:20px;height:20px;font-size:10px}
+#tbLvl.l3{font-size:13px} #tbPic.pic #tbLvl{position:absolute;right:-6px;bottom:-4px;width:20px;height:20px;font-size:10px} #tbPic.pic #tbLvl.l3{width:26px;font-size:9px}
 #tbWho{display:block;flex:1;min-width:0}
 #tbName{display:block;font:900 13px var(--mono);color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px}
 #tbName::after{content:' ✎';color:#9b8cff;font-size:10px}
@@ -3394,8 +3394,8 @@ function runeCv(k, l = 1, cls) {
 }
 // ---------- Compte du joueur : pseudo, niveau, monnaies, énergie (faciles à changer) ----------
 const ACCT = {
-  maxLvl: 50,
-  xpNeed: lvl => 60 + 40 * lvl,                   // XP du compte pour passer du niveau lvl au suivant
+  maxLvl: 999,
+  xpNeed: lvl => lvl <= 50 ? 60 + 40 * lvl : 2060 + 8 * (lvl - 50), // XP du compte pour passer du niveau lvl au suivant (monte plus doucement après 50)
   enMax: 100,                                     // l'énergie se recharge seule jusqu'à 100 (peut dépasser grâce aux gains)
   enEvery: 180,                                   // 1 énergie toutes les 3 minutes
   cost: { mission: 5, boss: 8 },                  // énergie pour lancer un combat
@@ -15305,7 +15305,7 @@ const fmtNum = n => Math.floor(n).toLocaleString('fr-FR');
 function renderTopbar() {
   regenEnergy();
   const a = save.acct, max = a.lvl >= ACCT.maxLvl;
-  $('tbLvl').textContent = a.lvl;
+  $('tbLvl').textContent = a.lvl; $('tbLvl').classList.toggle('l3', a.lvl > 99);
   const ak = avKey(), tp = $('tbPic'); // l'image n'est redessinée que si elle change
   if (tp.dataset.k !== ak) { tp.dataset.k = ak; tp.classList.toggle('pic', !!ak); if (ak) drawAvatar($('tbAv'), ak); }
   $('tbName').textContent = a.name;
@@ -15718,6 +15718,8 @@ $('wName').addEventListener('keydown', e => { if (e.key === 'Enter') welcomeOk()
 const PILOT_TITLES = [
   [1, 'Recrue', '#a9b4da'], [5, 'Mécano', '#3dff8a'], [10, 'Pilote', '#29e7ff'], [15, 'Lieutenant', '#5ab4ff'],
   [20, 'Capitaine', '#9b8cff'], [30, 'Commandant', '#ff2bd6'], [40, 'Amiral', '#ff8a2a'], [50, "Légende d'Olin", '#ffe14a'],
+  [100, 'Vétéran stellaire', '#3dffd0'], [200, 'Pilote d\'élite', '#29e7ff'], [300, 'Fléau des boss', '#7aa2ff'], [400, 'Ravageur de mondes', '#b06aff'], [500, 'Demi-dieu mécanique', '#ff5ad0'],
+  [600, 'Briseur de planètes', '#ff5a78'], [700, 'Empereur galactique', '#ff8a2a'], [800, 'Dévoreur d\'étoiles', '#ffd34d'], [900, 'Au-delà du réel', '#ffffff'], [999, 'Zinz suprême', '#ff3b5c'],
 ];
 const pilotTitle = lvl => PILOT_TITLES.reduce((a, T) => lvl >= T[0] ? T : a, PILOT_TITLES[0]);
 const acctPower = () => ownedKeys().reduce((a, k) => a + powerOf(robotStats(k)), 0);
@@ -15923,6 +15925,9 @@ const ACHIEVEMENTS = [];
   add('pil', 1, 'Chasseur de succès', 'Débloquer 40 succès', 40, () => achN(), 'Chasseur de succès');
   add('pil', 4, 'Zinz absolu', 'Débloquer 120 succès', 120, () => achN(), 'Zinz absolu');
   add('pil', 1, 'Noël des Mécheux 2026', 'Acheter le titre dans la boutique de Noël', 1, () => xmBought('titre') ? 1 : 0, 'Père Fouettard', 1);
+  // niveaux du compte (le titre de chaque palier vient de PILOT_TITLES)
+  [[75, 2, 'Loin devant'], [100, 3, 'Triple chiffre'], [200, 3, 'Cap sur l\'infini'], [300, 4, 'Toujours aux commandes'], [400, 4, 'Moteurs en surchauffe'], [500, 4, 'La moitié du voyage'], [600, 4, 'Plus rien à prouver'], [700, 4, 'Vissé au cockpit'], [800, 4, 'Hors catégorie'], [900, 4, 'Dernière ligne droite'], [999, 4, 'Le bout de l\'univers']]
+    .forEach(([l, r, n]) => add('pil', r, n, `Pilote niveau ${l}`, l, () => save.acct.lvl));
 }
 const ACH_OLD = 17; // rangés dans « a » de la fiche en ligne (anciennes versions du jeu) ; les suivants dans « b »
 const achSave = () => save.ach && typeof save.ach === 'object' ? save.ach : (save.ach = {});
@@ -18548,6 +18553,8 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 24, d: '24 décembre · Niveau 999', L: [
+    { ic: () => iconCv('xp'), t: 'Ton compte monte jusqu\'au niveau 999', x: 'La limite de 50 a sauté. Un nouveau titre à porter tous les 100 niveaux, et 11 succès à décrocher en chemin.' }] },
   { id: 23, d: '24 décembre · Un pour tous', L: [
     { ic: () => avCv('r:source', ''), t: 'À terre, mais pas perdu', x: 'En équipe, si ton robot est détruit, tu restes regarder le combat. Si tes potes battent le boss, tu reçois quand même tes récompenses.' },
     { ic: () => iconCv('xp'), t: 'Où ça ?', x: 'Donjons, Boss du jour, boss de Noël et boss de guilde.' }] },
