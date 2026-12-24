@@ -1,0 +1,14 @@
+{
+  "name": "Olin",
+  "short_name": "Olin",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#08071a",
+  "theme_color": "#08071a",
+  "icons": [
+    { "src": "icon-noel-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "icon-noel-540.png", "sizes": "540x540", "type": "image/png", "purpose": "any" }
+  ]
+}
