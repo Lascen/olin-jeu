@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="3248154705">
+<meta name="olin-build" content="2470587435">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -2026,7 +2026,7 @@ ROBOTS.ignis = { ...MAGE, name: 'Ignis-50', type: 'feu',
 ROBOTS.druide = { ...MAGE, name: 'Druide-51', type: 'plante',
   body: '#4e8a3a', core: '#d8ff7a', shoulder: '#1e3414', edge: '#a8e070',
   spells: {
-    s1: { name: 'Feuilles-rasoirs', kind: 'mgLeaves', cd: 2, n: 6, dmg: 15, speed: 430, range: 520, r: 26, poison: [4, 3] },
+    s1: { name: 'Feuilles-rasoirs', kind: 'mgLeaves', cd: 2, n: 6, dmg: 12.5, speed: 430, range: 520, r: 26, poison: [4, 3] },
     s2: { name: 'Appel de la forêt', kind: 'mgCall', cd: 14, mk: 'liane', n: 2, life: 10, dmg: 38, every: 1.0, reach: 150, speed: 175, hunt: 560, root: 1, self: true },
     s3: { name: 'Racines du monde', kind: 'mgRoots', cd: 14, n: 9, gap: 0.07, step: 62, r: 66, dmg: 62, root: 2.2, range: 600 },
   } };
@@ -2091,7 +2091,7 @@ ROBOTS.chaudron = { ...MAGE, name: 'Chaudron-60', type: 'poison',
   spells: {
     s1: { name: 'Bulles toxiques', kind: 'mgToxbubbles', cd: 2, n: 4, dmg: 22, speed: 200, life: 2.6, r: 62, range: 520, poison: [5, 4] },
     s2: { name: 'Métamorphose', kind: 'mgFrog', cd: 12, life: 4, range: 480, mark: 4, self: true },
-    s3: { name: 'Grand chaudron', kind: 'mgCauldron', cd: 14, life: 8, every: 0.55, dmg: 30, r: 70, reach: 480, poison: [6, 4], puddle: { r: 62, life: 3, dps: 12, poison: [4, 3] }, mk: 'crapaud', n: 2, adm: 24, aevery: 1.2, areach: 320, self: true },
+    s3: { name: 'Grand chaudron', kind: 'mgCauldron', cd: 14, life: 8, every: 0.55, dmg: 25, r: 70, reach: 480, poison: [6, 4], puddle: { r: 62, life: 3, dps: 10, poison: [4, 3] }, mk: 'crapaud', n: 2, adm: 21, aevery: 1.2, areach: 320, self: true },
   } };
 ROBOTS.rouage = { ...MAGE, name: 'Rouage-61', type: 'acier', hpMul: 0.9,
   body: '#9aa6bc', core: '#ffb35a', shoulder: '#2a3040', edge: '#e8eef8',
