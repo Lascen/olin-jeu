@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2591882823">
+<meta name="olin-build" content="2910015629">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -3333,8 +3333,8 @@ const SKINS = [
 var XM = {
   from: +new Date(2026, 11, 24, 18), to: +new Date(2027, 0, 4), ny0: +new Date(2026, 11, 31), ny: +new Date(2027, 0, 1), // heure du téléphone
   cap: 300, arena: 25, tree: [-72, 60],
-  gain: { mission: 10, boss: 14, tour: 8, dj: [18, 26, 34], bdj: 18, guilde: 10, assaut: 10, lutin: 6 },
-  lv: [{ name: 'Normal', c: '#3dff8a', ci: 8, hp: 15000, fl: 35, sc: 300 }, { name: 'Difficile', c: '#ffd34d', ci: 14, hp: 23000, fl: 45, sc: 600 }, { name: 'Cauchemar', c: '#ff3b5c', ci: 21, hp: 34000, fl: 55, sc: 1000 }],
+  gain: { mission: 12, boss: 18, tour: 10, dj: [20, 30, 40], bdj: 20, guilde: 12, assaut: 12, lutin: 8 },
+  lv: [{ name: 'Normal', c: '#3dff8a', ci: 8, hp: 15000, fl: 40, sc: 300 }, { name: 'Difficile', c: '#ffd34d', ci: 14, hp: 23000, fl: 50, sc: 600 }, { name: 'Cauchemar', c: '#ff3b5c', ci: 21, hp: 34000, fl: 60, sc: 1000 }],
   shop: [ // tout acheter = 1800 flocons, soit 6 jours pleins (voulu : aucune frustration)
     { k: 'sk_noel', n: 'Tenue de Noël', p: 550, max: 1, c: '#ff5a5a', x: 'Une tenue exclusive avec son bonnet, pour tous tes robots. Elle est à mettre dans le Garage, onglet Skins.' },
     { k: 'sk_ny', n: 'Tenue Nouvel An', p: 450, max: 1, c: '#ffd34d', ny: 1, x: 'Une tenue de fête avec son chapeau, pour tous tes robots. Elle est à mettre dans le Garage, onglet Skins.' },
