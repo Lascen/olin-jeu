@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2407029289">
+<meta name="olin-build" content="181659123">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -674,6 +674,7 @@ canvas.scoin{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5
 #acG.tt{grid-template-columns:repeat(3,1fr)} .ttT{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:6px 5px;border:0;background:color-mix(in srgb,var(--c) 14%,#120c24);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent);cursor:pointer;min-width:0} .ttT b{font:900 11px/13px var(--mono);color:var(--c);text-transform:uppercase} .ttT span{font:700 9.5px/12px var(--mono);color:#a9b4da} .ttT.no{background:#0f0a1e;box-shadow:inset 0 0 0 1px #2a2044} .ttT.no b{opacity:.6} .ttT.on{box-shadow:inset 0 0 0 3px var(--c)} .ttT u{text-decoration:none;font:900 9px var(--mono);color:#08071a;background:var(--c);padding:1px 6px}
 #pfAchList .acR{padding:4px 5px} #pfAchList .acS{display:none}
 #achPop{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));z-index:95;display:flex;align-items:center;gap:10px;max-width:86vw;padding:7px 16px 7px 11px;background:#140c28;box-shadow:inset 0 0 0 2px var(--c);clip-path:var(--ch);font-family:var(--mono);pointer-events:none;opacity:0;transform:translate(-50%,-70px);transition:transform .3s,opacity .3s} #achPop.on{opacity:1;transform:translate(-50%,0)} #achPop>i{font-style:normal;font-size:24px;color:var(--c)} #achPop small{display:block;font:800 9px var(--mono);color:#a9b4da;text-transform:uppercase} #achPop b{display:block;font:900 13px/16px var(--mono);color:#fff} #achPop span{font:700 10.5px var(--mono);color:var(--c)}
+#gqPop{position:fixed;left:50%;top:max(8px,env(safe-area-inset-top));z-index:94;--c:#3dff8a;display:flex;align-items:center;gap:10px;max-width:86vw;padding:7px 16px 7px 11px;background:#140c28;box-shadow:inset 0 0 0 2px var(--c);clip-path:var(--ch);font-family:var(--mono);pointer-events:none;opacity:0;transform:translate(-50%,-70px);transition:transform .3s,opacity .3s} #gqPop.on{opacity:1;transform:translate(-50%,0)} #gqPop>i{font-style:normal;font-size:24px;color:var(--c)} #gqPop small{display:block;font:800 9px var(--mono);color:#a9b4da;text-transform:uppercase} #gqPop b{display:block;font:900 13px/16px var(--mono);color:#fff} #gqPop span{font:700 10.5px var(--mono);color:var(--c)} #gqPop.on{pointer-events:auto;cursor:pointer} #gqPop em{font:900 11px var(--mono);color:#0a0616;background:var(--c);padding:7px 10px;white-space:nowrap}
 @media(max-width:700px){#acL{width:172px} #acG.tt{grid-template-columns:repeat(2,1fr)} .acT em{display:none}}
 /* ---------- Profil d'un autre joueur ---------- */
 #pfRight,#pfAchList,#ppRight,#avCard{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
@@ -1451,6 +1452,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
   <div id="acBody" class="off"><div id="acL"></div><div id="acG"></div></div>
 </div></div>
 <div id="achPop"></div>
+<div id="gqPop"></div>
 <!-- Choix de l'image de profil -->
 <div id="avDlg"><div id="avCard" class="pxp cy"><div id="avHead"><b>Ton image de profil</b><button id="avX" class="pxb vi" type="button">✕</button></div><div id="avGrid"></div></div></div>
 <!-- Profil d'un autre joueur (appui sur son nom) -->
@@ -17292,6 +17294,34 @@ var gqTry = f => { try { const p = f(); if (p && p.catch) p.catch(e => console.w
 function gqClean(m) { // fiches lues en ligne : on ne garde que ce qui a la bonne forme
   const o = {}; for (const u in m || {}) { const v = m[u] || {}, d = {}; for (const k in v.d || {}) if (gqById[k]) d[k] = Math.max(0, Math.min(3, Math.floor(+v.d[k]) || 0)); o[u] = { name: String(v.name || 'Pilote').slice(0, 16), av: typeof v.av === 'string' ? v.av : '', d, dmg: Math.max(0, +v.dmg || 0), hits: Math.max(0, +v.hits || 0), last: gqById[v.last] || v.last === 'BOSS' ? v.last : '' }; } return o;
 }
+// ---------- « Quête de guilde lancée ! » : petite notification, une seule fois par quête ----------
+// On regarde la fiche de la quête (1 lecture) à l'ouverture du jeu, puis toutes les 10 min, et tout de suite si un membre connecté vient d'en lancer une (ql dans sa ligne du vaisseau).
+var GQP = { at: -1e9, g: null, n: 0, q: null, mine: null, busy: false };
+function gqpMine(g, n) { GQP.mine = { g, n }; GQP.g = g; GQP.n = Math.max(GQP.n, n); save.gqNew = g + ':' + n; persist(); } // c'est moi qui l'ai lancée
+async function gqpLook() {
+  const G = save.guild; if (!G || GQP.busy) return; GQP.busy = true; GQP.at = performance.now(); if (GQP.g !== G.id) { GQP.g = G.id; GQP.n = 0; GQP.q = null; }
+  try {
+    const q = await gqpRead(G.id); if (!q || !save.guild || save.guild.id !== G.id) return; const key = G.id + ':' + q.n; GQP.n = Math.max(GQP.n, q.n);
+    if (save.gqNew === key || gqNow() > q.t + GQ_MS) return;
+    if (q.by === FB.uid || save.gq && save.gq[key]) { save.gqNew = key; persist(); return; } // déjà au courant
+    GQP.q = { ...q, key, g: G.id };
+  } catch (e) { console.warn('Olin quête :', e && (e.code || e.message)); } finally { GQP.busy = false; }
+}
+var gqpRead = async id => { // la fiche de la quête, et le nom de celui qui l'a lancée
+  if (!await fbOk()) return null; const s = await fbTimeout(FB.f.getDoc(fbDoc('quests', id)), 10000); if (!s.exists()) return null; const d = s.data(), q = { n: +d.n || 0, by: d.by, lv: GQ_LV[d.lv] ? d.lv : 0, t: d.t ? d.t.toMillis() : gqNow() };
+  if (save.gqNew !== id + ':' + q.n && q.by !== FB.uid && gqNow() < q.t + GQ_MS) { const g = await fbTimeout(FB.f.getDoc(fbDoc('guilds', id)), 10000), m = g.exists() && (g.data().members || {})[q.by]; q.name = m ? String(m.name || '').slice(0, 16) : ''; }
+  return q;
+};
+function gqpTick() {
+  const G = save.guild; if (!G || !achFree() || newbie() || game.state !== 'title') return;
+  const Q = GQP.q; if (Q && Q.g !== G.id) { GQP.q = null; return; }
+  if (!Q) { const w = performance.now() - GQP.at; if (w > 6e5 || GQP.g !== G.id || w > 5000 && netList().some(p => p.gi === String(G.id).slice(0, 40) && +p.ql > GQP.n)) gqpLook(); return; }
+  if (hubDlgOn() || achT || !$('tmScr').classList.contains('off') || !$('pickScr').classList.contains('off') || $('setDlg').classList.contains('on')) return; // une fenêtre est ouverte : on attend
+  GQP.q = null; save.gqNew = Q.key; persist(); const P = $('gqPop'), D = GQ_LV[Q.lv], t = mk('div'); t.append(mk('small', '', Q.name ? `${Q.name} a lancé une quête` : 'Ta guilde a lancé une quête'), mk('b', '', 'Quête de guilde lancée !'), mk('span', '', `Difficulté ${D.name.toLowerCase()} · encore ${gqLeft(Q.t + GQ_MS - gqNow())}`));
+  P.style.setProperty('--c', D.c); P.replaceChildren(mk('i', '', '!'), t, ...(gqShown() ? [] : [mk('em', '', 'Voir ›')])); P.classList.add('on'); sfx('charge'); clearTimeout(GQP.off); GQP.off = setTimeout(() => P.classList.remove('on'), 7000);
+}
+onTap($('gqPop'), () => { const P = $('gqPop'); if (!P.classList.contains('on')) return; P.classList.remove('on'); if (!gqShown() && game.state === 'title') { sfx('auto'); showGQ(); } });
+setInterval(gqpTick, 1500);
 function gqStop() { // retour au vaisseau : plus rien n'écoute le réseau
   if (!GQ) return; // tout début du jeu
   if (GQ.off) { const f = GQ.off; GQ.off = null; gqTry(f); } if (GQ.rid) { gqTry(() => GQN.unroom()); GQ.rid = null; } GQ.live = false; GQ.room = {}; GQ.seq++; GQ.gid = null; GQ.load = false;
@@ -17359,7 +17389,7 @@ function gqInfo() {
   }
   const M = GQ.guild.members; if (!M[GQ.me]) { B.append(gqCard('#9b5cff', 'Quête de guilde', el('p', '', 'Tu ne fais plus partie de cette guilde.'))); return; } // n'importe quel membre peut la lancer
   const L = el('div', 'gqlv'); GQ_LV.forEach((D, i) => { const b = el('button', i === GQ.sel ? 'on' : ''); b.type = 'button'; b.style.setProperty('--kc', D.c); b.append(el('b', '', D.name), el('small', '', `⚡ ${D.p[0]} à ${D.p[1]}`), el('small', '', `Récompenses ×${String(D.gain).replace('.', ',')}`)); onTap(b, () => { GQ.sel = i; sfx('auto'); gqInfo(); }); L.append(b); });
-  const go = gqBtn('Lancer la quête · 72 h', 'gr', () => guildDo(go, async () => { const n = Object.keys(M).length; try { await GQN.launch(GQ.gid, (GQ.q ? GQ.q.n : 0) + 1, GQ.sel, n); } catch (e) { throw e && e.code === 'permission-denied' ? new Error('refus') : e; } sfx('win'); toast('Quête lancée : préviens ta guilde !'); }));
+  const go = gqBtn('Lancer la quête · 72 h', 'gr', () => guildDo(go, async () => { const n = Object.keys(M).length, g = GQ.gid, nq = (GQ.q ? GQ.q.n : 0) + 1; try { await GQN.launch(g, nq, GQ.sel, n); gqpMine(g, nq); } catch (e) { throw e && e.code === 'permission-denied' ? new Error('refus') : e; } sfx('win'); toast('Quête lancée ! Ta guilde est prévenue', 2400); }));
   B.append(gqCard('#3dff8a', 'Lancer une quête', el('p', '', '5 chemins, 10 missions chacun, et un boss énorme au bout. Une mission gagnée par un membre est validée pour toute la guilde. Choisis la difficulté :'), L, go));
 }
 
@@ -18772,7 +18802,7 @@ $('chIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 
 var NET_ROOM = 'vaisseau', NET_CARDS = 'fiches', NET_MAX = 24; // NET_MAX : robots dessinés en même temps
 var NET = { on: false, live: false, busy: false, seq: 0, retry: 0, subs: [], ear: null, all: {}, bots: {}, sent: '', at: 0, pos: [0, 0], card: '', cardAt: 0 };
 var netWhere = () => PLAYING[game.state] ? 'f' : $('title').classList.contains('off') ? 'm' : 'v';
-var netMe = () => ({ n: save.acct.name.slice(0, 16) || 'Pilote', v: myAv(), r: pickedRobot, k: save.robots[pickedRobot].skin || '', s: netWhere(), g: save.guild ? save.guild.name.slice(0, 16) : '', gi: save.guild ? String(save.guild.id).slice(0, 40) : '', bi: BD.inv || null }); // bi : invitation au Boss du jour, vue par la guilde
+var netMe = () => ({ n: save.acct.name.slice(0, 16) || 'Pilote', v: myAv(), r: pickedRobot, k: save.robots[pickedRobot].skin || '', s: netWhere(), g: save.guild ? save.guild.name.slice(0, 16) : '', gi: save.guild ? String(save.guild.id).slice(0, 40) : '', bi: BD.inv || null, ql: save.guild && GQP.mine && GQP.mine.g === save.guild.id ? GQP.mine.n : null }); // bi : invitation au Boss du jour, vue par la guilde
 var netPos = () => ({ x: Math.round(hubP.x), y: Math.round(hubP.y), i: hubIso() ? 1 : 0 });
 var netTry = f => { try { const p = f(); if (p && p.catch) p.catch(e => console.warn('Olin vaisseau :', e && (e.code || e.message))); } catch (e) { console.warn('Olin vaisseau :', e && e.message); } };
 async function netStart() {
