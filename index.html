@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2522539479">
+<meta name="olin-build" content="1829704677">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -17358,12 +17358,13 @@ const denSlot = i => { const n = piGang().length, a = ARENA.w / 2, u = i ? -a * 
 // =====================================================================
 // ---------- L'attaque des pirates : trois robots de la collection, mais ennemis ----------
 // =====================================================================
-// save.pi = { x: prochaine attaque possible, e: ils sont là jusqu'à, g: 3 robots (le chef d'abord), n: nom du chef, b: butin en jeu, s: butin volé, r: fin de la revanche, t: essais de revanche, w: victoires }
+// save.pi = { x: prochaine attaque possible, e: ils sont là jusqu'à, g: 3 robots (le chef d'abord), n: nom du chef, b: butin en jeu, s: butin volé, r: fin de la revanche, t: essais de revanche, w: victoires, f: visite offerte déjà reçue }
 // Chaque pirate est un ennemi normal (e.pi, pris dans enemies : le joueur le touche comme un monstre) avec son petit monde e.m.gs, comme les copains (voir gsIn) :
 // il y lance les vrais sorts de son robot. Dans ce monde, le seul ennemi est une copie du joueur (w.px) ; hit la reconnaît et note les coups, piStep les donne ensuite avec hurt.
 var PI_MAX = 6; // le chef, 2 matelots, 3 renforts
 var PI = {
   wait: 3, stay: 30, gap: [22, 40], rev: 24, tries: 2,  // première attaque : minutes ; durée à quai : minutes ; entre deux attaques : heures ; revanche : heures, essais
+  gift: new Date(2027, 0, 12).getTime(),                // jusqu'à cette date, chaque joueur reçoit une visite dès sa connexion (save.pi.f = 1 : déjà reçue)
   steal: 0.05, max: 500, win: 500, act: 100,            // vol : part des Scopes et plafond ; gain : base, puis en plus par acte ouvert
   hp: 740, cap: 1.7, revK: 1.15, dmg: 0.0064, pow: 0.6, role: { mage: 0.82, soigneur: 1.25 }, // vie d'un pirate (en dégâts d'un robot de base), chef, revanche ; dégâts : part des PV du joueur
   at: { u: -232, v: 296, a: [0.8544, 0.5196], x: 0, y: 0 }, L: 90, D: 54, gx: 20,
@@ -17376,7 +17377,7 @@ PI.f = { ...PI.at };
 let piOn = null, piLoud = false; // le pirate dont on calcule le monde ; vrai pendant qu'il lance un sort (on l'entend)
 function piRec() { // vérifiée à chaque lecture
   const now = Date.now(), H = 36e5; let R = save.pi; if (!R || typeof R !== 'object' || Array.isArray(R)) R = save.pi = { x: 0, e: 0, g: [], n: 0, b: null, s: null, r: 0, t: 0, w: 0 };
-  for (const k of ['x', 'e', 'n', 'r', 't', 'w']) R[k] = +R[k] || 0; if (!PI.boss[R.n]) R.n = 0;
+  for (const k of ['x', 'e', 'n', 'r', 't', 'w', 'f']) R[k] = +R[k] || 0; if (!PI.boss[R.n]) R.n = 0;
   if (R.e > now + PI.stay * 6e4) R.e = 0; if (R.x > now + PI.gap[1] * H) R.x = now + PI.gap[0] * H; if (R.r > now + PI.rev * H) R.r = now + PI.rev * H; // horloge du téléphone changée
   if (!Array.isArray(R.g) || R.g.length !== PI_MAX || R.g.some(k => typeof k !== 'string' || !Object.hasOwn(ROBOTS, k))) { R.g = []; R.e = R.r = 0; }
   R.b = piLoot(R.b); R.s = piLoot(R.s); if (!R.s) R.r = 0; return R;
@@ -17392,7 +17393,7 @@ function piStake() { // ce qu'ils veulent voler
 function piNew() {
   const R = piRec(), L = playKeys().filter(k => ROBOTS[k]), g = [], cls = {}; let i = 0;
   while (g.length < PI_MAX && i++ < 600) { const k = pickOne(L), c = roleOf(k); if (g.includes(k) || i < 400 && (cls[c] || 0) >= (g.length < 3 || c === 'soigneur' ? 1 : 2) || !g.length && c === 'soigneur') continue; cls[c] = (cls[c] || 0) + 1; g.push(k); } // le chef, 2 matelots de classes différentes, puis les renforts ; jamais un soigneur comme chef, un seul soigneur
-  R.g = g; R.n = Math.floor(Math.random() * PI.boss.length); R.b = piStake(); R.e = Date.now() + PI.stay * 6e4; R.x = R.e + (PI.gap[0] + Math.random() * (PI.gap[1] - PI.gap[0])) * 36e5 - PI.stay * 6e4; persist();
+  R.f = 1; R.g = g; R.n = Math.floor(Math.random() * PI.boss.length); R.b = piStake(); R.e = Date.now() + PI.stay * 6e4; R.x = R.e + (PI.gap[0] + Math.random() * (PI.gap[1] - PI.gap[0])) * 36e5 - PI.stay * 6e4; persist();
 }
 const piWin = () => PI.win + PI.act * ACTS.filter((A, i) => A.levels.some(l => l.ai === i && lvWon(l))).length, piName = () => PI.boss[piRec().n], piRevOn = () => { const R = piRec(); return !!R.s && R.r > Date.now() && R.t > 0; };
 const piLeft = ms => { const m = Math.max(1, Math.ceil((ms - Date.now()) / 6e4)); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : `${m} min`; };
@@ -17401,10 +17402,11 @@ const piIdle = () => hubFree() && $('intro').style.display === 'none' && $('gqDl
 function piHubStep(dt) {
   if (!save) return; const now = Date.now(), R = piRec();
   if (!PI.st) {
-    if (R.e > now) { PI.st = 'on'; PI.k = 1; PI.calm = 1; }
+    if (R.e > now) { PI.st = 'on'; PI.k = 1; PI.calm = 1; if (!R.f) { R.f = 1; persist(); } }
     else if (!newbie() && ownedKeys().length) {
-      if (!R.x) { R.x = now + PI.wait * 6e4; persist(); }
-      else if (now >= R.x && !R.s && MK.st !== 'in' && MK.st !== 'out' && piIdle()) { piNew(); PI.st = 'in'; PI.k = 0; PI.calm = 0; sfx('boss'); toast('Alerte ! Un vaisseau pirate approche !', 3000); }
+      const go = !R.f && now < PI.gift; PI.seen = go && piIdle() ? (PI.seen || 0) + dt : 0; // visite offerte : une seule fois par joueur, dès qu'il est tranquille dans son vaisseau
+      if (!R.x && !go) { R.x = now + PI.wait * 6e4; persist(); }
+      else if ((go ? PI.seen > 1.5 : now >= R.x) && !R.s && MK.st !== 'in' && MK.st !== 'out' && piIdle()) { piNew(); PI.st = 'in'; PI.k = 0; PI.calm = 0; sfx('boss'); toast('Alerte ! Un vaisseau pirate approche !', 3000); }
     }
   } else if (PI.st === 'in') { PI.k += dt / 3; if (PI.k >= 1) { PI.k = 1; PI.st = 'on'; sfx('slam'); piCard(true); } }
   else if (PI.st === 'on') { if (R.e <= now) { PI.st = 'out'; PI.k = 0; piCard(false); if (R.b && piIdle()) toast('Les pirates en ont eu marre d\'attendre. Ils repartent !', 2800); R.b = null; } }
