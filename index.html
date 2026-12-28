@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="1371450363">
+<meta name="olin-build" content="2280546752">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1696,7 +1696,7 @@ ROBOTS.bastion = {
   body: '#a8894f', core: '#ffe9a8', shoulder: '#4a3a20', edge: '#e2cc94',
   spells: {
     s1: { name: 'Éclats de roche', kind: 'volley', cd: 2,  dmg: 28, shots: 3, gap: 0.12, fan: 0, r: 15, range: 560, speed: 620, spread: 0.14, manual: 0.03, push: 45 },
-    s2: { name: 'Carapace',        kind: 'nova',   cd: 9,  dmg: 25, radius: 180, push: 120, buff: { shield: 0.3 } },
+    s2: { name: 'Carapace',        kind: 'nova',   cd: 9,  dmg: 25, radius: 180, push: 120, buff: { shield: 0.2 } },
     s3: { name: 'Rocher roulant', kind: 'front', look: 'rocher', cd: 13, dmg: 85, range: 1500, speed: 450, width: 58, bounce: true, push: 90, slow: 2 },
   },
 };
@@ -1795,17 +1795,17 @@ ROBOTS.ampere = { ...WAR, name: 'Ampère-19', type: 'electrique', weapon: 'gaunt
     s2: { name: 'Orage portable', kind: 'buff', cd: 10, buff: { haste: 3, storm: { dur: 6, dmg: 17, range: 320, every: 0.5 } } },
     s3: { name: 'Foudre',       kind: 'nova', cd: 11,  dmg: 120, radius: 200, push: 40, stun: 1.2, sky: true },
   } };
-// ---- Tanks : encaissent et contrôlent (PV ×1,6, plus lents, −20 % de dégâts reçus, coup court qui repousse) ----
-const TANK = { role: 'tank', hp: 500, hpMul: 1.6, spdAdd: -40, weapon: 'shield' };
+// ---- Tanks : encaissent et contrôlent (PV ×1,5, plus lents, −15 % de dégâts reçus, coup court qui repousse) ----
+const TANK = { role: 'tank', hp: 500, hpMul: 1.5, spdAdd: -40, weapon: 'shield' };
 Object.assign(ROBOTS.bastion, TANK); // bouclier et masse, canon sur l'épaule
 ROBOTS.fournaise = { ...TANK, name: 'Fournaise-20', type: 'feu',
   body: '#b8321f', core: '#ffd34d', shoulder: '#3a120c', edge: '#ff8a3d',
   spells: {
     s1: { name: "Coup d'épaule", kind: 'arc', cd: 1.8, dmg: 34, range: 130, width: 0.9, push: 90, puddle: { r: 60, life: 2, dps: 14, burn: [6, 2] } },
-    s2: { name: 'Armure de magma',   kind: 'buff', cd: 11,  buff: { shield: 0.25, aura: { dur: 6, r: 120, dps: 30, burn: [8, 3] } } },
+    s2: { name: 'Armure de magma',   kind: 'buff', cd: 11,  buff: { shield: 0.17, aura: { dur: 6, r: 120, dps: 30, burn: [8, 3] } } },
     s3: { name: 'Éruption', kind: 'rain', cd: 13, n: 12, gap: 0.2, area: 260, r: 76, dmg: 28, puddle: { r: 60, life: 3, dps: 12, burn: [6, 3] } },
   } };
-ROBOTS.recif = { ...TANK, name: 'Récif-21', type: 'eau',
+ROBOTS.recif = { ...TANK, name: 'Récif-21', type: 'eau', hpMul: 1.6,
   body: '#2a7fbf', core: '#e6f4ff', shoulder: '#0e2a52', edge: '#8fd0ff',
   spells: {
     s1: { name: 'Coup de bouclier',   kind: 'arc',  cd: 1.8, dmg: 38, range: 130, width: 0.9, push: 70, slow: 2 },
@@ -1816,31 +1816,31 @@ ROBOTS.chene = { ...TANK, name: 'Chêne-22', type: 'plante',
   body: '#3f9448', core: '#e6ff8a', shoulder: '#2a1c10', edge: '#ffcf5a',
   spells: {
     s1: { name: 'Poing-racine', kind: 'arc',  cd: 1.8, dmg: 40, range: 130, width: 0.9, root: 0.8 },
-    s2: { name: 'Écorce',       kind: 'buff', cd: 11,  buff: { shield: 0.25, regen: [0.15, 5] } },
+    s2: { name: 'Écorce',       kind: 'buff', cd: 11,  buff: { shield: 0.15, regen: [0.07, 5] } },
     s3: { name: 'Forêt',        kind: 'zone', cd: 13,  dmg: 40, self: true, r: 240, life: 5, root: true, dps: 16, poison: [4, 4] },
   } };
 ROBOTS.rempart = { ...TANK, name: 'Rempart-23', type: 'combat',
   body: '#a85a1c', core: '#fff0d0', shoulder: '#3a1e0c', edge: '#ffc07a',
   spells: {
-    s1: { name: 'Coup de garde', kind: 'arc', cd: 1.8, dmg: 46, range: 125, width: 0.7, guard: 0.04 },
-    s2: { name: 'Provocation', kind: 'nova',    cd: 9,   dmg: 15, radius: 420, push: -260, buff: { reduce: [0.4, 4] } },
+    s1: { name: 'Coup de garde', kind: 'arc', cd: 1.8, dmg: 46, range: 125, width: 0.7, guard: 0.03 },
+    s2: { name: 'Provocation', kind: 'nova',    cd: 9,   dmg: 15, radius: 420, push: -260, buff: { reduce: [0.25, 4] } },
     s3: { name: 'Riposte',     kind: 'riposte', cd: 12,  dur: 2, dmg: 40, mult: 2, radius: 230 },
   } };
-ROBOTS.egide = { ...TANK, name: 'Égide-25', type: 'vol', deco: 'wings', spdAdd: -20,
+ROBOTS.egide = { ...TANK, name: 'Égide-25', type: 'vol', hpMul: 1.6, deco: 'wings', spdAdd: -20,
   body: '#2fb8c8', core: '#ffffff', shoulder: '#0c4048', edge: '#b8f6ff',
   spells: {
     s1: { name: 'Lancer de bouclier', kind: 'toss', cd: 1.8, dmg: 30, range: 420, speed: 820, r: 18, jumps: 3 },
     s2: { name: 'Miroir de vent', kind: 'buff', cd: 11, buff: { mirror: 5, reduce: [0.3, 5] } },
     s3: { name: 'Ouragan',            kind: 'nova',  cd: 12,  dmg: 70, radius: 280, push: 320, slow: 2.5 },
   } };
-ROBOTS.prisme = { ...TANK, name: 'Prisme-26', type: 'psy', deco: 'halo',
+ROBOTS.prisme = { ...TANK, name: 'Prisme-26', type: 'psy', hpMul: 1.6, deco: 'halo',
   body: '#d0408f', core: '#ffe6f4', shoulder: '#4a1030', edge: '#ffb3dc',
   spells: {
     s1: { name: 'Éclat prismatique', kind: 'arc', cd: 1.8, dmg: 30, range: 130, width: 0.9, prism: 3 },
     s2: { name: 'Double psy', kind: 'clone', cd: 12, life: 5, dmg: 70, radius: 170 },
     s3: { name: 'Stase',    kind: 'nova', cd: 13,  dmg: 50, radius: 240, push: 0, stun: 2.5 },
   } };
-ROBOTS.abysse = { ...TANK, name: 'Abysse-27', type: 'tenebres', deco: 'horns',
+ROBOTS.abysse = { ...TANK, name: 'Abysse-27', type: 'tenebres', hpMul: 1.6, deco: 'horns',
   body: '#5a2ea8', core: '#f0e6ff', shoulder: '#1e0e3a', edge: '#cfb0ff',
   spells: {
     s1: { name: 'Griffe sombre', kind: 'arc', cd: 1.8, dmg: 40, range: 150, width: 0.9, push: -110 },
@@ -1963,25 +1963,25 @@ ROBOTS.scie = { ...WAR, name: 'Scie-43', type: 'acier', weapon: 'sword', hpMul: 
     s2: { name: 'Scies folles', kind: 'saws', cd: 10, n: 4, dmg: 34, life: 5, speed: 460, r: 28, rust: 1 },
     s3: { name: 'Mâchoires d\'acier', kind: 'jaws', cd: 11, dmg: 135, range: 420, dist: 200, delay: 0.5, r: 150, crushRust: 1.5 },
   } };
-ROBOTS.iceberg = { ...TANK, name: 'Iceberg-44', type: 'glace', hpMul: 1.7, spdAdd: -50,
+ROBOTS.iceberg = { ...TANK, name: 'Iceberg-44', type: 'glace', hpMul: 1.6, spdAdd: -50,
   body: '#5d9fd0', core: '#ffffff', shoulder: '#14304c', edge: '#cdeeff',
   spells: {
     s1: { name: 'Coup d\'iceberg', kind: 'arc', cd: 1.9, dmg: 36, range: 130, width: 0.9, push: 60, gel: 2 },
-    s2: { name: 'Bloc de glace', kind: 'channel', block: true, cd: 12, dur: 1.8, heal: 0.18, dmg: 55, radius: 190, gel: 2 },
+    s2: { name: 'Bloc de glace', kind: 'channel', block: true, cd: 12, dur: 1.8, heal: 0.11, dmg: 55, radius: 190, gel: 2 },
     s3: { name: 'Ère glaciaire', kind: 'iceage', cd: 14, dmg: 35, radius: 400, dmg2: 70, gel: 4 },
   } };
 ROBOTS.bubon = { ...TANK, name: 'Bubon-45', type: 'poison',
   body: '#8fbf2a', core: '#f4ffc0', shoulder: '#2c3a0c', edge: '#dcf57a',
   spells: {
     s1: { name: 'Langue collante', kind: 'tongue', cd: 1.9, dmg: 34, range: 300, width: 34, poison: [5, 4] },
-    s2: { name: 'Peau toxique', kind: 'buff', cd: 11, buff: { shield: 0.2, skin: { dur: 7, r: 130, dmg: 22, poison: [6, 4] } } },
+    s2: { name: 'Peau toxique', kind: 'buff', cd: 11, buff: { shield: 0.16, skin: { dur: 7, r: 130, dmg: 22, poison: [6, 4] } } },
     s3: { name: 'Marécage', kind: 'zone', cd: 13, dmg: 25, self: true, r: 110, grow: 330, life: 6, slow: true, dps: 18, poison: [4, 3] },
   } };
-ROBOTS.enclume = { ...TANK, name: 'Enclume-46', type: 'acier', hpMul: 1.7, spdAdd: -50,
+ROBOTS.enclume = { ...TANK, name: 'Enclume-46', type: 'acier', hpMul: 1.6, spdAdd: -50,
   body: '#6c7a92', core: '#ffb35a', shoulder: '#1f2633', edge: '#cbd6e8',
   spells: {
     s1: { name: 'Fend-l\'armure', kind: 'arc', cd: 2, dmg: 48, range: 130, width: 0.8, rust: 2 },
-    s2: { name: 'Cuirasse', kind: 'buff', cd: 12, buff: { plates: { n: 4, dur: 9, dmg: 45 } } },
+    s2: { name: 'Cuirasse', kind: 'buff', cd: 12, buff: { plates: { n: 3, dur: 9, dmg: 45 } } },
     s3: { name: 'Chaînes', kind: 'tether', cd: 13, n: 6, dmg: 45, reach: 380, life: 6, leash: 150, share: 0.35 },
   } };
 ROBOTS.flocon = { ...HEALER, name: 'Flocon-47', type: 'glace',
@@ -6671,7 +6671,7 @@ function hurt(base, atkType) {
   }
   if (player.buf.skin > 0) { const S = player.skinS; fx.push({ kind: 'slam', x: player.x, y: player.y, r: S.r, t: 0, life: 0.35, c: tc(S.type).c }); burst(player.x, player.y, 14, tc(S.type).c2, 240, 5); near(player.x, player.y, S.r, e => strike(e, S)); } // chaque coup reçu empoisonne autour
   if (tuto.on) dmg = Math.round(dmg * TUTO_DMG);
-  if (robot.role === 'tank') dmg = Math.round(dmg * 0.8); // les tanks encaissent mieux
+  if (robot.role === 'tank') dmg = Math.round(dmg * 0.85); // les tanks encaissent mieux
   if (inDome()) dmg = Math.round(dmg * 0.5); // dans le dôme : moitié moins
   if (player.buf.magnet > 0) { player.absorb += 25; player.absorbT = Math.max(player.absorbT, 3); } // le champ grossit à chaque coup
   if (player.buf.reduce > 0) dmg = Math.round(dmg * (1 - player.buf.reduceK)); // armure
@@ -12103,7 +12103,7 @@ const SPELL_DESC = {
   plante: { s1: '5 épines, poison qui se cumule', s2: 'Blesse et immobilise', s3: 'Colonne de lumière qui suit les ennemis 4 s' },
   eau:    { s1: '4 bulles qui ralentissent', s2: 'Vague qui emporte les ennemis, soigne 8 %', s3: 'Jet d\'eau continu 2 s, suit la cible et repousse' },
   brutus:  { s1: '4 coups de poing, saignement', s2: 'Plus il est blessé, plus il tape fort ; −40 % de dégâts reçus', s3: 'Son poing s\'envole et explose, paralyse' },
-  bastion: { s1: '3 gros éclats lents qui repoussent', s2: 'Repousse, bouclier de 30 % des PV', s3: 'Roule, écrase et rebondit sur les bords' },
+  bastion: { s1: '3 gros éclats lents qui repoussent', s2: 'Repousse, bouclier de 20 % des PV', s3: 'Roule, écrase et rebondit sur les bords' },
   rafale:  { s1: '6 plumes en large éventail', s2: 'Hâte 4 s, dash rechargé, sillage qui blesse', s3: '3 tornades avancent et attirent les ennemis' },
   mira:    { s1: '3 orbes qui suivent la cible', s2: 'Jette les ennemis les uns contre les autres et les marque', s3: 'Un œil avance et tire tout seul 5 s' },
   nox:     { s1: '2 lames qui traversent', s2: 'Blesse, soigne 6 %, vol de vie 6 s', s3: '12 chauves-souris qui mordent et soignent' },
@@ -12118,7 +12118,7 @@ const SPELL_DESC = {
   fournaise: { s1: 'Repousse et laisse une flaque de lave', s2: 'Bouclier + brûle ceux qui approchent', s3: '12 bombes de lave retombent autour de lui' },
   recif:     { s1: 'Coup de bouclier qui ralentit', s2: 'Dôme : −50 % de dégâts dedans', s3: 'Un geyser jaillit sous chaque ennemi, paralyse' },
   chene:     { s1: 'Poing qui immobilise', s2: 'Bouclier + régénération', s3: 'Forêt qui immobilise en boucle' },
-  rempart:   { s1: 'Chaque ennemi touché donne du bouclier', s2: 'Attire les ennemis, −40 % de dégâts', s3: 'Bloque 2 s puis renvoie les dégâts ×2' },
+  rempart:   { s1: 'Chaque ennemi touché donne du bouclier', s2: 'Attire les ennemis, −25 % de dégâts', s3: 'Bloque 2 s puis renvoie les dégâts ×2' },
   egide:     { s1: 'Le bouclier ricoche sur 4 ennemis', s2: '5 s : renvoie les tirs, −30 % de dégâts', s3: 'Ouragan qui repousse et ralentit' },
   prisme:    { s1: 'Coup qui lance 3 éclats de lumière', s2: 'Un double attire les monstres puis explose', s3: 'Fige les ennemis autour 2,5 s' },
   abysse:    { s1: 'Griffe qui ramène les ennemis vers lui', s2: '−10 % de PV, bouclier de 30 %', s3: 'Trou noir qui aspire tout' },
@@ -12134,7 +12134,7 @@ const SPELL_DESC = {
   recharge:  { s1: '2 électrodes collées, puis elles explosent', s2: 'Soin 15 %, avance tes autres recharges de 6 s', s3: 'Soin de 40 %, paralyse autour' },
   givre:   { s1: '3 glaçons, gèlent à la 4e touche', s2: 'Sol gelé : tu glisses plus vite, eux ralentissent', s3: 'Tombe du ciel puis éclate en 8 morceaux' },
   boreal:  { s1: 'Arc qui gèle ; ×1,6 sur un ennemi gelé', s2: 'Enferme un ennemi dans la glace, puis elle éclate', s3: '5 boules de neige grossissent en roulant' },
-  iceberg: { s1: 'Gros coup qui gèle et repousse', s2: 'Intouchable 1,8 s, soin 18 %, puis la glace explose', s3: 'Onde qui gèle toute la zone, puis tout se brise' },
+  iceberg: { s1: 'Gros coup qui gèle et repousse', s2: 'Intouchable 1,8 s, soin 11 %, puis la glace explose', s3: 'Onde qui gèle toute la zone, puis tout se brise' },
   flocon:  { s1: '5 flocons s\'éloignent en tournant', s2: 'Lance des boules de neige, soigne près de lui', s3: 'Voile de lumière qui tourne, gèle et te soigne' },
   toxine:  { s1: '3 fioles en cloche, laissent de l\'acide', s2: 'Les monstres te perdent de vue dedans', s3: 'Le virus saute d\'un ennemi à l\'autre' },
   cobra:   { s1: 'Petite charge, gros poison', s2: 'Un serpent se resserre et serre les ennemis', s3: 'La cible garde tes dégâts 4 s, puis explose' },
@@ -12142,7 +12142,7 @@ const SPELL_DESC = {
   mycelle: { s1: '2 champignons bondissent et explosent', s2: 'Soin 12 %, +3 % par ennemi empoisonné', s3: '7 champignons : poison, ou soin si tu les ramasses' },
   rivet:   { s1: '7 rivets qui percent l\'armure', s2: 'Tire de plus en plus vite 3 s en marchant', s3: '8 lances tombent, puis reviennent vers toi' },
   scie:    { s1: 'Une scie avance et ronge sur place', s2: '4 scies rebondissent partout 5 s', s3: 'Se referment ; ×1,5 si l\'armure est percée' },
-  enclume: { s1: 'Coup lourd qui perce l\'armure', s2: '4 plaques : chacune bloque un coup entier', s3: 'Attache 6 ennemis : ils partagent les dégâts' },
+  enclume: { s1: 'Coup lourd qui perce l\'armure', s2: '3 plaques : chacune bloque un coup entier', s3: 'Attache 6 ennemis : ils partagent les dégâts' },
   soudeur: { s1: '2 clés font l\'aller-retour en se croisant', s2: 'Soin 24 %, le surplus devient un bouclier', s3: 'Attaquent 8 s, te réparent si tu es blessé' },
   kyudo:   { s1: 'Traverse tout, plus fort de loin', s2: 'Repousse, paralyse, efface les tirs', s3: 'Se divise en 2 à chaque touche : 1, 2, puis 4 flèches' },
   silex:   { s1: '4 rebonds au sol, de plus en plus forts', s2: 'Ralentit puis enlise les ennemis', s3: 'Se colle, explose, puis des rochers retombent' },
