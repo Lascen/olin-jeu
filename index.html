@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="1630368064">
+<meta name="olin-build" content="1417732202">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -3275,6 +3275,7 @@ const PROG = {
   xpKill: { drone: 5, liane: 8, blinde: 12, loup: 8, crapaud: 10, sentinelle: 14, cogneur: 13, oeil: 10, ombre: 10, boss: 100 },
   xpWin: 50,
   fragWave: 2, fragWin: 10,                       // fragments : 2 par vague finie, 10 pour la victoire
+  fragK: 0.75,                                    // réglage général des fragments gagnés contre les boss (histoire, Tour, guilde)
   loot1: 0.65, loot2: 0.35,                       // boss vaincu : toujours du stuff, 65 % d'avoir 1 pièce, 35 % d'en avoir 2 (défaite : rien). Missions : MISSION_REWARD
   invMax: 500,
 };
@@ -3926,6 +3927,7 @@ function grantRewards(win, wavesDone, newStars = 0) {
   const out = { xp: stats.xp + (win ? RW.xpWin : 0) + (LV.dg ? dgXp(win) : 0), frags: LV.kind === 'boss' && !LV.bd && !LV.dg ? wavesDone * PROG.fragWave + (win ? RW.fragWin : 0) : 0, lvlFrom: r.lvl, xpFrom: r.xp, items: [], full: false };
   if (LV.gq && LV.gq.boss && !win && gqBossDone.n > 0) { const k = 0.5 * Math.min(1, coLived() / GQ_TIME); out.xp = Math.round(CUR.xpWin * k); out.frags = Math.round(CUR.fragWin * k); } // assaut de guilde : on gagne selon le temps tenu
   if (LV.hd) { const Q = sdOf(LV); out.xp = Math.round(out.xp * Q.xp); out.frags = Math.round(out.frags * Q.fr); } // histoire en Difficile ou en Cauchemar
+  out.frags = Math.round(out.frags * PROG.fragK);
   // XP et passages de niveau (bloqué au niveau max des étoiles)
   r.xp += out.xp;
   while (r.lvl < lvlCap(r) && r.xp >= PROG.xpNeed(r.lvl)) { r.xp -= PROG.xpNeed(r.lvl); r.lvl++; }
@@ -6173,7 +6175,7 @@ function renderLevelWin() {
   const Rw = $('lvRewards'); Rw.innerHTML = '';
   const RW = isBoss ? { xp: A.xpWin, fr: A.fragWin, loot: `${Math.round(PROG.loot1 * 100)} % · 1 pièce, ${Math.round(PROG.loot2 * 100)} % · 2 pièces` } : { xp: MISSION_REWARD.xpWin, fr: 0, loot: l.gq ? `${RUNE.drop.gear * 100} % · 1 pièce` : `${Math.round(MISSION_REWARD.loot1 * 100)} % · 1 pièce` };
   const Q = sdOf(l), sc = (isBoss ? ACCT.scopes.boss(l.ci) : ACCT.scopes.mission) * Q.sc;
-  Rw.append(mk('span', 'chip', `XP + ${Math.round(RW.xp * Q.xp)}`), mk('span', 'chip', `${sc} Scopes`), mk('span', 'chip', isBoss ? `Fragments ${Math.round((6 + RW.fr) * Q.fr)}` : 'Pas de fragments'), mk('span', 'chip', `Équipement : ${RW.loot}${Q.rar ? `, au moins ${RARITY[Q.rar].name.toLowerCase()}` : ''}`)); { const F = levelFoes(l), c = mk('span', 'chip', `${isBoss ? SP.boss : 1} objet${isBoss ? 's' : ''} de sort : `); for (const t of F.boss || F.types) { const v = matCv(t); v.title = MATS[t][0]; v.style.cssText = 'width:18px;height:18px;vertical-align:middle;image-rendering:pixelated'; c.append(v); } Rw.append(c); } if (l.gq || isBoss) Rw.append(mk('span', 'chip', `Rune : ${l.gq && isBoss ? 'si la guilde bat le boss' : Math.round(100 * RUNE.drop[l.gq ? 'guild' : 'boss']) + ' %'}`));
+  Rw.append(mk('span', 'chip', `XP + ${Math.round(RW.xp * Q.xp)}`), mk('span', 'chip', `${sc} Scopes`), mk('span', 'chip', isBoss ? `Fragments ${Math.round(Math.round((6 + RW.fr) * Q.fr) * PROG.fragK)}` : 'Pas de fragments'), mk('span', 'chip', `Équipement : ${RW.loot}${Q.rar ? `, au moins ${RARITY[Q.rar].name.toLowerCase()}` : ''}`)); { const F = levelFoes(l), c = mk('span', 'chip', `${isBoss ? SP.boss : 1} objet${isBoss ? 's' : ''} de sort : `); for (const t of F.boss || F.types) { const v = matCv(t); v.title = MATS[t][0]; v.style.cssText = 'width:18px;height:18px;vertical-align:middle;image-rendering:pixelated'; c.append(v); } Rw.append(c); } if (l.gq || isBoss) Rw.append(mk('span', 'chip', `Rune : ${l.gq && isBoss ? 'si la guilde bat le boss' : Math.round(100 * RUNE.drop[l.gq ? 'guild' : 'boss']) + ' %'}`));
   // étoiles du niveau
   const S = $('lvStars'); S.innerHTML = '';
   const have = lvSave(l.id).stars;
@@ -12941,7 +12943,7 @@ const CAPS = [
   { key: 'legendaire', name: 'Légendaire', c: '#ffd400', c2: '#a88400', odds: [[3, 55], [4, 40], [5, 5]],  how: 'À la Boutique, contre des Scopes.' },
   { key: 'patoche',    name: 'Patoche',    c: '#ff2238', c2: '#8a0e1c', odds: [[5, 0.1]], miss: 'DANS TON CUL LE 5 ETOILES', how: 'À la Boutique, contre des Scopes.' }, // miss : 99,9 % du temps elle ne donne rien, sauf ce message
 ];
-const CAPSULE = { dupFrags: 15 }; // robot déjà obtenu → 15 fragments par étoile tirée
+const CAPSULE = { dupFrags: 11 }; // robot déjà obtenu → 11 fragments par étoile tirée
 // capsule de type : le joueur choisit le robot et son 2e type (gardée dans save.items.typecap)
 const TYPE_CAP = { key: 'type', name: 'Type', c: '#3dff8a', c2: '#1f6a35', odds: [], how: 'À la Boutique, contre des Scopes.' };
 const CAP_LIST = [...CAPS, TYPE_CAP];
@@ -18229,9 +18231,9 @@ function showTower() { showActList(); if ($('actList').classList.contains('off')
 // L'invitation passe par la ligne du joueur dans le vaisseau partagé (champ bi), vue par les membres de sa guilde.
 var BD = {
   lv: [
-    { name: 'Normal',    c: '#3dff8a', ci: 5,  hp: 9000,  sc: 400,  fr: 5,  mt: 1, rune: 0.10 },
-    { name: 'Difficile', c: '#ffd34d', ci: 11, hp: 16000, sc: 800,  fr: 10, mt: 3, rune: 0.25 },
-    { name: 'Cauchemar', c: '#ff3b5c', ci: 19, hp: 26000, sc: 1500, fr: 20, mt: 5, rune: 1 },
+    { name: 'Normal',    c: '#3dff8a', ci: 5,  hp: 9000,  sc: 400,  fr: 4,  mt: 1, rune: 0.10 },
+    { name: 'Difficile', c: '#ffd34d', ci: 11, hp: 16000, sc: 800,  fr: 8, mt: 3, rune: 0.25 },
+    { name: 'Cauchemar', c: '#ff3b5c', ci: 19, hp: 26000, sc: 1500, fr: 15, mt: 5, rune: 1 },
   ],
   tries: 3, max: 4, coopHp: [1, 1.8, 2.5, 3.2], coopDmg: [1, 1.1, 1.2, 1.3], team: 0.25, week: [[5, 'cap_epique'], [7, 'cap_legendaire']],
   inv: null, rid: null, room: {}, subs: [], lob: null, seen: {},
@@ -19180,8 +19182,8 @@ var DG = {
   ],
   // butin selon la rareté : Scopes, XP du robot, fragments, équipement (min : rareté au moins), chances de rune et de capsule. either : l'un ou l'autre
   loot: [
-    { sc: 10, xp: 10 }, { sc: 20, xp: 20, either: 1, fr: 1, min: 0 }, { sc: 40, xp: 40, gear: 1, fr: 3, min: 1, rune: 0.1 },
-    { sc: 80, xp: 80, gear: 1, fr: 6, min: 2, rune: 0.35, cap: 0.15 }, { sc: 150, xp: 150, gear: 1, fr: 12, min: 3, rune: 1, cap: 0.5 },
+    { sc: 10, xp: 10 }, { sc: 20, xp: 20, either: 1, fr: 1, min: 0 }, { sc: 40, xp: 40, gear: 1, fr: 2, min: 1, rune: 0.1 },
+    { sc: 80, xp: 80, gear: 1, fr: 5, min: 2, rune: 0.35, cap: 0.15 }, { sc: 150, xp: 150, gear: 1, fr: 9, min: 3, rune: 1, cap: 0.5 },
   ].map(q => ({ fr: 0, min: 0, rune: 0, cap: 0, ...q })),
   pat: { // les plans
     serpent: ['Le serpent', 'Les salles se suivent, des coffres sur les côtés.'],
