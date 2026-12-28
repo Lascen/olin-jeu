@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="3889791938">
+<meta name="olin-build" content="1274013558">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -597,6 +597,14 @@ canvas.scoin{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5
 #welcome .wrow{display:flex;gap:8px}
 #wName{flex:1;min-width:0;box-sizing:border-box;font:700 16px var(--mono);color:#fff;background:#0b0818;border:2px solid #29e7ff;padding:9px 10px;outline:none}
 #wDice{min-width:46px;font-size:18px;padding:0}
+.setRow.setReset>label{flex:1;width:auto}
+#wCode{margin-top:8px;padding:8px 14px 2px;background:none;border:0;color:#29e7ff;font:800 11px var(--mono);text-decoration:underline;cursor:pointer}
+#clDlg{position:fixed;inset:0;z-index:995;display:none;align-items:center;justify-content:center;background:rgba(6,4,16,.85);padding:max(8px,var(--sat)) max(10px,var(--sar)) max(8px,var(--sab)) max(10px,var(--sal));font-family:var(--mono)} #clDlg.on{display:flex}
+#clCard{width:min(500px,100%);max-height:100%;overflow-y:auto;touch-action:pan-y;padding:12px 16px 14px;box-sizing:border-box}
+#clBody{display:flex;flex-direction:column;align-items:center;gap:9px;margin-top:8px;text-align:center} #clBody p{margin:0;font:700 12px/17px var(--mono);color:#fff} #clBody small{font:700 10px var(--mono);color:#a9b4da} #clBody p:empty{display:none} #clBody .clN{color:#ffd34d;font-size:11px;line-height:15px} #clBody .clE{color:#ff8a6a}
+.clC{font:900 clamp(20px,calc(4.2*var(--vw)),30px) var(--mono);letter-spacing:.08em;color:#29e7ff;background:#0b0818;box-shadow:inset 0 0 0 2px #29e7ff;padding:9px 16px;-webkit-user-select:text;user-select:text;white-space:nowrap}
+.clR{display:flex;flex-wrap:wrap;gap:10px;justify-content:center} .clR .pxb{min-height:40px;padding:0 18px;font-size:11.5px} .clW{display:flex;gap:12px;width:100%} .clS{flex:1;display:flex;flex-direction:column;gap:4px;padding:9px 12px;background:#120c26;box-shadow:inset 0 0 0 1px #4a3d7a} .clS b{font:900 15px var(--mono);color:#fff} .clS span{font:800 11px var(--mono);color:#cfd8ea}
+#clIn{width:min(300px,100%);box-sizing:border-box;font:900 18px var(--mono);letter-spacing:.06em;text-align:center;text-transform:uppercase;color:#fff;background:#0b0818;border:2px solid #29e7ff;padding:10px;outline:none}
 #wGo{width:100%;margin:10px 0 0;min-height:42px;font-size:13px}
 /* message « passe par l'icône » au lancement */
 #iconTip{position:absolute;inset:0;z-index:2;display:none;align-items:center;justify-content:center;background:rgba(6,4,16,.8);padding:10px;font-family:var(--mono)}
@@ -1466,6 +1474,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
     <p>Choisis ton pseudo de pilote</p>
     <div class="wrow"><input id="wName" type="text" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Ton pseudo"><button id="wDice" class="pxb vi" type="button" title="Un pseudo au hasard">⚄</button></div>
     <button id="wGo" class="pxb" type="button">C'est parti</button>
+    <button id="wCode" type="button">J'ai déjà une partie</button>
   </div>
 </div>
 <!-- Profil du pilote (appui sur le profil en haut à gauche) -->
@@ -1507,6 +1516,8 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
 </div></div>
 <!-- Tchat général -->
 <div id="chatDlg"><div id="chCard" class="pxp cy"><div class="dlgHd"><b>Tchat</b><input id="chIn" type="text" autocomplete="off" placeholder="Écris à tous les joueurs"><button id="chGo" class="pxb gr" type="button">Envoyer</button><button id="chX" class="pxb vi" type="button">✕</button></div><div id="chList"></div></div></div>
+<!-- Partie en ligne et code de récupération -->
+<div id="clDlg"><div id="clCard" class="pxp cy"><div class="dlgHd"><b id="clT"></b><button id="clX" class="pxb vi" type="button">✕</button></div><div id="clBody"></div></div></div>
 <!-- Paramètres -->
 <div id="setDlg"><div id="setCard" class="pxp cy">
   <div id="setHead"><span id="setHeadT"></span><button id="setX" class="pxb vi" type="button">✕</button></div>
@@ -4070,10 +4081,12 @@ function grantRewards(win, wavesDone, newStars = 0) {
 
 // ---------- Sauvegarde : compte Claude (privée), sinon sur l'appareil ----------
 let storeDoc = null, storeMode = 'appareil', saveBusy = false, saveAgain = false, dirty = false;
-try { const t = localStorage.getItem('olin-save'); if (t) { try { save = fixSave(JSON.parse(t)); } catch (e) { localStorage.setItem('olin-save-abimee', t); console.warn('Olin : sauvegarde illisible, copie gardée dans olin-save-abimee', e); } } } catch (_) {}
+var saveRaw = ''; // la sauvegarde telle qu'elle était au lancement
+try { const t = localStorage.getItem('olin-save'); if (t) { saveRaw = t; try { save = fixSave(JSON.parse(t)); } catch (e) { localStorage.setItem('olin-save-abimee', t); console.warn('Olin : sauvegarde illisible, copie gardée dans olin-save-abimee', e); } } } catch (_) {}
 const progressScore = s => Object.values(s.robots).reduce((a, r) => a + r.lvl * 1000 + r.stars * 5000 + r.xp + (r.sp ? (r.sp.s1 + r.sp.s2 + r.sp.s3 - 3) * 100 : 0), 0) + s.inv.length + s.inv.reduce((a, i) => a + (i.up || 0) * 50, 0);
 async function persist() {
-  dirty = true; cntMoney();
+  if (CL && CL.lock) return; // une autre partie est en train d'être chargée
+  dirty = true; cntMoney(); if (CL) CL.dirty = true;
   try { localStorage.setItem('olin-save', JSON.stringify(save)); } catch (_) {}
   if (!storeDoc) return;
   if (saveBusy) { saveAgain = true; return; }
@@ -15419,7 +15432,7 @@ function hubDrawLabel(S, t, g, k) {
 }
 
 const hubGate = fpsGate();
-const hubDlgOn = () => ['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'nameDlg', 'ppDlg', 'pbDlg', 'calDlg', 'qstDlg', 'nwDlg', 'netDlg'].some(d => $(d).classList.contains('on')) || !$('gqDlg').classList.contains('off'); // pas setDlg : on y voit le zoom changer
+const hubDlgOn = () => ['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'nameDlg', 'ppDlg', 'pbDlg', 'calDlg', 'qstDlg', 'nwDlg', 'clDlg', 'netDlg'].some(d => $(d).classList.contains('on')) || !$('gqDlg').classList.contains('off'); // pas setDlg : on y voit le zoom changer
 function hubFrame(now) {
   if ($('title').classList.contains('off')) { hubLoopId = 0; return; }
   hubLoopId = requestAnimationFrame(hubFrame);
@@ -15673,7 +15686,7 @@ hubCv.addEventListener('pointercancel', hubPtrEnd);
 onTap($('hubAct'), () => hubOpen(hubNear));
 // le vaisseau est-il au premier plan ? (aucun menu ouvert par-dessus)
 function hubFree() {
-  if ($('title').classList.contains('off') || ['nameDlg', 'soDlg', 'chatDlg', 'netDlg', 'ppDlg', 'pbDlg'].some(d => $(d).classList.contains('on'))) return false;
+  if ($('title').classList.contains('off') || ['nameDlg', 'soDlg', 'chatDlg', 'netDlg', 'ppDlg', 'pbDlg', 'clDlg'].some(d => $(d).classList.contains('on'))) return false;
   if (!$('garage').classList.contains('off') || !$('pickScr').classList.contains('off')) return false;
   return ['actList', 'acts', 'bag', 'roster', 'caps', 'shop', 'forge', 'rank', 'guild', 'gq'].every(id => $(id).classList.contains('off'));
 }
@@ -16131,7 +16144,7 @@ function iconTip() {
   try { if (save.acct.named && localStorage.getItem('olin-icone')) return false; } catch (_) {}
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), had = save.acct.named;
   $('icT').textContent = had ? 'Ta partie est ici, pas sur l\'icône' : 'Lance toujours le jeu avec son icône';
-  $('icP').textContent = had ? 'Le jeu ouvert avec l\'icône de l\'écran d\'accueil a une autre sauvegarde. Pour garder cette partie, continue à l\'ouvrir ici, comme aujourd\'hui.'
+  $('icP').textContent = had ? 'Le jeu ouvert avec l\'icône de l\'écran d\'accueil a une autre sauvegarde. Continue à l\'ouvrir ici, ou note ton code (Paramètres, Compte) pour reprendre cette partie avec l\'icône.'
     : 'Sinon, ce sera une autre sauvegarde et tu recommenceras à zéro.';
   $('icS').replaceChildren(...(had ? [] : [ios ? 'Dans Safari, touche Partager' : 'Dans le menu du navigateur, touche ⋮', ios ? 'Choisis « Sur l\'écran d\'accueil »' : 'Choisis « Ajouter à l\'écran d\'accueil »', 'Ferme cette page et ouvre l\'icône Olin'].map(s => mk('li', '', s))));
   $('icN').textContent = had ? '' : `Tu viens de WhatsApp, Instagram… ? Ouvre d'abord le lien dans ${ios ? 'Safari' : 'ton navigateur'}.`;
@@ -16676,8 +16689,9 @@ function renderSettings() {
   cr.append(cl, ci, cb); B.appendChild(cr);
   // Compte : tout effacer pour repartir de zéro (2 touches pour confirmer)
   B.appendChild(mk('div', 'setSec', 'Compte'));
+  { const row = mk('div', 'setRow setReset'), lab = mk('label', '', 'Ma partie'), a = mk('button', 'pxb', 'Mon code'); lab.appendChild(mk('small', '', clState())); a.type = 'button'; onTap(a, () => { openCl('code'); clSync(); }); row.append(lab, a); B.appendChild(row); }
   const row = mk('div', 'setRow setReset'), lab = mk('label', '', 'Réinitialiser');
-  lab.appendChild(mk('small', '', 'efface robots, objets, progression, guilde et classement'));
+  lab.appendChild(mk('small', '', 'efface tout, même la copie en ligne : ton code ne marchera plus'));
   const rb = mk('button', 'pxb rd', 'Réinitialiser le compte'); rb.type = 'button';
   onTap(rb, () => {
     if (rb.dataset.sure !== '1') { rb.dataset.sure = '1'; rb.textContent = 'Tout effacer ? Touche encore'; sfx('deny'); setTimeout(() => { if (rb.isConnected) { rb.dataset.sure = ''; rb.textContent = 'Réinitialiser le compte'; } }, 4000); return; }
@@ -16687,21 +16701,22 @@ function renderSettings() {
 }
 // efface tout : le compte en ligne (guilde, classement, records), le joueur anonyme, la sauvegarde ; puis le jeu redémarre comme au premier jour
 async function resetAccount() {
+  CL.lock = true; // plus aucune copie en ligne : elle est effacée aussi, et le code ne marche plus
   try {
     if (await fbOk()) {
       if (save.guild) await fbTimeout(LB.leaveGuild(), 8000).catch(() => {});
-      const F = FB.f, jobs = [F.deleteDoc(fbDoc('players', FB.uid)), F.getDocs(F.query(F.collection(FB.db, 'chat'), F.where('uid', '==', FB.uid), F.limit(200))).then(s => Promise.allSettled(s.docs.map(d => F.deleteDoc(d.ref))))];
+      const F = FB.f, jobs = [F.deleteDoc(clDoc()), F.deleteDoc(fbDoc('players', FB.uid)), F.getDocs(F.query(F.collection(FB.db, 'chat'), F.where('uid', '==', FB.uid), F.limit(200))).then(s => Promise.allSettled(s.docs.map(d => F.deleteDoc(d.ref))))];
       if (NET.live) jobs.push(GQN.leave(NET_CARDS), GQN.leave(NET_ROOM)); save.acct.named = false; // plus de fiche ni de robot dans le vaisseau
       for (const { B } of rankBosses()) jobs.push(F.deleteDoc(fbDoc('bosses', B.key, 'runs', FB.uid)));
       for (const w of save.tour && save.tour.ws || []) jobs.push(F.deleteDoc(fbDoc('bosses', 'tour_' + w, 'runs', FB.uid)));
       for (const d of save.bdj && save.bdj.ds || []) jobs.push(F.deleteDoc(fbDoc('bosses', 'bdj_' + d, 'runs', FB.uid)));
       await fbTimeout(Promise.allSettled(jobs), 8000).catch(() => {});
-      await FB.U.signOut(FB.auth).catch(() => {});
+      await fbTimeout(FB.U.deleteUser(FB.auth.currentUser), 8000).catch(() => FB.U.signOut(FB.auth)).catch(() => {});
     }
   } catch (_) {}
   save = freshSave();
   if (storeDoc) await storeDoc.set(JSON.parse(JSON.stringify(save))).catch(() => {});
-  try { localStorage.removeItem('olin-save'); localStorage.removeItem('olin-robot'); } catch (_) {}
+  try { localStorage.removeItem('olin-save'); localStorage.removeItem('olin-robot'); localStorage.removeItem('olin-cloud'); } catch (_) {}
   location.reload();
 }
 function openSettings() { unlockAudio(); renderSettings(); $('setDlg').classList.add('on'); }
@@ -19474,7 +19489,7 @@ function bdInvOk(v) {
 }
 function bdInvites() {
   if (!save.guild || !NET.live || BD.lob || bdF || PLAYING[game.state] || document.hidden || newbie()) return;
-  if (!$('gqDlg').classList.contains('off') || ['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'nameDlg', 'ppDlg', 'calDlg', 'qstDlg', 'nwDlg'].some(d => $(d).classList.contains('on'))) return;
+  if (!$('gqDlg').classList.contains('off') || ['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'nameDlg', 'ppDlg', 'calDlg', 'qstDlg', 'nwDlg', 'clDlg'].some(d => $(d).classList.contains('on'))) return;
   const gid = String(save.guild.id).slice(0, 40), p = netList().find(q => q.gi === gid && q.bi && (q.bi.dj ? dgOpen(q.bi.a) : (q.bi.xm ? xmOn() : bdOpen()) && q.bi.d === dayKey()) && gqNow() - q.bi.t < 10 * 60e3 && !BD.seen[q.bi.id + q.bi.t]); if (!p) return;
   const I = p.bi; BD.seen[I.id + I.t] = 1; const L = (I.dj ? DG : BD).lv[I.lv], BS = ARENAS[I.dj ? I.ar : I.xm ? XM.arena : bdArena()].boss, RC = I.xm ? xmRec().bd : bdRec();
   const row = el('div', 'tw-row'), b = el('button', 'tw-go', 'Rejoindre'), x = el('button', 'tw-x', 'Non merci'); b.type = x.type = 'button';
@@ -19703,6 +19718,9 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 35, d: '28 décembre · Ta partie est protégée', L: [
+    { ic: () => iconCv('energy'), t: 'Copie en ligne automatique', x: 'Ta partie est copiée en ligne toute seule. Tu gardes tout : robots, guilde et classement.' },
+    { ic: () => itemCanvas(ITEM.cap_legendaire), t: 'Ton code de récupération', x: 'Nouveau téléphone ? Entre ton code et reprends ta partie. Il est dans Paramètres, Compte.' }] },
   { id: 34, d: '28 décembre · Les sorts en pixel art', L: [
     { ic: () => spellPic('feu', 's1'), t: 'Images des sorts en pixel art', x: 'Les mêmes dessins, en gros pixels comme les robots et les arènes. Les ultimes aussi.' },
     { ic: () => awCv('trident', 0), t: 'Neuf robots redessinés', x: 'Trident, Récif, Abysse, Bubon et les cinq araignées ont un bas en vrai volume.' },
@@ -19842,11 +19860,12 @@ function noelShow() {
 }
 function calAuto() {
   const ok = dailyReady(), news = newsNew().length > 0; $('hubCal').classList.toggle('new', ok);
-  const noel = noelReady(), xm = xmNews(); if (!(noel || news || xm || (ok && calSeen !== dayKey())) || document.hidden || newbie() || !ownedKeys().length || $('title').classList.contains('off') || $('intro').style.display !== 'none') return;
-  if (['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'nameDlg', 'ppDlg', 'calDlg', 'qstDlg', 'nwDlg'].some(d => $(d).classList.contains('on'))) return;
+  const noel = noelReady(), xm = xmNews(), cl = CL.st.code && CL.st.n && !CL.st.seen; if (!(noel || news || cl || xm || (ok && calSeen !== dayKey())) || document.hidden || newbie() || !ownedKeys().length || $('title').classList.contains('off') || $('intro').style.display !== 'none') return;
+  if (['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'nameDlg', 'ppDlg', 'calDlg', 'qstDlg', 'nwDlg', 'clDlg'].some(d => $(d).classList.contains('on'))) return;
   if (!$('gqDlg').classList.contains('off') || PI.st === 'in' || PI.card) return;
   if (noel) { noelShow(); return; }
   if (news) { openNews(); return; } // d'abord les nouveautés, le calendrier vient quand la fenêtre est fermée
+  if (cl) { openCl('code'); return; } // le code de récupération, montré une fois
   if (xm) { xmHello(xm); return; }
   calSeen = dayKey(); openCal();
 }
@@ -21048,6 +21067,139 @@ function awShow(key) { // la fenêtre de fête après un Éveil
 }
 onTap($('gtE'), () => { awSel = null; setGTab('awak'); });
 function awCv(key, n) { const b = mk('canvas'), c = mk('canvas'); awBig(b, key, n, 1); c.width = c.height = 108; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(b, 60, 0, 390, 450, 7, 0, 94, 108); return c; } // petite image carrée
+
+// =====================================================================
+// ---------- Partie en ligne : copie automatique et code de récupération (module cl...) ----------
+// =====================================================================
+// saves/{joueur} dans Firestore : s = la sauvegarde (texte), n = numéro de copie (+1 à chaque envoi), r = robot choisi, c = code, t = date.
+// Le code (12 signes) devient une clé de connexion du MÊME joueur Firebase (linkWithCredential) : guilde, classement et messages le suivent partout.
+// CL.st, gardé sur l'appareil : u joueur, n et h = dernière copie (numéro, empreinte), p = empreinte de l'envoi en cours, code, cp = code en préparation, t date, seen = code déjà montré.
+var CL = { st: {}, dirty: true, busy: false, ready: false, lock: false, ask: null, next: 0, bad: 0, last: 0, noCode: false, h0: clHash(saveRaw), g0: save.games, on: '' };
+const CL_ABC = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', CL_EVERY = 120000; // sans O, 0, I, 1, L : on ne les confond pas
+try { CL.st = JSON.parse(localStorage.getItem('olin-cloud') || '{}') || {}; } catch (_) {}
+function clHash(s) { let a = 2166136261, b = 5381; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = Math.imul(a ^ c, 16777619); b = Math.imul(b, 33) + c | 0; } return s ? (a >>> 0).toString(36) + (b >>> 0).toString(36) + s.length : ''; }
+var clOn = () => save.acct.named, clKeep = () => { try { localStorage.setItem('olin-cloud', JSON.stringify(CL.st)); } catch (_) {} }, clReload = () => location.reload();
+const clShow = c => String(c || '').replace(/(.{4})(?=.)/g, '$1-'), clClean = v => String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const clMail = c => c.slice(0, 6).toLowerCase() + '@code.olin-jeu.invalid'; // adresse qui n'existe pas : aucun e-mail ne part jamais
+const clDoc = () => fbDoc('saves', FB.uid);
+const clSum = s => ({ name: s.acct && s.acct.name || 'Pilote', lvl: s.acct && +s.acct.lvl || 1, bots: Object.values(s.robots || {}).filter(r => r && r.owned).length, st: Object.values(s.levels || {}).reduce((a, l) => a + (l && +l.stars || 0), 0) });
+// remplace la partie de l'appareil par une copie en ligne, puis relance le jeu ; l'ancienne est gardée dans olin-save-avant
+function clApply(d, st) {
+  CL.lock = true;
+  try {
+    const old = localStorage.getItem('olin-save'); JSON.parse(d.s);
+    if (old) try { localStorage.setItem('olin-save-avant', old); } catch (_) {}
+    try { localStorage.setItem('olin-save', d.s); } catch (_) { localStorage.removeItem('olin-save-avant'); localStorage.setItem('olin-save', d.s); }
+    if (Object.hasOwn(ROBOTS, d.r)) localStorage.setItem('olin-robot', d.r);
+  } catch (e) { CL.lock = false; throw e; }
+  CL.st = { ...st, n: d.n, h: clHash(d.s), p: '', t: Date.now() }; clKeep(); clReload();
+}
+// compare l'appareil et la copie en ligne : jamais d'envoi avant cette vérification
+async function clCheck() {
+  if (!await fbOk()) return false;
+  if (CL.st.u !== FB.uid) CL.st = { u: FB.uid, n: 0 };
+  const snap = await fbTimeout(FB.f.getDoc(clDoc()), 12000), st = CL.st;
+  if (!snap.exists()) { st.n = 0; CL.ready = true; clKeep(); return true; }
+  const d = snap.data(), rh = clHash(d.s); if (d.c && !st.code) st.code = d.c;
+  if (d.n === st.n || rh === st.p || rh === st.h || rh === clHash(JSON.stringify(save))) { st.n = d.n; st.h = rh; st.p = ''; CL.ready = true; clKeep(); return true; }
+  // la copie en ligne vient d'un autre appareil
+  if (PLAYING[game.state]) return false;
+  if (CL.h0 === st.h && save.games === CL.g0) { clApply(d, st); return false; } // rien joué ici depuis : on reprend la plus récente
+  CL.ask = d; openCl('ask'); return false;
+}
+async function clPush() {
+  const s = JSON.stringify(save), h = clHash(s), st = CL.st; if (h === st.h && st.cs === st.code) { CL.dirty = false; return; }
+  if (s.length > 900000) { console.warn('Olin : sauvegarde trop grande pour la copie en ligne'); return; }
+  CL.dirty = false; st.p = h; clKeep(); const n = (st.n || 0) + 1, code = st.code || '';
+  await fbTimeout(FB.f.setDoc(clDoc(), { s, n, r: pickedRobot, c: code, t: FB.f.serverTimestamp() }), 15000);
+  Object.assign(st, { n, h, p: '', cs: st.code, t: Date.now() }); CL.last = performance.now(); clKeep();
+}
+// crée le code : une clé de plus sur le même joueur Firebase
+async function clCode() {
+  const U = FB.U, u = FB.auth.currentUser, st = CL.st; if (st.code || !u || CL.noCode) return;
+  if (!u.isAnonymous) { if (st.cp) { st.code = st.cp; st.cp = ''; clKeep(); CL.dirty = true; } return; }
+  for (let i = 0; i < 4; i++) {
+    const b = crypto.getRandomValues(new Uint32Array(12)), c = [...b].map(x => CL_ABC[x % CL_ABC.length]).join(''); st.cp = c; clKeep(); // noté avant : rien n'est perdu si le jeu se ferme ici
+    try { await U.linkWithCredential(u, U.EmailAuthProvider.credential(clMail(c), c)); st.code = c; st.cp = ''; clKeep(); CL.dirty = true; return; }
+    catch (e) { const k = e && e.code; if (k === 'auth/email-already-in-use' || k === 'auth/credential-already-in-use') continue; if (k === 'auth/operation-not-allowed' || k === 'auth/admin-restricted-operation') CL.noCode = true; throw e; }
+  }
+}
+async function clSync(force) {
+  if (CL.busy || CL.lock || CL.ask || !clOn()) return false; CL.busy = true;
+  try {
+    if (!CL.ready && !await clCheck()) { CL.next = performance.now() + 15000; return false; }
+    if (CL.dirty || force || CL.st.cs !== CL.st.code) await clPush();
+    if (!CL.st.code && !CL.noCode) { try { await clCode(); } catch (e) { console.warn('Olin, code :', e && (e.code || e.message)); } if (CL.st.code) await clPush(); }
+    CL.bad = 0; CL.next = 0; return true;
+  } catch (e) {
+    CL.dirty = true; CL.bad++; if (e && e.code === 'permission-denied') CL.ready = false; // un autre appareil a envoyé une copie entre-temps, ou règles pas encore publiées
+    CL.next = performance.now() + Math.min(600000, 15000 * 2 ** CL.bad); console.warn('Olin, partie en ligne :', e && (e.code || e.message)); return false;
+  } finally { CL.busy = false; if ($('clDlg').classList.contains('on') && CL.on === 'code') openCl('code'); }
+}
+function clTick() {
+  if (document.hidden || PLAYING[game.state] || performance.now() < CL.next || !clOn()) return;
+  if (!CL.ready || CL.dirty && performance.now() - CL.last > CL_EVERY || !CL.st.code && !CL.noCode) clSync();
+}
+setInterval(clTick, 5000);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { CL.hid = Date.now(); if (CL.ready && CL.dirty) clSync(); } else if (Date.now() - (CL.hid || 0) > 60000) { CL.ready = false; CL.next = 0; CL.h0 = CL.dirty ? '' : CL.st.h; CL.g0 = save.games; } }); // de retour : un autre appareil a peut-être joué
+// reprendre une partie avec son code
+async function clRestore(v) {
+  const c = clClean(v); if (c.length !== 12) throw new Error('Un code fait 12 signes, par exemple ABCD-EFGH-JKMN');
+  if (c === CL.st.code) throw new Error('C\'est déjà la partie de cet appareil');
+  if (!await fbOk()) throw new Error('Pas de connexion : réessaie dans un moment');
+  // d'abord lire la partie à part, sans toucher à celle d'ici
+  const A = await import(FB_URL + 'firebase-app.js'), U = FB.U, F = FB.f, app = A.initializeApp(FB_CONFIG, 'code' + Date.now()), au = U.getAuth(app); let d, uid;
+  try {
+    uid = (await fbTimeout(U.signInWithEmailAndPassword(au, clMail(c), c), 15000)).user.uid;
+    const snap = await fbTimeout(F.getDoc(F.doc(F.getFirestore(app), 'saves', uid)), 12000); if (!snap.exists()) throw new Error('Aucune partie pour ce code'); d = snap.data(); JSON.parse(d.s);
+  } catch (e) {
+    const k = String(e && e.code || ''); if (/invalid-credential|wrong-password|user-not-found|invalid-login/.test(k)) throw new Error('Code inconnu : vérifie chaque signe');
+    if (/too-many/.test(k)) throw new Error('Trop d\'essais : attends quelques minutes'); if (k || /délai/.test(e.message)) throw new Error('Impossible pour l\'instant : réessaie dans un moment'); throw e;
+  } finally { await U.signOut(au).catch(() => {}); A.deleteApp(app).catch(() => {}); }
+  return { d, uid, c };
+}
+async function clTake({ d, uid, c }) {
+  if (clOn()) { await clSync(true); if (!CL.st.code || CL.dirty) throw new Error('La partie d\'ici n\'est pas encore protégée : réessaie dans un moment'); } // la partie d'ici reste récupérable avec son propre code
+  CL.lock = true;
+  try { await fbTimeout(FB.U.signInWithEmailAndPassword(FB.auth, clMail(c), c), 15000); } catch (e) { CL.lock = false; throw new Error('Impossible pour l\'instant : réessaie dans un moment'); }
+  clApply(d, { u: uid, code: c, cs: c, seen: 1 });
+}
+const clAgo = t => { const m = Math.floor((Date.now() - t) / 60000); return m < 1 ? 'à l\'instant' : m < 60 ? `il y a ${m} min` : m < 1440 ? `il y a ${Math.floor(m / 60)} h` : `il y a ${Math.floor(m / 1440)} j`; };
+const clState = () => !clOn() ? 'choisis d\'abord un pseudo' : CL.st.t ? 'copiée en ligne ' + clAgo(CL.st.t) : 'pas encore copiée en ligne';
+function clCard(s, title, when) { const S = clSum(s), d = mk('div', 'clS'); d.append(mk('small', '', title), mk('b', '', S.name), mk('span', '', `Niveau ${S.lvl} · ${S.bots} robot${S.bots > 1 ? 's' : ''} · ${S.st} ★`), mk('small', '', when)); return d; }
+function openCl(mode, got) {
+  CL.on = mode; const B = $('clBody'), T = { code: 'Ma partie en ligne', enter: 'J\'ai un code', got: 'Partie trouvée', ask: 'Deux parties différentes' }; $('clT').textContent = T[mode]; $('clX').style.display = mode === 'ask' ? 'none' : '';
+  const row = mk('div', 'clR'), btn = (t, c, f) => { const b = mk('button', 'pxb ' + c, t); b.type = 'button'; onTap(b, () => f(b)); row.append(b); return b; }, err = mk('p', 'clE', ''), wait = async (b, f) => { const t = b.textContent; b.disabled = true; b.textContent = 'Un instant…'; err.textContent = ''; try { await f(); } catch (e) { err.textContent = e.message; sfx('deny'); } if (b.isConnected) { b.disabled = false; b.textContent = t; } };
+  if (mode === 'code') {
+    const c = CL.st.code; if (c) { CL.st.seen = 1; clKeep(); }
+    if (c) {
+      btn('Copier', 'gr', async () => { try { await navigator.clipboard.writeText(clShow(c)); toast('Code copié'); } catch (_) { toast('Note-le sur un papier : ' + clShow(c), 4000); } });
+      if (navigator.share) btn('Me l\'envoyer', '', () => navigator.share({ text: 'Mon code Olin (à garder secret) : ' + clShow(c) }).catch(() => {}));
+    }
+    btn('J\'ai un autre code', 'vi', () => openCl('enter'));
+    B.replaceChildren(mk('p', '', c ? 'Avec ce code, tu retrouves ta partie, ta guilde et ton classement sur n\'importe quel appareil.' : 'Ton code arrive dès que ta partie est copiée en ligne. Reste connecté à Internet.'), mk('div', 'clC', c ? clShow(c) : '····-····-····'),
+      mk('p', 'clN', c ? 'Garde-le bien, et ne le donne à personne : celui qui l\'a peut prendre ta partie.' : ''), mk('small', '', 'Ta partie : ' + clState()), row);
+  } else if (mode === 'enter') {
+    const i = mk('input'); i.type = 'text'; i.id = 'clIn'; i.maxLength = 20; i.autocomplete = 'off'; i.spellcheck = false; i.placeholder = 'ABCD-EFGH-JKMN'; i.setAttribute('autocapitalize', 'characters');
+    const go = b => wait(b, async () => { const r = await clRestore(i.value); i.blur(); openCl('got', r); }), b = btn('Chercher ma partie', 'gr', go);
+    i.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter' && !b.disabled) go(b); });
+    B.replaceChildren(mk('p', '', 'Ton code est dans Paramètres, Compte, sur ton autre appareil.'), i, err, row);
+  } else if (mode === 'got') {
+    btn('Reprendre cette partie', 'gr', b => wait(b, () => clTake(got))); btn('Annuler', 'vi', () => closeCl());
+    B.replaceChildren(clCard(JSON.parse(got.d.s), 'En ligne', got.d.t && got.d.t.toMillis ? 'copiée ' + clAgo(got.d.t.toMillis()) : ''), mk('p', 'clN', clOn() ? `Elle remplace la partie de cet appareil (${save.acct.name}, niveau ${save.acct.lvl})${CL.st.code ? ', que tu pourras reprendre avec son code : ' + clShow(CL.st.code) : ''}.` : 'Tu la retrouves telle que tu l\'as laissée.'), err, row);
+  } else {
+    const d = CL.ask, w = mk('div', 'clW'); w.append(clCard(save, 'Sur cet appareil', 'maintenant'), clCard(JSON.parse(d.s), 'En ligne', d.t && d.t.toMillis ? 'copiée ' + clAgo(d.t.toMillis()) : ''));
+    const sure = (b, f) => { if (b.dataset.s) return f(); b.dataset.s = 1; b._t = b.textContent; b.textContent = 'Sûr ? Touche encore'; setTimeout(() => { if (b.isConnected) { b.dataset.s = ''; b.textContent = b._t; } }, 4000); };
+    btn('Garder celle d\'ici', 'vi', b => sure(b, () => { try { localStorage.setItem('olin-save-avant', d.s); } catch (_) {} Object.assign(CL.st, { n: d.n, h: '', p: '' }); CL.ask = null; CL.ready = CL.dirty = true; clKeep(); closeCl(); clSync(true); }));
+    btn('Prendre celle en ligne', 'gr', b => sure(b, () => { try { clApply(d, CL.st); } catch (_) { toast('Copie illisible : la partie d\'ici est gardée'); CL.ask = null; closeCl(); } }));
+    B.replaceChildren(mk('p', '', 'Tu as joué sur deux appareils. Laquelle veux-tu garder ? L\'autre sera remplacée.'), w, row);
+  }
+  $('clDlg').classList.add('on');
+}
+function closeCl() { if (CL.ask) return; $('clDlg').classList.remove('on'); CL.on = ''; if (document.activeElement) document.activeElement.blur(); }
+onTap($('clX'), closeCl); onTap($('wCode'), () => { unlockAudio(); openCl('enter'); });
+$('clDlg').addEventListener('pointerdown', e => { if (e.target === $('clDlg')) closeCl(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('clDlg').classList.contains('on')) { e.stopPropagation(); closeCl(); } }, true);
 
 window.__olin = { GQ, GQN, GQ_LIST, GQ_BOSS, GQ_LV, get gqF() { return gqF; }, live4, burns, FORGE, itStats, itemPower, upOf, forgeBonus, acts, bullets, NK, spellArt, spellSheet, spellInfo, SPELL_ART, SPELL_DESC, FB, LB, chatTest: l => { chatMsgs = l; $('hubChat').classList.add('on'); chatDraw(); }, get obj() { return obj; }, eshots, hubP, ACTS, ALL_LEVELS, setAct, weather, strikes, twisters, hazards, showRank, showGuild, ITEMS, usePot, showShop, buyItem, ROBOTS, drawRobot34, player, joy, cds, cast, buttons, game, get enemies() { return enemies; }, restart, MONSTERS, get WAVES() { return WAVES; }, typeMult, get BOSS() { return BOSS; }, ARENAS, ACT, allLevels, startLevel, showActs, showChapter, get LV() { return LV; }, get CUR() { return CUR; }, hit, get boss() { return boss; }, hazards, zones, turrets, applyStatus, step: dt => update(dt), stats, showTitle, endGame, pickRobot, get robot() { return robot; }, SPELLS, get save() { return save; }, robotStats, powerOf, rollItem, openGarage, showBag, showRoster, showCapsules, openCapsule, CAPS, rollStars, get curStats() { return curStats; }, get boss34cv() { return BP.cv; }, bossDraw, hub: { hbuf, hubP, hubFx, get HPX() { return HPX; }, get cam() { return [hubCamX, hubCamY]; } } };
 }
