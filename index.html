@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="1829704677">
+<meta name="olin-build" content="3839706620">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -17588,7 +17588,10 @@ const piAgain = () => { if (piRevOn()) openPick(piLevel(true), 'bots'); else sho
 function piQuit() { if (LV.pi.rev) { showTitle(); return; } const s = piRob(); showTitle(); toast(s ? `Tu abandonnes : les pirates volent ${piTxt(s)}` : 'Les pirates repartent les mains vides', 3200); }
 // ---- le vaisseau pirate, à l'arrière gauche ----
 const piCam = () => !hubIso() || !PI.st ? 0 : 62 * (PI.st === 'in' ? Math.min(1, PI.k * 1.3) : PI.st === 'out' ? 1 - PI.k : 1);
-function piLook() { const go = PI.st === 'in' || PI.card ? 1 : 0; PI.look = (PI.look || 0) + (go - (PI.look || 0)) * 0.07; return PI.look < 0.01 ? 0 : PI.look * 260; } // pendant l'alerte, la caméra descend vers leur vaisseau
+function piLook() { // à l'arrivée, la caméra montre leur vaisseau, puis revient sur le robot 2 s après ; elle le suit tout de suite dès qu'il bouge
+  const now = performance.now(); if (!PI.st) PI.cut = false; if (PI.st === 'in') PI.till = now + 2000; if (hubP.moving || hubP.target) PI.cut = true;
+  const go = hubIso() && !PI.cut && (PI.st === 'in' || PI.st === 'on' && now < (PI.till || 0)) ? 1 : 0; PI.look = (PI.look || 0) + (go - (PI.look || 0)) * (go ? 0.07 : 0.14); return PI.look < 0.01 ? 0 : PI.look * 260;
+}
 function piBack(t) {
   if (!PI.st || !hubIso()) return; hubFr = PI.f; const g = hb, q = (x, y, h = 0) => hp(x, y, h), L = PI.L, D = PI.D, dn = (p, h) => [p[0], p[1] + h], fly = PI.st !== 'on', red = '#ff3b4a';
   const O = [[-L, -D], [L * 0.72, -D], [L * 1.25, 0], [L * 0.72, D], [-L, D]].map(p => q(...p)), I = [[-L + 9, -D + 9], [L * 0.68, -D + 9], [L * 1.12, 0], [L * 0.68, D - 9], [-L + 9, D - 9]].map(p => q(...p)), U = O.map(p => dn(p, 26));
