@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2097479420">
+<meta name="olin-build" content="3067787504">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -539,6 +539,10 @@ canvas.scoin{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5
 #capPool span.p{margin-left:auto;color:var(--nye)}
 #capPool .own{color:#93a4c7;font-weight:700;font-size:9px}
 #capRule,#capHow{font-size:10.5px;line-height:1.4;color:#93a4c7}
+#capQty{display:flex;gap:5px;flex:none} #capQty.off{display:none} #capQty button{flex:1 1 auto;min-height:32px;padding:0 4px;border:0;clip-path:var(--ch);background:rgba(255,255,255,.08);color:#cfd8ea;font:900 11px var(--mono);white-space:nowrap} #capQty button.on{background:#c92a44;color:#fff;box-shadow:inset 0 0 0 2px #ff8a9c}
+#gqDlgIn:has(.cmG){width:min(640px,94vw);max-width:none;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden} .cmG{flex:0 1 auto;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;flex-wrap:wrap;justify-content:center;gap:7px;padding:2px}
+.cmC{position:relative;flex:none;width:110px;box-sizing:border-box;padding:5px 4px 6px;display:flex;flex-direction:column;align-items:center;gap:1px;clip-path:var(--ch);background:linear-gradient(180deg,color-mix(in srgb,var(--c) 30%,#0d0a1c),#0d0a1c 75%)} .cmC canvas{width:74px;height:auto} .cmC i{font:900 9px var(--mono);text-transform:uppercase;padding:2px 6px;background:rgba(255,255,255,.1);color:#cfd8ea} .cmC.new i{background:var(--nye);color:#16121e} .cmC.up i{background:#3dff8a;color:#06210f} .cmC b{font:900 11px var(--mono);text-transform:uppercase} .cmC .cmS{font:900 11px var(--mono);color:var(--nye)} .cmC small{font:700 9px var(--mono);color:#cfd8ea} .cmC u{position:absolute;right:5px;top:22px;text-decoration:none;font:900 12px var(--mono);color:#fff}
+.cmM{font:900 15px var(--mono);color:#ff3b4e;margin:2px 0 6px}
 #capOpen.pxb{margin-top:auto;font:900 16px var(--mono)!important;min-height:46px;color:#fff;letter-spacing:.1em}
 /* ---------- Barre du haut : profil, niveau du compte, monnaies, énergie ---------- */
 #topbar{position:fixed;top:max(8px,env(safe-area-inset-top));left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right));z-index:2;display:flex;align-items:flex-start;gap:12px;pointer-events:none;font-family:var(--mono)}
@@ -1500,6 +1504,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
       <div id="capPool"></div>
       <p id="capRule"></p>
       <p id="capHow"></p>
+      <div id="capQty" class="off"></div>
       <button id="capOpen" class="pxb rd" type="button">Ouvrir</button>
     </div>
   </div>
@@ -4378,7 +4383,7 @@ function resetInputs() {
 addEventListener('blur', resetInputs);
 document.addEventListener('visibilitychange', () => { if (document.hidden) resetInputs(); });
 // on bloque le défilement de la page (joystick, zoom), sauf dans les listes qui défilent au doigt
-const TOUCH_SCROLL = '#acL,#acG,#ocols,.twcol,.twinf,.fbar,#gleft,#gright,#rnL,#rnGrid,#rnInfo,#skGrid,#spellCard .sw-s,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gqInfo,#gqDlgIn,.gqvL,#shopGrid,#qstList,#nwList,#netList,#pbL,#pbG,#pbR,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
+const TOUCH_SCROLL = '#acL,#acG,#ocols,.twcol,.twinf,.fbar,#gleft,#gright,#rnL,#rnGrid,#rnInfo,#skGrid,#spellCard .sw-s,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gqInfo,#gqDlgIn,.cmG,.gqvL,#shopGrid,#qstList,#nwList,#netList,#pbL,#pbG,#pbR,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
 // Champs de texte : un seul appui suffit pour ouvrir le clavier, même si le doigt glisse un peu
 const textField = t => t && t.closest ? t.closest('input:not([type=range])') : null;
 let tapField = null;
@@ -13039,7 +13044,7 @@ function showCapsules() {
   toMenu(); hideScreens(); $('title').classList.add('off'); $('caps').classList.remove('off');
   menuBgOn(true); fillPx($('caps'));
   if (!capN(capKind)) { const k = CAP_LIST.find(k => capN(k.key) > 0); if (k) capKind = k.key; }
-  capBot = capType = null;
+  capBot = capType = null; capQty = 1;
   $('capReveal').classList.remove('on'); $('capCv').style.visibility = ''; capAnim = null;
   renderCapsules(); drawCapsule(0, 0);
 }
@@ -13056,7 +13061,7 @@ function renderCapsules() {
     onTap(b, () => { if (capAnim) return; capKind = k.key; capBot = capType = null; hideReveal(); renderCapsules(); drawCapsule(0, 0); });
     kb.appendChild(b);
   }
-  $('capSide').classList.toggle('typ', K === TYPE_CAP);
+  $('capSide').classList.toggle('typ', K === TYPE_CAP); $('capQty').classList.add('off');
   if (K === TYPE_CAP) { renderTypeCap(n); return; }
   // chances d'étoiles
   const h = $('capTitle'); h.textContent = K.miss ? 'CAPSULE PATOCHE' : `Capsule ${K.name.toLowerCase()}`; h.style.color = K.c;
@@ -13072,8 +13077,21 @@ function renderCapsules() {
   }
   $('capRule').textContent = K.miss ? 'Un robot 5★ ou rien du tout.' : `Déjà obtenu : s'il sort avec plus d'étoiles, il monte à ce niveau d'étoiles. Sinon il donne ${CAPSULE.dupFrags} fragments et ${ACCT.scopes.dup} Scopes par étoile.`;
   $('capHow').textContent = 'Comment en obtenir : ' + K.how;
+  capQtyBar(n);
   $('capOpen').disabled = !n || !!capAnim;
-  $('capOpen').textContent = n ? `Ouvrir (${n})` : 'Aucune capsule';
+  $('capOpen').textContent = !n ? 'Aucune capsule' : capMany(n) > 1 ? `Ouvrir ×${capMany(n)}` : `Ouvrir (${n})`;
+}
+// combien de capsules ouvrir d'un coup : 1, 5, 10 ou tout (CAP_BATCH au maximum)
+const CAP_BATCH = 50;
+let capQty = 1;
+const capMany = n => Math.min(n, CAP_BATCH, capQty);
+function capQtyBar(n) {
+  const B = $('capQty'), all = Math.min(n, CAP_BATCH); B.innerHTML = ''; B.classList.toggle('off', n < 2 || capKind === 'type'); if (n < 2) return;
+  const now = capMany(n);
+  for (const q of [...new Set([1, 5, 10, all])].filter(q => q <= all).sort((a, b) => a - b)) {
+    const b = el('button', q === now ? 'on' : '', q === all ? `${all < n ? "Max" : "Tout"} ×${q}` : `×${q}`); b.type = 'button';
+    onTap(b, () => { if (capAnim) return; capQty = q; sfx('auto'); renderCapsules(); }); B.append(b);
+  }
 }
 // panneau de la capsule de type : 1. le robot, 2. son 2e type, 3. ouvrir
 function renderTypeCap(n) {
@@ -13313,7 +13331,7 @@ function capLoop(now) {
     const nc = Math.floor(Math.min(1, Math.max(0, (s - 0.25) / (1.45 + A.L))) * A.cracks.length);
     if (nc > A.ticks) { A.ticks = nc; sfx('hit'); if (nc === A.cracks.length) sfx('charge'); }
     if (!A.boom && s > 1.8 + A.L) { A.boom = true; sfx('kill'); }
-    if (s > 2.25 + A.L) { capAnim = null; if (A.t2) revealType(A.key, A.t2); else revealCapsule(A.key, A.stars, A.res); renderCapsules(); }
+    if (s > 2.25 + A.L) { capAnim = null; if (A.t2) revealType(A.key, A.t2); else if (A.many) revealMany(A.many, A.kind); else revealCapsule(A.key, A.stars, A.res); renderCapsules(); }
   }
   requestAnimationFrame(capLoop);
 }
@@ -13329,7 +13347,14 @@ function openCapsule() {
   if (capKind === 'type') return openTypeCap();
   if (!save.caps[capKind] || capAnim) return;
   unlockAudio();
-  const K = CAPS.find(k => k.key === capKind);
+  const K = CAPS.find(k => k.key === capKind), L = Array.from({ length: capMany(save.caps[capKind]) }, () => capOne(K));
+  persist();
+  hideReveal();
+  // plus de suspense pour 3 étoiles et plus
+  const top = L.reduce((a, o) => o.stars > a.stars ? o : a), slow = top.stars >= 3 || K.miss ? 0.7 : 0; // Patoche : même suspense, gagné ou perdu
+  startCapAnim(L.length > 1 ? { many: L, kind: capKind, L: slow } : { ...top, L: slow });
+}
+function capOne(K) { // une capsule : tire le robot et le donne tout de suite
   const keys = playKeys(), key = keys[Math.floor(Math.random() * keys.length)], stars = K.miss && Math.random() * 100 >= K.odds[0][1] ? 0 : rollStars(K);
   const r = save.robots[key];
   let res;
@@ -13337,11 +13362,25 @@ function openCapsule() {
   else if (!r.owned) { const first = !ownedKeys().length; r.owned = true; r.stars = Math.max(r.stars, stars); res = 'new'; if (first) pickRobot(key); }
   else if (stars > r.stars) { r.stars = stars; res = 'up'; }
   else { r.frags += CAPSULE.dupFrags * stars; save.acct.scopes += ACCT.scopes.dup * stars; res = 'dup'; }
-  save.caps[capKind]--; cntAdd('caps'); if (K.miss) cntAdd(stars ? 'pwin' : 'pmiss');
-  persist();
-  hideReveal();
-  // plus de suspense pour 3 étoiles et plus
-  startCapAnim({ key, stars, res, L: stars >= 3 || K.miss ? 0.7 : 0 }); // Patoche : même suspense, gagné ou perdu
+  save.caps[K.key]--; cntAdd('caps'); if (K.miss) cntAdd(stars ? 'pwin' : 'pmiss');
+  return { key, stars, res };
+}
+// plusieurs capsules ouvertes : une carte par robot (nouveaux d'abord, puis étoiles gagnées, puis doublons)
+function revealMany(L, kind) {
+  const M = {}, rank = { new: 0, up: 1, dup: 2 }, miss = L.filter(o => o.res === 'miss').length, sum = (a, fn) => a.reduce((x, o) => x + fn(o), 0), dupF = o => o.res === 'dup' ? CAPSULE.dupFrags * o.stars : 0;
+  for (const o of L) if (o.res !== 'miss') { const m = M[o.key] || (M[o.key] = { key: o.key, n: 0, stars: 0, res: 'dup', fr: 0 }); m.n++; m.stars = Math.max(m.stars, o.stars); m.fr += dupF(o); if (rank[o.res] < rank[m.res]) m.res = o.res; }
+  const list = Object.values(M).sort((a, b) => rank[a.res] - rank[b.res] || b.stars - a.stars || b.fr - a.fr), G = el('div', 'cmG'), nw = list.filter(m => m.res === 'new').length, fr = sum(L, dupF);
+  sfx(list.length ? 'win' : 'deny');
+  for (const m of list) {
+    const R = ROBOTS[m.key], T = tc(R.type), d = el('div', 'cmC ' + m.res), cv = document.createElement('canvas'), nm = el('b', '', R.name); drawRobotCard(cv, m.key); d.style.setProperty('--c', T.c); nm.style.color = T.c2;
+    d.append(el('i', '', m.res === 'new' ? 'Nouveau !' : m.res === 'up' ? `Monte à ${m.stars}★` : 'Déjà obtenu'), cv, nm, el('span', 'cmS', '★'.repeat(m.stars)), el('small', '', m.fr ? `+${m.fr} fragments` : `${T.label} · ${CLS_LABEL[roleOf(m.key)]}`)); if (m.n > 1) d.append(el('u', '', '×' + m.n));
+    G.append(d);
+  }
+  const kids = [el('h3', '', `${L.length} capsules ouvertes`), el('p', 'tw-need', [nw && `${nw} nouveau${nw > 1 ? 'x' : ''} robot${nw > 1 ? 's' : ''}`, fr && `+${fmtNum(fr)} fragments`, fr && `+${fmtNum(fr / CAPSULE.dupFrags * ACCT.scopes.dup)} Scopes`].filter(Boolean).join(' · '))];
+  if (miss) kids.push(el('div', 'cmM', `${capOf('patoche').miss}${list.length ? ` (×${miss})` : ''}`));
+  const row = el('div', 'tw-row'), x = el('button', 'tw-x', 'Fermer'), left = save.caps[kind] || 0, n = capMany(left); x.type = 'button'; onTap(x, () => $('gqDlg').classList.add('off')); row.append(x);
+  if (left) { const b = el('button', 'tw-go', n > 1 ? `Encore ×${n}` : 'Encore une'); b.type = 'button'; onTap(b, () => { $('gqDlg').classList.add('off'); openCapsule(); }); row.append(b); }
+  gqDlg(...kids, G, row); G.scrollTop = 0;
 }
 function startCapAnim(o) { // elle tremble, se fissure puis éclate
   capAnim = { ...o, t0: performance.now(), cracks: makeCracks(), ticks: 0,
@@ -18651,6 +18690,8 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 27, d: '28 décembre · Capsules', L: [
+    { ic: () => itemCanvas(ITEM.cap_epique), t: 'Plusieurs capsules d\'un coup', x: 'Choisis ×1, ×5, ×10 ou Tout avant d\'ouvrir : tous les robots gagnés s\'affichent ensemble.' }] },
   { id: 26, d: '28 décembre · Difficile et Cauchemar', L: [
     { ic: () => itemCanvas(ITEM.gb_zinzo), t: 'L\'histoire en Difficile et en Cauchemar', x: 'Termine les 4 actes pour ouvrir Difficile, puis les 4 en Difficile pour ouvrir Cauchemar. Nouvelles étoiles, nouveaux coffres, meilleur butin.' },
     { ic: () => typeIcon('feu'), t: 'Tableau des éléments', x: 'Codex, onglet Éléments : qui est fort contre qui, en un coup d\'œil.' },
