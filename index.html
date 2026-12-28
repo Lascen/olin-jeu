@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="1274013558">
+<meta name="olin-build" content="2889184948">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -5765,7 +5765,7 @@ function showTitle() {
   $('hrostn').textContent = `Collection · ${ownedKeys().length} / ${playKeys().length}`;
   renderHome(); menuBg.classList.remove('on');
   renderTopbar(); hubOn();
-  setTimeout(() => lbSync(), 0); // envoie la puissance et les records au classement en ligne (au plus toutes les 20 s)
+  setTimeout(() => lbSync(), 0); // envoie la puissance et les records au classement en ligne (au plus toutes les 3 min)
 }
 // « En cours : Acte 1 · Chapitre 2 » = le premier chapitre ouvert qui a encore un niveau à gagner
 function currentText() {
@@ -16706,7 +16706,7 @@ async function resetAccount() {
     if (await fbOk()) {
       if (save.guild) await fbTimeout(LB.leaveGuild(), 8000).catch(() => {});
       const F = FB.f, jobs = [F.deleteDoc(clDoc()), F.deleteDoc(fbDoc('players', FB.uid)), F.getDocs(F.query(F.collection(FB.db, 'chat'), F.where('uid', '==', FB.uid), F.limit(200))).then(s => Promise.allSettled(s.docs.map(d => F.deleteDoc(d.ref))))];
-      if (NET.live) jobs.push(GQN.leave(NET_CARDS), GQN.leave(NET_ROOM)); save.acct.named = false; // plus de fiche ni de robot dans le vaisseau
+      jobs.push(netDirect(() => GQN.leave(NET_CARDS))); save.acct.named = false; // plus de fiche ni de robot dans le vaisseau
       for (const { B } of rankBosses()) jobs.push(F.deleteDoc(fbDoc('bosses', B.key, 'runs', FB.uid)));
       for (const w of save.tour && save.tour.ws || []) jobs.push(F.deleteDoc(fbDoc('bosses', 'tour_' + w, 'runs', FB.uid)));
       for (const d of save.bdj && save.bdj.ds || []) jobs.push(F.deleteDoc(fbDoc('bosses', 'bdj_' + d, 'runs', FB.uid)));
@@ -16716,7 +16716,7 @@ async function resetAccount() {
   } catch (_) {}
   save = freshSave();
   if (storeDoc) await storeDoc.set(JSON.parse(JSON.stringify(save))).catch(() => {});
-  try { localStorage.removeItem('olin-save'); localStorage.removeItem('olin-robot'); localStorage.removeItem('olin-cloud'); } catch (_) {}
+  try { localStorage.removeItem('olin-save'); localStorage.removeItem('olin-robot'); localStorage.removeItem('olin-cloud'); localStorage.removeItem('olin-lbc'); } catch (_) {}
   location.reload();
 }
 function openSettings() { unlockAudio(); renderSettings(); $('setDlg').classList.add('on'); }
@@ -17941,16 +17941,16 @@ const fbDoc = (...path) => FB.f.doc(FB.db, ...path);
 const guildId = name => name.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'guilde';
 // envoie ce que le joueur a de nouveau : puissance, records contre les boss, sa ligne dans sa guilde
 function lbSync(force) {
-  if (!force && performance.now() - FB.syncT < 20000) return FB.syncP; // envoi récent (ou en cours) : on attend qu'il finisse
+  if (!force && performance.now() - FB.syncT < 180000 && FB.syncT) return FB.syncP; // envoi récent (ou en cours) : on attend qu'il finisse
   FB.syncT = performance.now();
   return (FB.syncP = lbSyncNow());
 }
 async function lbSyncNow() {
   if (!save.acct.named) { FB.syncT = 0; return; } // pas encore de pseudo : on n'apparaît pas au classement
   if (!await fbOk()) { FB.syncT = 0; return; }
-  const F = FB.f, name = save.acct.name.slice(0, 16) || 'Pilote', power = Math.round(acctPower()), G = save.guild, av = myAv();
+  lbMine(); const F = FB.f, name = save.acct.name.slice(0, 16) || 'Pilote', power = Math.round(acctPower()), G = save.guild, av = myAv();
   const jobs = [];
-  const card = myCard(), me = JSON.stringify([name, power, G && G.id, av, card]), gme = name + power;
+  const card = myCard(), me = JSON.stringify([name, power, G && G.id, av, card]), gme = name + power + (G ? G.id : '');
   // anciennes règles de la base : on renvoie la ligne sans la fiche, puis sans l'image, pour garder sa place au classement
   const put = () => F.setDoc(fbDoc('players', FB.uid), { name, power, guild: G ? G.id : null, gname: G ? G.name : '', t: F.serverTimestamp(), ...(FB.noAv ? {} : { av }), ...(FB.noCard ? {} : { card }) });
   const tryPut = () => put().catch(e => { if (FB.noAv || !e || e.code !== 'permission-denied') throw e; if (FB.noCard) FB.noAv = true; else FB.noCard = true; return tryPut(); });
@@ -17962,23 +17962,70 @@ async function lbSyncNow() {
   if (G && FB.sent.g !== gme) jobs.push(F.updateDoc(fbDoc('guilds', G.id), { ['members.' + FB.uid]: { name, power } }).then(() => { FB.sent.g = gme; })
     .catch(e => { if (e && e.code === 'not-found') { save.guild = null; persist(); } })); // guilde disparue
   for (const r of await Promise.allSettled(jobs)) if (r.status === 'rejected') console.warn('Olin en ligne (envoi) :', r.reason && (r.reason.code || r.reason.message));
-}
-// les pilotes, du plus fort au plus faible (gardés un moment : moins de lectures)
-async function fbPlayers(age) {
-  if (FB.pl && performance.now() - FB.plT < age) return FB.pl;
-  const F = FB.f, s = await fbTimeout(F.getDocs(F.query(F.collection(FB.db, 'players'), F.orderBy('power', 'desc'), F.limit(200))), 10000);
-  FB.plT = performance.now(); return (FB.pl = s.docs.map(fbPlayer));
+  lbKeep();
 }
 const fbPlayer = d => { const v = d.data(), me = d.id === FB.uid; return { id: d.id, name: String(v.name), power: v.power || 0, guild: v.gname || '', av: me ? myAv() : v.av || '', me, tt: me ? myTitle().n : cardTitle(v.card) }; };
 function cardTitle(c) { try { const v = JSON.parse(c), T = titleOf(v.t) || lvTitle(Math.max(1, Math.min(ACCT.maxLvl, +v.l || 1))); return T ? T.n : ''; } catch (_) { return ''; } } // titre d'un joueur, lu dans sa fiche
-const fbAvs = async () => { const m = {}; try { for (const p of await fbPlayers(120000)) m[p.id] = p.av; } catch (_) {} m[FB.uid] = myAv(); return m; };
+// ---------- Classements allégés : une liste lue est gardée sur l'appareil un moment, on ne relit que ce qui manque ----------
+// LBC.d (localStorage olin-lbc) : u joueur, l { liste: [heure, lignes, nombre de joueurs devant moi] }, a { joueur: [image, heure] }, s = ce qui est déjà envoyé, st = date de ce relevé
+var LBC = { d: { l: {}, a: {}, s: {}, st: 0 }, q: {}, reads: 0, pf: {}, top: 50, bt: 30 };
+const LB_AGE = { players: 600e3, guilds: 900e3, boss: 300e3 }, LB_AV = 864e5;
+try { const d = JSON.parse(localStorage.getItem('olin-lbc') || 'null'); if (d && d.l && d.a && d.s) LBC.d = d; } catch (_) {}
+const lbKeep = () => { try { localStorage.setItem('olin-lbc', JSON.stringify(LBC.d)); } catch (_) {} };
+function lbMine() { // un autre joueur sur cet appareil, ou relevé de plus de 14 jours : tout est renvoyé une fois
+  const d = LBC.d, now = Date.now(); if (d.u !== FB.uid) LBC.d = { u: FB.uid, l: {}, a: {}, s: {}, st: now }; else if (!(now - d.st < 14 * 864e5 && now >= d.st)) { d.s = {}; d.st = now; }
+  FB.sent = LBC.d.s; for (const k in FB.sent) if (k[0] === 'b' && !save.brec[k.slice(1)]) delete FB.sent[k];
+}
+async function lbList(key, age, get) { // la liste gardée si elle est récente, sinon la base ; en cas de panne : la dernière connue
+  const c = LBC.d.l[key], old = c && Date.now() - c[0]; if (c && old >= 0 && old < age) return c;
+  if (!LBC.q[key]) LBC.q[key] = (async () => {
+    try { const [rows, n] = await fbTimeout(get(), 10000), L = LBC.d.l; L[key] = [Date.now(), rows, n]; const ks = Object.keys(L); if (ks.length > 14) delete L[ks.sort((a, b) => L[a][0] - L[b][0])[0]]; lbKeep(); return L[key]; }
+    catch (e) { if (c) return c; throw e; } finally { delete LBC.q[key]; }
+  })();
+  return LBC.q[key];
+}
+const lbDocs = async q => { const s = await FB.f.getDocs(q); LBC.reads += Math.max(1, s.docs.length); return s.docs; };
+// combien de joueurs sont devant moi (1 lecture pour 1000 joueurs), seulement si je ne suis pas dans la liste
+const lbAhead = async w => { try { const s = await FB.f.getCountFromServer(w); LBC.reads++; return s.data().count; } catch (_) { return null; } };
+async function fbPlayers(age = LB_AGE.players) {
+  const F = FB.f, col = F.collection(FB.db, 'players'), me = Math.round(acctPower());
+  const c = await lbList('players', age, async () => {
+    const rows = (await lbDocs(F.query(col, F.orderBy('power', 'desc'), F.limit(LBC.top)))).map(d => { const { me, ...p } = fbPlayer(d); LBC.d.a[p.id] = [p.av, Date.now()]; return p; });
+    return [rows, rows.length < LBC.top || rows.some(p => p.id === FB.uid) || !save.acct.named ? null : await lbAhead(F.query(col, F.where('power', '>', me)))];
+  });
+  return lbSelf(c, { id: FB.uid, name: save.acct.name, power: me, guild: save.guild ? save.guild.name : '', av: myAv(), tt: myTitle().n }, (a, b) => b.power - a.power, LBC.top, save.acct.named);
+}
+// ma ligne est toujours à jour, sans relire la liste ; hors de la liste : ma place est calculée
+function lbSelf([, rows, n], mine, cmp, max, on) {
+  const l = rows.filter(p => p.id !== FB.uid).map(p => ({ ...p, me: false })); if (!on) return l.sort(cmp);
+  const m = { ...mine, me: true }, full = rows.length >= max; l.push(m); l.sort(cmp); const i = l.indexOf(m);
+  if (full && l.length > max) { if (i === l.length - 1) { l.pop(); m.pos = n == null ? 0 : Math.max(max, n) + 1; l.out = m; } else l.length = max; }
+  return l;
+}
+// les images de quelques joueurs : gardées un jour, on ne lit que celles qui manquent
+async function fbAvs(ids) {
+  const A = LBC.d.a, now = Date.now(), miss = [...new Set(ids)].filter(id => id && id !== FB.uid && !(A[id] && now - A[id][1] < LB_AV)), F = FB.f, m = {};
+  try {
+    if (miss.length && F) { const parts = []; for (let i = 0; i < miss.length; i += 30) parts.push(miss.slice(i, i + 30));
+      const docs = (await fbTimeout(Promise.all(parts.map(p => lbDocs(F.query(F.collection(FB.db, 'players'), F.where(F.documentId(), 'in', p))))), 8000)).flat();
+      for (const id of miss) A[id] = ['', now]; for (const d of docs) A[d.id] = [String(d.data().av || '').slice(0, 24), now];
+      const k = Object.keys(A); if (k.length > 400) k.sort((a, b) => A[a][1] - A[b][1]).slice(0, k.length - 300).forEach(x => { if (!ids.includes(x)) delete A[x]; }); lbKeep(); }
+  } catch (_) {}
+  for (const id of ids) m[id] = A[id] ? A[id][0] : ''; if (FB.uid) m[FB.uid] = myAv(); return m;
+}
+const lbGuild = d => { const v = d.data(), m = Object.values(v.members || {}); return { id: d.id, name: v.name, c: v.c, power: m.reduce((a, x) => a + (x.power || 0), 0), members: m.length }; };
+const lbOut = (L, r, val, sub) => { const m = r.list.out; if (m) L.append(el('div', 'rkhead', 'Ta place'), rankRow(m.pos || '?', m.name + ' (toi)', sub(m), val(m), true, null, m.av)); };
 const LB = {
   get online() { return !!FB.uid; },
   // chercher un joueur par son pseudo (majuscules et accents ignorés)
   async find(name, v) {
     if (!await fbOk()) throw new Error('hors ligne');
-    let l = (await fbPlayers(30000)).filter(p => flat(p.name).includes(v));
-    if (!l.length) { const F = FB.f, s = await fbTimeout(F.getDocs(F.query(F.collection(FB.db, 'players'), F.where('name', '==', name), F.limit(15))), 10000); l = s.docs.map(fbPlayer); }
+    let l = (await fbPlayers()).filter(p => flat(p.name).includes(v));
+    if (!l.some(p => flat(p.name) === v)) { // hors du haut du classement : les pseudos qui commencent pareil
+      const F = FB.f, low = name.toLowerCase(), T = [...new Set([name, low, name.toUpperCase(), low.charAt(0).toUpperCase() + low.slice(1)])];
+      const more = (await fbTimeout(Promise.all(T.map(x => lbDocs(F.query(F.collection(FB.db, 'players'), F.where('name', '>=', x), F.where('name', '<=', x + '\uf8ff'), F.limit(8))))), 10000)).flat().map(fbPlayer);
+      for (const p of more) if (!l.some(q => q.id === p.id)) l.push(p);
+    }
     return l.filter(p => !p.me).sort((a, b) => (flat(b.name) === v) - (flat(a.name) === v) || b.power - a.power);
   },
   async fresh(ids) {
@@ -17989,10 +18036,17 @@ const LB = {
   // la page de profil d'un joueur : sa ligne, et ses temps contre les boss
   async profile(id) {
     if (!await fbOk()) throw new Error('hors ligne');
-    const bs = rankBosses(), [d, ...rs] = await fbTimeout(Promise.all([FB.f.getDoc(fbDoc('players', id)), ...bs.map(x => FB.f.getDoc(fbDoc('bosses', x.B.key, 'runs', id)).catch(() => null))]), 10000);
+    const c = LBC.pf[id]; if (c && Date.now() - c.at < LB_AGE.players) return c.p;
+    const d = await fbTimeout(FB.f.getDoc(fbDoc('players', id)), 10000); LBC.reads++;
     if (!d.exists()) return { gone: true };
-    const rec = {}; rs.forEach((r, i) => { if (r && r.exists()) rec[bs[i].B.key] = r.data(); });
-    return { ...fbPlayer(d), card: readCard(d.data().card), rec };
+    const p = { ...fbPlayer(d), card: readCard(d.data().card) }; LBC.pf[id] = { at: Date.now(), p }; return p;
+  },
+  // ses temps contre les boss : une lecture par boss, donc seulement si on les demande
+  async records(id) {
+    if (!await fbOk()) throw new Error('hors ligne');
+    const c = LBC.pf[id]; if (c && c.rec) return c.rec;
+    const bs = rankBosses(), rs = await fbTimeout(Promise.all(bs.map(x => FB.f.getDoc(fbDoc('bosses', x.B.key, 'runs', id)))), 10000), rec = {}; LBC.reads += bs.length;
+    rs.forEach((r, i) => { if (r.exists()) rec[bs[i].B.key] = r.data(); }); if (c) c.rec = rec; return rec;
   },
   async chatAdd(txt) {
     if (!await fbOk()) throw new Error('hors ligne');
@@ -18005,35 +18059,44 @@ const LB = {
   async players() {
     if (!await fbOk()) return LB_LOCAL.players();
     await lbSync();
-    return (await fbPlayers(0)).slice(0, 100);
+    return fbPlayers();
   },
   async bossTimes(key) {
     if (!await fbOk()) return LB_LOCAL.bossTimes(key);
     await lbSync();
-    const F = FB.f, s = await fbTimeout(F.getDocs(F.query(F.collection(FB.db, 'bosses', key, 'runs'), F.orderBy('t'), F.limit(50))), 10000), avs = await fbAvs();
-    return s.docs.map(d => { const v = d.data(); return { id: d.id, name: v.name, robot: v.robot, t: v.t, av: avs[d.id] || '', me: d.id === FB.uid }; });
+    const F = FB.f, col = F.collection(FB.db, 'bosses', key, 'runs'), my = save.brec[key], t = my ? Math.round(my.t * 10) / 10 : 0;
+    const c = await lbList('b_' + key, LB_AGE.boss, async () => {
+      const rows = (await lbDocs(F.query(col, F.orderBy('t'), F.limit(LBC.bt)))).map(d => { const v = d.data(); return { id: d.id, name: v.name, robot: v.robot, t: v.t }; });
+      return [rows, !my || rows.length < LBC.bt || rows.some(p => p.id === FB.uid) ? null : await lbAhead(F.query(col, F.where('t', '<', t)))];
+    });
+    const l = lbSelf(c, { id: FB.uid, name: save.acct.name, robot: my && my.robot, t, av: myAv() }, (a, b) => a.t - b.t, LBC.bt, !!my && save.acct.named), avs = await fbAvs(l.map(p => p.id));
+    for (const p of l) p.av = avs[p.id] || ''; return l;
   },
   async guilds() {
     if (!await fbOk()) return LB_LOCAL.guilds();
     await lbSync();
-    const F = FB.f, s = await fbTimeout(F.getDocs(F.query(F.collection(FB.db, 'guilds'), F.limit(300))), 10000);
-    return s.docs.map(d => {
-      const v = d.data(), m = Object.values(v.members || {});
-      return { id: d.id, name: v.name, c: v.c, power: m.reduce((a, x) => a + (x.power || 0), 0), members: m.length, list: Object.entries(v.members || {}).map(([id, x]) => ({ id, name: x.name, power: x.power || 0, me: id === FB.uid })), mine: !!(save.guild && save.guild.id === d.id), chief: v.chief === FB.uid };
-    }).filter(g => g.members > 0);
+    const F = FB.f, [, rows] = await lbList('guilds', LB_AGE.guilds, async () => [(await lbDocs(F.query(F.collection(FB.db, 'guilds'), F.limit(300)))).map(lbGuild)]);
+    return rows.filter(g => g.members > 0).map(g => ({ ...g, mine: !!(save.guild && save.guild.id === g.id) }));
+  },
+  // une seule guilde, avec ses membres : une seule lecture
+  async guild(id) {
+    if (!await fbOk()) return (await LB_LOCAL.guilds())[0];
+    await lbSync();
+    const d = await fbTimeout(FB.f.getDoc(fbDoc('guilds', id)), 10000); LBC.reads++; if (!d.exists()) return null;
+    return { ...lbGuild(d), list: Object.entries(d.data().members || {}).map(([id, x]) => ({ id, name: x.name, power: x.power || 0, me: id === FB.uid })) };
   },
   async createGuild(name, c) {
     if (!await fbOk()) throw new Error('hors ligne');
     const F = FB.f, id = guildId(name), ref = fbDoc('guilds', id);
     if ((await F.getDoc(ref)).exists()) throw new Error('pris');
-    await F.setDoc(ref, { name, c, chief: FB.uid, members: { [FB.uid]: { name: save.acct.name.slice(0, 16), power: Math.round(acctPower()) } }, created: F.serverTimestamp() });
+    await F.setDoc(ref, { name, c, chief: FB.uid, members: { [FB.uid]: { name: save.acct.name.slice(0, 16), power: Math.round(acctPower()) } }, created: F.serverTimestamp() }); delete LBC.d.l.guilds;
     save.guild = { id, name, c, chief: true, since: Date.now() }; persist(); FB.sent.g = null; lbSync(true);
     return save.guild;
   },
   async joinGuild(G) {
     if (!await fbOk()) throw new Error('hors ligne');
-    if (G.members >= GUILD_MAX) throw new Error('pleine');
-    await FB.f.updateDoc(fbDoc('guilds', G.id), { ['members.' + FB.uid]: { name: save.acct.name.slice(0, 16), power: Math.round(acctPower()) } });
+    const now = await FB.f.getDoc(fbDoc('guilds', G.id)); if (!now.exists() || Object.keys(now.data().members || {}).length >= GUILD_MAX) { delete LBC.d.l.guilds; throw new Error('pleine'); } // la liste gardée peut dater
+    await FB.f.updateDoc(fbDoc('guilds', G.id), { ['members.' + FB.uid]: { name: save.acct.name.slice(0, 16), power: Math.round(acctPower()) } }); delete LBC.d.l.guilds;
     save.guild = { id: G.id, name: G.name, c: G.c, chief: false, since: Date.now() }; persist(); FB.sent.g = null; lbSync(true);
     return save.guild;
   },
@@ -18044,6 +18107,7 @@ const LB = {
       if (snap.exists()) {
         const others = Object.keys(snap.data().members || {}).filter(u => u !== FB.uid);
         if (others.length) await F.updateDoc(ref, { ['members.' + FB.uid]: F.deleteField() }); else await F.deleteDoc(ref); // dernier membre : la guilde disparaît
+        delete LBC.d.l.guilds;
       }
     }
     save.guild = null; persist(); FB.sent.me = null; lbSync(true);
@@ -18103,6 +18167,7 @@ async function lbGet(fn, local) {
   try { return { list: await fn(), err: false }; } catch (e) { console.warn('Olin en ligne :', e && (e.code || e.message)); return { list: await local(), err: true }; }
 }
 const lbWait = box => { const w = el('div', 'rksoon', 'Chargement…'); box.appendChild(w); return w; };
+const rkBot = p => ROBOTS[p.robot] ? ROBOTS[p.robot].name : '';
 async function renderRank() {
   const tabs = $('rankTabs'); tabs.innerHTML = '';
   for (const [k, n] of [['power', 'Puissance'], ['record', 'Record'], ['tour', 'Tour'], ['jour', 'Boss du jour'], ['guild', 'Guilde']]) {
@@ -18113,22 +18178,22 @@ async function renderRank() {
   const tab = rankTab, my = ++rankSeq; // un affichage plus récent a commencé : celui-ci s'arrête
   let err = false;
   if (tab === 'power') {
-    L.appendChild(el('div', 'rkhead', 'Puissance totale des pilotes (tous leurs robots)'));
+    L.appendChild(el('div', 'rkhead', 'Les 50 pilotes les plus puissants (tous leurs robots)'));
     const w = lbWait(L), r = await lbGet(() => LB.players(), () => LB_LOCAL.players());
     if (my !== rankSeq) return; w.remove(); err = r.err;
-    rankFill(L, r.list.sort((a, b) => b.power - a.power).map(p => ({ name: p.name + (p.me ? ' (toi)' : ''), sub: [p.tt, p.guild && 'Guilde ' + p.guild].filter(Boolean).join(' · '), val: '⚡ ' + fmtNum(p.power), me: p.me, av: p.av || '', p })));
+    rankFill(L, r.list.sort((a, b) => b.power - a.power).map(p => ({ name: p.name + (p.me ? ' (toi)' : ''), sub: [p.tt, p.guild && 'Guilde ' + p.guild].filter(Boolean).join(' · '), val: '⚡ ' + fmtNum(p.power), me: p.me, av: p.av || '', p }))); lbOut(L, r, p => '⚡ ' + fmtNum(p.power), p => p.tt || '');
   } else if (tab === 'jour') {
     L.appendChild(el('div', 'rkhead', 'Boss du jour : les plus rapides aujourd\'hui (Cauchemar, puis Difficile, puis Normal)'));
     const w = lbWait(L), r = await lbGet(() => LB.bossTimes(bdKey()), () => LB_LOCAL.bossTimes(bdKey()));
     if (my !== rankSeq) return; w.remove(); err = r.err;
     if (!r.list.length) L.appendChild(el('div', 'rkempty', 'Personne n\'a encore battu le boss du jour. À toi de jouer !'));
-    rankFill(L, r.list.sort((a, b) => a.t - b.t).map(p => ({ name: p.name + (p.me ? ' (toi)' : ''), sub: ROBOTS[p.robot] ? ROBOTS[p.robot].name : '', val: bdDecode(p.t), me: p.me, av: p.av || '', p })));
+    rankFill(L, r.list.sort((a, b) => a.t - b.t).map(p => ({ name: p.name + (p.me ? ' (toi)' : ''), sub: ROBOTS[p.robot] ? ROBOTS[p.robot].name : '', val: bdDecode(p.t), me: p.me, av: p.av || '', p }))); lbOut(L, r, p => bdDecode(p.t), rkBot);
   } else if (tab === 'tour') {
     L.appendChild(el('div', 'rkhead', 'Tour infinie : étages gagnés cette semaine (remis à zéro lundi)'));
     const w = lbWait(L), r = await lbGet(() => LB.bossTimes(twKey()), () => LB_LOCAL.bossTimes(twKey()));
     if (my !== rankSeq) return; w.remove(); err = r.err;
     if (!r.list.length) L.appendChild(el('div', 'rkempty', 'Personne n\'a encore gagné d\'étage cette semaine. À toi de jouer !'));
-    rankFill(L, r.list.sort((a, b) => a.t - b.t).map(p => ({ name: p.name + (p.me ? ' (toi)' : ''), sub: ROBOTS[p.robot] ? ROBOTS[p.robot].name : '', val: 'Étage ' + twDecode(p.t), me: p.me, av: p.av || '', p })));
+    rankFill(L, r.list.sort((a, b) => a.t - b.t).map(p => ({ name: p.name + (p.me ? ' (toi)' : ''), sub: ROBOTS[p.robot] ? ROBOTS[p.robot].name : '', val: 'Étage ' + twDecode(p.t), me: p.me, av: p.av || '', p }))); lbOut(L, r, p => 'Étage ' + twDecode(p.t), rkBot);
   } else if (tab === 'record') {
     L.appendChild(el('div', 'rkhead', 'Meilleurs temps pour vaincre chaque boss : touche un boss pour voir son classement'));
     for (const { B, ch } of rankBosses()) {
@@ -18146,7 +18211,7 @@ async function renderRank() {
         const r = await lbGet(() => LB.bossTimes(B.key), () => LB_LOCAL.bossTimes(B.key));
         if (my !== rankSeq) return; w.remove(); err = r.err;
         if (!r.list.length) dd.appendChild(el('div', 'rkempty', 'Aucun record pour l\'instant : bats ce boss pour inscrire ton temps.'));
-        rankFill(dd, r.list.sort((a, b) => a.t - b.t).map(p => ({ name: p.name + (p.me ? ' (toi)' : ''), sub: ROBOTS[p.robot] ? ROBOTS[p.robot].name : '', val: fmtTime(p.t), me: p.me, av: p.av || '', p })), true);
+        rankFill(dd, r.list.sort((a, b) => a.t - b.t).map(p => ({ name: p.name + (p.me ? ' (toi)' : ''), sub: ROBOTS[p.robot] ? ROBOTS[p.robot].name : '', val: fmtTime(p.t), me: p.me, av: p.av || '', p })), true); lbOut(dd, r, p => fmtTime(p.t), rkBot);
       }
     }
     L.scrollTop = y0;
@@ -18199,12 +18264,11 @@ async function renderGuild() {
     card.appendChild(q); B.appendChild(card);
     B.appendChild(el('div', 'gdnote', guildTab === 'create' ? 'Pour créer une autre guilde, quitte d\'abord la tienne.' : 'Pour rejoindre une autre guilde, quitte d\'abord la tienne.'));
     // les vrais chiffres de la guilde (tous ses membres)
-    const r = await lbGet(() => LB.guilds(), () => LB_LOCAL.guilds());
+    const { list: g } = await lbGet(() => LB.guild(G.id), async () => (await LB_LOCAL.guilds())[0]);
     if (my !== guildSeq) return;
-    const g = r.list.find(x => x.id === G.id);
     if (g) info.textContent = `${G.chief ? 'Chef' : 'Membre'} · ${g.members} membre${g.members > 1 ? 's' : ''} · ⚡ ${fmtNum(g.power)}`;
     if (g && g.list) { // les membres, avec leur image
-      const avs = await fbAvs(), M = el('div', 'gdmem'); if (my !== guildSeq) return;
+      const avs = await fbAvs(g.list.map(p => p.id)), M = el('div', 'gdmem'); if (my !== guildSeq) return;
       g.list.sort((a, b) => b.power - a.power).forEach((p, i) => M.append(toP(rankRow(i + 1, p.name + (p.me ? ' (toi)' : ''), '', '⚡ ' + fmtNum(p.power), p.me, null, avs[p.id] || ''), { ...p, av: avs[p.id] || '' })));
       B.appendChild(M);
     }
@@ -19100,11 +19164,11 @@ async function openPlayer(p) {
       R.append(T3);
     }
   } else R.append(mk('div', 'rkempty', 'Ses robots et ses succès s\'afficheront quand ce joueur aura rouvert le jeu.'));
-  const bs = rankBosses().filter(x => p.rec && p.rec[x.B.key] && p.rec[x.B.key].t > 0);
-  if (bs.length) {
-    const G = mk('div'); G.id = 'ppBoss'; R.append(mk('h5', '', 'Records contre les boss'), G);
-    for (const { B } of bs) { const r = p.rec[B.key], b = mk('div', 'ppB'), w = mk('div', '', B.name); if (Object.hasOwn(ROBOTS, r.robot)) w.append(mk('small', '', 'avec ' + ROBOTS[r.robot].name)); b.append(w, mk('b', '', fmtTime(+r.t))); G.append(b); }
-  }
+  const B = mk('div'), recs = rec => {
+    const bs = rankBosses().filter(x => rec[x.B.key] && rec[x.B.key].t > 0), G = mk('div'); G.id = 'ppBoss'; B.replaceChildren(mk('h5', '', 'Records contre les boss'), bs.length ? G : mk('div', 'rkempty', 'Aucun record pour l\'instant.'));
+    for (const { B } of bs) { const r = rec[B.key], b = mk('div', 'ppB'), w = mk('div', '', B.name); if (Object.hasOwn(ROBOTS, r.robot)) w.append(mk('small', '', 'avec ' + ROBOTS[r.robot].name)); b.append(w, mk('b', '', fmtTime(+r.t))); G.append(b); }
+  };
+  R.append(B); if (p.me) recs(p.rec || {}); else { const b = soBtn('Voir ses records contre les boss', 'vi', async () => { if (b.disabled) return; b.disabled = true; b.textContent = 'Chargement…'; try { const x = await LB.records(p.id); if (my === ppSeq) recs(x); } catch (_) { b.disabled = false; b.textContent = 'Réessayer'; } }); b.style.cssText = 'display:block;margin:10px auto;min-height:40px;padding:0 18px'; B.append(b); }
   if (C && C.ok.length) { // ses succès, du plus dur au plus facile
     const G = mk('div'), L = C.ok.slice().sort((a, b) => ACHIEVEMENTS[b].r - ACHIEVEMENTS[a].r); G.id = 'ppAch'; R.append(mk('h5', '', L.length > 12 ? 'Ses succès les plus durs' : 'Succès débloqués'), G);
     for (const i of L.slice(0, 12)) { const A = ACHIEVEMENTS[i], r = mk('div', 'ach ok'), t = mk('div'), s = mk('i', '', '★'); s.style.background = RARITY[A.r].c; t.append(mk('b', '', A.n), A.d); r.append(s, t); G.append(r); }
@@ -19246,7 +19310,7 @@ function showTower() { showActList(); if ($('actList').classList.contains('off')
 // Le boss est tiré avec la date : le même pour tous les joueurs. Classement : rangé comme un « boss » nommé bdj_{jour} (bdCode), donc sans nouvelle règle Firebase.
 // À plusieurs (4 au plus) : salle en direct rooms/bdj_{jour}_{organisateur}. Comme pour le boss de guilde, le meneur décide des attaques
 // et chacun les rejoue chez lui avec le même hasard ; les PV du boss = maximum − somme des dégâts de chacun.
-// L'invitation passe par la ligne du joueur dans le vaisseau partagé (champ bi), vue par les membres de sa guilde.
+// L'invitation passe par la ligne du joueur dans le vaisseau de guilde (champ bi), vue par les membres de sa guilde.
 var BD = {
   lv: [
     { name: 'Normal',    c: '#3dff8a', ci: 5,  hp: 9000,  sc: 400,  fr: 4,  mt: 1, rune: 0.10 },
@@ -19718,6 +19782,9 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 36, d: '28 décembre · Vaisseau de guilde', L: [
+    { ic: () => { const c = document.createElement('canvas'); c.width = c.height = 72; const g = c.getContext('2d'); for (const [k, x, y] of [['volta', 22, 62], ['feu', 50, 66]]) { g.save(); g.translate(x, y); g.scale(0.72, 0.72); drawRobot34(g, ROBOTS[k], 0, 0, { t: 1, lean: 1, diag: true, noShadow: true, fine: 2 }); g.restore(); } return c; }, t: 'Un vaisseau par guilde', x: 'Tu croises les membres de ta guilde dans ton vaisseau. Sans guilde, tu es seul à bord. Le tchat reste ouvert à tous.' },
+    { ic: () => iconCv('xp'), t: 'Ta place au classement', x: 'Les 50 meilleurs s\'affichent, et ta place si tu es plus loin.' }] },
   { id: 35, d: '28 décembre · Ta partie est protégée', L: [
     { ic: () => iconCv('energy'), t: 'Copie en ligne automatique', x: 'Ta partie est copiée en ligne toute seule. Tu gardes tout : robots, guilde et classement.' },
     { ic: () => itemCanvas(ITEM.cap_legendaire), t: 'Ton code de récupération', x: 'Nouveau téléphone ? Entre ton code et reprends ta partie. Il est dans Paramètres, Compte.' }] },
@@ -20006,36 +20073,45 @@ onTap($('chGo'), chatSend);
 $('chIn').maxLength = CHAT.max;
 $('chIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') chatSend(); });
 
-// ---------- Vaisseau partagé : tous les joueurs connectés s'y voient en direct ----------
-// Base en direct (la même que le boss de guilde) : rooms/vaisseau/p/{joueur} = nom, image, robot, skin, place ; la ligne s'efface toute seule quand il part.
+// ---------- Vaisseau de guilde : les membres d'une même guilde s'y voient en direct ; sans guilde, on est seul et sans connexion en direct ----------
+// Base en direct (la même que le boss de guilde) : rooms/guilde_{id}/p/{joueur} = nom, image, robot, skin, place ; la ligne s'efface toute seule quand il part.
 // s : v = dans le vaisseau, f = en combat, m = dans un menu. Rien n'est envoyé tant qu'on ne bouge pas.
 // rooms/fiches/p/{joueur} : ses 6 meilleurs robots avec leurs pièces et leurs runes (page de profil).
-var NET_ROOM = 'vaisseau', NET_CARDS = 'fiches', NET_MAX = 24; // NET_MAX : robots dessinés en même temps
-var NET = { on: false, live: false, busy: false, seq: 0, retry: 0, subs: [], ear: null, all: {}, bots: {}, sent: '', at: 0, pos: [0, 0], card: '', cardAt: 0 };
+var netRoom = () => save.guild ? 'guilde_' + String(save.guild.id).replace(/[^\w-]/g, '').slice(0, 60) : '', NET_CARDS = 'fiches', NET_MAX = 24; // NET_MAX : robots dessinés en même temps
+var NET = { room: '', tmp: 0, on: false, live: false, busy: false, seq: 0, retry: 0, subs: [], ear: null, all: {}, bots: {}, sent: '', at: 0, pos: [0, 0], card: '', cardAt: 0 };
 var netWhere = () => PLAYING[game.state] ? 'f' : $('title').classList.contains('off') ? 'm' : 'v';
 var netMe = () => ({ n: save.acct.name.slice(0, 16) || 'Pilote', v: myAv(), r: pickedRobot, k: save.robots[pickedRobot].skin || '', aw: awOf(save.robots[pickedRobot]), s: netWhere(), g: save.guild ? save.guild.name.slice(0, 16) : '', gi: save.guild ? String(save.guild.id).slice(0, 40) : '', bi: BD.inv || null, ql: save.guild && GQP.mine && GQP.mine.g === save.guild.id ? GQP.mine.n : null }); // bi : invitation au Boss du jour, vue par la guilde
 var netPos = () => ({ x: Math.round(hubP.x), y: Math.round(hubP.y), i: hubIso() ? 1 : 0 });
 var netTry = f => { try { const p = f(); if (p && p.catch) p.catch(e => console.warn('Olin vaisseau :', e && (e.code || e.message))); } catch (e) { console.warn('Olin vaisseau :', e && e.message); } };
+// une seule demande en direct sans être dans un vaisseau : on se connecte, on lit ou on écrit, on se déconnecte
+async function netDirect(f) {
+  if (NET.live) return f();
+  if (!await fbOk()) throw new Error('hors ligne');
+  const D = GQN.D || (GQN.D = await import(FB_URL + 'firebase-database.js')); NET.tmp++;
+  if (!GQN.rdb) GQN.rdb = D.getDatabase(FB.auth.app, GQ_RTDB); else D.goOnline(GQN.rdb);
+  try { return await fbTimeout(f(), 8000); }
+  finally { if (!--NET.tmp && !NET.on && !NET.busy && !GQ.rid && !BD.rid) D.goOffline(GQN.rdb); }
+}
 async function netStart() {
-  if (NET.on || NET.busy || performance.now() < NET.retry) return; NET.busy = true; const my = ++NET.seq;
+  if (NET.on || NET.busy || !netRoom() || performance.now() < NET.retry) return; NET.busy = true; const my = ++NET.seq;
   try {
     if (!await fbOk()) throw new Error('hors ligne');
     const D = GQN.D || (GQN.D = await import(FB_URL + 'firebase-database.js')); if (my !== NET.seq) return;
     if (!GQN.rdb) GQN.rdb = D.getDatabase(FB.auth.app, GQ_RTDB); else D.goOnline(GQN.rdb);
-    NET.on = true;
+    NET.on = true; NET.room = netRoom();
     NET.subs = [D.onValue(D.ref(GQN.rdb, '.info/serverTimeOffset'), s => { GQN.off = s.val() || 0; }),
       D.onValue(D.ref(GQN.rdb, '.info/connected'), s => { NET.live = s.val() === true; if (NET.live) netJoin(); netCount(); })];
   } catch (e) { NET.retry = performance.now() + 30000; } finally { if (my === NET.seq) NET.busy = false; }
 }
-function netJoin() { const m = netMe(); NET.sent = JSON.stringify(m); NET.pos = [hubP.x, hubP.y]; NET.at = performance.now(); netTry(() => GQN.join(NET_ROOM, { ...m, ...netPos() })); }
+function netJoin() { const m = netMe(); NET.sent = JSON.stringify(m); NET.pos = [hubP.x, hubP.y]; NET.at = performance.now(); netTry(() => GQN.join(NET.room, { ...m, ...netPos() })); }
 function netStop() { // appli cachée : on quitte le vaisseau (on y revient en rouvrant le jeu)
   NET.seq++; NET.busy = false; if (!NET.on) return; netDeaf(); NET.subs.forEach(f => f()); NET.subs = []; NET.on = NET.live = false; NET.sent = '';
-  if (GQ.rid) netTry(() => GQN.leave(NET_ROOM)); else GQN.D.goOffline(GQN.rdb); // la base efface sa ligne dès que la connexion se ferme
+  if (GQ.rid) netTry(() => GQN.leave(NET.room)); else GQN.D.goOffline(GQN.rdb); // la base efface sa ligne dès que la connexion se ferme
   netCount();
 }
 // écoute des autres : coupée pendant les combats (batterie)
 function netHear() {
-  if (NET.ear) return; const D = GQN.D, r = GQN.at(NET_ROOM, 'p'), put = s => netPut(s.key, s.val()), bad = e => { console.warn('Olin vaisseau :', e && e.code); netDeaf(); };
+  if (NET.ear) return; const D = GQN.D, r = GQN.at(NET.room, 'p'), put = s => netPut(s.key, s.val()), bad = e => { console.warn('Olin vaisseau :', e && e.code); netDeaf(); };
   NET.all = {}; NET.ear = [D.onChildAdded(r, put, bad), D.onChildChanged(r, put, bad), D.onChildRemoved(r, s => { delete NET.all[s.key]; netCount(); }, bad)];
 }
 function netDeaf() { if (NET.ear) NET.ear.forEach(f => f()); NET.ear = null; NET.all = {}; for (const u in NET.bots) netDrop(u); }
@@ -20047,15 +20123,16 @@ function netPut(u, v) { // la ligne vient d'un autre appareil : tout est vérifi
 }
 var netList = () => Object.values(NET.all).filter(p => gqNow() - p.t < 2 * 3600e3); // une ligne oubliée depuis 2 h ne compte plus
 function netCount() {
-  const n = NET.live ? netList().length + 1 : 0, b = $('hubNet'); b.classList.toggle('on', NET.live); $('hubNetN').textContent = n; b.title = `${n} en ligne`;
+  const n = NET.live ? netList().length + 1 : 0, b = $('hubNet'); b.classList.toggle('on', NET.live); $('hubNetN').textContent = n; b.title = `Ma guilde : ${n} en ligne`;
   if ($('netDlg').classList.contains('on')) netDraw();
 }
 function netTick() { // une fois par seconde
-  if (!save.acct.named || document.hidden) { if (NET.on) netStop(); return; }
+  if (!save.acct.named || document.hidden || NET.on && NET.room !== netRoom()) { if (NET.on) netStop(); return; } // guilde quittée ou changée : on change de vaisseau
+  if (!save.guild) { const t = performance.now(); if (netWhere() !== 'f' && FB.uid && (NET.cardAt ? t - NET.cardAt > 18e5 : t > 6e4)) { NET.cardAt = t; netCard(); } return; } // sans guilde : juste sa fiche de profil, de temps en temps
   if (!NET.on) { netStart(); return; } if (!NET.live) return;
   const w = netWhere(); if (w === 'f') netDeaf(); else netHear();
   const m = netMe(), j = JSON.stringify(m), now = performance.now();
-  if (j !== NET.sent || now - NET.at > 20 * 60e3) { NET.sent = j; NET.at = now; netTry(() => GQN.send(NET_ROOM, { ...m, ...netPos() })); }
+  if (j !== NET.sent || now - NET.at > 20 * 60e3) { NET.sent = j; NET.at = now; netTry(() => GQN.send(NET.room, { ...m, ...netPos() })); }
   gqvSend();
   if (w !== 'f' && now - NET.cardAt > 15000) { NET.cardAt = now; netCard(); }
 }
@@ -20065,7 +20142,7 @@ document.addEventListener('visibilitychange', () => netTick());
 function netWalk() {
   if (!NET.live || !NET.sent) return; const now = performance.now(), d = Math.hypot(hubP.x - NET.pos[0], hubP.y - NET.pos[1]);
   if (d < 1 || now - NET.at < 330 && hubP.moving || now - NET.at < 120) return;
-  NET.at = now; NET.pos = [hubP.x, hubP.y]; netTry(() => GQN.send(NET_ROOM, netPos()));
+  NET.at = now; NET.pos = [hubP.x, hubP.y]; netTry(() => GQN.send(NET.room, netPos()));
 }
 // les robots des autres : ils marchent vers leur dernière place reçue
 function netMove(dt) {
@@ -20105,9 +20182,9 @@ function netAt(cx, cy) { // quel joueur est sous le doigt ?
 // liste des joueurs en ligne
 function netDraw() {
   const L = $('netList'), l = netList().sort((a, b) => isFriend(b.id) - isFriend(a.id) || a.name.localeCompare(b.name)), y = L.scrollTop, W = { v: 'Dans le vaisseau', f: 'En combat', m: 'Dans un menu' };
-  $('netT').textContent = `En ligne · ${l.length + 1}`; L.replaceChildren(soRow({ me: true, name: save.acct.name + ' (toi)', av: myAv(), sub: W.v }));
-  for (const p of l) L.append(soRow({ id: p.id, name: p.name, av: p.av, sub: W[p.s] + (p.guild ? ' · ' + p.guild : '') }, isFriend(p.id) ? mk('span', 'netF', 'Ami') : soBtn('Ajouter', 'gr', () => { addFriend(p); netDraw(); })));
-  if (!l.length) L.append(mk('div', 'rkempty', 'Tu es seul à bord. Tes potes apparaîtront ici dès qu\'ils ouvriront le jeu.')); L.scrollTop = y;
+  $('netT').textContent = `Ma guilde en ligne · ${l.length + 1}`; L.replaceChildren(soRow({ me: true, name: save.acct.name + ' (toi)', av: myAv(), sub: W.v }));
+  for (const p of l) L.append(soRow({ id: p.id, name: p.name, av: p.av, sub: W[p.s] }, isFriend(p.id) ? mk('span', 'netF', 'Ami') : soBtn('Ajouter', 'gr', () => { addFriend(p); netDraw(); })));
+  if (!l.length) L.append(mk('div', 'rkempty', 'Tu es seul à bord. Les membres de ta guilde apparaîtront ici dès qu\'ils ouvriront le jeu.')); L.scrollTop = y;
 }
 onTap($('hubNet'), () => { sfx('auto'); $('netDlg').classList.add('on'); netDraw(); });
 onTap($('netX'), () => $('netDlg').classList.remove('on'));
@@ -20128,13 +20205,13 @@ function readBots(txt) { // vérifie tout avant d'afficher
   } catch (_) { return null; }
 }
 function netCard() { // envoie ma fiche quand elle a changé
-  const g = JSON.stringify(myBots()), id = save.acct.name + g; if (NET.card === id) return; NET.card = id;
+  const g = JSON.stringify(myBots()), id = clHash(save.acct.name + g), s = LBC.d.s; if (NET.card === id || LBC.d.u === FB.uid && s.card === id) return; NET.card = id;
   const fail = e => { NET.card = ''; NET.cardAt = performance.now() + 120000; console.warn('Olin fiche :', e && e.code); };
-  try { GQN.D.set(GQN.at(NET_CARDS, 'p/' + FB.uid), { n: save.acct.name.slice(0, 16) || 'Pilote', r: pickedRobot, s: 'p', g, t: GQN.D.serverTimestamp() }).catch(fail); } catch (e) { fail(e); }
+  try { netDirect(() => GQN.D.set(GQN.at(NET_CARDS, 'p/' + FB.uid), { n: save.acct.name.slice(0, 16) || 'Pilote', r: pickedRobot, s: 'p', g, t: GQN.D.serverTimestamp() })).then(() => { if (LBC.d.u === FB.uid) { LBC.d.s.card = id; lbKeep(); } }).catch(fail); } catch (e) { fail(e); }
 }
 async function netBotsOf(id) { // la fiche d'un joueur (null : il n'en a pas encore, ou pas de réseau)
-  if (!NET.live) return null;
-  try { const s = await fbTimeout(GQN.D.get(GQN.at(NET_CARDS, `p/${id}/g`)), 6000); return readBots(s.val()); } catch (_) { return null; }
+  const c = LBC.pf[id]; if (c && c.bots) return c.bots;
+  try { const s = await fbTimeout(netDirect(() => GQN.D.get(GQN.at(NET_CARDS, `p/${id}/g`))), 6000), b = readBots(s.val()); if (c) c.bots = b; return b; } catch (_) { return null; }
 }
 function openBot(b, who) {
   const R = ROBOTS[b.k], T = tc(R.type), A = $('pbL'), G = $('pbG'), Q = $('pbR'); sfx('auto'); $('pbT').textContent = `${R.name} · ${who}`;
@@ -21090,6 +21167,7 @@ function clApply(d, st) {
     const old = localStorage.getItem('olin-save'); JSON.parse(d.s);
     if (old) try { localStorage.setItem('olin-save-avant', old); } catch (_) {}
     try { localStorage.setItem('olin-save', d.s); } catch (_) { localStorage.removeItem('olin-save-avant'); localStorage.setItem('olin-save', d.s); }
+    localStorage.removeItem('olin-lbc');
     if (Object.hasOwn(ROBOTS, d.r)) localStorage.setItem('olin-robot', d.r);
   } catch (e) { CL.lock = false; throw e; }
   CL.st = { ...st, n: d.n, h: clHash(d.s), p: '', t: Date.now() }; clKeep(); clReload();
@@ -21190,7 +21268,7 @@ function openCl(mode, got) {
   } else {
     const d = CL.ask, w = mk('div', 'clW'); w.append(clCard(save, 'Sur cet appareil', 'maintenant'), clCard(JSON.parse(d.s), 'En ligne', d.t && d.t.toMillis ? 'copiée ' + clAgo(d.t.toMillis()) : ''));
     const sure = (b, f) => { if (b.dataset.s) return f(); b.dataset.s = 1; b._t = b.textContent; b.textContent = 'Sûr ? Touche encore'; setTimeout(() => { if (b.isConnected) { b.dataset.s = ''; b.textContent = b._t; } }, 4000); };
-    btn('Garder celle d\'ici', 'vi', b => sure(b, () => { try { localStorage.setItem('olin-save-avant', d.s); } catch (_) {} Object.assign(CL.st, { n: d.n, h: '', p: '' }); CL.ask = null; CL.ready = CL.dirty = true; clKeep(); closeCl(); clSync(true); }));
+    btn('Garder celle d\'ici', 'vi', b => sure(b, () => { try { localStorage.setItem('olin-save-avant', d.s); } catch (_) {} Object.assign(CL.st, { n: d.n, h: '', p: '' }); LBC.d.s = {}; CL.ask = null; CL.ready = CL.dirty = true; clKeep(); closeCl(); clSync(true); }));
     btn('Prendre celle en ligne', 'gr', b => sure(b, () => { try { clApply(d, CL.st); } catch (_) { toast('Copie illisible : la partie d\'ici est gardée'); CL.ask = null; closeCl(); } }));
     B.replaceChildren(mk('p', '', 'Tu as joué sur deux appareils. Laquelle veux-tu garder ? L\'autre sera remplacée.'), w, row);
   }
