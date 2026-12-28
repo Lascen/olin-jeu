@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="3067787504">
+<meta name="olin-build" content="1371450363">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -3276,7 +3276,7 @@ const PROG = {
   xpWin: 50,
   fragWave: 2, fragWin: 10,                       // fragments : 2 par vague finie, 10 pour la victoire
   loot1: 0.65, loot2: 0.35,                       // boss vaincu : toujours du stuff, 65 % d'avoir 1 pièce, 35 % d'en avoir 2 (défaite : rien). Missions : MISSION_REWARD
-  invMax: 200,
+  invMax: 500,
 };
 const STAT = {
   hp:   { name: 'PV',       roll: 25,  fmt: v => `+${v} PV`,      sfmt: v => `+${v} PV` },
@@ -3876,6 +3876,7 @@ function drawGear(g, slot, col, ox = 0, oy = 0, cls) {
   for (let i = 0; i < P.length; i++) if (P[i]) { g.fillStyle = P[i]; g.fillRect(ox + (i & 31), oy + (i >> 5), 1, 1); }
 }
 // color : couleur du cadre (rareté) ; accent : couleur des joints (le type de la pièce) ; cls : la classe (forme des armes)
+const gearMemo = {};
 function slotIcon(slot, color, size, accent, cls) {
   const s = document.createElement('span');
   s.className = 'sicon'; s.style.color = color;
@@ -3883,7 +3884,9 @@ function slotIcon(slot, color, size, accent, cls) {
   const c = document.createElement('canvas'); c.width = c.height = 32;
   c.style.cssText = 'width:100%;height:100%;display:block;image-rendering:pixelated';
   const ac = accent || color;
-  drawGear(c.getContext('2d'), slot, /^#[0-9a-f]{6}$/i.test(ac) ? ac : '#8f9cc4', 0, 0, cls);
+  const col = /^#[0-9a-f]{6}$/i.test(ac) ? ac : '#8f9cc4', id = slot + col + (cls || '');
+  let src = gearMemo[id]; if (!src) { src = gearMemo[id] = document.createElement('canvas'); src.width = src.height = 32; drawGear(src.getContext('2d'), slot, col, 0, 0, cls); }
+  c.getContext('2d').drawImage(src, 0, 0); // chaque dessin n'est fait qu'une fois, puis copié
   if (color === '#4a5878') c.style.opacity = '.4'; // emplacement vide
   s.appendChild(c);
   return s;
@@ -12706,8 +12709,10 @@ function itemFrame(it, sel, fn) {
   b.type = 'button'; b.style.setProperty('--rc', RARITY[it.rarity].c);
   inner.append(gearIcon(it), gearFoot(it)); b.append(inner, gearType(it), lvTag(it));
   if (own) { const tag = el('i', '', ROBOTS[own].name.slice(0, 1)); tag.style.setProperty('--oc', tc(ROBOTS[own].type).c2); b.appendChild(tag); }
-  onTap(b, fn); return b;
+  onTap(b, () => fn(b)); return b;
 }
+// un autre choix dans la grille : seul le cadre allumé change, sans redessiner les 500 pièces
+const selFrame = (grid, b) => { for (const o of grid.querySelectorAll('.bitem.sel')) o.classList.remove('sel'); b.classList.add('sel'); };
 function renderBag() {
   $('bagCount').textContent = `${save.inv.length} pièce${save.inv.length > 1 ? 's' : ''}`;
   // filtres par emplacement
@@ -12743,7 +12748,7 @@ function renderBag() {
     grid.scrollTop = top; renderSellInfo(list); return;
   }
   for (const it of list) {
-    grid.appendChild(itemFrame(it, it.id === bagSel, () => { bagSel = it.id; renderBag(); }));
+    grid.appendChild(itemFrame(it, it.id === bagSel, b => { bagSel = it.id; selFrame(grid, b); renderBagInfo(); }));
   }
   grid.scrollTop = top; renderBagInfo();
 }
@@ -16670,7 +16675,7 @@ function renderForge() {
   const list = fltList(F, save.inv.filter(i => fgFilter === 'all' || i.slot === fgFilter), fltItem);
   if (!list.length) grid.appendChild(el('div', 'bempty', save.inv.length ? 'Aucune pièce avec ces filtres.' : 'Aucun équipement. Gagne des combats pour en récupérer.'));
   if (!fgSel && list.length) fgSel = list[0].id;
-  for (const it of list) grid.appendChild(itemFrame(it, it.id === fgSel, () => { if (fgAnim || it.id === fgSel) return; fgSel = it.id; renderForge(); }));
+  for (const it of list) grid.appendChild(itemFrame(it, it.id === fgSel, b => { if (fgAnim || it.id === fgSel) return; fgSel = it.id; selFrame(grid, b); renderForgeInfo(); }));
   grid.scrollTop = top;
   renderForgeInfo();
 }
