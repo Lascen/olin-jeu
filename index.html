@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2185620797">
+<meta name="olin-build" content="2097479420">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1027,6 +1027,11 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 /* Garage : liste des robots, puis fiche d'un robot */
 #glist{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;align-content:start;padding:6px 2px}
 #garage.list #gbody,#garage:not(.list) #glist{display:none}
+#sdBar{margin-left:auto;display:flex;gap:5px;flex:none} #sdBar button{border:0;min-height:34px;padding:0 10px;clip-path:var(--ch);background:rgba(20,14,34,.9);color:#a9b4da;font:900 10.5px var(--mono);text-transform:uppercase;white-space:nowrap} #sdBar button.on{color:#fff;background:color-mix(in srgb,var(--kc) 42%,#0d0a1c);box-shadow:inset 0 0 0 2px var(--kc)} #sdBar button.lock{opacity:.6}
+#rosRow:has(#rosFlt.off) #rosTabs{max-width:100%} .sdTag{color:var(--kc);font-weight:900}
+#gstats em,#gpow em{font-style:normal;color:#3dff8a;font-weight:800;margin-left:6px} #gpow em{font-size:15px;text-shadow:none} #gstats .gnote{grid-column:1 / 3;text-align:left;font-weight:600;font-size:10.5px;color:#7fe0a2}
+.rcard.elw{width:min(520px,74vw)} .rcard.elw .rc-sp{flex:1;min-height:0;display:flex} .elT{flex:1;display:grid;grid-template-columns:auto repeat(12,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:1px} .elT>*{display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;background:rgba(255,255,255,.045);font:900 9px/1 var(--mono);color:#5d6788} .elT .h{background:none} .elT .n{background:none;justify-content:flex-start;gap:4px;padding-right:5px;color:#cfd8ea;font-size:8.5px;text-transform:uppercase} .elT .up{background:#1c6b3c;color:#d6ffe4} .elT .dn{background:#6b2230;color:#ffd9de}
+.rcard .elT canvas.tyic{width:14px;height:14px;min-height:0;background:none;flex:none} .elL{display:flex;flex-wrap:wrap;gap:3px 6px;margin:2px 0 5px} .elL span{display:inline-flex;align-items:center;gap:3px;font-weight:700} .rcard .elL canvas.tyic{width:16px;height:16px;min-height:0;background:none;flex:none}
 #advTabs{position:relative;z-index:1;display:flex;gap:6px;flex:none;margin:6px 0 0}
 #advTabs button{border:0;clip-path:var(--ch);background:linear-gradient(180deg,rgba(41,231,255,.14),rgba(10,7,22,.9));color:#cfd8ea;padding:6px 14px;min-height:32px;font:800 10px var(--mono);text-transform:uppercase;box-shadow:inset 0 0 0 1px rgba(41,231,255,.35),inset 0 -3px 0 rgba(41,231,255,.3);display:flex;align-items:center;gap:6px}
 #advTabs button.on{color:#fff;background:rgba(41,231,255,.3);box-shadow:inset 0 0 0 1px var(--ncy),inset 0 -3px 0 var(--ncy)}
@@ -1542,7 +1547,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
 <!-- Galaxie : chaque acte est une planète aux couleurs de ses types -->
 <div id="actList" class="scr off">
   <canvas id="galCv" class="px scrbg"></canvas>
-  <div class="stop"><button id="alBack" class="pxb" type="button">‹ Accueil</button><div class="stitle"><span class="pxl glx" data-t="AVENTURES" data-s="3" data-c="cy"></span><small id="alSub">Choisis une planète</small></div></div>
+  <div class="stop"><button id="alBack" class="pxb" type="button">‹ Accueil</button><div class="stitle"><span class="pxl glx" data-t="AVENTURES" data-s="3" data-c="cy"></span><small id="alSub"></small></div><div id="sdBar"></div></div>
   <div id="advTabs"></div>
   <div id="galPlanets"></div>
   <div id="advSoon" class="off"></div>
@@ -2849,7 +2854,7 @@ const ARENAS = [
     pillars: [
       { x: -900, y: -480, r: 64 }, { x: 900, y: -480, r: 64 }, { x: -900, y: 480, r: 64 }, { x: 900, y: 480, r: 64 }, { x: 0, y: -860, r: 60 }, { x: 0, y: 860, r: 60 },
     ],
-    waves: [], xpWin: 900, fragWin: 110,
+    waves: [], xpWin: 500, fragWin: 50,
     boss: { // guild : PV communs à la guilde, 3 types (au-dessus de 70 %, 40 %, en dessous), un sort de plus à chaque barre franchie
       key: 'devoreur', guild: true, name: 'Dévoreur Oméga', le: 'le ', Le: 'Le ', r: 122, hp: 300000, speed: 95, keep: 300,
       types: ['electrique', 'poison', 'tenebres'], pause: [1.15, 0.85],
@@ -3181,9 +3186,43 @@ ARENAS.forEach((A, i) => { const D = DIFF[i]; A.hpMult = D.hp; A.dmgMult = D.dmg
 ACTS.forEach(A => A.chapters.forEach(c => c.levels.forEach((l, i) => { const [a, b] = DIFF[c.arena].p; l.power = Math.round((a + (b - a) * i / (c.levels.length - 1)) / 5) * 5; })));
 ACTS.forEach((A, ai) => { A.ai = ai; A.levels = A.chapters.flatMap((c, ci) => c.levels.map((l, li) => Object.assign(l, { ai, ci, li }))); });
 const ALL_LEVELS = ACTS.flatMap(A => A.levels);
+// ---------- Histoire en Difficile et en Cauchemar : les mêmes 4 actes, avec des étoiles et des coffres à part ----------
+// Un niveau a hd = 1 ou 2, et sa sauvegarde est rangée sous « D1-1 » ou « C1-1 ». Difficile s'ouvre après les 4 actes, Cauchemar après les 4 actes en Difficile.
+// p = puissance conseillée du premier chapitre au dernier ; hp, dmg, bhp, bdmg = vie et dégâts des monstres, vie et dégâts du boss (en plus de ce que la puissance demande) ;
+// more = monstres en plus par vague ; par = temps de la 3e étoile ; xp, sc, fr = récompenses ; rar = rareté minimum des pièces
+const SD_LV = [
+  { k: '', n: 'Normal', c: '#3dff8a', xp: 1, sc: 1, fr: 1, rar: 0 },
+  { k: 'D', n: 'Difficile', c: '#ffb03d', p: [980, 1180], hp: 1.1, dmg: 1.15, bhp: 1.1, bdmg: 1.15, tempo: 0.05, more: 1, par: 1.15, xp: 1.5, sc: 2, fr: 1.25, rar: 1, box: 'gb_legendaire' },
+  { k: 'C', n: 'Cauchemar', c: '#ff3b5c', p: [1200, 1450], hp: 1.25, dmg: 1.35, bhp: 1.25, bdmg: 1.35, tempo: 0.1, more: 2, par: 1.3, xp: 2, sc: 3, fr: 1.5, rar: 2, box: 'gb_zinzo' },
+];
+const sdOf = l => SD_LV[l && l.hd || 0], lvNo = l => l.hd ? l.id.slice(1) : l.id; // le numéro affiché (sans la lettre de la difficulté)
+const ACTS_D = SD_LV.map((Q, hd) => !hd ? ACTS : ACTS.map(A => {
+  const N = { ...A, hd, chapters: A.chapters.map(c => ({ ...c, levels: c.levels.map((l, i) => {
+    const n = { ...l, hd, id: Q.k + l.id, power: Math.round((Q.p[0] + (Q.p[1] - Q.p[0]) * (c.arena + i / (c.levels.length - 1)) / 24) / 5) * 5 };
+    if (l.par) n.par = Math.round(l.par * Q.par / 5) * 5;
+    if (l.waves) n.waves = l.waves.map(w => { const o = { ...w }, k = Object.keys(o); for (let j = 0; j < Q.more; j++) o[k[(i + j) % k.length]]++; return o; });
+    if (l.waves && hd === 2 && !l.elite) n.elite = Object.keys(l.waves[l.waves.length - 1])[0]; // Cauchemar : toujours un monstre d'élite à la dernière vague
+    for (const t of ['survive', 'capture', 'haul']) if (l[t]) n[t] = { ...l[t], max: l[t].max + Q.more, every: Math.round(l[t].every * (1 - 0.06 * hd) * 100) / 100 };
+    return n; }) })) };
+  N.levels = N.chapters.flatMap(c => c.levels); return N;
+}));
+const SD_ALL = ACTS_D.map(L => L.flatMap(A => A.levels)); // tous les niveaux d'une difficulté
 let ACT = ACTS[0], allLevels = ACT.levels;
-function setAct(ai) { ACT = ACTS[ai] || ACTS[0]; allLevels = ACT.levels; }
-const chapOf = l => l.gq || l.tw || l.bd || l.dg ? l.ch : ACTS[l.ai].chapters[l.ci]; // gq : mission de la quête de guilde
+function setAct(ai, hd = 0) { const L = ACTS_D[hd] || ACTS; ACT = L[ai] || L[0]; allLevels = ACT.levels; }
+const chapOf = l => l.gq || l.tw || l.bd || l.dg ? l.ch : ACTS_D[l.hd || 0][l.ai].chapters[l.ci]; // gq : mission de la quête de guilde
+// combat : la vie et les dégâts suivent la puissance demandée (105 = vitesse et critique, voir dgGrow)
+function sdTune(l) {
+  const Q = sdOf(l), D = DIFF[chapOf(l).arena], g = (l.power - 105) / (ACTS[l.ai].chapters[l.ci].levels[l.li].power - 105), z = SD_EVEN[chapOf(l).arena] || [1, 1, 1, 1];
+  CUR = { ...CUR, hpMult: D.hp * g * Q.hp * z[0], dmgMult: BOSS ? D.boss * g * Q.bdmg * z[3] : D.dmg * g * Q.dmg * z[1], tempo: D.tempo + Q.tempo };
+  if (BOSS) BOSS = { ...BOSS, hp: Math.round(BOSS.hp * g * Q.bhp * z[2]) };
+}
+// réglage par chapitre (joueur automatique, 6 robots) pour une difficulté qui monte régulièrement : [vie, dégâts, vie du boss, dégâts du boss]
+const SD_EVEN = [
+  [1.3, 2.15, 1.15, 2.3], [1.25, 1.9, 1.05, 1.45], [1.05, 1.1, 1, 1.1], [1, 0.75, 1, 1.1], [1.15, 1.55, 1, 0.95], [1, 0.9, 1, 0.95], // acte 1
+  [1.2, 1.65, 1, 0.95], [1, 0.85, 0.95, 0.8], [1, 0.95, 1.05, 1.15], [1, 0.95, 0.95, 0.85], [1, 0.95, 0.9, 0.7], [1, 0.65, 0.9, 0.6], // acte 2
+  [1.3, 2.15, 1.1, 1.75], [1, 1, 0.95, 0.85], [1, 1.05, 1, 0.9], [1, 0.95, 1.05, 1.15], [1.1, 1.4, 1.1, 1.5], [1, 0.85, 0.85, 0.55], // acte 3
+  [1.15, 1.5, 1, 1], [1.05, 1.2, 1.05, 1.25], [1.25, 1.85, 1.1, 1.7], [1, 0.65, 1, 1.1], [1.05, 1.1, 1.1, 1.8], [1.2, 1.8, 1.05, 1.2], // acte 4
+];
 let LV = allLevels[0]; // niveau en cours
 
 let isoOn = () => false; // remplacé après la lecture des réglages
@@ -3291,7 +3330,7 @@ function freshSave() {
 }
 // ---------- Runes : 3 par robot, un effet spécial en combat, 5 niveaux (3 identiques = 1 du niveau au-dessus) ----------
 // v : la valeur aux niveaux 1 à 5 ; t : le texte de l'effet ; px : le signe gravé (9 × 9)
-const RUNE = { open: [10, 25, 40], out: [10, 20, 40, 80, 150], drop: { boss: 0.15, guild: 0.4 } }; // niveau du robot pour ouvrir chaque emplacement ; Scopes pour retirer ; chances d'en gagner
+const RUNE = { open: [10, 25, 40], out: [10, 20, 40, 80, 150], drop: { boss: 0.15, guild: 0.2, gear: 0.5 } }; // gear : chance d'une pièce dans une mission de guilde // niveau du robot pour ouvrir chaque emplacement ; Scopes pour retirer ; chances d'en gagner
 const RUNES = [
   { k: 'vampire',  name: 'Vampire',        c: '#ff3b5c', v: [3, 4, 5, 6, 8],      t: v => `Tes coups te rendent ${v} % des dégâts faits`, px: ['.........', '##.....##', '#########', '#########', '.##...##.', '.##...##.', '.#.....#.', '.#.....#.', '.........'] },
   { k: 'echo',     name: 'Écho',           c: '#29e7ff', v: [10, 12, 14, 17, 20], t: v => `${v} % de chance de relancer un sort tout de suite`, px: ['.#######.', '#.......#', '#.#####.#', '#.#...#.#', '#.#.#.#.#', '#.#.###.#', '#.#.....#', '#..#####.', '.#.......'] },
@@ -3459,7 +3498,9 @@ const lvSave = id => save.levels[id] || { stars: 0 };
 const lvWon = l => lvSave(l.id).stars > 0;
 // un niveau est ouvert si c'est le tout premier, ou si le niveau d'avant est gagné
 // (acct.test : accès de test aux actes 2 à 4, activé par un code dans les Paramètres)
-const lvOpen = l => { if (l.ai >= 1 && save.acct.test) return true; const L = ACTS[l.ai].levels; let i = L.indexOf(l) - 1; while (i >= 0 && L[i].opt) i--; return i >= 0 ? lvWon(L[i]) : l.ai === 0 || ACTS[l.ai - 1].levels.every(lvMust); };
+const lvOpen = l => { if ((l.ai >= 1 || l.hd) && save.acct.test) return true; const A = ACTS_D[l.hd || 0], L = A[l.ai].levels; let i = L.indexOf(l) - 1; while (i >= 0 && L[i].opt) i--; return i >= 0 ? lvWon(L[i]) : l.ai === 0 ? sdOpen(l.hd || 0) : A[l.ai - 1].levels.every(lvMust); };
+const sdOpen = h => !h || !!save.acct.test || SD_ALL.slice(0, h).every(L => L.every(lvMust)); // difficulté ouverte : tous les niveaux obligatoires de la précédente sont gagnés
+const sdNow = () => { const h = Math.floor(+save.sd) || 0; return SD_LV[h] && sdOpen(h) ? h : 0; }; // difficulté affichée dans la galaxie
 // missions facultatives (opt : capture, transport) : elles ne bloquent pas la suite
 const lvMust = l => l.opt || lvWon(l);
 const nextOf = L => L.find(l => !l.opt && lvOpen(l) && !lvWon(l)) || L.find(l => lvOpen(l) && !lvWon(l));
@@ -3575,6 +3616,7 @@ function robotStats(key) {
   s.spd = Math.min(400, Math.round(s.spd)); s.crit = Math.min(50, Math.round(s.crit * 10) / 10);
   return s;
 }
+const robotPlain = key => ({ hp: Math.round(BASE_STATS.hp * ((ROBOTS[key] || {}).hpMul || 1)), atk: BASE_STATS.atk, spd: BASE_STATS.spd + ((ROBOTS[key] || {}).spdAdd || 0), crit: BASE_STATS.crit }); // robot tout neuf : niveau 1, 1 étoile, sans équipement
 const powerOf = s => Math.round(s.hp / 5 + s.atk * 2 + (s.spd - 300) + s.crit * 5);
 const itemPower = it => { const v = itStats(it); return Math.round((v.hp || 0) / 5 + (v.atk || 0) * 2 + (v.spd || 0) + (v.crit || 0) * 5); };
 const lvlCap = r => Math.min(50, r.stars * PROG.lvlPerStar);
@@ -3607,6 +3649,7 @@ function rollItem(o = {}) {
   let t = Math.random() * RARITY.reduce((a, r) => a + r.w, 0), ri = 0;
   for (; ri < RARITY.length - 1; ri++) { t -= RARITY[ri].w; if (t < 0) break; }
   if (o.rarity >= 0) ri = o.rarity; // coffre garanti, fusion
+  if (o.min > ri) ri = o.min; // au moins cette rareté (histoire en Difficile et en Cauchemar)
   const R = RARITY[ri], S = (o.slot && SLOTS.find(s => s.key === o.slot)) || SLOTS[Math.floor(Math.random() * SLOTS.length)];
   const val = (st, f) => { const v = STAT[st].roll * R.m * f * (0.85 + Math.random() * 0.3); return st === 'crit' ? Math.round(v * 10) / 10 : Math.round(v); };
   const stats = { [S.main]: val(S.main, 1) };
@@ -3873,7 +3916,8 @@ function grantRewards(win, wavesDone, newStars = 0) {
   const key = pickedRobot, r = save.robots[key];
   const RW = LV.kind === 'boss' ? { xpWin: CUR.xpWin, fragWin: CUR.fragWin, loot1: PROG.loot1, loot2: PROG.loot2 } : MISSION_REWARD;
   const out = { xp: stats.xp + (win ? RW.xpWin : 0) + (LV.dg ? dgXp(win) : 0), frags: LV.kind === 'boss' && !LV.bd && !LV.dg ? wavesDone * PROG.fragWave + (win ? RW.fragWin : 0) : 0, lvlFrom: r.lvl, xpFrom: r.xp, items: [], full: false };
-  if (LV.gq && LV.gq.boss && !win && gqBossDone.n > 0) { const k = 0.6 * Math.min(1, coLived() / GQ_TIME); out.xp = Math.round(CUR.xpWin * k); out.frags = Math.round(CUR.fragWin * k); } // assaut de guilde : on gagne selon le temps tenu
+  if (LV.gq && LV.gq.boss && !win && gqBossDone.n > 0) { const k = 0.5 * Math.min(1, coLived() / GQ_TIME); out.xp = Math.round(CUR.xpWin * k); out.frags = Math.round(CUR.fragWin * k); } // assaut de guilde : on gagne selon le temps tenu
+  if (LV.hd) { const Q = sdOf(LV); out.xp = Math.round(out.xp * Q.xp); out.frags = Math.round(out.frags * Q.fr); } // histoire en Difficile ou en Cauchemar
   // XP et passages de niveau (bloqué au niveau max des étoiles)
   r.xp += out.xp;
   while (r.lvl < lvlCap(r) && r.xp >= PROG.xpNeed(r.lvl)) { r.xp -= PROG.xpNeed(r.lvl); r.lvl++; }
@@ -3883,19 +3927,19 @@ function grantRewards(win, wavesDone, newStars = 0) {
   // défaite : rien. Victoire : loot1 = chance d'avoir 1 pièce, loot2 = chance d'en avoir 2
   let n = 0;
   if (win && !LV.bd && !LV.dg) { const t = Math.random(); n = t < RW.loot2 ? 2 : t < RW.loot2 + RW.loot1 ? 1 : 0; }
-  const gqm = win && LV.gq && !LV.gq.boss; if (gqm) { n = 1; out.peris = gqPeris(LV); save.acct.tavuk += out.peris; } // mission de guilde : toujours 1 pièce du type d'un monstre présent, et des Péris
+  const gqm = win && LV.gq && !LV.gq.boss; if (gqm) { n = Math.random() < RUNE.drop.gear ? 1 : 0; out.peris = gqPeris(LV); save.acct.tavuk += out.peris; } // mission de guilde : une chance sur deux d'avoir 1 pièce du type d'un monstre présent, et toujours des Péris
   for (let i = 0; i < n; i++) {
     if (save.inv.length >= PROG.invMax) { out.full = true; break; }
     const types = LV.kind === 'boss' && BOSS ? BOSS.types : (levelFoes(LV).types.filter(t => GEAR_TYPES.includes(t)));
     // une fois sur deux : une pièce pour la classe du robot joué. Si aucun acte ne donne encore son type (Combat, Psy, Ténèbres), elle prend aussi son type.
     const mine = Math.random() < 0.5, rt = ROBOTS[key].type, rare = !ACTS.some(A => A.chapters.some(c => c.levels.some(l => levelFoes(l).types.includes(rt))));
-    const it = rollItem({ type: mine && rare && !gqm ? rt : pickOne(types.length ? types : gearOn()), cls: mine ? roleOf(key) : pickOne(GEAR_CLS) });
+    const it = rollItem({ type: mine && rare && !gqm ? rt : pickOne(types.length ? types : gearOn()), cls: mine ? roleOf(key) : pickOne(GEAR_CLS), min: sdOf(LV).rar });
     save.inv.push(it); out.items.push(it);
   }
   // compte du joueur : même XP que le robot, Scopes et un peu d'énergie en cas de victoire
   const acc = addAcctXp(out.xp);
   out.acctFrom = acc.from; out.acctTo = acc.to;
-  out.scopes = (win ? (LV.kind === 'boss' ? ACCT.scopes.boss(LV.ci) : ACCT.scopes.mission) : 0) + newStars * ACCT.scopes.star;
+  out.scopes = ((win ? (LV.kind === 'boss' ? ACCT.scopes.boss(LV.ci) : ACCT.scopes.mission) : 0) + newStars * ACCT.scopes.star) * sdOf(LV).sc;
   if (rnHas('glouton')) out.scopes = Math.round(out.scopes * (1 + rnV('glouton') / 100)); // rune Glouton
   if (win && Math.random() < (gqm ? RUNE.drop.guild : LV.kind === 'boss' && !LV.gq && !LV.tw && !LV.bd && !LV.dg ? RUNE.drop.boss : 0)) out.rune = runeRoll(1);
   if (LV.tw) { out.prize = twEnd(win); if (win) out.scopes += Math.min(60, LV.tw.n); }
@@ -5062,13 +5106,14 @@ function drawTuto() {
 
 // Lancer un niveau du mode histoire
 function startLevel(l) {
-  LV = LV0 = l; dg = null; setAct(l.ai);
+  LV = LV0 = l; dg = null; setAct(l.ai, l.hd);
   const ch = chapOf(l);
   selectArena(ch.arena);
   CUR.dmgMult = l.kind === 'boss' ? DIFF[ch.arena].boss : DIFF[ch.arena].dmg;
   WAVES = l.kind === 'boss' && !l.tw && !l.bd && !l.dg ? CUR.waves : (l.waves || [{}]);
   BOSS = l.kind === 'boss' ? CUR.boss : null;
   if (l.gq) CUR = { ...CUR, ...gqDiff(l) };
+  if (l.hd) sdTune(l);
   if (l.tw) { CUR = { ...CUR, ...l.tw.d }; if (BOSS && l.tw.bh && l.tw.bh !== 1) BOSS = { ...BOSS, hp: Math.round(BOSS.hp * l.tw.bh) }; }
   if (l.bd) bdSetup(l);
   if (l.dg) dgSetup(l);
@@ -5150,7 +5195,7 @@ function endGame(win) {
   game.state = win ? 'win' : 'lose'; gqKeep(true); const gqB = LV.gq && LV.gq.boss; if (gqB) gqBossDone(win);
   aim.id = null; aim.spell = null; joy.id = null; joy.dx = 0; joy.dy = 0;
   setPx('otitle', win ? 'Victoire !' : gqB ? 'Assaut terminé' : 'Défaite', 4, win ? ['#ffffff', '#ffe14a', '#ffe14a', '#ffb03d'] : ['#ffffff', '#ff3b5c', '#ff3b5c', '#a3122e']);
-  const tag = `${LV.id} · ${LV.name}`;
+  const tag = `${lvNo(LV)} · ${LV.name}${LV.hd ? ` (${sdOf(LV).n})` : ''}`, sdWas = SD_LV.map((_, h) => sdOpen(h));
   $('otext').textContent = gqB ? `${win ? `Ta guilde a vaincu ${BOSS.le}${BOSS.name} !` : gqBossDone.why === 'time' ? 'Les 3 minutes sont écoulées.' : 'Ton robot a été détruit.'} Tu as enlevé ${fmtNum(Math.round(gqBossDone.n))} PV (${(100 * gqBossDone.n / gqMax()).toFixed(1).replace('.', ',')} %).${win ? ' Ta récompense t\'attend dans la quête de guilde !' : ` Il reste ${Math.ceil(100 - gqPct())} % au boss.`}` : win
     ? (BOSS ? `${tag} : tu as vaincu ${BOSS.le}${BOSS.name}.` : `${tag} : mission réussie.${LV.gq ? ' Elle est validée pour toute la guilde !' : ''}`)
     : boss ? `Ton robot a été détruit par ${BOSS.le}${BOSS.name} (il lui restait ${Math.ceil(100 * Math.max(0, boss.hp) / boss.max)} % de vie).`
@@ -5169,6 +5214,7 @@ function endGame(win) {
   const ls = LV.tw || LV.bd || LV.dg ? { stars: 0 } : LV.gq ? { stars: gqMyStars(LV.id) } : (save.levels[LV.id] = Object.assign({ stars: 0 }, save.levels[LV.id]));
   const newStars = nStars > ls.stars, gainedStars = Math.max(0, nStars - ls.stars);
   ls.stars = Math.max(ls.stars, nStars); if (LV.gq && !gqB && win) gqWon(LV.id, nStars);
+  SD_LV.forEach((Q, h) => { if (h && !sdWas[h] && sdOpen(h)) $('otext').textContent += ` Mode ${Q.n} débloqué : choisis-le en haut des Aventures !`; });
   $('ostars').innerHTML = '';
   conds.forEach((c, i) => {
     const s = document.createElement('span'); s.className = got[i] ? 'on' : '';
@@ -5590,9 +5636,9 @@ function showTitle() {
 }
 // « En cours : Acte 1 · Chapitre 2 » = le premier chapitre ouvert qui a encore un niveau à gagner
 function currentText() {
-  const l = nextOf(ALL_LEVELS);
+  const l = SD_ALL.map((L, h) => sdOpen(h) && nextOf(L)).find(Boolean);
   if (!l) return '';
-  return `En cours : ${ACTS[l.ai].name} · Chapitre ${chapOf(l).n}`;
+  return `En cours : ${ACTS[l.ai].name}${l.hd ? ' ' + sdOf(l).n : ''} · Chapitre ${chapOf(l).n}`;
 }
 // =====================================================================
 // ---------- Histoire : galaxie (un acte = une planète) → carte de l'acte (îles flottantes) ----------
@@ -5729,8 +5775,8 @@ function renderAdvTabs() {
     onTap(b, () => { if (k === 'quest') { sfx('auto'); showGQ(); return; } if (advTab !== k) { advTab = k; sfx('auto'); renderAdvTabs(); } }); tabs.appendChild(b);
   }
   const tw = advTab === 'tower', bd = advTab === 'boss', dj = advTab === 'dungeon', xm = advTab === 'xm', story = advTab === 'story', S = $('advSoon'), A = ADV_SOON[advTab];
-  $('galPlanets').style.visibility = story ? '' : 'hidden';
-  $('alSub').textContent = story ? 'Choisis une planète' : tw ? 'Monte le plus haut possible' : xm ? xmLeft() : bd ? 'Un boss différent chaque jour' : dj ? 'Des salles, des coffres, un gardien' : 'Bientôt disponible';
+  $('galPlanets').style.visibility = story ? '' : 'hidden'; sdBar(story);
+  $('alSub').textContent = story ? '' : tw ? 'Monte le plus haut possible' : xm ? xmLeft() : bd ? 'Un boss différent chaque jour' : dj ? 'Des salles, des coffres, un gardien' : 'Bientôt disponible';
   $('xmBox').classList.toggle('off', !xm); if (xm) renderXm();
   S.classList.toggle('off', story || tw || bd || dj || xm); S.innerHTML = ''; $('twBox').classList.toggle('off', !tw); if (tw) renderTower(); $('bdBox').classList.toggle('off', !bd); if (bd) renderBossDay(); $('dgBox').classList.toggle('off', !dj); if (dj) renderDungeon();
   if (A) {
@@ -5739,12 +5785,21 @@ function renderAdvTabs() {
     S.appendChild(c);
   }
 }
+// choix de la difficulté de l'histoire, en haut des Aventures
+function sdBar(on) {
+  const B = $('sdBar'), now = sdNow(); B.classList.toggle('off', !on); B.innerHTML = ''; if (!on) return;
+  SD_LV.forEach((Q, h) => {
+    const op = sdOpen(h), b = el('button', (h === now ? 'on' : '') + (op ? '' : ' lock'), (op ? '' : '🔒 ') + Q.n); b.type = 'button'; b.style.setProperty('--kc', Q.c);
+    onTap(b, () => { if (!op) { sfx('deny'); toast(`Termine les 4 actes en ${SD_LV[h - 1].n} pour ouvrir le mode ${Q.n}`, 2800); return; } if (h === sdNow()) return; save.sd = h; persist(); sfx('wave-start'); sdBar(true); renderGalaxy(); if (h) toast(`${Q.n} : puissance ${Q.p[0]} à ${Q.p[1]} conseillée`, 2600); });
+    B.append(b);
+  });
+}
 function renderGalaxy() {
   const box = $('galPlanets'); box.innerHTML = ''; galPl = [];
   const PX = STORY_PX, n = ACT_PLANETS.length;
   const R0 = Math.max(12, Math.floor(Math.min((box.clientHeight - 86) / PX / 2.5, (innerWidth / n - 16) / PX / 3)));
   ACT_PLANETS.forEach((A, i) => {
-    const AC = A.act, locked = A.soon || !actOpen(AC);
+    const AC = ACTS_D[sdNow()][A.act.ai], locked = A.soon || !actOpen(AC);
     const cur = AC && nextOf(AC.levels);
     const b = mk('button', 'planet' + (locked ? ' lock' : '')); b.type = 'button';
     const P = planetSpec(A, Math.round(R0 * A.size)), cv = mk('canvas', 'pl-cv');
@@ -5772,7 +5827,7 @@ function renderGalaxy() {
     b.addEventListener('click', () => {
       if (A.soon) { sfx('deny'); toast(`${A.n} arrive bientôt`); return; }
       if (locked) { sfx('deny'); toast(`Gagne tous les niveaux de l'acte précédent pour ouvrir l'${A.n.toLowerCase()}`); return; }
-      unlockAudio(); setAct(AC.ai); showActs();
+      unlockAudio(); setAct(AC.ai, AC.hd); showActs();
     });
     box.append(b);
   });
@@ -5937,7 +5992,7 @@ function drawMapPath(g, pts) {
   }
 }
 function showActs(focusLv) {
-  toMenu(); hideScreens(); $('title').classList.add('off'); $('acts').classList.remove('off');
+  toMenu(); hideScreens(); $('title').classList.add('off'); $('acts').classList.remove('off'); $('acts').style.visibility = '';
   $('lvWin').classList.add('off'); $('actMap').classList.remove('nosnap');
   renderActMap();
   const l = focusLv || nextOf(allLevels) || allLevels[allLevels.length - 1];
@@ -5958,7 +6013,7 @@ function scrollToLevel(l, smooth) {
 }
 function renderActMap() {
   setPx('actName', `${ACT.name} · ${ACT.sub}`, innerWidth < 1000 || innerHeight < 500 ? 2 : 3, '#ffffff');
-  $('actSub').textContent = ACT.types.map(typeName).join(' · ');
+  $('actSub').textContent = (ACT.hd ? '' : ACT.types.map(typeName).join(' · ')); if (ACT.hd) { const t = mk('span', 'sdTag', sdOf(ACT).n); t.style.setProperty('--kc', sdOf(ACT).c); $('actSub').append(t); }
   const total = allLevels.length * 3, got = actStars();
   $('actStars').textContent = `★ ${got} / ${total}`;
   const box = $('actMap'), bw = box.clientWidth, bh = box.clientHeight;
@@ -5968,7 +6023,7 @@ function renderActMap() {
   const cv = $('islandPx'), W = Math.ceil(G.W / PX), H = Math.ceil(bh / PX);
   cv.width = W; cv.height = H; cv.style.width = W * PX + 'px'; cv.style.height = H * PX + 'px';
   const g = cv.getContext('2d');
-  skyLayer($('acts'), 'act' + Math.max(0, ACTS.indexOf(ACT)), box);
+  skyLayer($('acts'), 'act' + ACT.ai, box);
   ACT.chapters.forEach((c, i) => drawIsland(g, G.isl[i], c, i, chapOpen(i), G.lv[i]));
   drawMapPath(g, G.lv.flat().map(([x, y]) => [x / PX, y / PX]));
   // niveaux et noms des chapitres
@@ -5994,7 +6049,7 @@ function renderActMap() {
         sh.style.setProperty('--bg', `linear-gradient(180deg, rgba(${tc(A.boss.types[0]).rgb},.35), #0a0614 70%)`);
         sh.append(pc2); b.append(sh, mk('span', 'mn-tag', lo ? 'Boss' : '🔒 Boss'));
       } else {
-        const gem = mk('div', 'mn-gem'); gem.append(mk('b', '', lo ? l.id : '🔒'));
+        const gem = mk('div', 'mn-gem'); gem.append(mk('b', '', lo ? lvNo(l) : '🔒'));
         if (s) gem.style.setProperty('--c', '#ffe14a');
         b.append(gem);
       }
@@ -6017,7 +6072,7 @@ function renderActMap() {
     dots.append(d);
   });
   const tg = mk('div', ''); tg.id = 'tierGoals';
-  gl.append(dots, tg, mk('span', 'goal act' + (got >= total ? ' ok' : ''), `Acte ${total} ★ · ${save.gifts['act' + (ACT.ai + 1)] ? 'Coffre ✓' : ITEM[ACT_BOX[ACT.ai]].name}`));
+  gl.append(dots, tg, mk('span', 'goal act' + (got >= total ? ' ok' : ''), `Acte ${total} ★ · ${save.gifts[actKey(ACT)] ? 'Coffre ✓' : ITEM[actBox(ACT)].name}`));
   tierCi = -1;
   if (!$('lvWin').classList.contains('off')) markSel();
   updateIsleNav();
@@ -6098,8 +6153,8 @@ function foeCards(F, l) {
 function renderLevelWin() {
   const l = LV, ch = chapOf(l), isBoss = l.kind === 'boss', { boss, A } = levelRoster(l);
   $('lvWin').classList.toggle('boss', isBoss);
-  $('lvChap').textContent = `Chapitre ${ch.n} · ${ch.name}`;
-  $('lvId').textContent = l.id;
+  $('lvChap').textContent = `Chapitre ${ch.n} · ${ch.name}${l.hd ? ' · ' + sdOf(l).n : ''}`;
+  $('lvId').textContent = lvNo(l);
   $('lvName').textContent = l.name;
   $('lvTwist').textContent = isBoss ? 'Boss' : TWIST_LABEL[l.twist];
   $('lvTwist').style.background = isBoss ? '#ff3b5c' : TWIST_COL[l.twist];
@@ -6108,9 +6163,9 @@ function renderLevelWin() {
   foeCards($('lvFoes'), l);
   // récompenses
   const Rw = $('lvRewards'); Rw.innerHTML = '';
-  const RW = isBoss ? { xp: A.xpWin, fr: A.fragWin, loot: `${Math.round(PROG.loot1 * 100)} % · 1 pièce, ${Math.round(PROG.loot2 * 100)} % · 2 pièces` } : { xp: MISSION_REWARD.xpWin, fr: 0, loot: l.gq ? '1 pièce à chaque victoire' : `${Math.round(MISSION_REWARD.loot1 * 100)} % · 1 pièce` };
-  const sc = isBoss ? ACCT.scopes.boss(l.ci) : ACCT.scopes.mission;
-  Rw.append(mk('span', 'chip', `XP + ${RW.xp}`), mk('span', 'chip', `${sc} Scopes`), mk('span', 'chip', isBoss ? `Fragments ${6 + RW.fr}` : 'Pas de fragments'), mk('span', 'chip', `Équipement : ${RW.loot}`)); { const F = levelFoes(l), c = mk('span', 'chip', `${isBoss ? SP.boss : 1} objet${isBoss ? 's' : ''} de sort : `); for (const t of F.boss || F.types) { const v = matCv(t); v.title = MATS[t][0]; v.style.cssText = 'width:18px;height:18px;vertical-align:middle;image-rendering:pixelated'; c.append(v); } Rw.append(c); } if (l.gq || isBoss) Rw.append(mk('span', 'chip', `Rune : ${l.gq && isBoss ? 'si la guilde bat le boss' : Math.round(100 * RUNE.drop[l.gq ? 'guild' : 'boss']) + ' %'}`));
+  const RW = isBoss ? { xp: A.xpWin, fr: A.fragWin, loot: `${Math.round(PROG.loot1 * 100)} % · 1 pièce, ${Math.round(PROG.loot2 * 100)} % · 2 pièces` } : { xp: MISSION_REWARD.xpWin, fr: 0, loot: l.gq ? `${RUNE.drop.gear * 100} % · 1 pièce` : `${Math.round(MISSION_REWARD.loot1 * 100)} % · 1 pièce` };
+  const Q = sdOf(l), sc = (isBoss ? ACCT.scopes.boss(l.ci) : ACCT.scopes.mission) * Q.sc;
+  Rw.append(mk('span', 'chip', `XP + ${Math.round(RW.xp * Q.xp)}`), mk('span', 'chip', `${sc} Scopes`), mk('span', 'chip', isBoss ? `Fragments ${Math.round((6 + RW.fr) * Q.fr)}` : 'Pas de fragments'), mk('span', 'chip', `Équipement : ${RW.loot}${Q.rar ? `, au moins ${RARITY[Q.rar].name.toLowerCase()}` : ''}`)); { const F = levelFoes(l), c = mk('span', 'chip', `${isBoss ? SP.boss : 1} objet${isBoss ? 's' : ''} de sort : `); for (const t of F.boss || F.types) { const v = matCv(t); v.title = MATS[t][0]; v.style.cssText = 'width:18px;height:18px;vertical-align:middle;image-rendering:pixelated'; c.append(v); } Rw.append(c); } if (l.gq || isBoss) Rw.append(mk('span', 'chip', `Rune : ${l.gq && isBoss ? 'si la guilde bat le boss' : Math.round(100 * RUNE.drop[l.gq ? 'guild' : 'boss']) + ' %'}`));
   // étoiles du niveau
   const S = $('lvStars'); S.innerHTML = '';
   const have = lvSave(l.id).stars;
@@ -12239,7 +12294,7 @@ function pauseGame() {
   if (game.paused || !PLAYING[game.state]) return;
   game.paused = true; resetInputs();
   $('prestart').style.display = LV.dg && LV.dg.room ? 'none' : ''; // donjon à plusieurs : on repart ensemble, depuis l'onglet
-  $('ptext').textContent = `${LV.id} · ${LV.kind === 'boss' ? 'Boss · ' : ''}${LV.name}`;
+  $('ptext').textContent = `${lvNo(LV)} · ${LV.kind === 'boss' ? 'Boss · ' : ''}${LV.name}${LV.hd ? ' · ' + sdOf(LV).n : ''}`;
   fillPx($('pause')); $('pause').classList.add('on');
 }
 function closePause() { game.paused = false; $('pause').classList.remove('on'); }
@@ -12417,11 +12472,14 @@ function renderGarage() {
   });
   $('gnm').textContent = R.name; $('gnm').style.color = T.c2; if (r.type2) $('gnm').append(typeIcon(R.type), typeIcon(r.type2));
   // puissance et statistiques
-  $('gpow').textContent = powerOf(st);
+  const st0 = robotPlain(gKey), plus = (k, u = '') => { const d = Math.round((st[k] - st0[k]) * 10) / 10; return d ? el('em', '', `${d > 0 ? '+' : ''}${frNum(d)}${u}`) : ''; }; // en vert : ce que les niveaux, les étoiles et l'équipement ont ajouté
+  $('gpow').replaceChildren(String(powerOf(st))); if (powerOf(st) > powerOf(st0)) $('gpow').append(el('em', '', '+' + (powerOf(st) - powerOf(st0))));
   const gs = $('gstats'); gs.innerHTML = '';
-  for (const [k, v] of [['Type', T.label + (save.robots[gKey] && save.robots[gKey].type2 ? ' / ' + tc(save.robots[gKey].type2).label : '')], ['Rôle', ROLE_LABEL[R.role || 'tireur']], ['PV', st.hp], ['Attaque', st.atk + ' %'], ['Vitesse', st.spd], ['Critique', st.crit + ' %'], ['Panoplie', (() => { const P = panoply(gKey); return P.n ? `${Math.min(6, P.n)}/6 ${typeName(P.type)}${P.txt ? ' : ' + P.txt : ' (3 pour le bonus)'}` : '0/6'; })()]]) {
+  for (const [k, v] of [['Type', T.label + (save.robots[gKey] && save.robots[gKey].type2 ? ' / ' + tc(save.robots[gKey].type2).label : '')], ['Rôle', ROLE_LABEL[R.role || 'tireur']], ['PV', st.hp], ['Attaque', st.atk + ' %'], ['Vitesse', st.spd], ['Critique', frNum(st.crit) + ' %'], ['Panoplie', (() => { const P = panoply(gKey); return P.n ? `${Math.min(6, P.n)}/6 ${typeName(P.type)}${P.txt ? ' : ' + P.txt : ' (3 pour le bonus)'}` : '0/6'; })()]]) {
     const a = el('span', '', k), b = el('span', '', v); if (k === 'Type') b.style.color = T.c2; if (k === 'Panoplie' && panoply(gKey).txt) b.style.color = tc(panoply(gKey).type).c; gs.append(a, b);
+    const s = { PV: ['hp'], Attaque: ['atk', ' %'], Vitesse: ['spd'], Critique: ['crit', ' %'] }[k]; if (s) b.append(plus(...s));
   }
+  gs.append(el('span', 'gnote', 'En vert : niveaux, étoiles, équipement'));
   // étoiles et fragments
   starsInto($('gstars'), r.stars);
   const fNeed = PROG.fragNeed[r.stars], maxed = r.stars >= PROG.maxStars;
@@ -12762,7 +12820,15 @@ function codexCard(box, o) {
 }
 const chip = (txt, c) => `<i class="cx-chip" style="background:${c}">${txt}</i>`;
 function codexTab(tab, box) {
-  if (tab === 'gear') {
+  if (tab === 'types') { // le tableau : une ligne par type qui attaque, une colonne par type qui reçoit ; puis une fiche par type
+    const T = gearOn(), G = el('div', 'elT'); G.append(el('span', 'h'), ...T.map(t => { const h = el('span', 'h'); h.append(typeIcon(t)); h.title = typeName(t); return h; }));
+    G.style.gridTemplateColumns = `auto repeat(${T.length},minmax(0,1fr))`;
+    for (const a of T) { const n = el('span', 'n'); n.append(typeIcon(a), typeName(a)); G.append(n); for (const d of T) { const m = typeMult(a, d); G.append(el('span', m > 1 ? 'up' : m < 1 ? 'dn' : '', m === 1 ? '·' : '×' + frNum(m))); } }
+    codexCard(box, { name: 'Tableau des éléments', c: '#8f9cc4', sub: 'À gauche : le type qui attaque · en haut : le type touché', lines: [G] }).classList.add('elw');
+    const list = L => { const d = el('div', 'elL'); for (const t of L) { const s = el('span'); s.append(typeIcon(t), typeName(t)); d.append(s); } if (!L.length) d.append('—'); return d; };
+    for (const t of T) { const cd = codexCard(box, { name: typeName(t), c: tc(t).c, c2: '#fff', sub: 'Élément' }), W = el('div', 'rc-sp'), add = (n, L) => W.append(el('b', '', n), list(L));
+      add('Fait très mal à (×1,5)', T.filter(d => typeMult(t, d) > 1)); add('Fait peu mal à (×0,75)', T.filter(d => typeMult(t, d) < 1)); add('Craint (×1,5)', T.filter(a => typeMult(a, t) > 1)); add('Résiste à (×0,75)', T.filter(a => typeMult(a, t) < 1)); W.style.overflowY = 'auto'; cd.append(W); }
+  } else if (tab === 'gear') {
     codexCard(box, { name: 'Comment ça marche', c: '#8f9cc4', sub: 'Les équipements',
       lines: [
         `<b>Type</b> : ${gearOn().map(t => chip(typeName(t), tc(t).c)).join(' ')} — un boss ne donne que des pièces de ses types, une mission celles de ses monstres.`,
@@ -12770,7 +12836,7 @@ function codexTab(tab, box) {
         `<b>Panoplie</b> : 3 pièces du même type = ${PANOPLY[0].txt} ; 6 pièces = ${PANOPLY[1].txt}.`,
       ] });
     codexCard(box, { name: 'Raretés', c: '#ffd400', sub: 'Chance de tomber · bonus',
-      lines: RARITY.map(R => `${chip(R.name, R.c)} ${R.w} % · stats ×${R.m} · ${R.n} bonus`).concat(`<b>Chances</b> : mission gagnée = ${Math.round(MISSION_REWARD.loot1 * 100)} % d'avoir 1 pièce ; boss vaincu = ${Math.round(PROG.loot1 * 100)} % d'en avoir 1, ${Math.round(PROG.loot2 * 100)} % d'en avoir 2 ; mission de guilde = toujours 1.`, `<b>Fusion</b> (Forge) : 2 pièces identiques = 1 pièce de la rareté au-dessus.`) });
+      lines: RARITY.map(R => `${chip(R.name, R.c)} ${R.w} % · stats ×${R.m} · ${R.n} bonus`).concat(`<b>Chances</b> : mission gagnée = ${Math.round(MISSION_REWARD.loot1 * 100)} % d'avoir 1 pièce ; boss vaincu = ${Math.round(PROG.loot1 * 100)} % d'en avoir 1, ${Math.round(PROG.loot2 * 100)} % d'en avoir 2 ; mission de guilde = ${RUNE.drop.gear * 100} % d'en avoir 1.`, `<b>Fusion</b> (Forge) : 2 pièces identiques = 1 pièce de la rareté au-dessus.`) });
     SLOTS.forEach((S, i) => {
       // un tableau : une ligne par type, une colonne par classe : chaque pièce est unique
       const G = el('div', 'cx-tab'); G.append(el('span'));
@@ -12817,7 +12883,7 @@ function showRoster() {
   $('rosCount').textContent = `Robots : ${ownedKeys().length} / ${keys.length} obtenus`;
   // onglets : le Codex est la bibliothèque du jeu
   const tabs = $('rosTabs'); tabs.innerHTML = '';
-  for (const [k, lab] of [['robots', 'Robots'], ['gear', 'Équipements'], ['runes', 'Runes'], ['conso', 'Consommables'], ['foes', 'Boss et monstres']]) {
+  for (const [k, lab] of [['robots', 'Robots'], ['types', 'Éléments'], ['gear', 'Équipements'], ['runes', 'Runes'], ['conso', 'Consommables'], ['foes', 'Boss et monstres']]) {
     const b = el('button', rosTab === k ? 'on' : '', lab); b.type = 'button';
     onTap(b, () => { rosTab = k; showRoster(); $('rosCards').scrollLeft = 0; });
     tabs.appendChild(b);
@@ -12876,10 +12942,11 @@ function checkActRewards() {
   if (typeof itemN !== 'function') return; // tout début du chargement
   if (!save.items) save.items = {};
   const got = [], box = k => { save.items[k] = itemN(k) + 1; got.push(ITEM[k].name.toLowerCase()); };
-  for (const A of ACTS) { // chaque acte à 100 % des étoiles : une capsule épique et un coffre garanti
-    const n = A.ai + 1, full = A.levels.every(l => lvSave(l.id).stars >= 3);
-    if (full && !save.gifts['act' + n]) { save.gifts['act' + n] = 1; save.caps.epique++; got.push('capsule épique'); }
-    if (full && !save.gifts['actb' + n]) { save.gifts['actb' + n] = 1; box(ACT_BOX[A.ai]); }
+  for (const A of ACTS_D.flat()) { // chaque acte à 100 % des étoiles : une capsule épique et un coffre garanti
+    const full = A.levels.every(l => lvSave(l.id).stars >= 3), ka = actKey(A), kb = actKey(A, 'actb');
+    if (full && !save.gifts[ka]) { save.gifts[ka] = 1; save.caps.epique++; got.push('capsule épique'); }
+    if (full && !save.gifts[kb]) { save.gifts[kb] = 1; box(actBox(A)); }
+    if (A.hd) continue;
     // derniers paliers récupérés avant l'arrivée des coffres : le coffre est donné quand même
     for (const c of A.chapters) if (save.gifts.tiers && save.gifts.tiers[`ch${c.n}_3`] && !save.gifts['cb' + c.n]) { save.gifts['cb' + c.n] = 1; box(chapBox(c.n)); }
   }
@@ -12891,8 +12958,9 @@ setTimeout(() => { if (game.state === 'title') checkActRewards(); }, 2500);
 const POT_KEYS = ['pv', 'def', 'vit'];
 const chapBox = n => n <= 6 ? 'gb_rare' : n <= 18 ? 'gb_epique' : 'gb_legendaire'; // coffre du dernier palier
 const ACT_BOX = ['gb_rare', 'gb_epique', 'gb_legendaire', 'gb_zinzo']; // coffre d'un acte à 100 % des étoiles
+const actKey = (A, k = 'act') => k + (A.ai + 1) + (A.hd ? 'h' + A.hd : ''), actBox = A => sdOf(A).box || ACT_BOX[A.ai];
 function chapTier(ci, t) { // t = 1, 2 ou 3
-  const c = ACT.chapters[ci], n = c.n, max = c.levels.filter(l => !l.opt).length * 3; // les étoiles des missions facultatives aident à remplir les paliers
+  const c = ACT.chapters[ci], n = ACT.hd ? Math.ceil(c.n / 2) + 2 + 6 * ACT.hd : c.n, max = c.levels.filter(l => !l.opt).length * 3; // les étoiles des missions facultatives aident à remplir les paliers
   return {
     need: Math.ceil(max * t / 3),
     pots: t + Math.floor((n - 1) / 2),
@@ -12902,7 +12970,7 @@ function chapTier(ci, t) { // t = 1, 2 ou 3
     box: t < 3 ? ((n + t) % 2 ? (n <= 12 ? 'gb_rare' : 'gb_epique') : null) : chapBox(n),
   };
 }
-const tierKey = (ci, t) => `ch${ACT.chapters[ci].n}_${t}`;
+const tierKey = (ci, t) => `ch${ACT.chapters[ci].n}_${t}` + (ACT.hd ? 'h' + ACT.hd : '');
 const tierDone = (ci, t) => !!(save.gifts.tiers && save.gifts.tiers[tierKey(ci, t)]);
 const tierReady = (ci, t) => !tierDone(ci, t) && chapStars(ci) >= chapTier(ci, t).need;
 function claimTier(ci, t) {
@@ -12910,7 +12978,7 @@ function claimTier(ci, t) {
   const T = chapTier(ci, t), got = {};
   for (let i = 0; i < T.pots; i++) { const k = POT_KEYS[Math.floor(Math.random() * 3)]; got[k] = (got[k] || 0) + 1; save.items[k] = itemN(k) + 1; }
   save.acct.scopes += T.scopes; if (T.cap) save.caps[T.cap] = (save.caps[T.cap] || 0) + 1;
-  if (T.box) save.items[T.box] = itemN(T.box) + 1; if (t === 3) save.gifts['cb' + ACT.chapters[ci].n] = 1;
+  if (T.box) save.items[T.box] = itemN(T.box) + 1; if (t === 3 && !ACT.hd) save.gifts['cb' + ACT.chapters[ci].n] = 1;
   (save.gifts.tiers || (save.gifts.tiers = {}))[tierKey(ci, t)] = 1;
   persist(); return got;
 }
@@ -12931,7 +12999,7 @@ function showTier(ci, t) {
   };
   fill(null);
   const have = chapStars(ci), done = tierDone(ci, t), ready = tierReady(ci, t);
-  card.append(el('h3', '', `Ch.${c.n} ${c.name} · palier ${t}`), el('p', 'tw-need', `${Math.min(have, T.need)} / ${T.need} ★` + (done ? ' · récupéré' : '')), tiles, el('p', 'tw-act', `${ACTS[ACT.ai].name} à 100 % (${actStars()} / ${allLevels.length * 3} ★) : ${ITEM[ACT_BOX[ACT.ai]].name.toLowerCase()} + capsule épique` + (save.gifts['actb' + (ACT.ai + 1)] ? ' ✓' : '')));
+  card.append(el('h3', '', `Ch.${c.n} ${c.name} · palier ${t}`), el('p', 'tw-need', `${Math.min(have, T.need)} / ${T.need} ★` + (done ? ' · récupéré' : '')), tiles, el('p', 'tw-act', `${ACT.name}${ACT.hd ? ' ' + sdOf(ACT).n : ''} à 100 % (${actStars()} / ${allLevels.length * 3} ★) : ${ITEM[actBox(ACT)].name.toLowerCase()} + capsule épique` + (save.gifts[actKey(ACT, 'actb')] ? ' ✓' : '')));
   const row = el('div', 'tw-row');
   const close = el('button', 'tw-x', 'Fermer'); close.type = 'button'; onTap(close, () => box.classList.add('off'));
   if (ready) {
@@ -15399,7 +15467,7 @@ function pickTab(tab) {
   $('pkFoes').classList.toggle('off', !foes); $('pkGrid').classList.toggle('off', foes); $('pkFlt').classList.toggle('off', foes); $('pkSwap').classList.toggle('off', !foes);
   $('pkTabF').classList.toggle('on', foes); $('pkTabB').classList.toggle('on', !foes);
   $('pkTitle').textContent = foes ? 'Prépare ta mission' : 'Choisis ton robot';
-  $('pkLevel').textContent = `${l.id} · ${boss ? 'Boss · ' : ''}${l.name}` + (foes ? '' : ` · en bas des cartes : ${boss ? 'dégâts contre le boss' : 'tes dégâts contre les monstres'}`);
+  $('pkLevel').textContent = `${lvNo(l)} · ${boss ? 'Boss · ' : ''}${l.name}${l.hd ? ` · ${sdOf(l).n}` : ''}` + (foes ? '' : ` · en bas des cartes : ${boss ? 'dégâts contre le boss' : 'tes dégâts contre les monstres'}`);
   if (foes) storyLoop();
   else { if ($('pkFlt').onscroll) $('pkFlt').onscroll(); $('pkGrid').scrollTop = 0; } // les plus efficaces d'abord ; le robot choisi est écrit en bas
 }
@@ -15937,6 +16005,12 @@ const ACHIEVEMENTS = [];
   // niveaux du compte (le titre de chaque palier vient de PILOT_TITLES)
   [[75, 2, 'Loin devant'], [100, 3, 'Triple chiffre'], [200, 3, 'Cap sur l\'infini'], [300, 4, 'Toujours aux commandes'], [400, 4, 'Moteurs en surchauffe'], [500, 4, 'La moitié du voyage'], [600, 4, 'Plus rien à prouver'], [700, 4, 'Vissé au cockpit'], [800, 4, 'Hors catégorie'], [900, 4, 'Dernière ligne droite'], [999, 4, 'Le bout de l\'univers']]
     .forEach(([l, r, n]) => add('pil', r, n, `Pilote niveau ${l}`, l, () => save.acct.lvl));
+  // histoire en Difficile et en Cauchemar
+  const sdA = (h, i) => { const L = (i == null ? SD_ALL[h] : ACTS_D[h][i].levels).filter(l => !l.opt); return [L.length, () => L.filter(lvWon).length]; };
+  add('hist', 3, 'On remet ça', 'Terminer l\'acte 1 en Difficile', ...sdA(1, 0));
+  add('hist', 4, 'Tête dure', 'Terminer les 4 actes en Difficile', ...sdA(1), 'Tête dure');
+  add('hist', 4, 'Insomnie', 'Terminer l\'acte 1 en Cauchemar', ...sdA(2, 0), 'Insomniaque');
+  add('hist', 4, 'Fin du cauchemar', 'Terminer les 4 actes en Cauchemar', ...sdA(2), 'Cauchemar vivant');
 }
 const ACH_OLD = 17; // rangés dans « a » de la fiche en ligne (anciennes versions du jeu) ; les suivants dans « b »
 const achSave = () => save.ach && typeof save.ach === 'object' ? save.ach : (save.ach = {});
@@ -17189,15 +17263,16 @@ onTap($('guildBack'), showTitle);
 var GQ_MS = 72 * 3600e3, GQ_P = 5, GQ_C = 10, GQ_TIME = 180; // durée de la quête, chemins, missions par chemin, durée d'un assaut (s)
 var GQ_RTDB = 'https://olin-jeu-default-rtdb.europe-west1.firebasedatabase.app';
 var GQ_COL = ['#29e7ff', '#3dff8a', '#ffe14a', '#ff8a2a', '#ff4fa8'];
-// difficulté choisie par le chef : hp, dmg, tempo = monstres ; boss = dégâts du boss ; per = PV du boss par membre (de 3 à 10 membres comptés) ; gain = récompenses multipliées
+// difficulté choisie par le chef : hp, dmg, tempo = monstres ; boss = dégâts du boss ; per = PV du boss par membre (de 3 à 10 membres comptés) ; gain = récompenses multipliées ; pg = Péris multipliés
 var GQ_LV = [
-  { name: 'Normale',   c: '#3dff8a', p: [420, 480], hp: 2.3, dmg: 2.1, tempo: 1.08, boss: 1.5, per: 30000, gain: 1 },
-  { name: 'Difficile', c: '#ffd34d', p: [650, 720], hp: 3.2, dmg: 2.7, tempo: 1.18, boss: 2.2, per: 60000, gain: 1.5 },
-  { name: 'Extrême',   c: '#ff3b5c', p: [880, 960], hp: 5.1, dmg: 4.2, tempo: 1.3,  boss: 3.0, per: 90000, gain: 2 },
+  { name: 'Normale',   c: '#3dff8a', p: [420, 480], hp: 2.3, dmg: 2.1, tempo: 1.08, boss: 1.5, per: 30000, gain: 1, pg: 1 },
+  { name: 'Difficile', c: '#ffd34d', p: [650, 720], hp: 3.2, dmg: 2.7, tempo: 1.18, boss: 2.2, per: 60000, gain: 1.25, pg: 1.5 },
+  { name: 'Extrême',   c: '#ff3b5c', p: [880, 960], hp: 5.1, dmg: 4.2, tempo: 1.3,  boss: 3.0, per: 90000, gain: 1.5, pg: 2 },
 ];
 // paliers d'étoiles de la guilde (150 au total), puis récompense selon les % de PV enlevés au boss (on reçoit la plus haute atteinte)
-var GQ_TIERS = [{ need: 30, sc: 2000, cap: { epique: 1 } }, { need: 70, sc: 4000, cap: { epique: 2 } }, { need: 100, sc: 8000, cap: { epique: 2, legendaire: 1 } }];
-var GQ_BOSS_RW = [{ need: 5, sc: 1000, cap: { rare: 1 } }, { need: 25, sc: 2500, cap: { epique: 1 } }, { need: 50, sc: 5000, cap: { epique: 2 } }, { need: 75, sc: 8000, cap: { epique: 1, legendaire: 1 } }, { need: 100, sc: 12000, cap: { legendaire: 2 } }];
+// (28/12/2026 : gains divisés par 3 environ, la quête faisait progresser trop vite)
+var GQ_TIERS = [{ need: 30, sc: 600, cap: { rare: 1 } }, { need: 70, sc: 1200, cap: { epique: 1 } }, { need: 100, sc: 2200, cap: { epique: 1 } }];
+var GQ_BOSS_RW = [{ need: 5, sc: 300, cap: { normal: 1 } }, { need: 25, sc: 800, cap: { rare: 1 } }, { need: 50, sc: 1600, cap: { epique: 1 } }, { need: 75, sc: 2600, cap: { epique: 1 } }, { need: 100, sc: 4000, cap: { legendaire: 1 } }];
 var gqGain = (T, lv) => { const g = GQ_LV[lv].gain, cap = {}; for (const k in T.cap) cap[k] = Math.round(T.cap[k] * g); return { sc: Math.round(T.sc * g), cap }; };
 
 // ---- Les 50 missions : toujours 3 monstres de 3 actes différents ----
@@ -17492,7 +17567,7 @@ function gqNav() { const i = gqIsle(); document.querySelectorAll('#gqFoot .gqDot
 function gqFoot() {
   const F = $('gqFoot'), st = gqStarsAll(), hp = gqHp(), pc = 100 * hp / gqMax(); F.innerHTML = '';
   const dots = el('div', 'chDots'); [...'12345', '☠'].forEach((t, i) => { const d = el('button', 'gqDot', t); d.type = 'button'; if (i === GQ_STEPS) d.style.setProperty('--ncy', '#ff3b5c'); d.addEventListener('click', () => gqGoIsle(i, true)); dots.append(d); }); F.append(dots, el('span', 'glab', `★ ${st} / 150`));
-  GQ_TIERS.forEach((T, i) => { const t = i + 1, R = gqRec(), done = !!(R && R.got[t]), rdy = gqReady(t), b = el('button', 'goal tier' + (done ? ' ok' : rdy ? ' rdy' : '')); b.type = 'button'; const cv = itemCanvas(ITEM[T.cap.legendaire ? 'cap_legendaire' : 'cap_epique']); cv.className = 'tg-ic'; b.append(cv, el('span', '', done ? `${T.need} ★ ✓` : rdy ? (GQ_TIERS.filter((_, j) => gqReady(j + 1)).length > 1 ? 'Ouvrir !' : `${T.need} ★ · Ouvrir !`) : `${T.need} ★`)); b.addEventListener('click', () => gqPrize(t)); F.append(b); });
+  GQ_TIERS.forEach((T, i) => { const t = i + 1, R = gqRec(), done = !!(R && R.got[t]), rdy = gqReady(t), b = el('button', 'goal tier' + (done ? ' ok' : rdy ? ' rdy' : '')); b.type = 'button'; const cv = itemCanvas(ITEM['cap_' + Object.keys(T.cap).pop()]); cv.className = 'tg-ic'; b.append(cv, el('span', '', done ? `${T.need} ★ ✓` : rdy ? (GQ_TIERS.filter((_, j) => gqReady(j + 1)).length > 1 ? 'Ouvrir !' : `${T.need} ★ · Ouvrir !`) : `${T.need} ★`)); b.addEventListener('click', () => gqPrize(t)); F.append(b); });
   const br = gqReady('b'), b = el('button', 'gqhp' + (br ? ' rdy' : '')); b.type = 'button'; const f = el('i'); f.style.width = pc + '%'; b.append(f, el('span', '', hp ? `Boss · ${pc < 1 ? '< 1' : Math.ceil(pc)} % de PV` : br ? 'Boss vaincu · Ouvrir !' : (gqRec() || { got: {} }).got.b ? 'Boss vaincu ✓' : 'Boss vaincu !')); b.addEventListener('click', () => gqPrize('b')); F.append(b); gqNav();
 }
 
@@ -17581,7 +17656,7 @@ function gqHelp() {
   const L = el('div', 'gqhow'), add = (ic, t, p) => { const d = el('div'); d.append(el('i', '', ic), el('b', '', t), el('span', '', p)); L.append(d); };
   add('⚔', '5 chemins, 10 missions', 'Tu restes sur ton chemin et tu en changes seulement aux ponts. Une mission gagnée est validée pour toute la guilde.');
   add('🤖', '5 robots', 'Eux seuls jouent la quête. Leur vie ne remonte pas entre les missions : touche ton équipe pour les soigner.');
-  add('🎁', 'Récompenses', 'Chaque mission gagnée donne des Péris et 1 équipement, selon les monstres présents.');
+  add('🎁', 'Récompenses', `Chaque mission gagnée donne des Péris et, ${RUNE.drop.gear * 100} % du temps, 1 équipement selon les monstres présents.`);
   add('🧪', 'Potions de guilde', 'Achète-les avec tes Péris : Boutique, onglet Guilde. La résurrection relève ton robot, 1 fois par quête.');
   add('☠', 'Le boss', 'Un chemin terminé y mène. Ses PV sont communs : attaquez-le ensemble, tant qu\'il vous reste des robots.');
   add('⏳', '72 heures', 'Les étoiles de la guilde et les PV enlevés au boss donnent des récompenses. Boss tué : elles s\'ouvrent tout de suite.');
@@ -17606,7 +17681,7 @@ var gqBot = l => { // le robot choisi fait-il partie de l'équipe ?
   sfx('deny'); toast(`${ROBOTS[pickedRobot].name} ${mine ? 'est hors combat' : 'n\'est pas dans ton équipe pour cette quête'}`); openPick(l, 'bots'); return false;
 };
 // ---- Péris gagnés : selon les monstres de la mission (les plus costauds rapportent plus), sa place sur le chemin et la difficulté ----
-var gqPeris = l => Math.round((l.trio.reduce((a, k) => a + GQ_COST[k], 0) * 9 + l.gq.c * 2 + (l.elite ? 12 : 0)) * GQ_LV[GQ.q ? GQ.q.lv : 0].gain);
+var gqPeris = l => Math.round((l.trio.reduce((a, k) => a + GQ_COST[k], 0) * 9 + l.gq.c * 2 + (l.elite ? 12 : 0)) * GQ_LV[GQ.q ? GQ.q.lv : 0].pg);
 // ---- Résurrection : 1 fois par quête et par joueur ; le combat s'arrête le temps de répondre ----
 function gqDown() {
   if (game.down) return true; const R = LV.gq && gqRec(); if (!R || R.res || !itemN('ares')) return false;
@@ -18576,6 +18651,10 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 26, d: '28 décembre · Difficile et Cauchemar', L: [
+    { ic: () => itemCanvas(ITEM.gb_zinzo), t: 'L\'histoire en Difficile et en Cauchemar', x: 'Termine les 4 actes pour ouvrir Difficile, puis les 4 en Difficile pour ouvrir Cauchemar. Nouvelles étoiles, nouveaux coffres, meilleur butin.' },
+    { ic: () => typeIcon('feu'), t: 'Tableau des éléments', x: 'Codex, onglet Éléments : qui est fort contre qui, en un coup d\'œil.' },
+    { ic: () => iconCv('scope'), t: 'Quête de guilde', x: 'Ses récompenses sont plus petites : elle faisait progresser trop vite.' }] },
   { id: 25, d: '26 décembre · Double type', L: [
     { ic: () => typeIcon('poison'), t: 'Compose tes sorts', x: 'Un robot à double type choisit chacun de ses 3 sorts : celui de son type, ou celui de son 2e type. Garage, puis touche un sort.' },
     { ic: () => typeIcon('acier'), t: 'Les deux types affichés', x: 'Le 2e type se voit sur la carte du robot, dans le Garage et en combat. Et il porte toujours les pièces des deux types.' }] },
