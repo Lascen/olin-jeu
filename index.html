@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="3454075854">
+<meta name="olin-build" content="3799527166">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -701,7 +701,20 @@ canvas.scoin{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5
 #calCard{width:min(680px,100%);max-height:100%;overflow:auto;display:flex;flex-direction:column;gap:9px;padding:10px 14px 14px;box-sizing:border-box}
 /* Runes */
 #gTabs{display:flex;gap:6px;position:relative;z-index:1} #gTabs button{position:relative;border:0;clip-path:var(--ch);min-height:36px;padding:0 13px;font:900 11px var(--mono);text-transform:uppercase;color:#cfd8ea;background:rgba(255,255,255,.09)} #gTabs button.on{background:var(--nmg);color:#16121e} #gTabs button.new{padding-right:30px} #gTabs button.new::after,.rnS.todo::after{content:'1';position:absolute;top:50%;right:8px;margin-top:-8px;width:16px;height:16px;font:900 11px/16px var(--mono);text-align:center;color:#fff;background:#ff2238} .rnS{position:relative} .rnS.todo::after{top:6px;margin:0}
-#garage.list #gTabs,#garage.list #grunes,#garage.list #gskins,#garage:not(.skins) #gskins,#garage.skins #gbody,#garage:not(.runes) #grunes,#garage.runes #gbody{display:none}
+#garage.list #gTabs,#garage.list #grunes,#garage.list #gskins,#garage:not(.skins) #gskins,#garage.skins #gbody,#garage:not(.runes) #grunes,#garage.runes #gbody,#garage.list #gawak,#garage:not(.awak) #gawak,#garage.awak #gbody{display:none}
+/* Éveil */
+/* rang d'Éveil après les étoiles : un cristal violet et le chiffre, sans cadre */
+.stars .st-aw,.st-aw{display:inline-flex;align-items:center;gap:.18em;margin-left:.35em;padding:0;background:none;font:900 1em/1 var(--mono);letter-spacing:0;color:#f0e2ff;text-shadow:0 0 5px #a855f7,0 1px 0 #2a0f4a;vertical-align:baseline}
+.st-aw::before{content:'';width:.58em;height:.9em;clip-path:polygon(50% 0,100% 38%,50% 100%,0 38%);background:linear-gradient(100deg,#f6eaff 0 34%,#c084fc 35% 62%,#7e22ce 63%)}
+#gawak{flex:1;min-height:0;display:flex;gap:10px;padding-top:6px} #awL{width:min(250px,31%);flex:none;min-height:0;display:flex;flex-direction:column;gap:4px} #awBig{flex:1;min-height:0;width:100%;object-fit:contain} .awP{margin:0;flex:none;font:900 12px/18px var(--mono);text-align:center;text-transform:uppercase;color:#ffd76a} .awP2{margin:-3px 0 0;flex:none;font:700 11px/14px var(--mono);text-align:center;color:#cfd8ea}
+#awR{flex:1;min-width:0;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;flex-direction:column;gap:7px;padding:2px 6px 10px 2px} #awR>*{flex:none}
+.awK{display:grid;grid-template-columns:repeat(5,1fr);gap:5px} .awK button{position:relative;min-width:0;min-height:62px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:5px 2px;border:0;clip-path:var(--ch);color:#8f9cc4;background:#130d24;box-shadow:inset 0 0 0 2px #39446a} .awK b{font:900 17px/19px var(--mono)} .awK span{font:800 10px/13px var(--mono);color:#cfd8ea} .awK small{font:700 9.5px/11px var(--mono);text-align:center;color:#a9b4da}
+.awK .ok{background:linear-gradient(180deg,#5a4212,#1c1430);box-shadow:inset 0 0 0 2px #ffd34d} .awK .ok b,.awK .nx b{color:#ffd76a} .awK .nx{box-shadow:inset 0 0 0 2px #c58cff} .awK .on{box-shadow:inset 0 0 0 2px #fff} .awK em{position:absolute;top:5px;right:6px;font:900 11px var(--mono);color:#3dff8a}
+.awC{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:6px;align-items:stretch} .awC>div{min-width:0;display:grid;grid-template-columns:26px 1fr;column-gap:6px;align-items:center;padding:5px 7px;background:#140c28;box-shadow:inset 0 0 0 2px #5a2438} .awC>div.ok{box-shadow:inset 0 0 0 2px #2b8a55} .awC canvas{grid-row:1/3;width:26px;height:26px;image-rendering:pixelated} .awC b{font:900 10.5px/13px var(--mono);color:#ff8a94;white-space:nowrap} .awC .ok b{color:#8fffc0} .awC small{font:700 9.5px/11px var(--mono);color:#a9b4da} .awC .pxb{min-height:42px;padding:0 14px;font-size:12px} .awC .poor{opacity:.6}
+.awN{margin:0;font:700 11px/14px var(--mono);color:#cfd8ea} .awH{margin:3px 0 -2px;font:900 11px/14px var(--mono);text-transform:uppercase;color:#a9b4da} .awH.todo{color:#ffd76a}
+.awU{display:flex;gap:10px;align-items:center;padding:8px 10px;background:linear-gradient(90deg,color-mix(in srgb,var(--k) 26%,#130d24),#0b0818);box-shadow:inset 0 0 0 2px #ffd76a} .awU.no{box-shadow:inset 0 0 0 2px #39446a} .awU.no canvas{filter:grayscale(.7);opacity:.7} .awU canvas{width:62px;height:62px;flex:none;clip-path:var(--ch)} .awU div{min-width:0;display:flex;flex-direction:column;gap:1px} .awU small{font:800 9.5px/12px var(--mono);color:#ffd76a;text-transform:uppercase} .awU b{font:900 14px/17px var(--mono);color:#fff;text-transform:uppercase} .awU span{font:700 11px/14px var(--mono);color:#cfd8ea} .awU em{font:700 10.5px/13px var(--mono);font-style:normal;color:#8fffc0}
+.awT{display:grid;grid-template-columns:repeat(3,1fr);gap:6px} .awT button{min-width:0;min-height:64px;display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 9px;border:0;clip-path:var(--ch);text-align:left;background:#130d24;box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--k) 50%,transparent)} .awT button.on{background:color-mix(in srgb,var(--k) 32%,#130d24);box-shadow:inset 0 0 0 2px #fff} .awT.no{opacity:.5} .awT small{font:800 9px/11px var(--mono);text-transform:uppercase;color:var(--k)} .awT b{font:900 11.5px/14px var(--mono);color:#fff} .awT span{font:700 10px/12.5px var(--mono);color:#cfd8ea}
+.awFx{width:min(230px,46vw);height:auto;display:block;margin:0 auto}
 #grunes{flex:1;min-height:0;display:flex;gap:10px;padding-top:6px}
 .runeic{width:40px;height:40px;flex:none;image-rendering:pixelated}
 #rnL,#rnGrid,#rnInfo{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;overflow-y:auto;min-height:0}
@@ -1122,6 +1135,7 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 .pk.pcard .pc-cls canvas{width:9px;height:9px;image-rendering:pixelated;flex:none}
 .pc-ln{display:flex;gap:7px;align-items:center;font:700 9.5px/12px var(--mono);color:#cfd8ea}
 .pc-ln .stars span{color:var(--nye)} .pc-ln .stars .st-off{color:rgba(255,255,255,.18)}
+.pc-ln .stars{display:inline-flex;align-items:center} .pc-ln .stars .st-aw{font-size:12px;line-height:12px;color:#f0e2ff}
 .pk.pcard .pk-mu{display:flex;justify-content:center;align-items:center;gap:4px;width:calc(100% - 12px);font-size:9px;line-height:13px}
 .pk.pcard .pc-ln+.pk-ok+.pk-mu{margin-top:2px;padding-top:4px;border-top:1px solid rgba(255,255,255,.12)}
 .pk.pcard .pk-mu i{font-style:normal;flex:1;text-align:left;white-space:nowrap}
@@ -1371,7 +1385,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
 </div></div>
 <div id="over"><div id="card" class="pxp mg dmg"><div id="ohero"></div><div id="omain"><h1 id="otitle">Défaite</h1><p id="otext"></p><div id="ostars"></div><div id="ocols"><div id="rewards"></div><div id="stats"></div></div><div id="obtns"><button id="again" class="pxb mg" type="button">Rejouer</button><button id="onext" class="pxb" type="button">Suivant ›</button><button id="ogarage" class="btn2 pxb vi" type="button">Garage</button><button id="menu" class="btn2 pxb vi" type="button">Carte</button></div></div></div></div>
 <div id="garage" class="off">
-  <div id="gtop"><button id="gback" class="btn2 pxb vi" type="button">‹ Retour</button><div id="gtitle"><span class="pxl glx" data-t="GARAGE" data-s="3" data-c="cy"></span></div><div id="gTabs"><button id="gtG" type="button">Équipement</button><button id="gtR" type="button">Runes</button><button id="gtS" type="button">Skins</button></div><span id="gcount"></span><div id="gsave"></div></div>
+  <div id="gtop"><button id="gback" class="btn2 pxb vi" type="button">‹ Retour</button><div id="gtitle"><span class="pxl glx" data-t="GARAGE" data-s="3" data-c="cy"></span></div><div id="gTabs"><button id="gtG" type="button">Équipement</button><button id="gtR" type="button">Runes</button><button id="gtS" type="button">Skins</button><button id="gtE" type="button">Éveil</button></div><span id="gcount"></span><div id="gsave"></div></div>
   <div id="glFlt" class="fbar"></div>
   <div id="glist"></div>
   <div id="gbody">
@@ -1396,6 +1410,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
       <button id="gpromo" class="pxb ye" type="button">Promouvoir</button>
     </div>
   </div>
+  <div id="gawak"><div id="awL"></div><div id="awR"></div></div>
   <div id="gskins"><div id="skL"></div><div id="skGrid"></div></div>
   <div id="grunes"><div id="rnL"></div><div id="rnGrid"></div><div id="rnInfo" class="pxp"></div></div>
   <div id="gpanel" class="off"><div id="gpcard" class="pxp cy"><div id="gphead"><span id="gptitle"></span><button id="gpclose" class="btn2 pxb vi" type="button">Fermer</button></div><div id="gpFlt" class="fbar"></div><div id="gplist"></div></div></div>
@@ -2133,6 +2148,7 @@ function selectRobot(key) {
   robot = ROBOTS[key] || ROBOTS.feu;
   try { robotT2 = (save.robots[key] && save.robots[key].type2) || null; } catch (_) { robotT2 = null; } // la sauvegarde n'est pas encore chargée au démarrage
   for (const id of ['s1', 's2', 's3']) { const k = key in ROBOTS ? key : 'feu'; SPELLS[id] = { ...spellAt(k, id), type: ROBOTS[spKey(k, id)].type }; }
+  awSet(key in ROBOTS ? key : 'feu');
   $('tag').textContent = tc(robot.type).label + (robotT2 ? ' / ' + tc(robotT2).label : ''); $('tag').style.background = robotT2 ? `linear-gradient(90deg,${tc(robot.type).c} 50%,${tc(robotT2).c} 50%)` : tc(robot.type).c;
   $('name').textContent = robot.name;
   $('hpfill').style.background = tc(robot.type).grad;
@@ -2157,9 +2173,9 @@ const TYPES = {};
 for (const a in TYPE_INFO) { TYPES[a] = {}; for (const b in TYPE_INFO) TYPES[a][b] = 1; }
 for (const [a, b] of TYPE_STRONG) { TYPES[a][b] = 1.5; TYPES[b][a] = 0.75; }
 function typeMult(atk, def) { return (atk && def && TYPES[atk] && TYPES[atk][def]) || 1; }
-const cds = { s1: 0, s2: 0, s3: 0, dash: 0 };
-const press = { s1: 0, s2: 0, s3: 0, dash: 0 };
-const deny = { s1: 0, s2: 0, s3: 0, dash: 0 };
+const cds = { s1: 0, s2: 0, s3: 0, ult: 0, dash: 0 };
+const press = { s1: 0, s2: 0, s3: 0, ult: 0, dash: 0 };
+const deny = { s1: 0, s2: 0, s3: 0, ult: 0, dash: 0 };
 
 // ---------- Réglages des monstres (faciles à changer) ----------
 const MONSTERS = {
@@ -3302,7 +3318,7 @@ const fmtTime = s => `${Math.floor(s / 60)} min ${String(Math.floor(s % 60)).pad
 const PROG = {
   maxStars: 10,                                   // de 6 à 10 : les étoiles deviennent rouges une par une
   lvlPerStar: 10,                                 // niveau max = 10 × étoiles (1★ → niv. 10, 2★ → niv. 20…)
-  xpNeed: lvl => 40 + 30 * lvl,                   // XP pour passer du niveau lvl au suivant
+  xpNeed: lvl => lvl < 50 ? 40 + 30 * lvl : 1200, // XP pour passer du niveau lvl au suivant (niveaux d'Éveil : toujours 1200)
   lvlBonus: 0.01,                                 // +1 % PV et attaque par niveau
   starBonus: 0.10,                                // +10 % PV et attaque par étoile
   fragNeed: { 1: 20, 2: 40, 3: 70, 4: 120, 5: 180, 6: 250, 7: 340, 8: 450, 9: 600 },      // fragments pour passer à l'étoile suivante
@@ -3313,6 +3329,19 @@ const PROG = {
   loot1: 0.65, loot2: 0.35,                       // boss vaincu : toujours du stuff, 65 % d'avoir 1 pièce, 35 % d'en avoir 2 (défaite : rien). Missions : MISSION_REWARD
   invMax: 500,
 };
+// ---------- L'Éveil (après 10 étoiles et le niveau 50) : 5 rangs, réglages. Le reste est dans le module aw..., en bas du fichier ----------
+// save.robots[k].aw = rang (0 à 5), .tal = { 2: 'a', 4: 'd' } talents choisis (a : attaque, d : défense, s : sorts). Les noyaux sont dans save.items.noyau.
+const AW = {
+  max: 5, lvl: 10, stat: 0.03,                    // par rang : +10 niveaux possibles, +3 % PV et attaque
+  cost: [{ n: 4, f: 200, sc: 5000 }, { n: 7, f: 300, sc: 8000 }, { n: 11, f: 400, sc: 12000 }, { n: 16, f: 500, sc: 18000 }, { n: 22, f: 600, sc: 25000 }], // noyaux, fragments, Scopes
+  swap: 1000,                                     // changer un talent, en Scopes
+  ult: { cd: 45, cd5: 38, up5: 1.25, start: 0.4 }, // sort ultime : recharge, au rang V, dégâts au rang V, part de la recharge à attendre au début du combat
+  dg: [0.34, 1, 2], pi: 1, piBig: 1, rev: 1,      // noyaux gagnés : donjon (Normal : 1 chance sur 3, Difficile, Cauchemar), pirates, gang de 5 ou 6, revanche
+};
+const AW_R = ['', 'I', 'II', 'III', 'IV', 'V'];
+const awOf = r => r && r.stars >= PROG.maxStars ? Math.max(0, Math.min(AW.max, Math.floor(+r.aw) || 0)) : 0;
+const awTal = (key, q) => { try { const r = save.robots[key], n = awOf(r), t = r.tal || {}; return q[0] === '2' ? n >= 2 && t[2] === q[1] : n >= 4 && t[4] === q[1]; } catch (_) { return false; } }; // awTal('feu', '2a') : talent du rang II, attaque
+const starN = r => r.stars + awOf(r); // 11 à 15 : 10 étoiles et un rang d'Éveil (les vieilles versions du jeu lisent 10)
 const STAT = {
   hp:   { name: 'PV',       roll: 25,  fmt: v => `+${v} PV`,      sfmt: v => `+${v} PV` },
   atk:  { name: 'Attaque',  roll: 4,   fmt: v => `+${v} % att.`,  sfmt: v => `+${v}% att` },
@@ -3358,7 +3387,7 @@ function lvTag(it, n = upOf(it)) {
 }
 const BASE_STATS = { hp: 500, atk: 100, spd: 300, crit: 5 };
 
-function newRobotSave() { return { lvl: 1, xp: 0, stars: 1, frags: 0, gear: {}, runes: [null, null, null], sk: { k: 0, b: 0, p: 0, t: 0 }, skin: '', skN: 0, sp: { s1: 1, s2: 1, s3: 1 }, sx: {} }; }
+function newRobotSave() { return { lvl: 1, xp: 0, stars: 1, frags: 0, gear: {}, runes: [null, null, null], sk: { k: 0, b: 0, p: 0, t: 0 }, skin: '', skN: 0, sp: { s1: 1, s2: 1, s3: 1 }, sx: {}, aw: 0, tal: {} }; }
 function newSave() { return { v: 1, robots: {}, inv: [], nextId: 1, bests: {}, cleared: {}, levels: {}, games: 0, capsules: 0, caps: { normal: 0, rare: 0, epique: 0, legendaire: 0, patoche: 0 }, gifts: {}, brec: {}, guild: null, daily: { n: 0, last: '' }, acct: newAcct() }; }
 // Un nouveau joueur commence avec rien : juste 1 cristal normal (un robot 1 étoile). Les cadeaux donnés aux anciennes sauvegardes ne s'appliquent pas.
 function freshSave() {
@@ -3613,6 +3642,7 @@ function fixSave(s) {
     if (!r.gear || typeof r.gear !== 'object') r.gear = {};
     { const p = r.sp && typeof r.sp === 'object' ? r.sp : {}; r.sp = {}; for (const id of ['s1', 's2', 's3']) r.sp[id] = Math.max(1, Math.min(5, Math.floor(+p[id]) || 1)); } // niveaux des sorts
     { const x = r.sx && typeof r.sx === 'object' ? r.sx : {}; r.sx = {}; if (r.type2) for (const id of ['s1', 's2', 's3']) if (x[id]) r.sx[id] = 1; } // double type : sorts pris au 2e type
+    { r.aw = awOf(r); const t = r.tal && typeof r.tal === 'object' ? r.tal : {}; r.tal = {}; for (const q of [2, 4]) if (r.aw >= q && ['a', 'd', 's'].includes(t[q])) r.tal[q] = t[q]; } // Éveil et talents
   }
   if (!s.items || typeof s.items !== 'object') s.items = {};
   fixRunes(s); fixSkins(s);
@@ -3643,7 +3673,7 @@ const ownerOf = id => Object.keys(save.robots).find(k => Object.values(save.robo
 // Statistiques d'un robot = base × niveau × étoiles + équipement
 function robotStats(key) {
   const r = save.robots[key];
-  const k = (1 + PROG.lvlBonus * (r.lvl - 1)) * (1 + PROG.starBonus * (r.stars - 1));
+  const k = (1 + PROG.lvlBonus * (r.lvl - 1)) * (1 + PROG.starBonus * (r.stars - 1)) * (1 + AW.stat * awOf(r));
   const RB = ROBOTS[key] || {};
   const s = { hp: BASE_STATS.hp * k * (RB.hpMul || 1), atk: BASE_STATS.atk * k, spd: BASE_STATS.spd + (RB.spdAdd || 0), crit: BASE_STATS.crit };
   for (const slot in r.gear) {
@@ -3651,7 +3681,7 @@ function robotStats(key) {
     if (it) { const v = itStats(it); for (const st in v) s[st] += v[st]; }
   }
   const P = panoply(key); // bonus de panoplie : 3 ou 6 pièces du même type
-  s.hp *= 1 + P.hp; s.atk *= 1 + P.atk;
+  s.hp *= 1 + P.hp; s.atk *= 1 + P.atk; if (awTal(key, '2a')) s.atk *= 1.08;
   s.hp = Math.round(s.hp); s.atk = Math.round(s.atk);
   s.spd = Math.min(400, Math.round(s.spd)); s.crit = Math.min(50, Math.round(s.crit * 10) / 10);
   return s;
@@ -3659,7 +3689,7 @@ function robotStats(key) {
 const robotPlain = key => ({ hp: Math.round(BASE_STATS.hp * ((ROBOTS[key] || {}).hpMul || 1)), atk: BASE_STATS.atk, spd: BASE_STATS.spd + ((ROBOTS[key] || {}).spdAdd || 0), crit: BASE_STATS.crit }); // robot tout neuf : niveau 1, 1 étoile, sans équipement
 const powerOf = s => Math.round(s.hp / 5 + s.atk * 2 + (s.spd - 300) + s.crit * 5);
 const itemPower = it => { const v = itStats(it); return Math.round((v.hp || 0) / 5 + (v.atk || 0) * 2 + (v.spd || 0) + (v.crit || 0) * 5); };
-const lvlCap = r => Math.min(50, r.stars * PROG.lvlPerStar);
+const lvlCap = r => Math.min(50, r.stars * PROG.lvlPerStar) + AW.lvl * awOf(r);
 
 // Une pièce d'équipement au hasard : emplacement, rareté, puis ses statistiques
 // Chaque pièce a un type (sa couleur, selon le boss ou les monstres qui l'ont donnée)
@@ -4312,6 +4342,7 @@ function buttons() {
     { id: 's1', ...arc(180), r: R, c: tc(SPELLS.s1.type).c, l: '1' },
     { id: 's2', ...arc(225), r: R, c: tc(SPELLS.s2.type).c, l: '2' },
     { id: 's3', ...arc(270), r: R, c: tc(SPELLS.s3.type).c, l: '3' },
+    ...(SPELLS.ult && !tuto.on ? [{ id: 'ult', x: ox - R * 4, y: oy - R * 4, r: R, c: '#ffd76a', l: '4' }] : []), // sort ultime, au-dessus du sort 2
     { id: 'dash', x: ox, y: oy, r: R, c: '#cfd8ea', l: 'Dash' },
   ];
 }
@@ -4423,7 +4454,7 @@ function resetInputs() {
 addEventListener('blur', resetInputs);
 document.addEventListener('visibilitychange', () => { if (document.hidden) resetInputs(); });
 // on bloque le défilement de la page (joystick, zoom), sauf dans les listes qui défilent au doigt
-const TOUCH_SCROLL = '#acL,#acG,#ocols,.twcol,.twinf,.fbar,#gleft,#gright,#rnL,#rnGrid,#rnInfo,#skGrid,#spellCard .sw-s,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gqInfo,#gqDlgIn,.cmG,.gqvL,#shopGrid,#qstList,#nwList,#netList,#pbL,#pbG,#pbR,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
+const TOUCH_SCROLL = '#awR,#acL,#acG,#ocols,.twcol,.twinf,.fbar,#gleft,#gright,#rnL,#rnGrid,#rnInfo,#skGrid,#spellCard .sw-s,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gqInfo,#gqDlgIn,.cmG,.gqvL,#shopGrid,#qstList,#nwList,#netList,#pbL,#pbG,#pbR,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
 // Champs de texte : un seul appui suffit pour ouvrir le clavier, même si le doigt glisse un peu
 const textField = t => t && t.closest ? t.closest('input:not([type=range])') : null;
 let tapField = null;
@@ -4435,7 +4466,7 @@ document.addEventListener('touchend', e => {
 document.addEventListener('touchmove', e => { if (textField(e.target)) return; if (!(e.target.closest && e.target.closest(TOUCH_SCROLL))) e.preventDefault(); }, { passive: false });
 document.addEventListener('gesturestart', e => e.preventDefault());
 // Clavier pour tester sur PC : ZQSD / flèches, 1 2 3 (ou J K L) pour les sorts, Espace pour le dash
-const KEYCAST = { '1': 's1', '&': 's1', 'j': 's1', '2': 's2', 'é': 's2', 'k': 's2', '3': 's3', '"': 's3', 'l': 's3', ' ': 'dash' };
+const KEYCAST = { '1': 's1', '&': 's1', 'j': 's1', '2': 's2', 'é': 's2', 'k': 's2', '3': 's3', '"': 's3', 'l': 's3', '4': 'ult', "'": 'ult', 'm': 'ult', ' ': 'dash' };
 addEventListener('keydown', e => {
   if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return; // on écrit dans un champ (pseudo, nom de guilde) : pas de sorts ni de déplacement
   const k = e.key.toLowerCase();
@@ -5218,14 +5249,14 @@ function spawnBoss() {
 let ohRun = 0;
 function ohShow(key, rw, wait) {
   const run = ++ohRun, r = save.robots[key], R = ROBOTS[key], H = $('ohero'), cv = mk('canvas'), T = tc(R.type), nm = mk('div', 'oh-n', R.name), lv = mk('div', 'oh-l'), bar = mk('div', 'oh-b'), old = mk('u'), gain = mk('u', 'g'), txt = mk('div', 'oh-t'), up = mk('div', 'oh-u');
-  H.className = ''; H.style.setProperty('--hc', T.c2 || T.c); skDraw(cv, key, r.skin, 1, 3); bar.append(old, gain);
+  H.className = ''; H.style.setProperty('--hc', T.c2 || T.c); skDraw(cv, key, r.skin, 1, 3, awOf(r)); bar.append(old, gain);
   H.replaceChildren(cv, nm, lv, bar, txt, mk('div', 'oh-x', rw.xp ? `+${rw.xp} XP` : 'Pas d\'XP'), up);
   const n = rw.lvlTo - rw.lvlFrom, xp1 = r.xp, step = n > 4 ? Math.max(180, 2400 / (n + 1)) : 650;
   const put = (l, a, b, ms) => { // niveau l : XP d'avant a, XP atteinte b
     const need = PROG.xpNeed(l), p = x => 100 * Math.max(0, Math.min(1, x / need)), max = l >= lvlCap(r);
     lv.replaceChildren(...(l > rw.lvlFrom ? [mk('i', '', `Niv. ${rw.lvlFrom} ➜`), mk('b', '', l)] : [document.createTextNode(`Niveau ${l}`)]), mk('i', '', `/ ${lvlCap(r)}`));
     old.style.width = p(a) + '%'; gain.style.transition = 'none'; gain.style.width = '0'; void gain.offsetWidth; gain.style.transition = `width ${ms}ms ease-out`; gain.style.width = Math.max(0, p(b) - p(a)) + '%';
-    txt.textContent = max && b >= need ? (r.stars < PROG.maxStars ? 'Niveau max · à promouvoir' : 'Niveau maximum') : `${fmtNum(b)} / ${fmtNum(need)} XP`;
+    txt.textContent = max && b >= need ? (r.stars < PROG.maxStars ? 'Niveau max · à promouvoir' : l < 100 ? 'Niveau max · Éveil au Garage' : 'Niveau maximum') : `${fmtNum(b)} / ${fmtNum(need)} XP`;
   };
   const go = i => {
     if (run !== ohRun || !$('over').classList.contains('on')) return; // fenêtre déjà quittée
@@ -6301,7 +6332,7 @@ function updateRobotCards() {
   document.querySelectorAll('.rb').forEach(b => b.classList.toggle('on', b.dataset.robot === pickedRobot));
   document.querySelectorAll('.rb').forEach(b => {
     const k = b.dataset.robot, r = save.robots[k], p = b.querySelector('.rp');
-    starsInto(p, r.stars);
+    starsInto(p, starN(r));
     p.appendChild(document.createTextNode(` Niv. ${r.lvl} · ${powerOf(robotStats(k))}`));
   });
 }
@@ -6309,6 +6340,7 @@ function updateRobotCards() {
 function starsInto(node, n) {
   node.textContent = '';
   for (let i = 0; i < 5; i++) { const s = document.createElement('span'); s.textContent = '★'; if (i >= n) s.className = 'st-off'; else if (i < n - 5) s.className = 'st-red'; node.appendChild(s); } // 6★ = 1 rouge … 10★ = 5 rouges
+  if (n > PROG.maxStars) { const w = document.createElement('span'); w.className = 'st-aw'; w.textContent = AW_R[Math.min(AW.max, n - PROG.maxStars)]; w.title = 'Éveil'; node.append(w); } // rang d'Éveil
 }
 
 function restart() {
@@ -6319,7 +6351,7 @@ function restart() {
   curStats = robotStats(pickedRobot);
   player.speed = curStats.spd;
   const r = save.robots[pickedRobot];
-  $('name').textContent = `${robot.name} · Niv. ${r.lvl} `; { const s = el('span'); starsInto(s, r.stars); s.querySelectorAll('.st-off').forEach(e => e.remove()); $('name').append(s); }
+  $('name').textContent = `${robot.name} · Niv. ${r.lvl} `; { const s = el('span'); starsInto(s, starN(r)); s.querySelectorAll('.st-off').forEach(e => e.remove()); $('name').append(s); }
   Object.assign(player, { x: 0, y: 0, vx: 0, vy: 0, hp: curStats.hp, dashT: 0, invT: 0, shieldT: 0, hurtT: 0, lockT: 0, autoT: 0, autoT2: 0, absorb: 0, absorbT: 0, potUsed: {}, hideT: 0, iceT: 0, rn: runesOf(pickedRobot), rnUsed: false, rnIce: 0 });
   if (!Number.isFinite(player.angle)) player.angle = 0; // jamais de direction vide : un coup au corps à corps ferait disparaître le robot
   if (rnHas('rempart')) { player.absorb = player.absorbMax = Math.round(curStats.hp * rnV('rempart') / 100); player.absorbT = 30; }
@@ -6328,7 +6360,7 @@ function restart() {
   player.leap = player.spin = player.orbit = player.charge = player.riposte = player.link = player.channel = null; player.z = 0; player.swingT = 0;
   pillars = pillars.filter(p => !p.temp);
   zones.length = 0; turrets.length = 0; acts.length = 0; player.shat = null;
-  for (const k in cds) cds[k] = 0;
+  for (const k in cds) cds[k] = 0; if (SPELLS.ult) cds.ult = SPELLS.ult.cd * AW.ult.start; player.awUsed = false;
   enemies = []; spawns = []; boss = null; hazards.length = 0; burns.length = 0; twisters.length = 0; eshots.length = 0; mirrors.length = 0; live4.length = 0; weatherReset(); setupObj();
   $('boss').style.display = 'none'; $('wave').style.display = '';
   bullets.length = fx.length = texts.length = queue.length = ghosts.length = 0;
@@ -6442,13 +6474,14 @@ function runeBolt(x0, y0) { // Éclair : décharge le long du dash
   for (const e of [...enemies]) if (alive(e) && !e.dead && distToSegment(e.x, e.y, x0, y0, x1, y1) < 55 + e.r) hit(e, d, null);
 }
 function cast(id, manual) {
-  if (game.fell && !gsOn || game.state === 'win' || game.state === 'lose' || game.state === 'title') return;
+  if (game.fell && !gsOn || game.state === 'win' || game.state === 'lose' || game.state === 'title' || !SPELLS[id]) return;
   if (cds[id] > 0) { deny[id] = 0.25; sfx('deny'); return; }
   if (!gsOn) gsNote(id, manual);
   press[id] = 0.12;
   const S = SPELLS[id];
   cds[id] = S.cd * (id === 'dash' ? 1 - rnV('celerite') / 100 : robot.role === 'mage' ? MAGE_CDR : 1); if (!gsOn) tutoCast(id, manual); // mages : Arcanes
-  if (id !== 'dash' && Math.random() * 100 < rnV('echo')) queue.push({ t: 0.35, fn: () => { cds[id] = 0; runeTxt('ÉCHO', 'echo'); sfx('charge'); } }); // rune Écho : le sort est déjà prêt
+  if (!gsOn && id[0] === 's') { if (awTal(pickedRobot, '2s')) cds[id] *= 0.92; if (awTal(pickedRobot, '4s')) cds.ult = Math.max(0, cds.ult - 1); } // talents Surcharge et Résonance
+  if (id !== 'dash' && id !== 'ult' && Math.random() * 100 < rnV('echo')) queue.push({ t: 0.35, fn: () => { cds[id] = 0; runeTxt('ÉCHO', 'echo'); sfx('charge'); } }); // rune Écho : le sort est déjà prêt
   if (id === 'dash' && rnHas('eclair')) { const x0 = player.x, y0 = player.y; queue.push({ t: (S.dur || 0.2) + 0.03, fn: () => runeBolt(x0, y0) }); }
 
   spFlash(S);
@@ -6661,7 +6694,7 @@ function hit(e, base, atkType, big, dotCol) { // dotCol : dégâts sur la durée
   const mark = e.st && e.st.mark > 0 ? 1.25 : 1; // ennemi marqué : +25 % de dégâts
   const sneak = !dotCol && player.buf.stealth > 0 ? 2 : 1; // sortir de l'invisibilité : coup ×2
   if (sneak > 1) { player.buf.stealth = 0; texts.push({ x: e.x, y: e.y - e.r - 40, v: 'EMBUSCADE', c: '#cfb0ff', t: 0, size: 16 }); }
-  const mult = robotT2 && (atkType === robot.type || atkType === robotT2) ? Math.max(typeMult(atkType, e.type), typeMult(robotT2, e.type)) : typeMult(atkType, e.type), rust = e.st && e.st.rust ? 1 + 0.06 * e.st.rust.n : 1; let dmg = (!dotCol && e.kind === 'sentinelle' && e.state === 'chase' ? 0.5 : 1) * base * mult * mark * rust * sneak * (!dotCol && player.buf.rage > 0 ? 1.2 + 0.8 * (1 - player.hp / curStats.hp) : 1) * (rnHas('fureur') && player.hp < curStats.hp * 0.3 ? 1 + rnV('fureur') / 100 : 1) * (e.kind === 'boss' ? 1 + rnV('chasseur') / 100 : 1) * curStats.atk / 100 * (crit ? 1.5 : 1);
+  const mult = robotT2 && (atkType === robot.type || atkType === robotT2) ? Math.max(typeMult(atkType, e.type), typeMult(robotT2, e.type)) : typeMult(atkType, e.type), rust = e.st && e.st.rust ? 1 + 0.06 * e.st.rust.n : 1; let dmg = (!dotCol && e.kind === 'sentinelle' && e.state === 'chase' ? 0.5 : 1) * base * mult * mark * rust * sneak * (!dotCol && player.buf.rage > 0 ? 1.2 + 0.8 * (1 - player.hp / curStats.hp) : 1) * (rnHas('fureur') && player.hp < curStats.hp * 0.3 ? 1 + rnV('fureur') / 100 : 1) * (!dotCol && e.hp < e.max * 0.3 && awTal(pickedRobot, '4a') ? 1.2 : 1) * (e.kind === 'boss' ? 1 + rnV('chasseur') / 100 : 1) * curStats.atk / 100 * (crit ? 1.5 : 1);
   if (e.pi && !dotCol) { dmg = piGuard(e, dmg); if (dmg <= 0) { e.flash = 0.06; sfx('hit'); return 0; } } // bouclier d'un pirate
   stats.dealt += Math.min(dmg, Math.max(0, e.hp));
   if (e.mine != null) e.mine += Math.min(dmg, Math.max(0, e.hp)); // boss de guilde : mes dégâts
@@ -6724,6 +6757,7 @@ function hurt(base, atkType) {
   if (tuto.on) dmg = Math.round(dmg * TUTO_DMG);
   if (robot.role === 'tank') dmg = Math.round(dmg * 0.85); // les tanks encaissent mieux
   if (robot.role === 'guerrier') dmg = Math.round(dmg * WAR_ARMOR); // au contact : une petite armure
+  if (awTal(pickedRobot, '2d')) dmg = Math.round(dmg * 0.92); // talent Blindage
   if (inDome()) dmg = Math.round(dmg * 0.5); // dans le dôme : moitié moins
   if (player.buf.magnet > 0) { player.absorb += 25; player.absorbT = Math.max(player.absorbT, 3); } // le champ grossit à chaque coup
   if (player.buf.reduce > 0) dmg = Math.round(dmg * (1 - player.buf.reduceK)); // armure
@@ -6734,6 +6768,7 @@ function hurt(base, atkType) {
   }
   dropCrate();
   player.hp -= dmg; player.invT = 0.35; player.hurtT = 0.25;
+  if (!player.awUsed && player.hp > 0 && player.hp < curStats.hp * 0.3 && awTal(pickedRobot, '4d')) { player.awUsed = true; player.absorb = player.absorbMax = Math.max(player.absorb, 0) + Math.round(curStats.hp * 0.25); player.absorbT = 10; texts.push({ x: player.x, y: player.y - 92, v: 'SECOND SOUFFLE', c: '#8ad0ff', t: 0, size: 18 }); fx.push({ kind: 'ring', x: player.x, y: player.y, r: 150, t: 0, life: 0.5, c: '#8ad0ff' }); sfx('phase'); }
   stats.taken += Math.min(dmg, player.hp + dmg);
   sfx('hurt');
   texts.push({ x: player.x, y: player.y - 50, v: '-' + dmg, t: 0, c: '#ff5a4a', size: mult > 1 ? 36 : mult < 1 ? 22 : 30 });
@@ -11269,8 +11304,8 @@ function drawEnemy(e) {
 const SPR34 = 1.7; // taille d'un pixel du robot, en unités de l'arène
 function blitRobot34(x, y, R, o, alpha = 1, S = SPR34) {
   ctx.save(); ctx.globalAlpha *= alpha; ctx.translate(x, y); ctx.scale(S, S);
-  if (o.cacheKey) drawRobot34Cached(o.cacheKey, o.fps || 10, ctx, R, 0, 0, { ...o, noShadow: true }); // traînées : image réutilisée
-  else drawRobot34(ctx, R, 0, 0, { ...o, noShadow: true });
+  if (o.cacheKey) drawRobot34Cached(o.cacheKey, o.fps || 10, ctx, R, 0, 0, { fight: true, ...o, noShadow: true }); // traînées : image réutilisée
+  else drawRobot34(ctx, R, 0, 0, { fight: true, ...o, noShadow: true });
   ctx.restore();
 }
 // sens du regard : de dos quand il vise vers le fond, penché à gauche ou à droite
@@ -12080,6 +12115,7 @@ function drawButtons() {
   if (aim.id === null) drawPotButtons();
   ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
   for (const b of buttons()) {
+    if (b.id === 'ult' && aim.id !== null) continue; // la place sert à viser
     const cd = cds[b.id], full = SPELLS[b.id].cd, ready = cd <= 0;
     const s = press[b.id] > 0 ? 0.9 : 1;
     const jx = deny[b.id] > 0 ? Math.sin(deny[b.id] * 60) * 4 : 0;
@@ -12087,7 +12123,7 @@ function drawButtons() {
     ctx.fillStyle = 'rgba(8,5,16,.95)';
     octPath(x, y, r); ctx.fill();
     // image du sort ; pendant la recharge elle est sombre et se rallume de bas en haut
-    const art = spellArt(robotKeyOf(robot), b.id);
+    const art = b.id === 'ult' ? ultArt(robotKeyOf(robot)) : spellArt(robotKeyOf(robot), b.id);
     ctx.save(); octPath(x, y, r); ctx.clip();
     if (!ready) ctx.globalAlpha = 0.28;
     ctx.drawImage(art, x - r, y - r, r * 2, r * 2);
@@ -12099,7 +12135,7 @@ function drawButtons() {
     ctx.restore();
     ctx.strokeStyle = b.c; ctx.globalAlpha = ready ? 1 : 0.35; ctx.lineWidth = ready ? 4 : 3;
     octPath(x, y, r); ctx.stroke();
-    if (ready) { ctx.globalAlpha = 0.35; ctx.lineWidth = 2; octPath(x, y, r + 5); ctx.stroke(); }
+    if (ready) { ctx.globalAlpha = b.id === 'ult' ? 0.55 + 0.45 * Math.sin(time * 5) : 0.35; ctx.lineWidth = b.id === 'ult' ? 4 : 2; octPath(x, y, r + (b.id === 'ult' ? 7 : 5)); ctx.stroke(); }
     ctx.globalAlpha = 1;
     ctx.fillStyle = ready ? '#fff' : '#cfd8ea';
     if (aim.spell === b.id && aim.dragged) {
@@ -12535,7 +12571,7 @@ function renderGarageList() {
   const F = fltOf('garage', BOT_SORTS), cards = {};
   for (const k of keys) { // même carte que dans « Choisis ton robot » ; le robot utilisé a le cadre blanc
     const card = robotCardBase(k); if (k === pickedRobot) card.classList.add('on');
-    if (gearTodo(k) || runeTodo(k) || spMark(k) || save.robots[k].skN) { card.classList.add('can'); card.append(el('u', 'gdot', '1')); } // une pièce ou une rune à mettre sur ce robot, ou un nouveau skin
+    if (gearTodo(k) || runeTodo(k) || spMark(k) || save.robots[k].skN || awTodo(k)) { card.classList.add('can'); card.append(el('u', 'gdot', '1')); } // une pièce ou une rune à mettre sur ce robot, ou un nouveau skin
     onTap(card, () => { gKey = k; showGarageDetail(); });
     cards[k] = card;
   }
@@ -12555,6 +12591,7 @@ function renderGarage() {
   $('gtG').classList.toggle('new', gearTodo(gKey) || spTodo(gKey));
   $('garage').classList.toggle('runes', gTab === 'runes'); $('gtG').classList.toggle('on', gTab === 'gear'); $('gtR').classList.toggle('on', gTab === 'runes'); $('gtR').classList.toggle('new', runeTodo(gKey));
   $('garage').classList.toggle('skins', gTab === 'skins'); $('gtS').classList.toggle('on', gTab === 'skins'); $('gtS').classList.toggle('new', !!save.robots[gKey].skN && gTab !== 'skins');
+  $('garage').classList.toggle('awak', gTab === 'awak'); $('gtE').classList.toggle('on', gTab === 'awak'); $('gtE').classList.toggle('new', awTodo(gKey)); if (gTab === 'awak') { renderAwak(); return; }
   if (gTab === 'runes') { renderRunes(); return; } if (gTab === 'skins') { renderSkins(); return; }
   const R = ROBOTS[gKey], r = save.robots[gKey], st = robotStats(gKey), T = tc(R.type);
   $('gsave').textContent = 'Sauvegarde : ' + storeMode;
@@ -12572,7 +12609,7 @@ function renderGarage() {
   $('gxp').style.width = (capped ? 100 : 100 * r.xp / need) + '%';
   $('gxptxt').textContent = capped ? (r.stars < 5 ? 'Niveau max · promouvoir pour monter' : 'Niveau maximum') : `${r.xp} / ${need} XP`;
   $('glvlnote').textContent = capped
-    ? (r.stars < 5 ? 'Il faut plus d\'étoiles' : 'Niveau maximum atteint')
+    ? (r.stars < 5 ? 'Il faut plus d\'étoiles' : r.lvl < 100 ? 'Pour monter encore : l\'Éveil' : 'Niveau maximum atteint')
     : `Chaque niveau : +${Math.round(PROG.lvlBonus * 100)} % PV et attaque`;
   // emplacements d'équipement (3 à gauche, 3 à droite du robot, le collier au-dessus)
   $('gslotsL').innerHTML = ''; $('gslotsR').innerHTML = ''; $('gslotsT').innerHTML = '';
@@ -12601,14 +12638,14 @@ function renderGarage() {
   }
   gs.append(el('span', 'gnote', 'En vert : niveaux, étoiles, équipement'));
   // étoiles et fragments
-  starsInto($('gstars'), r.stars);
+  starsInto($('gstars'), starN(r));
   const fNeed = PROG.fragNeed[r.stars], maxed = r.stars >= PROG.maxStars;
   $('gfr').style.width = (maxed ? 100 : Math.min(100, 100 * r.frags / fNeed)) + '%';
   $('gfrtxt').replaceChildren(iconCv('frag', 'gfric'), maxed ? `${r.frags} fragments · MAX` : `${r.frags} / ${fNeed} fragments`);
   // texte foncé quand la partie jaune passe sous le texte (à droite), clair sinon
   $('gfrtxt').classList.toggle('ondark', !(maxed || r.frags / fNeed > 0.55));
-  $('gpromo').disabled = maxed || r.frags < fNeed;
-  $('gpromo').textContent = maxed ? `${PROG.maxStars} étoiles` : `Promouvoir ${r.stars + 1}★`;
+  $('gpromo').disabled = !maxed && r.frags < fNeed;
+  $('gpromo').textContent = maxed ? awOf(r) ? `Éveil ${AW_R[awOf(r)]}` : 'Éveil' : `Promouvoir ${r.stars + 1}★`;
   drawGaragePreview();
 }
 // ---------- Onglet Runes du Garage : les 3 emplacements du robot, mes runes, et la fiche de la rune choisie ----------
@@ -12675,12 +12712,12 @@ function skCount(win, stars) {
   const out = SKINS.filter((S, i) => !had[i] && skHas(pickedRobot, S)); if (out.length) r.skN = 1; return out;
 }
 const fitK = (key, room, k) => Math.min(k, room / (['soigneur', 'mage'].includes(roleOf(key)) ? 85 : 74)); // taille du robot pour que son arme tienne dans l'image
-function skDraw(c, key, skin, t, D = 2) { // robot sur son socle, avec la tenue demandée
+function skDraw(c, key, skin, t, D = 2, aw = 0) { // robot sur son socle, avec la tenue demandée
   const g = c.getContext('2d'), R = ROBOTS[key], T = tc(R.type), W = 110; if (c.width !== W * D) c.width = c.height = W * D;
   g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, W);
   const rgb = skin ? skRgb(SKIN[skin].c).join(',') : T.rgb, gl = g.createRadialGradient(55, 58, 5, 55, 58, 54); gl.addColorStop(0, `rgba(${rgb},.42)`); gl.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = gl; g.fillRect(0, 0, W, W);
   g.fillStyle = 'rgba(6,4,16,.65)'; g.beginPath(); g.ellipse(55, 95, 34, 9, 0, 0, Math.PI * 2); g.fill(); g.strokeStyle = `rgba(${rgb},.9)`; g.lineWidth = 1.5; g.stroke();
-  { const k = fitK(key, 96, 1.2); g.translate(53, 97); g.scale(k, k); } drawRobot34(g, R, 0, 0, { t, lean: 1, diag: true, noShadow: true, skin });
+  { const k = Math.min(fitK(key, 96, 1.2), aw > 2 ? 0.82 : 9); g.translate(53, 97); g.scale(k, k); } drawRobot34(g, R, 0, 0, { t, lean: 1, diag: true, noShadow: true, skin, aw });
 }
 let skSel = null, skLoop = 0, skAt = 0; // skSel : la tenue touchée (null : celle qu'il porte)
 const skShown = () => gTab === 'skins' && gView === 'detail' && !$('garage').classList.contains('off');
@@ -12717,7 +12754,7 @@ function drawGaragePreview() {
   g.strokeStyle = `rgba(${T.rgb},.8)`; g.lineWidth = 3;
   g.beginPath(); g.ellipse(100, 150, 62, 20, 0, 0, Math.PI * 2); g.stroke();
   ctx = g; robot = ROBOTS[gKey];
-  try { blitRobot34(96, 158, robot, { t: time }, 1, 2); } // robot en 3/4, comme dans le jeu
+  try { blitRobot34(96, 158, robot, { t: time, fight: false, awf: AW_GAR }, 1, 2); } // robot en 3/4, comme dans le jeu
   finally { ctx = old; robot = oldR; }
 }
 // liste des pièces pour un emplacement
@@ -12765,7 +12802,7 @@ const gOrder = () => { const L = garageBots(); return L.includes(gKey) ? L : own
 onTap($('gprev'), () => { const k = gOrder(); gKey = k[(k.indexOf(gKey) + k.length - 1) % k.length]; renderGarage(); });
 onTap($('gnext'), () => { const k = gOrder(); gKey = k[(k.indexOf(gKey) + 1) % k.length]; renderGarage(); });
 onTap($('gpromo'), () => {
-  const r = save.robots[gKey], need = PROG.fragNeed[r.stars];
+  const r = save.robots[gKey], need = PROG.fragNeed[r.stars]; if (r.stars >= PROG.maxStars) { awSel = null; setGTab('awak'); return; }
   if (r.stars >= PROG.maxStars || r.frags < need) return;
   r.frags -= need; r.stars++; persist(); sfx('win'); renderGarage();
 });
@@ -12925,7 +12962,7 @@ function drawRobotCard(c, key) {
   g.strokeStyle = `rgba(${T.rgb},.8)`; g.lineWidth = 3;
   g.beginPath(); g.ellipse(90, 122, 52, 15, 0, 0, Math.PI * 2); g.stroke();
   ctx = g; robot = ROBOTS[key];
-  try { blitRobot34(90, 130, robot, { t: time, skin: '' }, 1, 1.5); } // robot en 3/4, comme dans le jeu
+  try { blitRobot34(90, 130, robot, { t: time, fight: false, skin: '' }, 1, 1.5); } // robot en 3/4, comme dans le jeu
   finally { ctx = old; robot = oldR; }
 }
 let rosTab = 'robots';
@@ -13020,7 +13057,7 @@ function showRoster() {
     const nm = el('span', 'rc-name', R.name); nm.style.color = T.c2;
     top.append(nm, ty); if (owns(k) && r.type2) { ty.textContent = `${T.label} / ${tc(r.type2).label}`; ty.style.background = `linear-gradient(90deg,${T.c} 50%,${tc(r.type2).c} 50%)`; ty.style.whiteSpace = 'nowrap'; }
     const cv = document.createElement('canvas'); drawRobotCard(cv, k);
-    const stl = el('div', 'rc-st'), stars = el('span', 'stars'); starsInto(stars, r.stars);
+    const stl = el('div', 'rc-st'), stars = el('span', 'stars'); starsInto(stars, starN(r));
     stl.append(stars, el('span', '', `Niv. ${r.lvl} · ${powerOf(robotStats(k))}`));
     const sp = el('div', 'rc-sp'); sp.innerHTML = ['s1', 's2', 's3'].map((s, i) => `${i + 1}. ${ROBOTS[spKey(k, s)].spells[s].name}`).join('<br>');
     const go = el('button', 'rc-go', owns(k) ? 'Voir au garage' : 'À obtenir en capsule'); go.type = 'button';
@@ -13669,7 +13706,7 @@ function drawRobot34(g, R, x, y, o = {}) {
   const sk = R.skin ? R.skin.k : skOf(R, o), SKN = sk && !o.white ? SKIN[sk] : null; if (sk && !R.skin) R = skinnedR(R, sk); if (SKN && SKN.hat && !o.hat) o = { ...o, hat: SKN.hat };
   if (!o.noShadow) { g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(x, y, 15, 4, 0, 0, Math.PI * 2); g.fill(); }
   // finesse : combien de pixels de l'écran pour un pixel du robot (plafonnée pour rester fluide)
-  const T = g.getTransform(), sc = Math.hypot(T.a, T.b);
+  const awN = awSeen(R, o), T = g.getTransform(), sc = Math.hypot(T.a, T.b);
   const res = Math.max(o.fine || 1, sc < 1.5 ? 1 : Math.min(3, Math.round(sc * 2) / 2)); // fine : finesse minimale, pour un petit robot net
   if (o.hold) { rbHeld(g, R, x, y, o, res, sk); if (SKN && SKN.spark) skSparks(g, SKN, x, y, o.t || 0); return; }
   // les toiles ne font que grandir : les recréer à chaque changement de finesse faisait ramer
@@ -13689,19 +13726,21 @@ function drawRobot34(g, R, x, y, o = {}) {
   const dirs = res > 1 ? [[-1, 0], [1, 0], [0, -1], [0, 1], [-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.7, 0.7]] : [[-1, 0], [1, 0], [0, -1], [0, 1]];
   for (const [dx, dy] of dirs) rbBg.drawImage(rbA, 0, 0, w, h, Math.round(dx * ow), Math.round(dy * ow), w, h);
   if (SKN && SKN.glow) skGlow(g, SKN, R, x, y, w, h);
+  if (awN) awDraw(g, R, awN, x, y, o, false);
   rbBg.globalCompositeOperation = 'source-in'; rbBg.fillStyle = o.white ? '#ffffff' : '#0b0812'; rbBg.fillRect(0, 0, w, h);
   rbBg.globalCompositeOperation = 'source-over';
   const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = res > 1;
   if (res > 1) { g.drawImage(rbB, 0, 0, w, h, x - RB_X, y - RB_Y, RB_W, RB_H); g.drawImage(rbA, 0, 0, w, h, x - RB_X, y - RB_Y, RB_W, RB_H); }
   else { x = Math.round(x); y = Math.round(y); g.drawImage(rbB, 0, 0, w, h, x - RB_X, y - RB_Y, w, h); g.drawImage(rbA, 0, 0, w, h, x - RB_X, y - RB_Y, w, h); }
   g.imageSmoothingEnabled = sm;
+  if (awN) awDraw(g, R, awN, x, y, o, true);
   if (SKN && SKN.spark && !o.held) skSparks(g, SKN, x, y, o.t || 0);
 }
 // Batterie : le robot du joueur est la chose la plus chère à dessiner. Son image est refaite 30 fois par seconde (20 au repos), et tout de suite s'il se retourne ou prend un coup ; il se déplace toujours à 60.
 const rbHolds = {};
 function rbHeld(g, R, x, y, o, res, sk) {
   const H = rbHolds[o.hold] || (rbHolds[o.hold] = { cv: document.createElement('canvas'), k: '', at: 0 }), w = Math.ceil(RB_W * res), h = Math.ceil(RB_H * res), now = performance.now();
-  const k = [robotKeyOf(R), sk, o.hat || '', res, !!o.back, !!o.diag, !!o.white, o.lean < 0].join(), busy = o.moving || o.swing > 0 || o.kick > 0 || o.spin;
+  const k = [robotKeyOf(R), sk, o.hat || '', res, !!o.back, !!o.diag, !!o.white, o.lean < 0, awSeen(R, o)].join(), busy = o.moving || o.swing > 0 || o.kick > 0 || o.spin;
   if (H.k !== k || now - H.at > (busy && !SET.eco ? 29 : 46)) {
     H.k = k; H.at = now; if (H.cv.width !== w || H.cv.height !== h) { H.cv.width = w; H.cv.height = h; }
     const c = H.cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h); c.setTransform(res, 0, 0, res, 0, 0);
@@ -13715,15 +13754,15 @@ function rbHeld(g, R, x, y, o, res, sk) {
 // Un robot complet coûte cher à dessiner ; inutile de le refaire 60 fois par seconde quand il bouge à peine.
 const robotCache = {};
 function drawRobot34Cached(key, fps, g, R, x, y, o = {}) {
-  const T = g.getTransform(), sc = Math.hypot(T.a, T.b), now = performance.now() / 1000, sk = skOf(R, o);
+  const T = g.getTransform(), sc = Math.hypot(T.a, T.b), now = performance.now() / 1000, sk = skOf(R, o), aw = awSeen(R, o);
   let C = robotCache[key];
-  if (!C || C.R !== R || C.sk !== sk || C.sc !== sc || now - C.at > 1 / fps) {
+  if (!C || C.R !== R || C.sk !== sk || C.aw !== aw || C.sc !== sc || now - C.at > 1 / fps) {
     if (!C) C = robotCache[key] = { cv: document.createElement('canvas') };
     const q = Math.max(1, sc), cw = Math.ceil(RB_W * q), ch = Math.ceil(RB_H * q);
     if (C.cv.width !== cw || C.cv.height !== ch) { C.cv.width = cw; C.cv.height = ch; }
     const cg = C.cv.getContext('2d'); cg.setTransform(1, 0, 0, 1, 0, 0); cg.clearRect(0, 0, cw, ch); cg.setTransform(q, 0, 0, q, 0, 0);
     drawRobot34(cg, R, RB_X, RB_Y, { ...o, noShadow: true });
-    Object.assign(C, { R, sk, sc, at: now });
+    Object.assign(C, { R, sk, aw, sc, at: now });
   }
   if (!o.noShadow) { g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(x, y, 15, 4, 0, 0, Math.PI * 2); g.fill(); }
   const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = sc >= 1.5;
@@ -14476,11 +14515,11 @@ const WL = [0.494, -0.8695], WR = [0.8695, -0.494], WRD = [0.494, 0.8695], EL = 
 // place des postes : c = centre (u, v), a = sens, go = où va le robot pour l'ouvrir, back = côté collé au mur (rien ne passe derrière)
 const HUB_ISO = {
   story:  { c: [0, -140],    a: [1, 0], go: [0, -92],    box: [196, -110, 364, 103] }, // jusqu'au nez
-  guild:  { c: [218, 106],   a: WRD, go: [192, 122],   back: 'y0' },
-  robots: { c: [99, -89],    a: WRD, go: [70, -72],    back: 'y0', foot: [368, 2, 450, 34] }, // 2 caissons ici, pour laisser passer la Boutique
+  guild:  { c: [209, 98],    a: WRD, go: [184, 124],   lab: [214, 106, 84], back: 'y0', foot: [140, 174, 216, 197] },
+  robots: { c: [109, -71],   a: WRD, go: [78, -54],    back: 'y0', foot: [412, 2, 448, 34] }, // un seul caisson ici, pour laisser de la place
   bag:    { c: [-203, 92],   a: WL,  go: [-175, 108],  back: 'y0' },
   garage: { c: [-143, -48],  go: [-114, -31], wall: true, lab: [-143, -48, 64], door: [[-118, -93], [-169, -3]] }, // du même côté que le Sac et la Forge
-  shop:   { c: [158, 20],    a: WR,  go: [127, 38],    back: 'x1' },
+  shop:   { c: [151, 8],     a: WR,  go: [120, 26],    lab: [163, 0, 98], back: 'x1' },
   caps:   { c: [0, 117],     a: D45, go: [-46, 92] },
   forge:  { c: [-104, 210],  a: EL,  go: [-46, 240],   back: 'y1' },
   rank:   { c: [104, 210],   a: ER,  go: [56, 234],    back: 'y1' },
@@ -14667,10 +14706,10 @@ const HUB_SPOTS = [
   { key: 'garage', name: 'GARAGE',   c: '#ff2bd6', ix: 528, iy: 100, foot: [530, 50, 560, 150], lab: [560, 100, 74], labDx: -24, hgt: 76, face: 1, open: () => openGarage(), wallDoor: true },
   { key: 'caps',   name: 'CAPSULE',  c: '#ff3b5c', ix: 456, iy: 167, foot: [470, 150, 524, 184], lab: [497, 167, 74], hgt: 70, face: 1, open: () => showCapsules() },
   { key: 'bag',    name: 'SAC',      c: '#ffe14a', ix: 127, iy: 58,  foot: [92, 2, 162, 30],   lab: [127, 16, 78], hgt: 78, open: () => showBag() },
-  { key: 'shop',   name: 'BOUTIQUE', c: '#9b5cff', ix: 76,  iy: 110, foot: [8, 70, 48, 150],   lab: [24, 110, 76], hgt: 64, face: -1, sortY: 70, // contre le mur : le robot devant est dessiné par-dessus
+  { key: 'shop',   name: 'BOUTIQUE', c: '#9b5cff', ix: 76,  iy: 110, foot: [8, 70, 48, 150],   lab: [24, 110, 76], hgt: 80, face: -1, sortY: 70, // contre le mur : le robot devant est dessiné par-dessus
     open: () => showShop() },
   { key: 'rank',   name: 'CLASSEMENT', c: '#ffc83d', ix: 390, iy: 160, foot: [357, 172, 422, 194], lab: [390, 183, 50], hgt: 40, open: () => showRank() },
-  { key: 'guild',  name: 'GUILDE',   c: '#5c8bff', ix: 178, iy: 162, foot: [150, 176, 206, 194], lab: [178, 176, 66], hgt: 60, open: () => showGuild() },
+  { key: 'guild',  name: 'GUILDE',   c: '#5c8bff', ix: 178, iy: 162, foot: [150, 176, 206, 194], lab: [178, 176, 66], hgt: 74, open: () => showGuild() },
   { key: 'forge',  name: 'FORGE',    c: '#ff8a2a', ix: 71,  iy: 164, foot: [24, 176, 118, 198], lab: [71, 187, 66], hgt: 58, open: () => showForge() },
 ];
 const HUB_BLOCK = [[8, 6, 44, 34], [506, 4, 552, 30]]; // caisses (décor)
@@ -14975,7 +15014,7 @@ function hubDrawSpot(S, t) {
     // câbles qui sortent au sol
     const iso = hubIso(), rt = iso && hubFr.a[1] > 0; // rt : contre le mur droit, on voit l'autre côté des caissons
     if (!iso) for (let i = 0; i < 3; i++) { const [a, ay] = hp(388 + i * 42, 34), [b, by] = hp(380 + i * 46, 42); hubRect(Math.min(a, b), ay, Math.abs(b - a) + 1, 1, '#2a2240'); hubRect(b, ay, 1, by - ay, '#2a2240'); }
-    for (const i of rt ? [0, 1] : iso ? [2, 1, 0] : [0, 1, 2]) {
+    for (const i of rt ? [1] : iso ? [2, 1, 0] : [0, 1, 2]) {
       const sb = rt ? 2 : 34, sf = rt ? 34 : 2; // parois : du fond, de devant
       const x0 = 370 + i * 42, k = keys[(i + Math.floor(t / 4)) % Math.max(1, keys.length)];
       const base = hubBox(x0, 4, x0 + 36, 32, 10, '#2a2240', '#1c1630', '#120d22');
@@ -15063,6 +15102,39 @@ function hubDrawSpot(S, t) {
     // étincelles qui montent
     if (has) for (let i = 0; i < 4; i++) { const p = (t * 0.5 + i * 0.25) % 1; g.globalAlpha = 1 - p; g.fillStyle = i % 2 ? '#ffffff' : P[0]; g.fillRect(cx - 8 + ((i * 7) % 16), cy - 4 - p * 32, 1.2, 1.2); }
     g.restore();
+  } else if (S.key === 'shop' && hubIso()) {
+    // Boutique : grande étagère lumineuse contre le mur, comptoir vitré devant, pièce de Scopes qui tourne au-dessus
+    const V = '#9b5cff', V2 = '#d9c2ff', y0 = 70, y1 = 150, buzz = Math.sin(t * 23) > -0.97 ? 1 : 0.4;
+    const fla = (x, y, c) => { hubRect(x + 2, y - 8, 2, 2, '#d8dcef'); hubRect(x + 1, y - 6, 4, 1, c); hubRect(x, y - 5, 6, 5, c); hubRect(x + 1, y - 4, 1, 3, '#ffffff'); }; // fiole
+    const cry = (x, y, c, d) => { hubPoly([[x + 3.5, y - 10], [x + 7, y - 6], [x + 3.5, y], [x, y - 6]], d); hubPoly([[x + 3.5, y - 10], [x + 3.5, y], [x, y - 6]], c); hubRect(x + 2, y - 7, 1, 2, '#ffffff'); }; // capsule
+    const box = (x, y, c, d) => { hubRect(x, y - 7, 9, 7, d); hubRect(x, y - 7, 9, 3, c); hubRect(x + 4, y - 7, 1, 7, '#ffe9a8'); hubRect(x, y - 7, 9, 1, 'rgba(255,255,255,.5)'); }; // boîte
+    hubBox(34, y0, 48, y1, 64, '#5a3f96', '#33245c', '#241844');
+    hubFaceX(34, () => {
+      hubRect(y0, -64, 80, 64, '#2c1f50'); hubRect(y0 + 3, -52, 74, 50, '#120b26');
+      hubRect(y0, -64, 80, 10, '#3f2c72'); g.globalAlpha = buzz; hubRect(y0, -64, 80, 1, V2); hubRect(y0, -55, 80, 2, V); g.globalAlpha = 1;
+      for (let i = 0; i < 9; i++) hubRect(y0 + 5 + i * 8, -61, 4, 4, (i + Math.floor(t * 3)) % 3 ? '#6b4bb4' : '#ffe14a'); // ampoules de l'enseigne
+      for (const h of [38, 22]) { const G = g.createLinearGradient(0, -h - 14, 0, -h); G.addColorStop(0, 'rgba(155,92,255,.42)'); G.addColorStop(1, 'rgba(155,92,255,.06)'); g.fillStyle = G; g.fillRect(y0 + 3, -h - 14, 74, 14); hubRect(y0 + 2, -h, 76, 2, '#6f52b8'); hubRect(y0 + 2, -h, 76, 1, '#b79af0'); }
+      cry(y0 + 6, -38, '#cfd8ea', '#7a8298'); cry(y0 + 17, -38, '#5cc0ff', '#1e63c8'); cry(y0 + 28, -38, '#d88aff', '#8a1ed0'); cry(y0 + 39, -38, '#ffe27a', '#d08a00'); box(y0 + 51, -38, '#ff9a4a', '#b8561e'); box(y0 + 64, -38, '#4ad8c0', '#1f7a70');
+      fla(y0 + 6, -22, '#ff3b5c'); fla(y0 + 16, -22, '#3dff8a'); fla(y0 + 26, -22, '#29e7ff'); fla(y0 + 36, -22, '#ffe14a'); box(y0 + 48, -22, '#b46aff', '#6a2ab0'); cry(y0 + 62, -22, '#ff8ad8', '#c02a8a'); fla(y0 + 70, -22, '#ff8a2a');
+      for (const x of [y0, y0 + 78]) hubRect(x, -54, 2, 54, '#6b4bb4');
+    });
+    hubFace(y1, () => { hubRect(34, -64, 14, 1, V2); hubRect(36, -52, 10, 40, '#1a1230'); for (let i = 0; i < 4; i++) hubRect(38, -48 + i * 9, 6, 3, (i + Math.floor(t * 2)) % 4 ? '#4a3580' : V); });
+    hubBox(8, y0 + 3, 24, y1 - 3, 20, '#4b3a86', '#2a1e4c', '#1c1436'); // comptoir vitré
+    hubFaceX(8, () => {
+      const a = y0 + 3, w = 74; hubRect(a, -20, w, 20, '#231a42'); hubRect(a + 3, -16, w - 6, 11, '#0a0718');
+      { const G = g.createLinearGradient(0, -16, 0, -5); G.addColorStop(0, 'rgba(41,231,255,.38)'); G.addColorStop(1, 'rgba(41,231,255,.05)'); g.fillStyle = G; g.fillRect(a + 3, -16, w - 6, 11); }
+      ['#ffd400', '#ff2bd6', '#3dff8a', '#29e7ff', '#ffd400', '#b23cff'].forEach((c, i) => { const x = a + 8 + i * 11; hubRect(x - 1, -7, 7, 2, '#3a2e64'); hubRect(x + 1, -11, 3, 4, c); hubRect(x + 1, -11, 1, 3, '#ffffff'); });
+      for (let i = 0; i < 5; i++) hubRect(a + 12 + i, -15 + i * 2, 1, 2, 'rgba(255,255,255,.35)');
+      hubRect(a, -20, w, 2, '#29e7ff'); hubRect(a, -2, w, 1, V);
+    });
+    { const [x, y] = hp(16, 88, 20); hubRect(x - 6, y - 10, 12, 8, '#1a1230'); hubRect(x - 5, y - 9, 10, 5, '#06121c'); hubRect(x - 4, y - 8, 7, 1, '#3dff8a'); hubRect(x - 4, y - 6, 4, 1, '#3dff8a'); hubRect(x - 7, y - 2, 14, 2, '#5a4a98'); } // caisse
+    { const [x, y] = hp(16, 132, 20); for (const [dx, n] of [[-6, 2], [0, 4], [6, 3]]) for (let i = 0; i < n; i++) { hubRect(x + dx - 3, y - 2 - i * 2, 6, 2, '#c98a12'); hubRect(x + dx - 3, y - 2 - i * 2, 6, 1, '#ffe27a'); } } // piles de Scopes
+    { // pièce holographique
+      const [x, y0c] = hp(41, 110, 82), y = y0c + Math.round(Math.sin(t * 2) * 2), w = 3 + Math.abs(Math.cos(t * 1.3)) * 7, G = g.createRadialGradient(x, y, 1, x, y, 24); G.addColorStop(0, 'rgba(255,212,60,.5)'); G.addColorStop(1, 'rgba(255,212,60,0)'); g.fillStyle = G; g.fillRect(x - 24, y - 24, 48, 48);
+      const b = hp(41, 110, 64); g.fillStyle = 'rgba(155,92,255,.22)'; g.beginPath(); g.moveTo(b[0] - 3, b[1]); g.lineTo(b[0] + 3, b[1]); g.lineTo(x + 9, y + 8); g.lineTo(x - 9, y + 8); g.fill();
+      for (const [c, r] of [['#8a5a10', 1.18], ['#ffc83d', 1], ['#fff0a0', 0.66]]) { g.fillStyle = c; g.beginPath(); g.ellipse(x, y, w * r, 10 * r, 0, 0, 7); g.fill(); }
+      if (w > 6) for (const [a, d, l, h] of [[-3, -5, 6, 2], [-3, -5, 2, 5], [-3, -1, 6, 2], [1, -1, 2, 5], [-3, 3, 6, 2]]) hubRect(x + a, y + d, l, h, '#a8700e'); // un S
+    }
   } else if (S.key === 'shop') {
     // comptoir de la Boutique contre le mur de gauche : vitrine lumineuse, caisse, articles exposés
     const f = hubBox(8, 70, 48, 150, 28, '#3a2a58', '#241a3a', '#1a1230');
@@ -15110,6 +15182,23 @@ function hubDrawSpot(S, t) {
     // faisceau du socle et étincelles
     const [bx, by] = hp(390, 183, 22); g.globalAlpha = 0.18 + 0.08 * Math.sin(t * 5); hubRect(bx - 4, cy + 5, 8, by - cy - 5, '#ffe14a'); g.globalAlpha = 1;
     for (let i = 0; i < 4; i++) { const p = (t * 0.6 + i * 0.25) % 1, a = i * 1.7 + t; hubRect(cx + Math.cos(a) * 11, cy - 4 - p * 10, 1, 1, p < 0.5 ? '#ffffff' : '#ffd34d'); }
+  } else if (S.key === 'guild' && hubIso()) {
+    // quartier général de la Guilde : grand mur au blason (couleur de ta guilde), une bannière de chaque côté, deux flammes, table de commandement devant
+    const gc = save.guild ? save.guild.c : '#5c8bff', au = '#ffd34d', glow = (x, y, r, a) => { const G = g.createRadialGradient(x, y, 0, x, y, r); G.addColorStop(0, gc); G.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = a; g.fillStyle = G; g.fillRect(x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; };
+    hubBox(140, 174, 216, 197, 5, '#3a4674', '#232d54', '#182040'); hubFace(197, () => { hubRect(140, -5, 76, 1, gc); for (let i = 0; i < 9; i++) hubRect(144 + i * 8, -3, 4, 1, (Math.floor(t * 4) + i) % 9 ? '#38467c' : '#ffffff'); }); // estrade
+    hubBox(142, 175, 214, 181, 56, '#5a6cae', '#1c2750', '#2a3668', 5);
+    hubFace(181, () => {
+      hubRect(143, -55, 70, 50, '#121a3a'); for (let i = 0; i < 6; i++) hubRect(143, -52 + i * 8, 70, 1, '#1f2b58'); hubRect(142, -56, 72, 3, au); hubRect(142, -53, 72, 1, '#a87a1a'); hubRect(142, -7, 72, 2, '#a87a1a');
+      for (const [i, x0] of [[0, 145], [1, 199]]) { const w = Math.sin(t * 2.4 + i * 2); hubRect(x0 - 1, -51, 14, 2, '#cfd8ea'); hubRect(x0, -49, 12, 27, gc); hubRect(x0, -49, 3, 27, 'rgba(255,255,255,.28)'); hubRect(x0 + 9, -49, 3, 27, 'rgba(0,0,0,.25)'); hubPoly([[x0, -22], [x0 + 12, -22], [x0 + 6 + w, -13 + w]], gc); hubPoly([[x0 + 6, -42], [x0 + 10, -37], [x0 + 6, -30], [x0 + 2, -37]], '#ffffff'); } // bannières
+      const x = 178, y = -36 + Math.sin(t * 2) * 0.8, P = k => [[-13, -14], [-6, -13], [0, -17], [6, -13], [13, -14], [13, 1], [8, 10], [0, 17], [-8, 10], [-13, 1]].map(p => [x + p[0] * k, y + p[1] * k]), q = P(0.8);
+      glow(x, y, 32, 0.6);
+      for (const s of [-1, 1]) { hubStroke([[x - s * 17, y + 17], [x + s * 17, y - 18]], '#0b0818', 5); hubStroke([[x - s * 17, y + 17], [x + s * 17, y - 18]], '#dfe6f2', 3); hubStroke([[x - s * 17, y + 9], [x - s * 9, y + 17]], au, 3); } // épées croisées
+      hubPoly(P(1.12), '#0b0818'); hubPoly(P(1), au); hubPoly(q, gc); hubPoly(q.slice(2, 8), 'rgba(0,0,0,.28)');
+      hubPoly([[x - 7, y + 5], [x - 8, y - 5], [x - 3.5, y - 1], [x, y - 8], [x + 3.5, y - 1], [x + 8, y - 5], [x + 7, y + 5]], '#ffffff'); hubRect(x - 6, y + 6, 12, 2, '#ffffff'); // couronne
+    });
+    for (const [i, x] of [[0, 147], [1, 209]]) { const [fx, fy] = hp(x, 178, 56), h = 11 + Math.sin(t * 11 + i * 2) * 2; hubRect(fx - 5, fy - 3, 10, 3, '#a87a1a'); hubRect(fx - 5, fy - 3, 10, 1, au); glow(fx, fy - 9, 17, 0.6 + 0.12 * Math.sin(t * 9 + i)); hubPoly([[fx - 4, fy - 3], [fx - 3, fy - 8], [fx + Math.sin(t * 7 + i), fy - 4 - h], [fx + 3, fy - 8], [fx + 4, fy - 3]], gc); hubPoly([[fx - 2, fy - 3], [fx, fy - h + 1], [fx + 2, fy - 3]], '#ffffff'); } // flammes
+    hubBox(162, 187, 194, 196, 13, '#33427a', '#1b2650', '#131b3c', 5); hubFace(196, () => { hubRect(162, -13, 32, 1, gc); for (let i = 0; i < 5; i++) hubRect(165 + i * 6, -10, 4, 2, (Math.floor(t * 3) + i) % 5 ? '#2c3a70' : gc); }); // table
+    { const [x, y] = hp(178, 191, 13); g.strokeStyle = gc; g.lineWidth = 1; g.globalAlpha = 0.8; g.beginPath(); g.ellipse(x, y - 1, 9, 3.5, 0, 0, 7); g.stroke(); for (let i = 0; i < 4; i++) { const a = t * 0.8 + i * 1.571; hubRect(x + Math.cos(a) * 9 - 1, y - 4 + Math.sin(a) * 3.5, 2, 3, '#ffffff'); } g.globalAlpha = 1; } // membres autour de la table
   } else if (S.key === 'guild') {
     // poste des Guildes : pupitre, deux mâts avec la bannière (couleur de ta guilde) et un blason holographique
     const gc = save.guild ? save.guild.c : '#5c8bff';
@@ -15609,7 +15698,7 @@ function drawPickRobot(c, key) { // robot en grand, de trois quarts, sur son soc
   c.width = 150 * D; c.height = 92 * D; g.setTransform(D, 0, 0, D, 0, 0);
   const gl = g.createRadialGradient(75, 46, 4, 75, 46, 60); gl.addColorStop(0, `rgba(${T.rgb},.55)`); gl.addColorStop(1, `rgba(${T.rgb},0)`); g.fillStyle = gl; g.fillRect(0, 0, 150, 92);
   g.fillStyle = 'rgba(6,4,16,.65)'; g.beginPath(); g.ellipse(75, 81, 38, 9, 0, 0, Math.PI * 2); g.fill(); g.strokeStyle = `rgba(${T.rgb},.9)`; g.lineWidth = 1.5; g.stroke();
-  { const k = fitK(key, 82, 1.12); g.translate(73, 83); g.scale(k, k); } drawRobot34(g, ROBOTS[key], 0, 0, { t: 1, lean: 1, diag: true, noShadow: true });
+  { const k = Math.min(fitK(key, 82, 1.12), awOf(save.robots[key]) > 2 ? 0.92 : 9); g.translate(awOf(save.robots[key]) > 2 ? 75 : 73, 83); g.scale(k, k); } drawRobot34(g, ROBOTS[key], 0, 0, { t: 1, lean: 1, diag: true, noShadow: true, awf: AW_CARD });
 }
 function robotCardBase(k, needPower) {
   const R = ROBOTS[k], r = save.robots[k], T = tc(R.type), p = powerOf(robotStats(k));
@@ -15617,7 +15706,7 @@ function robotCardBase(k, needPower) {
   card.dataset.robot = k; card.style.setProperty('--gc', T.c);
   const cv = document.createElement('canvas'); cv.className = 'pc-img'; drawPickRobot(cv, k);
   const pw = mk('span', 'pc-pw', `⚡${p}`); pw.style.color = !needPower ? '#ffd34d' : p >= needPower ? '#7fe07a' : p >= needPower * 0.9 ? '#ffd34d' : '#ff6b6b';
-  const ln = mk('div', 'pc-ln'), st = mk('span', 'stars'); starsInto(st, r.stars); ln.append(st, mk('span', '', `Niv. ${r.lvl}`));
+  const ln = mk('div', 'pc-ln'), st = mk('span', 'stars'); starsInto(st, starN(r)); ln.append(st, mk('span', '', `Niv. ${r.lvl}`));
   card.append(cv, typeIcon(R.type), pw, mk('span', 'pc-nm', R.name), clsChip(roleOf(k)), ln, mk('span', 'pk-ok', '✓'));
   if (r.type2) { const i2 = typeIcon(r.type2); i2.classList.add('t2'); card.append(i2); }
   return card;
@@ -16242,7 +16331,7 @@ function profRobotBox(box, k, big, d) { // d : robot d'un autre joueur { stars, 
   const R = ROBOTS[k], r = d || save.robots[k], T = tc(R.type);
   box.innerHTML = '';
   const cv = document.createElement('canvas'); drawRobotCard(cv, k);
-  const inf = mk('div', 'pfInf'), st = mk('div', 'stars'); starsInto(st, r.stars);
+  const inf = mk('div', 'pfInf'), st = mk('div', 'stars'); starsInto(st, starN(r));
   const nm = mk('div', 'nm', R.name); nm.style.color = T.c2;
   const pw = mk('div', 'pw', '⚡ ' + fmtNum(d ? d.pw : powerOf(robotStats(k))));
   const ln = mk('div', 'ln'); ln.append(document.createTextNode('Niveau '), mk('b', '', `${r.lvl}`), document.createTextNode(` / ${lvlCap(r)}`));
@@ -16523,6 +16612,7 @@ var ITEMS = [
   { key: 'gb_epique',     tab: 'gift', rar: 2, name: 'Coffre épique',     desc: 'Une pièce épique garantie : emplacement, type et classe au hasard',     c: '#b23cff', ic: 'gbox', use: true },
   { key: 'gb_legendaire', tab: 'gift', rar: 3, name: 'Coffre légendaire', desc: 'Une pièce légendaire garantie : emplacement, type et classe au hasard', c: '#ffd400', ic: 'gbox', use: true },
   { key: 'gb_zinzo',      tab: 'gift', rar: 4, name: 'Coffre Zinz',       desc: 'Une pièce Zinz garantie : emplacement, type et classe au hasard',       c: '#ff2626', ic: 'gbox', use: true },
+  { key: 'noyau', tab: 'gift', name: 'Noyau d\'Éveil', desc: 'Sert à éveiller un robot 10 étoiles niveau 50, au Garage. Gagné chez les pirates et sur les boss des donjons', c: '#c58cff', ic: 'noyau' }, // jamais vendu
   { key: 'typecap', tab: 'shop', name: 'Capsule de type',   desc: 'Donne à un de tes robots le 2e type de ton choix', price: 50000, c: '#3dff8a', ic: 'caps', crys: 'type', use: true },
   { key: 'cap_normal',     tab: 'shop', cap: 'normal',     name: 'Capsule robot normale',     desc: 'Un robot au hasard (1★)',          price: 250,  c: '#a9b1bd', ic: 'caps' },
   { key: 'cap_rare',       tab: 'shop', cap: 'rare',       name: 'Capsule robot rare',        desc: 'Un robot au hasard (1 à 2★)',      price: 600, c: '#1e90ff', ic: 'caps' },
@@ -16571,6 +16661,10 @@ function drawItem(g, it) {
     r(3, 16, 26, 13, M); r(3, 16, 26, 1, ML); r(3, 27, 26, 2, MD); r(3, 16, 3, 13, MD); r(26, 16, 3, 13, MD); r(4, 18, 1, 2, c); r(27, 18, 1, 2, c); r(4, 24, 1, 2, c); r(27, 24, 1, 2, c);
     r(10, 16, 12, 12, K); r(12, 17, 8, 2, cl); r(11, 19, 10, 3, c); r(11, 22, 10, 2, K); r(12, 22, 3, 1, '#ffffff'); r(17, 22, 3, 1, '#ffffff'); r(11, 24, 3, 3, c); r(18, 24, 3, 3, c); r(14, 24, 4, 1, cd);
     r(13, 9, 6, 3, K); r(14, 10, 4, 1, cl);
+  } else if (it.ic === 'noyau') { // noyau d'Éveil : cristal tenu par deux griffes d'or
+    const rw = (h, f) => { for (let y = -12; y <= 12; y++) { const w = Math.round((13 - Math.abs(y)) * 0.72) + h; if (w > 0) f(y + 15, w); } };
+    rw(1, (y, w) => r(16 - w, y, w * 2, 1, K)); rw(0, (y, w) => { r(16 - w, y, w, 1, y < 15 ? cl : c); r(16, y, w, 1, y < 15 ? c : cd); }); rw(-5, (y, w) => r(16 - w, y, w * 2, 1, '#ffffff')); r(12, 8, 1, 4, '#ffffff'); r(11, 11, 1, 3, '#ffffff');
+    for (const x of [2, 24]) { r(x, 8, 6, 15, K); r(x + 1, 9, 4, 13, '#ffd34d'); r(x + 1, 9, 4, 2, '#fff0b0'); r(x + 1, 19, 4, 3, '#a86f10'); } r(5, 12, 2, 7, '#ffd34d'); r(25, 12, 2, 7, '#ffd34d'); r(9, 28, 14, 3, K); r(10, 28, 12, 2, '#ffd34d'); r(10, 29, 12, 1, '#a86f10');
   } else if (it.ic === 'cube') { // cube de type : chaque face a la couleur d'un type
     r(5, 9, 22, 20, K); r(9, 4, 18, 6, K);
     r(6, 10, 14, 18, '#1f6a35'); r(20, 8, 6, 19, '#14482a'); r(10, 5, 16, 5, '#3dff8a'); r(7, 9, 13, 1, '#8affb8');
@@ -17110,8 +17204,8 @@ function mkFix(x, y, q) { // q : place corrigée par le vaisseau du joueur ; on 
   return b ? uv2r(...frUV(MK.at, ...b)) : q;
 }
 // ---- arrivée, départ, étiquette ----
-var MK_SPOT = { key: 'merch', name: 'MARCHAND', c: '#ffd34d', wallDoor: true, foot: [0, 0, 0, 0], lab: [0, 0, 0], hgt: 84, open: () => mkShop() };
-{ const c = uv2r(...frUV(MK.at, 40, 2)), g = uv2r(...frUV(MK.at, -16, 4)); Object.assign(MK_SPOT, { cen: c, ix: g[0], iy: g[1], lab3: [...frUV(MK.at, 38, 0), 126] }); }
+var MK_SPOT = { key: 'merch', name: 'MARCHAND', c: '#ffd34d', wallDoor: true, foot: [0, 0, 0, 0], lab: [0, 0, 0], hgt: 62, open: () => mkShop() };
+{ const c = uv2r(...frUV(MK.at, 40, 2)), g = uv2r(...frUV(MK.at, -16, 4)); Object.assign(MK_SPOT, { cen: c, ix: g[0], iy: g[1], lab3: [...frUV(MK.at, 38, 0), 72] }); }
 HUB_ISO.merch = { c: [226, 290], door: [[8, -30], [66, -30], [8, 42], [66, 42]].map(p => frUV(MK.at, ...p)) };
 function mkStep(dt) { // à chaque image du vaisseau
   if (!save) return; const now = Date.now(), i = HUB_SPOTS.indexOf(MK_SPOT);
@@ -17130,7 +17224,7 @@ const mkBot = () => $('hubMk');
 function mkHub() { const on = MK.st === 'on' && hubNear !== MK_SPOT, b = mkBot(); b.classList.toggle('on', on); if (on) b.lastChild.textContent = mkLeft(); }
 setInterval(mkHub, 500);
 onTap(mkBot(), () => { unlockAudio(); if (!hubIso()) { mkShop(); return; } sfx('auto'); if (hubNear === MK_SPOT) { hubOpen(MK_SPOT); return; } hubGo(MK_SPOT.ix, MK_SPOT.iy); hubP.goTo = MK_SPOT; }); // le robot y marche tout seul
-// ---- dessin : la coque et le pont (derrière), le vendeur et son comptoir, puis l'auvent (devant) ----
+// ---- dessin : la coque et le pont (derrière), le vendeur et son comptoir, puis les lanternes (devant) ----
 const mkCam = () => !hubIso() || !MK.st ? 0 : 62 * (MK.st === 'in' ? Math.min(1, MK.k * 1.3) : MK.st === 'out' ? 1 - MK.k : 1); // la caméra peut descendre un peu plus bas
 function mkPan() { // la caméra se décale vers le marchand quand on est sur son pont
   const go = mkWalk() ? Math.max(0, Math.min(1, (frLoc(MK.at, ...r2uv(hubP.x, hubP.y))[1] + 115) / 60)) : 0; MK.pan = (MK.pan || 0) + (go - (MK.pan || 0)) * 0.12; return MK.pan * 66;
@@ -17166,12 +17260,9 @@ function mkBots() { // le vendeur, trié avec les robots
   if (!MK.st || !hubIso()) return []; const R = MK.R || (MK.R = { ...ROBOTS.soudeur, name: 'Marchand', body: '#1f8a7a', shoulder: '#7a4a2a', edge: '#ffd98a', core: '#ffe14a' }), p = uv2r(...frUV(MK.f, 40, 2));
   return [{ x: p[0], y: p[1], d: () => { const [x, y] = hp(...p); hubRobot(R, x, y, { t: hubT, back: false, lean: -1, moving: false, step: 0, diag: true, net: 'mkbot' }); mkGoods(); } }];
 }
-function mkFront(t) { // auvent, lanternes et grande pièce : devant tout le monde
+function mkFront(t) { // lanternes et grande pièce : devant tout le monde
   if (!MK.st || !hubIso()) return; hubFr = MK.f; const g = hb, q = (x, y, h = 0) => hp(x, y, h);
-  for (const [x, y, h] of [[8, -28, 92], [66, -46, 110], [8, 44, 92], [66, 44, 110]]) { const a = q(x, y, 0), b = q(x, y, h); hubRect(a[0] - 1, b[1], 3, a[1] - b[1], '#5e3c22'); hubRect(a[0] - 1, b[1], 1, a[1] - b[1], '#b8844e'); }
-  for (let i = 0; i < 8; i++) { const y0 = -50 + i * 12.4, y1 = y0 + 12.4, a = q(4, y0, 92), b = q(4, y1, 92); hubPoly([q(70, y0, 112), q(70, y1, 112), b, a], i % 2 ? '#f4e6cc' : '#1fa08c'); hubPoly([a, b, [b[0], b[1] + 6], [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 10], [a[0], a[1] + 6]], i % 2 ? '#cbb894' : '#14705f'); }
-  { const a = q(4, 49, 92), b = q(70, 49, 112); hubPoly([a, b, [b[0], b[1] + 7], [a[0], a[1] + 7]], '#cbb894'); }
-  for (const y of [-46, 42]) { const p = q(4, y, 82), s = Math.sin(t * 2 + y) * 1.5; mkGlow(p[0] + s, p[1] + 6, 24, '#ffb35a', 0.6); hubRect(p[0] + s - 3, p[1] + 2, 7, 8, '#ffd98a'); hubRect(p[0] + s - 3, p[1] + 1, 7, 1, '#5e3c22'); }
+  for (const y of [-28, 46]) { const a = q(14, y, 0), p = q(14, y, 40); hubRect(a[0] - 1, p[1], 3, a[1] - p[1], '#5e3c22'); hubRect(a[0] - 1, p[1], 1, a[1] - p[1], '#b8844e'); mkGlow(p[0], p[1] - 3, 22, '#ffb35a', 0.6); hubRect(p[0] - 4, p[1] - 9, 9, 10, '#5e3c22'); hubRect(p[0] - 3, p[1] - 8, 7, 8, '#ffd98a'); hubRect(p[0] - 1, p[1] - 6, 3, 4, '#ffffff'); hubRect(p[0] - 5, p[1] - 10, 11, 2, '#b8844e'); } // deux lanternes basses : plus de toit, il cachait la Guilde
   const a = q(-72, -35, 38), b = q(-72, -35, 86), w = Math.abs(Math.cos(t * 1.1)) * 6 + 10; hubRect(a[0] - 1, b[1], 3, a[1] - b[1], '#8e5e36'); mkGlow(b[0], b[1], 34, '#ffd34d', 0.45);
   for (const [c, r, o] of [['#8a5a10', 1, 1.5], ['#ffc83d', 1, 0], ['#fff0a0', 0.68, 0]]) { g.fillStyle = c; g.beginPath(); g.ellipse(b[0] + o, b[1], w * r, 16 * r, 0, 0, 7); g.fill(); }
   for (const [x, y, l, h] of [[-4, -6, 8, 3], [-4, -6, 3, 6], [-4, -1, 8, 3], [1, -1, 3, 6], [-4, 4, 8, 3]]) hubRect(b[0] + x, b[1] + y, l, h, '#a8700e'); // un S, comme Scopes
@@ -17372,7 +17463,7 @@ var PI = {
   hp: 740, cap: 1.7, revK: 1.15, dmg: 0.0064, pow: 0.6, role: { mage: 0.82, soigneur: 1.25 }, // vie d'un pirate (en dégâts d'un robot de base), chef, revanche ; dégâts : part des PV du joueur
   at: { u: -232, v: 296, a: [0.8544, 0.5196], x: 0, y: 0 }, L: 90, D: 54, gx: 20,
   st: '', k: 0, f: null, card: false, calm: 0, arena: ARENAS.findIndex(A => A.key === 'pont'), den: ARENAS.findIndex(A => A.key === 'repaire'),
-  hard: { from: 350, to: 650, hp: 0.08, dmg: 0.11 },     // vie et dégâts en plus : rien pour un robot de débutant, tout à partir de la puissance « to »
+  hard: { from: 350, to: 650, hp: 0.08, dmg: 0.11, aw: [0.08, 0.05] }, // aw : vie et dégâts en plus par rang d'Éveil.     // vie et dégâts en plus : rien pour un robot de débutant, tout à partir de la puissance « to »
   more: [550, 750, 950], bonus: 0.2, wear: 0.08, room: 3, // un pirate de plus à partir de ces puissances du robot choisi ; Scopes en plus et vie en moins par pirate ajouté ; pirates à bord en même temps
   boss: ['Rouille', 'Barbe-Boulon', 'Croc-d\'Acier', 'Sale-Écrou', 'Court-Jus', 'Jambe-de-Fer', 'Mauvais-Œil', 'Tord-Boyaux'], crew: ['Tranche-Fer', 'Œil-de-Verre', 'Gros-Rivet', 'La Fuite', 'Pique-Huile', 'Clé-de-Douze', 'Bidon', 'Casse-Noix'],
   pal: [{ body: '#2a2630', shoulder: '#8a1620', edge: '#ff4a5a', core: '#ff2238' }, { body: '#3a2a2e', shoulder: '#15131a', edge: '#ff4a5a', core: '#ff2238' }, { body: '#4a1a22', shoulder: '#1c1a22', edge: '#e8d8c0', core: '#ff2238' }],
@@ -17426,7 +17517,7 @@ function piHub() { // le bouton du haut et la petite fenêtre d'alerte
 setInterval(piHub, 500);
 function piCard(on) {
   const c = $('piCard'); PI.card = !!on; c.classList.toggle('on', !!on); if (!on) { PI.calm = 1; return; } const R = piRec();
-  c.replaceChildren(el('b', '', 'Alerte pirates !'), el('p', '', `Le gang de ${piName()} attaque ton vaisseau.`), el('p', 'ok', `Gagné : ${fmtNum(piWin())} Scopes et du butin`), el('p', 'ko', R.b ? `Perdu : ils volent ${piTxt(R.b)}` : 'Perdu : tu n\'as rien à voler'), mkRow(['Plus tard', () => { sfx('auto'); piCard(false); toast(`Ils attendent encore ${piLeft(R.e)}`, 2200); }], ['Défendre', piFight, 1])); piHub();
+  c.replaceChildren(el('b', '', 'Alerte pirates !'), el('p', '', `Le gang de ${piName()} attaque ton vaisseau.`), el('p', 'ok', `Gagné : ${fmtNum(piWin())} Scopes, du butin, noyau d'Éveil`), el('p', 'ko', R.b ? `Perdu : ils volent ${piTxt(R.b)}` : 'Perdu : tu n\'as rien à voler'), mkRow(['Plus tard', () => { sfx('auto'); piCard(false); toast(`Ils attendent encore ${piLeft(R.e)}`, 2200); }], ['Défendre', piFight, 1])); piHub();
 }
 function piFight() { unlockAudio(); piCard(false); if (piRec().e <= Date.now()) return; openPick(piLevel(false), 'bots'); }
 onTap($('hubPi'), () => { unlockAudio(); sfx('auto'); if (PI.st === 'on') { piCard(true); return; } piRevDlg(); });
@@ -17447,7 +17538,7 @@ function piPick(l) { // écran de choix : le nombre de pirates suit le robot cho
 }
 const piBot = (k, i) => ({ ...ROBOTS[k], ...PI.pal[i % 3], key: k }), piCrew = (n, i) => i ? PI.crew[(n * 3 + i) % PI.crew.length] : 'Capitaine ' + PI.boss[n];
 const piCan = l => { if (l.pi.rev ? piRevOn() : piRec().e > Date.now()) return true; sfx('deny'); toast(l.pi.rev ? 'Trop tard pour la revanche' : 'Les pirates sont repartis', 2400); return false; };
-function piSetup(l) { l.pi.m = piNum(pickedRobot); CUR = { ...CUR, hpMult: 1, dmgMult: 1, tempo: 1 }; const p = powerOf(robotStats(pickedRobot)); l.pi.k = Math.max(1, l.power / p); l.pi.up = Math.max(0, Math.min(1, (p - 900) / 450)); l.pi.hd = Math.max(0, Math.min(1, (p - PI.hard.from) / (PI.hard.to - PI.hard.from))); } // up : 0 à 1, robot presque au maximum (ses sorts améliorés rendaient le combat trop facile) ; // robot choisi bien plus faible que le meilleur : le gang ne baisse pas autant
+function piSetup(l) { l.pi.m = piNum(pickedRobot); CUR = { ...CUR, hpMult: 1, dmgMult: 1, tempo: 1 }; const p = powerOf(robotStats(pickedRobot)); l.pi.k = Math.max(1, l.power / p); l.pi.up = Math.max(0, Math.min(1, (p - 900) / 450)); l.pi.hd = Math.max(0, Math.min(1, (p - PI.hard.from) / (PI.hard.to - PI.hard.from))); l.pi.aw = awOf(save.robots[pickedRobot]); } // up : 0 à 1, robot presque au maximum (ses sorts améliorés rendaient le combat trop facile) ; // robot choisi bien plus faible que le meilleur : le gang ne baisse pas autant
 function piBegin(l) { if (l.pi.rev) { piRec().t--; persist(); } else { piRec().e = Date.now() + PI.stay * 6e4; persist(); } } // ils ne partent pas pendant le combat
 function piWave() {
   game.state = 'wave'; game.wave = 0; sfx('boss'); banner(LV.pi.rev ? 'À l\'attaque !' : 'À l\'abordage !', '#ff5a68', LV.name);
@@ -17460,7 +17551,7 @@ function piTick() { // le suivant (le chef en dernier) arrive dès qu'il ne rest
 function piSpawn(q) {
   const i = q === 'chef' ? 0 : q, key = LV.pi.g[i], R = piBotOf(i), rev = LV.pi.rev ? PI.revK : 1, p = spawnPoint(), a = Math.random() * 6.28;
   for (let n = 0; n < 12; n++) { const b = a + n * 0.52, o = { x: player.x + Math.cos(b) * 430, y: player.y + Math.sin(b) * 430, r: 40 }, x = o.x, y = o.y; keepOut(o); if (Math.hypot(o.x - x, o.y - y) < 4) { p.x = x; p.y = y; break; } } // ils sautent à bord, pas trop loin
-  const hp = Math.round(PI.hp * (1 + PI.hard.hp * LV.pi.hd) * (1 + 0.08 * LV.pi.up) * (1 - PI.wear * (piGang().length - 3)) * (i ? 1 : PI.cap) * rev * LV.pi.k * curStats.atk / 100 * (R.role === 'tank' ? 1.15 : R.role === 'soigneur' ? 0.85 : 1)), M = { type: R.type, r: 26, name: piCrew(LV.pi.n, i), speed: 200, dmg: 0, reach: 0 };
+  const hp = Math.round(PI.hp * (1 + PI.hard.hp * LV.pi.hd + PI.hard.aw[0] * (LV.pi.aw || 0)) * (1 + 0.08 * LV.pi.up) * (1 - PI.wear * (piGang().length - 3)) * (i ? 1 : PI.cap) * rev * LV.pi.k * curStats.atk / 100 * (R.role === 'tank' ? 1.15 : R.role === 'soigneur' ? 0.85 : 1)), M = { type: R.type, r: 26, name: piCrew(LV.pi.n, i), speed: 200, dmg: 0, reach: 0 };
   const e = { kind: 'pirate', beh: 'pirate', pi: 1, M, elite: !i, type: R.type, x: p.x, y: p.y, vx: 0, vy: 0, r: 26, hp, max: hp, state: 'spawn', t: 0.7, angle: 0, flash: 0, step: Math.random() * 6 };
   const near = R.role === 'guerrier' || R.role === 'tank'; if (deco().deck) e.from = pontSlot(i); if (deco().den) { e.from = denSlot(i); e.den = 1; }
   e.m = { R, key, i, sk: '', n: M.name, x: p.x, y: p.y, a: 0, v: 0, near, want: near ? 70 : R.role === 'tireur' ? 330 : 290, cd: { s1: 1 + Math.random(), s2: 2.5 + Math.random() * 2, s3: 5 + Math.random() * 2 }, wind: null, turn: 0, dir: 0, gap: 0, heal: 0.35, q: [], dot: 0 };
@@ -17526,7 +17617,7 @@ function piStep(e, m, w, go, O, dt) { // son monde avance d'une image, puis le j
   const inv = player.dashT > 0 || player.invT > 0 || player.shieldT > 0;
   if (!inv) { const kx = Math.max(-26, Math.min(26, X.x - player.x)), ky = Math.max(-26, Math.min(26, X.y - player.y)); if (kx || ky) { player.x += kx; player.y += ky; keepOut(player); } } // poussé ou attiré
   if (!inv && X.st && (X.st.slow > 0 || X.st.stun > 0 || X.rootT > 0)) { player.frostT = 0.12; if (!(m.said > time)) { m.said = time + 2.5; texts.push({ x: player.x, y: player.y - 86, v: 'RALENTI', c: '#8fd0ff', t: 0, size: 14 }); } } // jamais paralysé : seulement ralenti
-  const k = PI.dmg * (1 + PI.hard.dmg * LV.pi.hd) * (1 + 0.2 * LV.pi.up) * (PI.role[robot.role] || 1) * (LV.pi.rev ? 1.08 : 1) * Math.sqrt(LV.pi.k) * curStats.hp / Math.sqrt(robot.hpMul || 1); // un robot résistant garde une partie de son avantage
+  const k = PI.dmg * (1 + PI.hard.dmg * LV.pi.hd + PI.hard.aw[1] * (LV.pi.aw || 0)) * (1 + 0.2 * LV.pi.up) * (PI.role[robot.role] || 1) * (LV.pi.rev ? 1.08 : 1) * Math.sqrt(LV.pi.k) * curStats.hp / Math.sqrt(robot.hpMul || 1); // un robot résistant garde une partie de son avantage
   if (m.dot > 0 && !inv) { let d = m.dot * k * 0.45; const a = Math.min(player.absorb, d); player.absorb -= a; d -= a; if (d > 0 && player.hp > 1) { const h = Math.min(d, player.hp - 1); player.hp -= h; stats.taken += h; texts.push({ x: player.x + (Math.random() - 0.5) * 30, y: player.y - 44, v: Math.max(1, Math.round(h)), c: '#ff9a6a', t: 0, size: 13 }); } } // brûlure, poison : ne tue jamais
   let b = null; for (const q of m.q) if (!b || q[0] > b[0]) b = q; if (!b) return;
   if (player.buf.mirror > 0) { hit(e, b[0], null); if (!inv) { player.invT = 0.2; texts.push({ x: player.x, y: player.y - 50, v: 'RENVOYÉ', c: '#c8fff4', t: 0, size: 16 }); } return; }
@@ -17567,7 +17658,8 @@ function piCv(k, i, s = 1) { const c = mk('canvas'), g = c.getContext('2d'); c.w
 function piFoes(F, l) { // fiche des ennemis avant le combat
   F.replaceChildren(); foeCvs = []; piGang(l).forEach((k, i) => { const T = ROBOTS[k].type, c = mk('div', 'foe'), ty = mk('span', 'f-t', typeName(T)); c.style.setProperty('--tc', tc(T).c); ty.style.setProperty('--tc', tc(T).c); c.append(piCv(k, i), mk('div', 'f-n', piCrew(l.pi.n, i)), ty, weakIcons(T), mk('div', 'f-tip', `${ROBOTS[k].name} · ${CLS_LABEL[roleOf(k)]}`)); if (!i) c.append(mk('span', 'f-el', 'Chef')); F.append(c); });
 }
-const piDesc = l => { const n = piNum(pickedRobot); return (l.pi.rev ? `Leur repaire. Gagne pour récupérer ${piTxt(piRec().s)}, plus ${fmtNum(piPay(l))} Scopes.` : `Ils sont ${n} à bord ! Gagné : ${fmtNum(piPay(l))} Scopes et du butin. Perdu : ils volent ${piTxt(piRec().b)}.`) + (n > 3 ? ` Robot bien évolué : ${n - 3} pirate${n > 4 ? 's' : ''} de plus, et plus de Scopes.` : ''); };
+const piNoy = l => l.pi.rev ? AW.rev : AW.pi + (piNum(pickedRobot) >= 5 ? AW.piBig : 0), noyTxt = n => `${n} noyau${n > 1 ? 'x' : ''} d'Éveil`; // noyaux gagnés
+const piDesc = l => { const n = piNum(pickedRobot); return (l.pi.rev ? `Leur repaire. Gagne pour récupérer ${piTxt(piRec().s)}, plus ${fmtNum(piPay(l))} Scopes et ${noyTxt(piNoy(l))}.` : `Ils sont ${n} à bord ! Gagné : ${fmtNum(piPay(l))} Scopes, du butin et ${noyTxt(piNoy(l))}. Perdu : ils volent ${piTxt(piRec().b)}.`) + (n > 3 ? ` Robot bien évolué : ${n - 3} pirate${n > 4 ? 's' : ''} de plus, et plus de Scopes.` : ''); };
 // ---- la fin : butin gagné, volé ou repris ----
 function piRob() { // ils prennent ce qui était en jeu
   const R = piRec(), b = R.b; let s = null; if (b && b.sc) { const n = Math.min(b.sc, Math.floor(save.acct.scopes)); save.acct.scopes -= n; if (n > 0) s = { sc: n }; } else if (b) { const q = Math.min(b.q, itemN(b.it)); save.items[b.it] = itemN(b.it) - q; if (q > 0) s = { it: b.it, q }; }
@@ -17578,6 +17670,7 @@ function piRewards(win, out) {
   if (!win) { if (!rev) out.pi.lost = piRob(); return; }
   out.scopes = piPay(LV); if (rnHas('glouton')) out.scopes = Math.round(out.scopes * (1 + rnV('glouton') / 100)); R.w++;
   if (rev) { const s = R.s; if (s && s.sc) save.acct.scopes += s.sc; else if (s) save.items[s.it] = itemN(s.it) + s.q; out.pi.back = s; R.s = null; R.r = R.t = 0; } else { R.b = null; R.e = 0; PI.st = 'out'; PI.k = 0; }
+  out.pi.noy = piNoy(LV); save.items.noyau = noyN() + out.pi.noy;
   if (Math.random() < 0.4 && save.inv.length < PROG.invMax) { const it = rollItem({ min: 1 }); save.inv.push(it); out.items.push(it); } else { const it = pickOne(PI_IT); save.items[it] = itemN(it) + 2; out.pi.it = it; }
 }
 function piEnd(win, rw) { // texte et boutons de l'écran de fin
@@ -17586,7 +17679,7 @@ function piEnd(win, rw) { // texte et boutons de l'écran de fin
   $('onext').style.display = 'none'; $('again').style.display = !win && more ? '' : 'none'; $('again').textContent = 'Revanche';
 }
 function piTiles(rw, tile) {
-  const p = rw.pi, t = (b, sg, lab, c) => { if (b) tile(b.sc ? iconCv('scope') : itemCanvas(ITEM[b.it]), sg + (b.sc || b.q), lab, c); }; t(p.back, '+', 'Récupéré', '#3dff8a'); t(p.lost, '−', p.lost && p.lost.it ? 'Volé · ' + ITEM[p.lost.it].name : 'Scopes volés', '#ff3b5c'); if (p.it) tile(itemCanvas(ITEM[p.it]), '×2', ITEM[p.it].name, '#ff2bd6');
+  const p = rw.pi, t = (b, sg, lab, c) => { if (b) tile(b.sc ? iconCv('scope') : itemCanvas(ITEM[b.it]), sg + (b.sc || b.q), lab, c); }; t(p.back, '+', 'Récupéré', '#3dff8a'); t(p.lost, '−', p.lost && p.lost.it ? 'Volé · ' + ITEM[p.lost.it].name : 'Scopes volés', '#ff3b5c'); if (p.noy) tile(itemCanvas(ITEM.noyau), '+' + p.noy, ITEM.noyau.name, '#c58cff'); if (p.it) tile(itemCanvas(ITEM[p.it]), '×2', ITEM[p.it].name, '#ff2bd6');
 }
 const piAgain = () => { if (piRevOn()) openPick(piLevel(true), 'bots'); else showTitle(); };
 function piQuit() { if (LV.pi.rev) { showTitle(); return; } const s = piRob(); showTitle(); toast(s ? `Tu abandonnes : les pirates volent ${piTxt(s)}` : 'Les pirates repartent les mains vides', 3200); }
@@ -18463,12 +18556,12 @@ function gqEnter() { // bouton Combattre du boss
   if (!gqStillOn()) return; if (gqHp() <= 0) { sfx('deny'); toast('Le boss est déjà vaincu !'); if (!gqShown()) showGQ(); return; } regenEnergy(); if (save.acct.en < levelCost(GQ_BOSS)) { spendEnergy(GQ_BOSS, gqEnter); return; }
   showGQ(); gqLob = true; gqLobby.go = 0; gqJoin(); gqLobby();
 }
-function gqJoin() { if (!GQ.rid || !GQ.live) return; const r = gqRec(true); gqTry(() => GQN.join(GQ.rid, { n: save.acct.name.slice(0, 16) || 'Pilote', v: myAv(), r: pickedRobot, k: save.robots[pickedRobot].skin, s: gqF ? 'f' : 'l', j: gqF ? gqF.j : gqNow(), b: Math.round(r.dmg), x: Math.round(player.x), y: Math.round(player.y), a: 0, h: 100 })); }
+function gqJoin() { if (!GQ.rid || !GQ.live) return; const r = gqRec(true); gqTry(() => GQN.join(GQ.rid, { n: save.acct.name.slice(0, 16) || 'Pilote', v: myAv(), r: pickedRobot, k: save.robots[pickedRobot].skin, aw: awOf(save.robots[pickedRobot]), s: gqF ? 'f' : 'l', j: gqF ? gqF.j : gqNow(), b: Math.round(r.dmg), x: Math.round(player.x), y: Math.round(player.y), a: 0, h: 100 })); }
 function gqLeave() { gqLob = false; if (GQ.rid && GQ.live) gqTry(() => GQN.leave(GQ.rid)); }
 function gqLobby() {
   if (!gqLob) return;
   const go = +GQ.room.go || 0, now = gqNow(), T = go - now, inF = gqThere('f'), L = gqThere('l');
-  if (GQ.live) { if (!gqLobby.ping || performance.now() - gqLobby.ping > 8000) { gqLobby.ping = performance.now(); gqTry(() => GQN.send(GQ.rid, { r: pickedRobot, k: save.robots[pickedRobot].skin })); } }
+  if (GQ.live) { if (!gqLobby.ping || performance.now() - gqLobby.ping > 8000) { gqLobby.ping = performance.now(); gqTry(() => GQN.send(GQ.rid, { r: pickedRobot, k: save.robots[pickedRobot].skin, aw: awOf(save.robots[pickedRobot]) })); } }
   if (T > 0 && T < 6000 && !gqLobby.go) { gqLobby.go = go; clearTimeout(gqLobby.t); gqLobby.t = setTimeout(() => { if (gqLob) gqFight(); }, T); sfx('warn'); }
   const list = el('div', 'gqroom'), add = (n, av, r, sub, me) => { const d = el('div', me ? 'me' : ''); d.append(avCv(av, n, 'sm'), el('b', '', n), el('small', '', ROBOTS[r] ? ROBOTS[r].name : ''), el('i', '', sub)); list.append(d); };
   add('Toi', myAv(), pickedRobot, 'Prêt', true); for (const p of L) add(String(p.n).slice(0, 16), p.v, p.r, 'Prêt'); for (const p of inF) add(String(p.n).slice(0, 16), p.v, p.r, `En combat · ${Math.round(+p.h || 0)} %`);
@@ -18504,7 +18597,7 @@ function gqTick(dt) { // à chaque image du combat
   const F = gqF; if (!F) return; const L = gqAlive(); F.host = !GQ.live || L.slice().sort((a, b) => a.j - b.j || (a.id < b.id ? -1 : 1))[0].id === GQ.me;
   // les copains
   const here = {}; for (const p of gqThere('f')) {
-    here[p.id] = 1; const m = F.mates[p.id] || (F.mates[p.id] = { x: +p.x || 0, y: +p.y || 0, b: +p.b || 0, step: 0, a: 0, vx: 0 }); Object.assign(m, { n: String(p.n).slice(0, 16), R: ROBOTS[p.r] || ROBOTS.feu, sk: SKIN[p.k] ? p.k : '', tx: +p.x || 0, ty: +p.y || 0, a: (+p.a || 0) / 100, h: Math.max(0, Math.min(100, +p.h || 0)) });
+    here[p.id] = 1; const m = F.mates[p.id] || (F.mates[p.id] = { x: +p.x || 0, y: +p.y || 0, b: +p.b || 0, step: 0, a: 0, vx: 0 }); Object.assign(m, { n: String(p.n).slice(0, 16), R: ROBOTS[p.r] || ROBOTS.feu, sk: SKIN[p.k] ? p.k : '', aw: awIn(p.aw), tx: +p.x || 0, ty: +p.y || 0, a: (+p.a || 0) / 100, h: Math.max(0, Math.min(100, +p.h || 0)) });
     const k = 1 - Math.exp(-dt * 9), ox = m.x, oy = m.y; if (Math.hypot(m.tx - m.x, m.ty - m.y) > 500) { m.x = m.tx; m.y = m.ty; } m.x += (m.tx - m.x) * k; m.y += (m.ty - m.y) * k; m.v = Math.hypot(m.x - ox, m.y - oy) / Math.max(dt, 0.001); m.step += m.v * dt * 0.045;
     thHear(F, p); coSee(m);
     gsHear(m, p); gsStep(m, dt);
@@ -18626,7 +18719,7 @@ function gsHear(m, p) {
   const now = gqNow(); m.ab = p.ab; if (m.csN == null) m.csN = now - 1200; // déjà là à mon arrivée : pas ses vieux sorts
   if (typeof p.cs !== 'string' || p.cs.length > 400) return;
   for (const s of p.cs.split('|')) {
-    const q = /^(\d{1,15})~(s1|s2|s3|dash)~(-?\d{0,5})~(\w{0,24})$/.exec(s); if (!q || +q[1] <= m.csN) continue; m.csN = +q[1];
+    const q = /^(\d{1,15})~(s1|s2|s3|ult|dash)~(-?\d{0,5})~(\w{0,24})$/.exec(s); if (!q || +q[1] <= m.csN) continue; m.csN = +q[1];
     if (now - m.csN > 4000 || q[2] !== 'dash' && !Object.hasOwn(ROBOTS, q[4])) continue;
     (m.cq || (m.cq = [])).push({ id: q[2], a: q[3] === '' || q[3] === '-' ? null : +q[3] / 100, k: q[4] });
   }
@@ -18640,7 +18733,7 @@ function gsWorld(m) {
 const GS_ARR = [bullets, fx, queue, ghosts, zones, turrets, acts, eshots, texts];
 const gsPut = (o, v) => { for (const k in o) if (!(k in v)) o[k] = undefined; Object.assign(o, v); };
 function gsIn(w, m, fn) {
-  const me = { ...player }, A = GS_ARR.map(L => L.slice()), old = [robot, robotT2, curStats, enemies, pillars, shake, kickAt], C = { ...cds }, P = { ...press }, D = { ...stats }, Q = [SPELLS.s1, SPELLS.s2, SPELLS.s3], base = pillars.filter(p => !p.temp);
+  const me = { ...player }, A = GS_ARR.map(L => L.slice()), old = [robot, robotT2, curStats, enemies, pillars, shake, kickAt], C = { ...cds }, P = { ...press }, D = { ...stats }, Q = [SPELLS.s1, SPELLS.s2, SPELLS.s3], U = SPELLS.ult, base = pillars.filter(p => !p.temp);
   gsOn = true;
   try {
     gsPut(player, w.p); GS_ARR.forEach((L, i) => { L.length = 0; for (const o of w.A[i]) L.push(o); });
@@ -18651,13 +18744,13 @@ function gsIn(w, m, fn) {
   } catch (e) { m.gs = null; if (window.ERR) ERR.push('gs ' + e.message); } // un souci dans un dessin ne doit jamais gêner le combat
   finally {
     gsPut(player, me); GS_ARR.forEach((L, i) => { L.length = 0; for (const o of A[i]) L.push(o); });
-    [robot, robotT2, curStats, enemies, pillars, shake, kickAt] = old; Object.assign(cds, C); Object.assign(press, P); Object.assign(stats, D); [SPELLS.s1, SPELLS.s2, SPELLS.s3] = Q; gsOn = false;
+    [robot, robotT2, curStats, enemies, pillars, shake, kickAt] = old; Object.assign(cds, C); Object.assign(press, P); Object.assign(stats, D); [SPELLS.s1, SPELLS.s2, SPELLS.s3] = Q; if (U) SPELLS.ult = U; else delete SPELLS.ult; gsOn = false;
   }
 }
 function gsStep(m, dt) { // à chaque image : ses sorts, son coup de base, ses tirs
   if (!(m.h > 0) || !PLAYING[game.state]) { m.gs = null; m.cq = null; return; }
   if (!m.gs || m.gs.R !== m.R) m.gs = gsWorld(m); const w = m.gs, cq = m.cq || []; m.cq = null;
-  for (const c of cq) { if (c.id !== 'dash') w.SP[c.id] = { ...ROBOTS[c.k].spells[c.id], type: ROBOTS[c.k].type }; if (c.id === 's2' || c.id === 's3') texts.push({ x: m.x, y: m.y - 122, v: w.SP[c.id].name, c: tc(w.SP[c.id].type).c2, t: 0, size: 14 }); }
+  for (const c of cq) { if (c.id === 'ult') w.SP.ult = ultSpell(c.k, 3); else if (c.id !== 'dash') w.SP[c.id] = { ...ROBOTS[c.k].spells[c.id], type: ROBOTS[c.k].type }; if (c.id !== 's1' && c.id !== 'dash') texts.push({ x: m.x, y: m.y - 122, v: w.SP[c.id].name, c: tc(w.SP[c.id].type).c2, t: 0, size: 14 }); }
   gsIn(w, m, () => {
     const p = player; for (const k of ['lockT', 'invT', 'shieldT', 'swingT', 'dashT', 'autoT2']) p[k] = Math.max(0, (p[k] || 0) - dt);
     if (p.leap) updateLeap(dt); else { p.x = m.x; p.y = m.y; } if (p.channel) updateChannel(dt);
@@ -18688,7 +18781,7 @@ function gqMate(u, m) {
   if (!(m.h > 0)) { coWreck(m.x, m.y, m.R, m.n, 'mate' + u, m.sk); return; }
   const T = tc(m.R.type), g = m.gs, G = g && g.p, an = G && G.lockT > 0 ? G.lockA : m.a, sw = G && G.swingT > 0 ? 1 - G.swingT / 0.22 : 0, ki = g ? Math.max(0, 1 - (time - g.kick) / 0.14) : 0, z = G && G.z || 0;
   const f = G && G.spin ? { back: Math.sin(time * 28) > 0, lean: Math.cos(time * 28), diag: ISO } : { ...facing34(an), ...diagOpts(an) }, mv = m.v > 25; ctx.strokeStyle = `rgba(${T.rgb},.7)`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(m.x, m.y + 6, 32, 32 * K34, 0, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(m.x, m.y + 8, 22, 13, 0, 0, Math.PI * 2); ctx.fill();
-  blitRobot34(m.x, m.y + 8 - z, m.R, { t: time, back: f.back, lean: f.lean, diag: f.diag, aim: f.aim, moving: mv && !z, step: m.step, skin: m.sk, swing: sw, kick: ki, cacheKey: 'mate' + u, fps: sw || ki || G && G.spin ? 30 : 10 });
+  blitRobot34(m.x, m.y + 8 - z, m.R, { t: time, back: f.back, lean: f.lean, diag: f.diag, aim: f.aim, moving: mv && !z, step: m.step, skin: m.sk, aw: m.aw, swing: sw, kick: ki, cacheKey: 'mate' + u, fps: sw || ki || G && G.spin ? 30 : 10 });
   if (g) gsIn(g, m, () => { drawBuffs34(player); if (player.shieldT > 0) { ctx.save(); ctx.strokeStyle = T.c2; ctx.lineWidth = 4; ctx.globalAlpha = 0.5 + 0.4 * Math.sin(time * 20); ctx.beginPath(); ctx.ellipse(player.x, player.y - 34, 46, 54, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); } });
   const y = m.y - 104; ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(m.x - 31, y, 62, 8); ctx.fillStyle = m.h > 35 ? '#3dff8a' : '#ff5a4a'; ctx.fillRect(m.x - 30, y + 1, 60 * m.h / 100, 6); ctx.font = '800 15px ' + UI_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineWidth = 4; ctx.strokeStyle = '#05030a'; ctx.strokeText(m.n, m.x, y - 5); ctx.fillStyle = '#ffffff'; ctx.fillText(m.n, m.x, y - 5);
 }
@@ -18795,7 +18888,7 @@ $('soIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 
 function myCard() {
   const ks = ownedKeys().sort((x, y) => powerOf(robotStats(y)) - powerOf(robotStats(x)));
   return JSON.stringify({ l: save.acct.lvl, s: ALL_LEVELS.reduce((a, l) => a + lvSave(l.id).stars, 0), g: save.games || 0, n: ks.length,
-    a: ACHIEVEMENTS.slice(0, ACH_OLD).reduce((a, A, i) => a + (achHas(i) ? 2 ** i : 0), 0), b: achHex(), t: myTitle().k, r: ks.slice(0, 4).map(k => [k, save.robots[k].stars, save.robots[k].lvl, Math.round(powerOf(robotStats(k)))]) });
+    a: ACHIEVEMENTS.slice(0, ACH_OLD).reduce((a, A, i) => a + (achHas(i) ? 2 ** i : 0), 0), b: achHex(), t: myTitle().k, r: ks.slice(0, 4).map(k => [k, starN(save.robots[k]), save.robots[k].lvl, Math.round(powerOf(robotStats(k)))]) });
 }
 // la fiche vient d'un autre appareil : tout est vérifié avant d'être affiché
 function readCard(txt) {
@@ -18803,7 +18896,7 @@ function readCard(txt) {
     const v = JSON.parse(txt), N = (x, max) => Math.max(0, Math.min(max, Math.floor(+x) || 0));
     if (!v || typeof v !== 'object') return null;
     return { l: Math.max(1, N(v.l, ACCT.maxLvl)), s: N(v.s, ALL_LEVELS.length * 3), g: N(v.g, 1e7), n: N(v.n, playKeys().length), ok: achRead(N(v.a, 2 ** ACH_OLD - 1), v.b), t: titleOf(v.t),
-      r: (Array.isArray(v.r) ? v.r : []).filter(x => Array.isArray(x) && typeof x[0] === 'string' && Object.hasOwn(ROBOTS, x[0]) && robotOn(x[0])).slice(0, 4).map(x => ({ k: x[0], stars: Math.max(1, N(x[1], PROG.maxStars)), lvl: Math.max(1, N(x[2], PROG.maxStars * PROG.lvlPerStar)), pw: N(x[3], 1e7) })) };
+      r: (Array.isArray(v.r) ? v.r : []).filter(x => Array.isArray(x) && typeof x[0] === 'string' && Object.hasOwn(ROBOTS, x[0]) && robotOn(x[0])).slice(0, 4).map(x => ({ k: x[0], stars: Math.max(1, N(x[1], PROG.maxStars + AW.max)), lvl: Math.max(1, N(x[2], PROG.maxStars * PROG.lvlPerStar)), pw: N(x[3], 1e7) })) };
   } catch (_) { return null; }
 }
 function toP(node, p) { if (p.id || p.me) { node.classList.add('toP'); onTap(node, () => openPlayer(p)); } return node; }
@@ -19052,7 +19145,7 @@ function bdTick(dt) {
     if (F.rn && p.rn !== F.rn) continue; // ligne d'une partie d'avant
     F.seen[p.id] = Math.max(F.seen[p.id] || 0, +p.b || 0); if (p.s === 'w') F.won = 1; if (p.s !== 'f') continue; here[p.id] = 1;
     const m = F.mates[p.id] || (F.mates[p.id] = { x: +p.x || 0, y: +p.y || 0, b: +p.b || 0, step: 0, a: 0, j: +p.j || 0 });
-    Object.assign(m, { n: String(p.n).slice(0, 16), R: ROBOTS[p.r] || ROBOTS.feu, sk: SKIN[p.k] ? p.k : '', tx: +p.x || 0, ty: +p.y || 0, a: (+p.a || 0) / 100, h: Math.max(0, Math.min(100, +p.h || 0)), j: +p.j || 0 });
+    Object.assign(m, { n: String(p.n).slice(0, 16), R: ROBOTS[p.r] || ROBOTS.feu, sk: SKIN[p.k] ? p.k : '', aw: awIn(p.aw), tx: +p.x || 0, ty: +p.y || 0, a: (+p.a || 0) / 100, h: Math.max(0, Math.min(100, +p.h || 0)), j: +p.j || 0 });
     const k = 1 - Math.exp(-dt * 9), ox = m.x, oy = m.y; if (Math.hypot(m.tx - m.x, m.ty - m.y) > 500) { m.x = m.tx; m.y = m.ty; } m.x += (m.tx - m.x) * k; m.y += (m.ty - m.y) * k; m.v = Math.hypot(m.x - ox, m.y - oy) / Math.max(dt, 0.001); m.step += m.v * dt * 0.045;
     thHear(F, p); coSee(m);
     gsHear(m, p); gsStep(m, dt);
@@ -19184,7 +19277,7 @@ function bdHost() { // l'organisateur : il choisit son robot, puis attend ses po
   const l = bdLevel(R.sel, id); l.bd.host = true; openPick(l, 'bots');
 }
 async function bdLobbyEnter(l) {
-  const C = l.bd || l.dg, me = { n: save.acct.name.slice(0, 16) || 'Pilote', v: myAv(), r: pickedRobot, k: save.robots[pickedRobot].skin || '', s: 'l', j: gqNow(), b: 0 }; if (l.dg) me.g = Math.round(dgGrow(l) * 100) / 100;
+  const C = l.bd || l.dg, me = { n: save.acct.name.slice(0, 16) || 'Pilote', v: myAv(), r: pickedRobot, k: save.robots[pickedRobot].skin || '', aw: awOf(save.robots[pickedRobot]), s: 'l', j: gqNow(), b: 0 }; if (l.dg) me.g = Math.round(dgGrow(l) * 100) / 100;
   BD.lob = { l, go: 0 }; gqDlg(el('h3', '', 'Salle d\'attente'), el('p', 'gqnt', 'Connexion…'));
   if (!await bdListen(C.room)) { BD.lob = null; $('gqDlg').classList.add('off'); sfx('deny'); toast('Pas de connexion : joue seul', 2400); lvBack(l); return; }
   if (!C.host) {
@@ -19460,6 +19553,11 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 30, d: '28 décembre · L\'Éveil', L: [
+    { ic: () => awCv('phenix', 5), t: 'Dépasse les 10 étoiles', x: 'Un robot 10 étoiles niveau 50 peut s\'éveiller 5 fois : niveau 100, plus de puissance, et une allure propre à sa classe. Garage, onglet Éveil.' },
+    { ic: () => itemCanvas(ITEM.noyau), t: 'Les noyaux d\'Éveil', x: 'Il en faut pour éveiller un robot. Bats les pirates, ou le boss d\'un donjon.' },
+    { ic: () => ultArt('volta'), t: '60 sorts ultimes', x: 'À l\'Éveil III, chaque robot débloque un 4e sort, le sien. Bouton doré en combat.' },
+    { ic: () => ultArt('nautile'), t: 'Des talents à choisir', x: 'Attaque, défense ou sorts : un choix à l\'Éveil II, un autre à l\'Éveil IV.' }] },
   { id: 29, d: '28 décembre · Les pirates', L: [
     { ic: () => piCv('marteau', 0, 0.9), t: 'Des pirates attaquent ton vaisseau', x: 'Combat sur le pont, contre des robots de la collection avec leurs vrais sorts. Si tu perds, ils te volent un peu.' },
     { ic: () => piCv('kyudo', 1, 0.9), t: 'Des renforts', x: 'Robot bien évolué ? Le gang passe de 3 à 6 pirates, et tu gagnes plus de Scopes.' },
@@ -19732,7 +19830,7 @@ $('chIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 
 var NET_ROOM = 'vaisseau', NET_CARDS = 'fiches', NET_MAX = 24; // NET_MAX : robots dessinés en même temps
 var NET = { on: false, live: false, busy: false, seq: 0, retry: 0, subs: [], ear: null, all: {}, bots: {}, sent: '', at: 0, pos: [0, 0], card: '', cardAt: 0 };
 var netWhere = () => PLAYING[game.state] ? 'f' : $('title').classList.contains('off') ? 'm' : 'v';
-var netMe = () => ({ n: save.acct.name.slice(0, 16) || 'Pilote', v: myAv(), r: pickedRobot, k: save.robots[pickedRobot].skin || '', s: netWhere(), g: save.guild ? save.guild.name.slice(0, 16) : '', gi: save.guild ? String(save.guild.id).slice(0, 40) : '', bi: BD.inv || null, ql: save.guild && GQP.mine && GQP.mine.g === save.guild.id ? GQP.mine.n : null }); // bi : invitation au Boss du jour, vue par la guilde
+var netMe = () => ({ n: save.acct.name.slice(0, 16) || 'Pilote', v: myAv(), r: pickedRobot, k: save.robots[pickedRobot].skin || '', aw: awOf(save.robots[pickedRobot]), s: netWhere(), g: save.guild ? save.guild.name.slice(0, 16) : '', gi: save.guild ? String(save.guild.id).slice(0, 40) : '', bi: BD.inv || null, ql: save.guild && GQP.mine && GQP.mine.g === save.guild.id ? GQP.mine.n : null }); // bi : invitation au Boss du jour, vue par la guilde
 var netPos = () => ({ x: Math.round(hubP.x), y: Math.round(hubP.y), i: hubIso() ? 1 : 0 });
 var netTry = f => { try { const p = f(); if (p && p.catch) p.catch(e => console.warn('Olin vaisseau :', e && (e.code || e.message))); } catch (e) { console.warn('Olin vaisseau :', e && e.message); } };
 async function netStart() {
@@ -19761,7 +19859,7 @@ function netDeaf() { if (NET.ear) NET.ear.forEach(f => f()); NET.ear = null; NET
 function netDrop(u) { delete NET.bots[u]; delete robotCache['net' + u]; }
 function netPut(u, v) { // la ligne vient d'un autre appareil : tout est vérifié
   if (u === FB.uid || !v || typeof v !== 'object') return; const T = (x, n) => typeof x === 'string' ? x.slice(0, n) : '', old = NET.all[u];
-  NET.all[u] = { id: u, name: T(v.n, 16) || 'Pilote', av: T(v.v, 24), guild: T(v.g, 16), r: Object.hasOwn(ROBOTS, v.r) ? v.r : 'feu', sk: SKIN[v.k] ? v.k : '', s: v.s === 'f' || v.s === 'm' ? v.s : 'v', x: +v.x || 0, y: +v.y || 0, i: v.i ? 1 : 0, t: +v.t || 0, gi: T(v.gi, 40), bi: bdInvOk(v.bi) };
+  NET.all[u] = { id: u, name: T(v.n, 16) || 'Pilote', av: T(v.v, 24), guild: T(v.g, 16), r: Object.hasOwn(ROBOTS, v.r) ? v.r : 'feu', sk: SKIN[v.k] ? v.k : '', aw: awIn(v.aw), s: v.s === 'f' || v.s === 'm' ? v.s : 'v', x: +v.x || 0, y: +v.y || 0, i: v.i ? 1 : 0, t: +v.t || 0, gi: T(v.gi, 40), bi: bdInvOk(v.bi) };
   if (!old || old.s !== NET.all[u].s) netCount();
 }
 var netList = () => Object.values(NET.all).filter(p => gqNow() - p.t < 2 * 3600e3); // une ligne oubliée depuis 2 h ne compte plus
@@ -19806,7 +19904,7 @@ function netBots(t) { // à trier avec les meubles
   const iso = hubIso();
   return Object.values(NET.bots).map(b => ({ y: b.y, x: b.x, d: () => {
     const [x, y] = hp(b.x, b.y), a = Math.min(1, (hubT - b.born) * 2.5) * (b.p.s === 'f' ? 0.5 : 1); b.sx = x; b.sy = y;
-    hubRobot(ROBOTS[b.p.r], x, y, { t: t + b.born, back: b.back, lean: b.lean, moving: b.moving, step: b.step, diag: iso, skin: b.p.sk, net: 'net' + b.p.id }, Math.max(0.05, a));
+    hubRobot(ROBOTS[b.p.r], x, y, { t: t + b.born, back: b.back, lean: b.lean, moving: b.moving, step: b.step, diag: iso, skin: b.p.sk, aw: b.p.aw, net: 'net' + b.p.id }, Math.max(0.05, a));
   } }));
 }
 function netNames(g, k) { // pseudo au-dessus de chaque robot (vert : ami)
@@ -19836,12 +19934,12 @@ $('netDlg').addEventListener('pointerdown', e => { if (e.target === $('netDlg'))
 var NET_BOTS = 6, STAT_KEYS = Object.keys(STAT);
 function myBots() { // pièce : [emplacement, type, classe, rareté, niveau, { statistiques }]
   return ownedKeys().map(k => [k, Math.round(powerOf(robotStats(k)))]).sort((a, b) => b[1] - a[1]).slice(0, NET_BOTS).map(([k, pw]) => { const r = save.robots[k];
-    return { k, s: r.stars, l: r.lvl, p: pw, c: r.skin || '', y: r.type2 || '', g: SLOTS.map((S, i) => { const it = itemById(r.gear[S.key]); return it && [i, it.type || 'feu', it.cls || '', it.rarity, upOf(it), it.stats]; }).filter(Boolean), r: r.runes.map((q, i) => q && runeOpen(k, i) ? [q.k, q.l] : 0) }; });
+    return { k, s: starN(r), l: r.lvl, p: pw, c: r.skin || '', y: r.type2 || '', g: SLOTS.map((S, i) => { const it = itemById(r.gear[S.key]); return it && [i, it.type || 'feu', it.cls || '', it.rarity, upOf(it), it.stats]; }).filter(Boolean), r: r.runes.map((q, i) => q && runeOpen(k, i) ? [q.k, q.l] : 0) }; });
 }
 function readBots(txt) { // vérifie tout avant d'afficher
   try {
     const N = (x, max) => Math.max(0, Math.min(max, +x || 0)), I = (x, max) => Math.floor(N(x, max)), v = typeof txt === 'string' && txt.length < 20000 ? JSON.parse(txt) : null; if (!Array.isArray(v)) return null;
-    return v.filter(b => b && Object.hasOwn(ROBOTS, b.k) && robotOn(b.k)).slice(0, NET_BOTS).map(b => ({ k: b.k, stars: Math.max(1, I(b.s, PROG.maxStars)), lvl: Math.max(1, I(b.l, 50)), pw: I(b.p, 1e7), skin: SKIN[b.c] ? b.c : '', type2: Object.hasOwn(TYPE_INFO, b.y) ? b.y : '',
+    return v.filter(b => b && Object.hasOwn(ROBOTS, b.k) && robotOn(b.k)).slice(0, NET_BOTS).map(b => ({ k: b.k, stars: Math.max(1, I(b.s, PROG.maxStars + AW.max)), lvl: Math.max(1, I(b.l, 100)), pw: I(b.p, 1e7), skin: SKIN[b.c] ? b.c : '', type2: Object.hasOwn(TYPE_INFO, b.y) ? b.y : '',
       gear: (Array.isArray(b.g) ? b.g : []).filter(a => Array.isArray(a) && SLOTS[a[0]] && GEAR_TYPES.includes(a[1])).slice(0, SLOTS.length).map(a => { const st = {}; for (const q of STAT_KEYS) if (a[5] && +a[5][q] > 0) st[q] = N(a[5][q], 1e5); return { slot: SLOTS[a[0]].key, type: a[1], cls: GEAR_CLS.includes(a[2]) ? a[2] : roleOf(b.k), rarity: I(a[3], RARITY.length - 1), up: I(a[4], FORGE.max), stats: st }; }),
       runes: [0, 1, 2].map(i => { const q = Array.isArray(b.r) && b.r[i], o = q && { k: q[0], l: I(q[1], 5) }; return runeOk(o) ? o : null; }) }));
   } catch (_) { return null; }
@@ -19857,7 +19955,7 @@ async function netBotsOf(id) { // la fiche d'un joueur (null : il n'en a pas enc
 }
 function openBot(b, who) {
   const R = ROBOTS[b.k], T = tc(R.type), A = $('pbL'), G = $('pbG'), Q = $('pbR'); sfx('auto'); $('pbT').textContent = `${R.name} · ${who}`;
-  const cv = mk('canvas'), st = mk('div', 'stars'), nm = mk('b', '', R.name); skDraw(cv, b.k, b.skin, 1, 3); starsInto(st, b.stars); nm.style.color = T.c2;
+  const cv = mk('canvas'), st = mk('div', 'stars'), nm = mk('b', '', R.name); skDraw(cv, b.k, b.skin, 1, 3, awIn(b.stars - PROG.maxStars)); starsInto(st, b.stars); nm.style.color = T.c2;
   const ty = mk('small', '', typeName(R.type) + (b.type2 ? ' / ' + typeName(b.type2) : '') + ' · ' + CLS_LABEL[roleOf(b.k)]); ty.style.color = T.c;
   A.replaceChildren(cv, nm, st, mk('em', '', '⚡ ' + fmtNum(b.pw)), mk('small', '', `Niveau ${b.lvl}`), ty); if (b.skin) A.append(mk('small', '', 'Skin ' + SKIN[b.skin].n));
   G.replaceChildren(...SLOTS.map(S => { const it = b.gear.find(i => i.slot === S.key), c = mk('div', 'pbS' + (it ? '' : ' no')), w = mk('div');
@@ -19885,7 +19983,7 @@ function gqvSend() { // appelé chaque seconde : envoie la vie de mes robots qua
 function gqvRead(v) { // la ligne vient d'un autre appareil : tout est vérifié
   try {
     const a = v && typeof v.q === 'string' && v.q.length < 600 ? JSON.parse(v.q) : null; if (!Array.isArray(a)) return null; const N = (x, lo, hi) => Math.max(lo, Math.min(hi, Math.round(+x || 0))), S = new Set();
-    const T = a.filter(b => Array.isArray(b) && Object.hasOwn(ROBOTS, b[0]) && !S.has(b[0]) && S.add(b[0])).slice(0, GQ_TEAM).map(b => ({ k: b[0], v: N(b[1], 0, 100), s: N(b[2], 1, PROG.maxStars), l: N(b[3], 1, 50) }));
+    const T = a.filter(b => Array.isArray(b) && Object.hasOwn(ROBOTS, b[0]) && !S.has(b[0]) && S.add(b[0])).slice(0, GQ_TEAM).map(b => ({ k: b[0], v: N(b[1], 0, 100), s: N(b[2], 1, PROG.maxStars + AW.max), l: N(b[3], 1, 100) }));
     return T.length ? { name: typeof v.n === 'string' && v.n.slice(0, 16) || 'Pilote', av: typeof v.v === 'string' ? v.v.slice(0, 24) : '', T } : null;
   } catch (_) { return null; }
 }
@@ -20155,7 +20253,7 @@ function dgLoot(t) { // t : rareté du coffre. Rien n'est donné avant la victoi
   return P;
 }
 function dgChest(h) {
-  h.open = 0; if (bdF) bdF.ch.add(h.boss ? 'b' : String(dg.chests.indexOf(h))); cntAdd('chest'); if (h.t === 4) cntAdd('chz'); const P = dgLoot(h.t), c = RARITY[h.t].c; dg.got.push(...P); sfx('win'); shake = 4 + h.t * 2;
+  h.open = 0; if (bdF) bdF.ch.add(h.boss ? 'b' : String(dg.chests.indexOf(h))); cntAdd('chest'); if (h.t === 4) cntAdd('chz'); const P = dgLoot(h.t), c = RARITY[h.t].c; if (h.boss) { const v = AW.dg[LV.dg.lv] || 0, q = Math.floor(v) + (Math.random() < v % 1 ? 1 : 0); if (q) P.push({ it: 'noyau', q }); } dg.got.push(...P); sfx('win'); shake = 4 + h.t * 2;
   burst(h.x, h.y, 24 + h.t * 14, c, 260 + h.t * 50, 6); burst(h.x, h.y, 16, '#ffe14a', 240, 5); fx.push({ kind: 'ring', x: h.x, y: h.y, r: 120 + h.t * 35, t: 0, life: 0.6, c });
   P.forEach((p, i) => dg.pops.push({ x: h.x, y: h.y, t: -0.35 - i * 0.7, ...dgPop(p) }));
   if (h.boss) dg.fin = 1.8 + P.length * 0.7;
@@ -20228,7 +20326,7 @@ function dgUnpack(s) {
 function dgCoBegin(l) {
   if (!(l.dg.room && l.dg.n > 1 && BD.rid === l.dg.room)) { bdUnlisten(); return; }
   player.x += (Math.random() - 0.5) * 180; player.y += (Math.random() - 0.5) * 140;
-  const j = gqNow(), base = { n: save.acct.name.slice(0, 16) || 'Pilote', v: myAv(), r: pickedRobot, k: save.robots[pickedRobot].skin || '', j, rn: l.dg.rn };
+  const j = gqNow(), base = { n: save.acct.name.slice(0, 16) || 'Pilote', v: myAv(), r: pickedRobot, k: save.robots[pickedRobot].skin || '', aw: awOf(save.robots[pickedRobot]), j, rn: l.dg.rn };
   bdF = { rid: l.dg.room, n: l.dg.n, j, rn: l.dg.rn, base, mates: {}, seen: {}, host: false, last: (BD.room.a || {}).i || '', todo: null, send: 0, dm: {}, od: {}, fin: new Set(), op: new Set(), ch: new Set(), lk: null, back: gqNow(), dmg0: CUR.dmgMult };
   gqTry(() => GQN.join(bdF.rid, { ...base, s: 'f', b: 0, x: Math.round(player.x), y: Math.round(player.y), a: 0, h: 100 }));
 }
@@ -20495,10 +20593,280 @@ function dgHelp() {
   add('⚡', 'Toujours difficile', 'Plus ton robot est puissant, plus les ennemis sont forts. La puissance affichée est un minimum.');
   add('👥', 'Avec ta guilde', 'Jusqu\'à 4, membres connectés. Chaque allié ajoute des monstres, plus résistants et plus violents. Chacun a son propre butin. Quand un joueur entre dans une salle, tout le monde le rejoint. Un robot détruit quitte le donjon et perd son butin.');
   add('👑', 'Le boss', 'Son coffre est au moins épique. Il change à chaque donjon.');
+  add(itemCanvas(ITEM.noyau), 'Noyaux d\'Éveil', 'Dans le coffre du boss. Normal : 1 chance sur 3 d\'en avoir 1. Difficile : 1. Cauchemar : 2.');
   DG.loot.forEach((Q, t) => { add(dgChestCv(t), 'Coffre ' + RARITY[t].name.toLowerCase(), dgLootTxt(Q)); L.lastChild.classList.add('dgch'); L.lastChild.style.setProperty('--c', RARITY[t].c); });
   const row = el('div', 'tw-row'), b = el('button', 'tw-go', 'Compris'); b.type = 'button'; onTap(b, () => $('gqDlg').classList.add('off')); row.append(b); gqDlg(el('h3', '', 'Les donjons'), L, row);
 }
 function dgLootTxt(Q) { const fr = `${Q.fr} fragment${Q.fr > 1 ? 's' : ''}`, ge = `1 équipement${Q.min ? ' ' + RARITY[Q.min].name.toLowerCase() + ' ou mieux' : ''}`; return `${Q.sc} Scopes, ${Q.xp} XP de robot` + (Q.either ? `, et ${fr} ou ${ge}` : Q.gear ? `, ${ge}, ${fr}` : '') + (Q.rune ? `, rune ${Math.round(Q.rune * 100)} %` : '') + (Q.cap ? `, capsule épique ${Math.round(Q.cap * 100)} %` : '') + '.'; }
+// =====================================================================
+// ---------- L'Éveil : sorts ultimes, allure du robot, onglet du Garage ----------
+// =====================================================================
+// Un sort ultime = deux « figures » qui s'enchaînent. Il y a 16 figures et chaque robot a sa paire à lui : deux robots n'ont jamais le même (vérifié par awCheck).
+// Les effets (brûlure, gel…) et le dessin viennent du type ; le bonus (soin, bouclier, vol de vie) vient de la classe.
+var awIn = v => Math.max(0, Math.min(AW.max, Math.floor(+v) || 0)); // rang reçu d'un autre joueur
+var ULT = {
+  // tireurs
+  feu: ['Supernova', 'as', 'me'], plante: ['Jardin céleste', 'ca', 'ra'], eau: ['Abysses déchaînées', 'mu', 'vo'], rafale: ['Mille plumes', 'es', 'la'], mira: ['Regard infini', 'as', 'ra'], nox: ['Nuit sans fin', 'vo', 'es'],
+  volta: ['Jugement', 'ec', 'co'], givre: ['Zéro absolu', 'on', 'pl'], toxine: ['Pandémie', 'es', 'ge'], rivet: ['Arsenal total', 'pl', 'ra'], kyudo: ['Flèche du dragon', 'cr', 'co'], silex: ['Dernier jour', 'me', 'on'],
+  // guerriers
+  brutus: ['Cent poings', 'cl', 'on'], pyrolame: ['Danse du soleil', 'la', 'me'], trident: ['Colère des mers', 'ge', 'mu'], faucheuse: ['Grande récolte', 'la', 'ca'], marteau: ['Tremble-terre', 'co', 'ge'], zephyr: ['Typhon', 'vo', 'la'],
+  psylame: ['Mille reflets', 'cl', 'cr'], faucheur: ['Dernière heure', 'cl', 'co'], ampere: ['Vitesse lumière', 'cl', 'ec'], boreal: ['Lame de l\'hiver', 'cr', 'on'], cobra: ['Nid de vipères', 'es', 'ca'], scie: ['Grand broyeur', 'la', 'mu'],
+  // tanks
+  bastion: ['Montagne vivante', 'do', 'me'], fournaise: ['Cœur du volcan', 'do', 'ge'], recif: ['Grande marée', 'do', 'mu'], chene: ['Arbre-monde', 'do', 'ca'], rempart: ['Dernier rempart', 'do', 'on'], egide: ['Ciel gardien', 'do', 'la'],
+  prisme: ['Palais des miroirs', 'do', 'cl'], abysse: ['Horizon noir', 'do', 'vo'], dynamo: ['Centrale en folie', 'do', 'ec'], iceberg: ['Banquise', 'do', 'pl'], bubon: ['Peste royale', 'do', 'es'], enclume: ['Forge des titans', 'do', 'co'],
+  // soigneurs
+  phenix: ['Aube éternelle', 'as', 'on'], source: ['Fontaine de vie', 'ge', 'on'], floreal: ['Grand printemps', 'pl', 'ca'], moine: ['Mille mains', 'es', 'cr'], geode: ['Cœur de cristal', 'as', 'ge'], brise: ['Souffle divin', 'mu', 'on'],
+  aura: ['Harmonie', 'as', 'ec'], lune: ['Pleine lune', 'as', 'co'], recharge: ['Réanimation', 'ec', 'on'], flocon: ['Nuit polaire', 'pl', 'la'], mycelle: ['Forêt de spores', 'es', 'pl'], soudeur: ['Atelier volant', 'as', 'es'],
+  // mages
+  ignis: ['Apocalypse', 'pl', 'me'], druide: ['Colère de la forêt', 'ca', 'mu'], nautile: ['Grand engloutissement', 'vo', 'ge'], chakra: ['Sept portes', 'cr', 'ra'], menhir: ['Cercle des anciens', 'ca', 'co'], nimbus: ['Tempête parfaite', 'vo', 'ec'],
+  oracle: ['Destin scellé', 'cr', 'vo'], necro: ['Armée des morts', 'cl', 'es'], tesla: ['Un million de volts', 'ra', 'ec'], blizzard: ['Hiver éternel', 'mu', 'pl'], chaudron: ['Potion interdite', 'vo', 'pl'], rouage: ['Grande horloge', 'ra', 'la'],
+};
+// les effets ajoutés à chaque coup, le nom et la forme des projectiles
+var ULT_T = {
+  feu: { st: { burn: [10, 4] }, n: 'flammes', fx: 'brûle' }, eau: { st: { slow: 2 }, n: 'gouttes géantes', fx: 'ralentit' }, plante: { st: { poison: [4, 5] }, n: 'feuilles', fx: 'empoisonne' }, roche: { st: { stun: 0.5 }, n: 'rochers', fx: 'paralyse' },
+  vol: { st: { slow: 1 }, n: 'plumes', fx: 'ralentit' }, electrique: { st: { stun: 0.4 }, n: 'éclairs', fx: 'paralyse' }, combat: { st: { bleed: [9, 4] }, n: 'poings', fx: 'fait saigner' }, psy: { st: { mark: 5 }, n: 'yeux', fx: 'marque : +25 % de dégâts' },
+  tenebres: { st: { leech: 4 }, n: 'lunes', fx: 'sangsue : tes coups te soignent' }, glace: { st: { gel: 1 }, n: 'cristaux', fx: 'gèle' }, poison: { st: { poison: [5, 5] }, n: 'crânes', fx: 'empoisonne' }, acier: { st: { rust: 1 }, n: 'engrenages', fx: 'perce l\'armure' },
+};
+var ULT_D = { // ce que fait chaque figure (n : le nom des projectiles du type)
+  pl: n => `une pluie de 16 ${n}`, ra: n => '4 rayons qui tournent autour de toi', vo: n => 'un tourbillon qui aspire tout puis explose', on: n => '4 ondes de choc', co: n => 'une colonne de lumière sur la cible', la: n => `12 ${n} en spirale`,
+  ec: n => 'une décharge qui saute 12 fois', cl: n => '5 copies de toi qui foncent', mu: n => '3 grandes vagues', ca: n => 'une cage qui se referme', es: n => `14 ${n} à tête chercheuse`, ge: n => '4 éruptions sous chaque ennemi',
+  cr: n => '5 grandes entailles', do: n => 'un dôme : −40 % de dégâts reçus pendant 5 s', me: n => 'un météore géant', as: n => 'un astre qui tire tout seul 4 s',
+};
+var ULT_LEN = { pl: 2.2, ra: 3, vo: 3, on: 2, co: 0.8, la: 1.6, ec: 1.3, cl: 1.3, mu: 1.5, ca: 1.3, es: 1.6, ge: 1.9, cr: 1, do: 1, me: 1.1, as: 2.2 }; // quand la 2e figure part
+var ULT_CLS = { tireur: [1, ''], guerrier: [1, 'te rend 15 % de vie'], tank: [1, 'bouclier de 25 % de ta vie'], soigneur: [0.85, 'soigne 30 % (et les copains autour)'], mage: [1.12, ''] };
+var ultDesc = key => { const [, a, b] = ULT[key], T = ULT_T[ROBOTS[key].type], s = ULT_D[a](T.n); return s[0].toUpperCase() + s.slice(1) + ', puis ' + ULT_D[b](T.n) + '.'; };
+var ultFx = key => { const T = ULT_T[ROBOTS[key].type], c = ULT_CLS[roleOf(key)][1]; return T.fx[0].toUpperCase() + T.fx.slice(1) + (c ? ' · ' + c : ''); };
+function ultSpell(key, n) { // la fiche du sort, comme celles de SPELLS
+  const type = ROBOTS[key].type, role = roleOf(key), v = n >= AW.max; return { name: ULT[key][0], kind: 'ult', key, type, role, cd: v ? AW.ult.cd5 : AW.ult.cd, k: ULT_CLS[role][0] * (v ? AW.ult.up5 : 1), a: ULT[key][1], b: ULT[key][2], ...ULT_T[type].st, life: 0.1 };
+}
+function awSet(key) { let n = 0; try { n = awOf(save.robots[key]); } catch (_) { } if (n >= 3) SPELLS.ult = ultSpell(key, n); else delete SPELLS.ult; } // appelé quand on choisit un robot
+var awCheck = () => { const p = {}, bad = []; for (const k of Object.keys(ROBOTS)) { const U = ULT[k]; if (!U) { bad.push(k + ' sans ultime'); continue; } for (const q of [[U[1], U[2]].sort().join(), U[0]]) { if (p[q]) bad.push(k + '=' + p[q]); p[q] = k; } } return bad; };
+
+// ---- les projectiles : un dessin par type, préparé une fois ----
+var ultG = {};
+function ultGlyph(type) {
+  if (ultG[type]) return ultG[type]; const c = mk('canvas'), g = c.getContext('2d'), T = tc(type); c.width = c.height = 96; g.translate(48, 48); g.lineJoin = 'round';
+  const poly = (P, f, o = 1) => { g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); if (o) { g.strokeStyle = '#0b0812'; g.lineWidth = 7; g.stroke(); } g.fillStyle = f; g.fill(); }, W = '#ffffff';
+  const ell = (x, y, a, b, f, o = 0) => { g.beginPath(); g.ellipse(x, y, a, b, 0, 0, 7); if (o) { g.strokeStyle = '#0b0812'; g.lineWidth = 7; g.stroke(); } g.fillStyle = f; g.fill(); };
+  ({
+    feu() { poly([[0, -40], [12, -18], [22, -24], [28, 4], [22, 26], [0, 38], [-22, 26], [-28, 4], [-20, -14], [-8, -8]], T.c); poly([[2, -14], [14, 8], [10, 24], [0, 30], [-12, 24], [-14, 8]], T.c2, 0); poly([[0, 6], [6, 18], [0, 26], [-6, 18]], W, 0); },
+    eau() { poly([[0, -40], [14, -14], [25, 8], [20, 28], [0, 37], [-20, 28], [-25, 8], [-14, -14]], T.c); poly([[-2, -18], [-14, 6], [-13, 20], [-6, 24], [-7, 4]], T.c2, 0); ell(9, 18, 5, 7, W); },
+    plante() { poly([[-34, 32], [-26, 0], [-4, -26], [36, -36], [28, 2], [4, 26]], T.c); poly([[-30, 28], [24, -26], [18, 0], [0, 16]], T.c2, 0); g.strokeStyle = '#0d3318'; g.lineWidth = 4; g.beginPath(); g.moveTo(-34, 32); g.lineTo(24, -24); g.stroke(); },
+    roche() { poly([[-10, -36], [20, -30], [37, -4], [28, 26], [2, 36], [-28, 26], [-36, -4], [-26, -24]], T.c); poly([[-10, -36], [20, -30], [8, -8], [-20, -8]], T.c2, 0); poly([[8, -8], [37, -4], [28, 26], [2, 36]], '#5a4326', 0); },
+    vol() { poly([[-36, 34], [-22, 2], [2, -24], [36, -38], [26, -12], [18, -2], [20, 4], [4, 18], [-14, 24]], W); poly([[-30, 28], [28, -30], [18, -6], [0, 12]], T.c2, 0); g.strokeStyle = T.c; g.lineWidth = 4; g.beginPath(); g.moveTo(-36, 34); g.lineTo(28, -30); g.stroke(); },
+    electrique() { poly([[8, -42], [-24, 6], [-4, 6], [-10, 42], [26, -10], [5, -10], [18, -42]], T.c); poly([[8, -34], [-14, 2], [2, 2], [-2, 24], [16, -6], [0, -6]], W, 0); },
+    combat() { poly([[-28, -20], [22, -28], [34, -14], [34, 18], [18, 32], [-20, 30], [-32, 12]], T.c); for (let i = 0; i < 4; i++) poly([[22, -26 + i * 13], [38, -23 + i * 13], [38, -14 + i * 13], [22, -13 + i * 13]], T.c2); poly([[-24, -14], [10, -20], [10, -10], [-22, -4]], W, 0); },
+    psy() { poly([[-42, 0], [-20, -22], [0, -28], [20, -22], [42, 0], [20, 22], [0, 28], [-20, 22]], W); ell(0, 0, 18, 20, T.c); ell(0, 0, 8, 12, '#1a0618'); ell(6, -7, 4, 4, W); },
+    tenebres() { g.beginPath(); g.arc(0, 0, 36, 0.7, 5.58); g.quadraticCurveTo(-14, 0, 27.5, 23.2); g.closePath(); g.strokeStyle = '#0b0812'; g.lineWidth = 7; g.stroke(); g.fillStyle = T.c; g.fill(); g.beginPath(); g.arc(-3, 0, 28, 1.6, 4.6); g.lineWidth = 5; g.strokeStyle = T.c2; g.stroke(); },
+    glace() { poly([[0, -42], [16, -14], [14, 20], [0, 40], [-14, 20], [-16, -14]], T.c); poly([[0, -42], [0, 40], [-14, 20], [-16, -14]], T.c2, 0); poly([[-4, -24], [-9, -8], [-8, 10], [-4, 4]], W, 0); },
+    poison() { poly([[-26, -24], [0, -36], [26, -24], [32, 2], [20, 16], [18, 32], [-18, 32], [-20, 16], [-32, 2]], T.c2); ell(-13, -2, 9, 10, '#1c2a08'); ell(13, -2, 9, 10, '#1c2a08'); poly([[0, 8], [5, 17], [-5, 17]], '#1c2a08', 0); for (const x of [-9, 0, 9]) { g.fillStyle = T.c; g.fillRect(x - 1.5, 22, 3, 10); } },
+    acier() { const P = []; for (let i = 0; i < 32; i++) { const a = i / 32 * 6.283, r = i % 4 < 2 ? 38 : 28; P.push([Math.cos(a) * r, Math.sin(a) * r]); } poly(P, T.c); ell(0, 0, 21, 21, T.c2); ell(0, 0, 9, 9, '#1a2030'); },
+  })[type](); return ultG[type] = c;
+}
+function ultPut(type, x, y, s, a = 0) { const c = ultGlyph(type); ctx.save(); ctx.translate(x, y); ctx.rotate(a); ctx.drawImage(c, -s / 2, -s / 2, s, s); ctx.restore(); } // s : taille à l'écran
+var ultC = S => tc(S.type), ultSpot = (r = 640) => { const e = nearestTarget(r); return e ? [e.x, e.y, e] : [player.x + Math.cos(player.angle) * 200, player.y + Math.sin(player.angle) * 200, null]; };
+var ultFoes = (x, y, r) => { const L = []; near(x, y, r, e => L.push(e)); return L; };
+function ultBoom(x, y, S, r, d, big, done) { // explosion sans secouer l'écran à chaque fois
+  const T = ultC(S); fx.push({ kind: 'slam', x, y, r, t: 0, life: 0.35, c: T.c2 }); burst(x, y, big ? 34 : 7, T.c2, big ? 420 : 220, big ? 8 : 5); near(x, y, r, e => { if (done) { if (done.has(e)) return; done.add(e); } strike(e, S, d * S.k, big); }); sfx(big ? 'slam' : 'hit'); shake = Math.max(shake, big ? 12 : 3);
+}
+// le sort part : le nom s'affiche, le bonus de la classe, puis les deux figures
+NK.ult = { cast(S) {
+  const T = ultC(S), go = q => { if (game.state !== 'win' && game.state !== 'lose') ULTF[q](S); };
+  texts.push({ x: player.x, y: player.y - 118, v: S.name.toUpperCase(), c: T.c2, t: -0.6, size: 24 }); fx.push({ kind: 'ring', x: player.x, y: player.y, r: 260, t: 0, life: 0.6, c: '#ffffff' }, { kind: 'ring', x: player.x, y: player.y, r: 190, t: 0, life: 0.5, c: T.c }); burst(player.x, player.y, 34, T.c2, 380, 7); shake = Math.max(shake, 9); sfx('phase');
+  player.invT = Math.max(player.invT, 0.7); player.swingT = 0.22;
+  if (!gsOn) { if (S.role === 'soigneur') { heal(curStats.hp * 0.3); teamHeal(player.x, player.y, 420, 0.3); } else if (S.role === 'guerrier') heal(curStats.hp * 0.15); else if (S.role === 'tank') { player.absorb = Math.max(player.absorb, 0) + Math.round(curStats.hp * 0.25); player.absorbMax = Math.max(player.absorbMax || 0, player.absorb); player.absorbT = 8; } }
+  queue.push({ t: 0.25, fn: () => go(S.a) }, { t: 0.25 + ULT_LEN[S.a], fn: () => go(S.b) });
+} };
+var ULTF = {
+  pl(S) { newAct('uRain', S, { x: player.x, y: player.y, n: 16, life: 16 * 0.13 + 0.1 }); },
+  ra(S) { newAct('uRays', S, { x: player.x, y: player.y, life: 3, tick: 0.1, a: player.angle }); sfx('charge'); },
+  vo(S) { const [x, y] = ultSpot(); newAct('uHole', S, { x, y, life: 3, tick: 0.25, r: 230 }); sfx('wave'); },
+  on(S) { for (let i = 0; i < 4; i++) queue.push({ t: i * 0.45, fn: () => { newAct('uWave', S, { x: player.x, y: player.y, life: 0.5, r: 430, done: new Set() }); sfx('wave'); shake = Math.max(shake, 5); } }); },
+  co(S) { const [x, y, e] = ultSpot(); newAct('uPillar', S, { x, y, e, life: 1.3 }); sfx('charge'); },
+  la(S) { for (let i = 0; i < 12; i++) newAct('uBlade', S, { x: player.x, y: player.y, cx: player.x, cy: player.y, a0: i / 12 * 6.283, life: 1.7, done: new Map() }); sfx('dash'); },
+  ec(S) { newAct('uChain', S, { x: player.x, y: player.y - 20, n: 12, life: 1.4, last: null }); },
+  cl(S) { const [x, y, e] = ultSpot(); for (let i = 0; i < 5; i++) newAct('uClone', S, { x, y, e, i, a: i * 2.513 + 0.4, t: -i * 0.24, life: 0.3, done: new Set() }); },
+  mu(S) { const [x, y] = ultSpot(), a = Math.atan2(y - player.y, x - player.x); for (let i = 0; i < 3; i++) newAct('uTide', S, { x: player.x - Math.cos(a) * 90, y: player.y - Math.sin(a) * 90, a, t: -i * 0.4, life: 1.15, w: 230, done: new Set() }); face(a); sfx('wave'); },
+  ca(S) { const [x, y] = ultSpot(); newAct('uCage', S, { x, y, life: 1.3, tick: 0.2, r: 240 }); sfx('charge'); },
+  es(S) { for (let i = 0; i < 14; i++) newAct('uSeek', S, { x: player.x, y: player.y, a: i / 14 * 6.283, wait: 0.35 + i * 0.07, life: 4, e: null, v: 200 }); sfx('charge'); },
+  ge(S) { for (let i = 0; i < 4; i++) queue.push({ t: i * 0.45, fn: () => { const L = ultFoes(player.x, player.y, 640).slice(0, 7); if (!L.length) L.push({ x: ultSpot()[0], y: ultSpot()[1] }); const done = new Set(); for (const e of L) newAct('uGeyser', S, { x: e.x, y: e.y, life: 0.95, done }); sfx('charge'); } }); },
+  cr(S) { const [x, y, e] = ultSpot(); for (let i = 0; i < 5; i++) newAct('uCut', S, { x, y, e, a: i * 1.257 + 0.3, t: -i * 0.17, life: 0.42 }); },
+  do(S) { if (!gsOn) { player.buf.reduce = Math.max(player.buf.reduce || 0, 5); player.buf.reduceK = 0.4; } newAct('uDome', S, { x: player.x, y: player.y, life: 5, tick: 0.4, r: 185 }); sfx('wave'); },
+  me(S) { const [x, y] = ultSpot(); newAct('uMeteor', S, { x, y, life: 1.15 }); sfx('charge'); },
+  as(S) { const [x, y] = ultSpot(300); newAct('uStar', S, { x: (player.x + x) / 2, y: (player.y + y) / 2, life: 4.2, tick: 0.3 }); sfx('charge'); },
+};
+var uSoft = S => S.soft || (S.soft = { ...S, stun: 0, gel: 0 }); // coups répétés : les mêmes effets, mais sans paralyser ni geler sans fin
+var uLine = (o, w, len) => ultFoes(o.x, o.y, len).filter(e => { const dx = e.x - o.x, dy = e.y - o.y, c = Math.cos(o.a), s = Math.sin(o.a); return dx * c + dy * s > -e.r && Math.abs(-dx * s + dy * c) < w + e.r * 0.6; });
+Object.assign(NK, {
+  uRain: { up(o) { const S = o.S; o.x = player.x; o.y = player.y; o.i = o.i || 0; while (o.i < o.n && o.t > o.i * 0.13) { const L = ultFoes(o.x, o.y, 560), e = L[Math.floor(Math.random() * L.length)], a = Math.random() * 6.28, d = e ? Math.random() * 26 : 80 + Math.random() * 300; newAct('uFall', S, { x: (e || o).x + Math.cos(a) * d, y: (e || o).y + Math.sin(a) * d, life: 0.36, sp: Math.random() * 6 }); o.i++; } } },
+  uFall: { up(o) { if (o.t >= o.life) ultBoom(o.x, o.y, o.S, 82, 15); },
+    floor(o) { ringAt(o.x, o.y, 60 * (1.3 - o.t), ultC(o.S).c2, 3, 0.7); },
+    top(o) { const u = o.t / o.life; stand(o.x, o.y, () => { const y = -420 * (1 - u); ctx.globalAlpha = 0.35; ctx.fillStyle = ultC(o.S).c2; shape([[-9, y], [9, y], [2, y - 110], [-2, y - 110]], ultC(o.S).c2); ctx.globalAlpha = 1; ultPut(o.S.type, 0, y - 20, 58, o.sp + u * 3); }); } },
+  uRays: { up(o, dt) { o.x = player.x; o.y = player.y; o.a += dt * 2.3; o.tick -= dt; if (o.tick > 0) return; o.tick += 0.2; const hitS = new Set(); for (let i = 0; i < 4; i++) for (const e of uLine({ x: o.x, y: o.y, a: o.a + i * 1.571 }, 24, 480)) hitS.add(e); for (const e of hitS) strike(e, uSoft(o.S), 29 * o.S.k); },
+    top(o) { const T = ultC(o.S), k = Math.min(1, o.t * 5, (o.life - o.t) * 5); ctx.save(); ctx.translate(o.x, o.y); ctx.lineCap = 'round'; for (let i = 0; i < 4; i++) { ctx.save(); ctx.rotate(o.a + i * 1.571); for (const [w, c, a] of [[40, T.c, 0.35], [20, T.c2, 0.75], [7, '#ffffff', 1]]) { ctx.globalAlpha = a * k; ctx.strokeStyle = c; ctx.lineWidth = w * (0.9 + 0.1 * Math.sin(time * 40 + i)) * k; ctx.beginPath(); ctx.moveTo(34, 0); ctx.lineTo(480, 0); ctx.stroke(); } ctx.globalAlpha = k; ultPut(o.S.type, 480, 0, 46, time * 5); ctx.restore(); } ctx.restore(); ctx.lineCap = 'butt'; } },
+  uHole: { up(o, dt) { const S = o.S; near(o.x, o.y, o.r + 90, e => { const d = Math.hypot(o.x - e.x, o.y - e.y); if (d > 24) shove(e, Math.atan2(o.y - e.y, o.x - e.x), Math.min(d - 20, 190 * dt)); }); o.tick -= dt; if (o.tick <= 0) { o.tick += 0.25; near(o.x, o.y, o.r, e => strike(e, uSoft(S), 10 * S.k)); } if (o.t >= o.life) { ultBoom(o.x, o.y, S, o.r, 100, true); fx.push({ kind: 'ring', x: o.x, y: o.y, r: o.r * 1.4, t: 0, life: 0.5, c: '#ffffff' }); } },
+    floor(o) { const T = ultC(o.S), k = Math.min(1, o.t * 4, (o.life - o.t) * 6); ctx.save(); ctx.translate(o.x, o.y); ctx.globalAlpha = 0.5 * k; disc(0, 0, o.r, o.r, '#0a0616'); ctx.globalAlpha = 0.85 * k; for (let i = 0; i < 6; i++) { ctx.strokeStyle = i % 2 ? T.c2 : T.c; ctx.lineWidth = 9; ctx.beginPath(); for (let j = 0; j <= 12; j++) { const r = o.r * (1 - j / 13), a = i * 1.047 + j * 0.24 + time * 5; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); } ctx.stroke(); } ctx.globalAlpha = k; disc(0, 0, 40, 40, '#05030a'); ctx.restore(); ringAt(o.x, o.y, o.r, T.c2, 4, 0.8 * k); },
+    top(o) { const k = Math.min(1, o.t * 4); for (let i = 0; i < 7; i++) { const q = (o.t * 0.7 + i / 7) % 1, a = i * 0.9 + o.t * 6, r = o.r * (1 - q); ctx.globalAlpha = k * Math.min(1, q * 5); ultPut(o.S.type, o.x + Math.cos(a) * r, o.y + Math.sin(a) * r, 40 * (1.1 - q * 0.6), a * 2); } ctx.globalAlpha = 1; } },
+  uWave: { up(o) { const r = o.r * Math.min(1, o.t / o.life * 1.1); near(o.x, o.y, r, e => { if (o.done.has(e)) return; o.done.add(e); strike(e, o.S, 60 * o.S.k, true); shove(e, Math.atan2(e.y - o.y, e.x - o.x), 34); }); },
+    floor(o) { const T = ultC(o.S), u = Math.min(1, o.t / o.life * 1.1), r = o.r * u, k = 1 - u * 0.75; ctx.globalAlpha = 0.18 * k; disc(o.x, o.y, r, r, T.c); ringAt(o.x, o.y, r, T.c, 22, 0.55 * k); ringAt(o.x, o.y, r, '#ffffff', 5, k); },
+    top(o) { const u = Math.min(1, o.t / o.life * 1.1), r = o.r * u; ctx.globalAlpha = 1 - u * u; for (let i = 0; i < 10; i++) { const a = i * 0.628 + o.x; ultPut(o.S.type, o.x + Math.cos(a) * r, o.y + Math.sin(a) * r, 40, a + 1.57); } ctx.globalAlpha = 1; } },
+  uPillar: { up(o) { if (o.t < 0.6 && o.e && !o.e.dead) { o.x = o.e.x; o.y = o.e.y; } if (o.t >= 0.75 && !o.hit) { o.hit = 1; ultBoom(o.x, o.y, o.S, 140, 235, true); shake = Math.max(shake, 18); } },
+    floor(o) { const T = ultC(o.S), u = Math.min(1, o.t / 0.75); ringAt(o.x, o.y, 140 * (2 - u), T.c2, 5, u); ctx.globalAlpha = 0.3 * u; disc(o.x, o.y, 140 * u, 140 * u, T.c); ctx.globalAlpha = 1; },
+    top(o) { const T = ultC(o.S), h = o.t >= 0.75, k = h ? Math.max(0, 1 - (o.t - 0.75) / 0.55) : 0; stand(o.x, o.y, () => { if (h) for (const [w, c, a] of [[118, T.c, 0.4], [78, T.c2, 0.7], [34, '#ffffff', 1]]) { ctx.globalAlpha = a * k; ctx.fillStyle = c; ctx.fillRect(-w * (0.4 + 0.6 * k), -900, w * 2 * (0.4 + 0.6 * k), 905); } ctx.globalAlpha = h ? k : 1; ultPut(o.S.type, 0, h ? -60 : -230 + 60 * o.t, h ? 150 : 40 + o.t * 90, h ? 0 : o.t * 8); ctx.globalAlpha = 1; }); } },
+  uBlade: { up(o) { const u = o.t / o.life, r = 40 + u * 400, a = o.a0 + o.t * 3.4; o.x = o.cx + Math.cos(a) * r; o.y = o.cy + Math.sin(a) * r; near(o.x, o.y, 34, e => { if (time < (o.done.get(e) || 0)) return; o.done.set(e, time + 0.5); strike(e, uSoft(o.S), 48 * o.S.k); }); },
+    top(o) { const T = ultC(o.S), k = Math.min(1, (o.life - o.t) * 4); ctx.globalAlpha = 0.35 * k; for (let i = 1; i < 4; i++) { const t = Math.max(0, o.t - i * 0.05), r = 40 + t / o.life * 400, a = o.a0 + t * 3.4; disc(o.cx + Math.cos(a) * r, o.cy + Math.sin(a) * r, 18 - i * 4, 18 - i * 4, T.c2); } ctx.globalAlpha = k; ultPut(o.S.type, o.x, o.y - 14, 54, time * 12); ctx.globalAlpha = 1; } },
+  uChain: { up(o) { o.i = o.i || 0; while (o.i < o.n && o.t > o.i * 0.1) { o.i++; let L = ultFoes(o.x, o.y, 420); if (L.length > 1) L = L.filter(e => e !== o.last); if (!L.length) L = ultFoes(player.x, player.y, 600); if (!L.length) continue; const e = L[Math.floor(Math.random() * L.length)], pts = [{ x: o.x, y: o.y }]; for (let j = 1; j < 5; j++) pts.push({ x: o.x + (e.x - o.x) * j / 5 + (Math.random() - 0.5) * 50, y: o.y + (e.y - o.y) * j / 5 + (Math.random() - 0.5) * 50 }); pts.push({ x: e.x, y: e.y }); if (e === o.last) pts[0] = { x: e.x + 30, y: e.y - 420 }; fx.push({ kind: 'bolt', pts, t: 0, life: 0.3, c: o.S.type }); o.x = e.x; o.y = e.y; o.last = e; strike(e, o.S, 21 * o.S.k, true); burst(e.x, e.y, 8, ultC(o.S).c2, 260, 5); sfx('zap'); } },
+    top(o) { if (o.i) ultPut(o.S.type, o.x, o.y - 30, 64 + Math.sin(time * 30) * 8, 0); } },
+  uClone: { up(o) { if (o.t < 0) return; if (!o.go) { o.go = 1; if (o.e && !o.e.dead) { o.x0 = o.e.x; o.y0 = o.e.y; } else { o.x0 = o.x; o.y0 = o.y; } sfx('dash'); } const u = Math.min(1, o.t / o.life) * 2 - 1; o.x = o.x0 + Math.cos(o.a) * u * 210; o.y = o.y0 + Math.sin(o.a) * u * 210; ghosts.push({ x: o.x, y: o.y, a: o.a, t: 0 }); near(o.x, o.y, 58, e => { if (o.done.has(e)) return; o.done.add(e); strike(e, o.S, 43 * o.S.k, true); burst(e.x, e.y, 10, ultC(o.S).c2, 280, 5); shake = Math.max(shake, 5); }); },
+    top(o) { if (o.t < 0 || !o.go) return; const T = ultC(o.S); ctx.globalAlpha = 0.8; ctx.strokeStyle = T.c2; ctx.lineWidth = 12; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(o.x0 - Math.cos(o.a) * 210, o.y0 - Math.sin(o.a) * 210); ctx.lineTo(o.x, o.y); ctx.stroke(); ctx.lineCap = 'butt'; ctx.globalAlpha = 1; ultPut(o.S.type, o.x + Math.cos(o.a) * 30, o.y + Math.sin(o.a) * 30 - 20, 50, o.a); } },
+  uTide: { up(o, dt) { if (o.t < 0) return; const c = Math.cos(o.a), s = Math.sin(o.a); o.x += c * 720 * dt; o.y += s * 720 * dt; for (const e of ultFoes(o.x, o.y, o.w + 40)) { const dx = e.x - o.x, dy = e.y - o.y; if (Math.abs(dx * c + dy * s) > 46 + e.r || Math.abs(-dx * s + dy * c) > o.w) continue; if (!o.done.has(e)) { o.done.add(e); strike(e, o.S, 72 * o.S.k, true); } shove(e, o.a, 330 * dt); } },
+    top(o) { if (o.t < 0) return; const T = ultC(o.S), k = Math.min(1, o.t * 6, (o.life - o.t) * 5), px = -Math.sin(o.a), py = Math.cos(o.a); for (const [d, c, w, a] of [[-26, T.c, 44, 0.4], [-10, T.c2, 22, 0.7], [0, '#ffffff', 6, 1]]) { ctx.globalAlpha = a * k; ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); for (let i = -6; i <= 6; i++) { const q = i / 6, b = d - q * q * 60; ctx.lineTo(o.x + Math.cos(o.a) * b + px * q * o.w, o.y + Math.sin(o.a) * b + py * q * o.w); } ctx.stroke(); } ctx.globalAlpha = k; for (let i = -3; i <= 3; i++) { const q = i / 3.4, b = -q * q * 60; ultPut(o.S.type, o.x + Math.cos(o.a) * b + px * q * o.w, o.y + Math.sin(o.a) * b + py * q * o.w - 16 + Math.sin(time * 14 + i) * 6, 50, time * 4 + i); } ctx.globalAlpha = 1; } },
+  uCage: { up(o, dt) { const r = o.r * (1 - 0.65 * Math.min(1, o.t / 1.1)); o.q = r; near(o.x, o.y, o.r, e => { const d = Math.hypot(e.x - o.x, e.y - o.y); if (d > r) shove(e, Math.atan2(o.y - e.y, o.x - e.x), Math.min(d - r, 300 * dt)); applyStatus(e, { slow: 0.3 }); }); o.tick -= dt; if (o.tick <= 0) { o.tick += 0.22; near(o.x, o.y, o.r, e => strike(e, uSoft(o.S), 14 * o.S.k)); } if (o.t >= o.life) ultBoom(o.x, o.y, o.S, o.r * 0.8, 145, true); },
+    floor(o) { const T = ultC(o.S); ctx.globalAlpha = 0.25; disc(o.x, o.y, o.q || o.r, o.q || o.r, T.c); ringAt(o.x, o.y, o.q || o.r, T.c2, 6, 0.9); },
+    draw(o) { const T = ultC(o.S), r = o.q || o.r, k = Math.min(1, o.t * 6); for (let i = 0; i < 10; i++) { const a = i * 0.628 + o.t, x = o.x + Math.cos(a) * r, y = o.y + Math.sin(a) * r * K34; shape([[x - 8, y], [x - 5, y - 92 * k], [x, y - 108 * k], [x + 5, y - 92 * k], [x + 8, y]], T.c); shape([[x - 3, y], [x - 2, y - 88 * k], [x + 2, y - 88 * k], [x + 3, y]], T.c2); ultPut(o.S.type, x, y - 112 * k, 34, 0); } } },
+  uSeek: { up(o, dt) { const S = o.S; if (o.t < o.wait) { o.a += dt * 5; o.x = player.x + Math.cos(o.a) * 74; o.y = player.y + Math.sin(o.a) * 74; return; } if (!o.e || o.e.dead || !alive(o.e)) { const L = ultFoes(o.x, o.y, 700); o.e = L[Math.floor(Math.random() * L.length)] || null; if (!o.e) { if (o.t > 2.4) o.t = o.life; return; } } o.v = Math.min(900, o.v + dt * 1500); o.d = Math.atan2(o.e.y - o.y, o.e.x - o.x); o.x += Math.cos(o.d) * o.v * dt; o.y += Math.sin(o.d) * o.v * dt; if (Math.hypot(o.e.x - o.x, o.e.y - o.y) < o.e.r + 14) { strike(o.e, S, 14.5 * S.k); burst(o.x, o.y, 7, ultC(S).c2, 240, 5); sfx('hit'); o.t = o.life; } },
+    top(o) { const T = ultC(o.S); if (o.t > o.wait && o.d != null) { ctx.globalAlpha = 0.45; ctx.strokeStyle = T.c2; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(o.x, o.y - 16); ctx.lineTo(o.x - Math.cos(o.d) * 46, o.y - 16 - Math.sin(o.d) * 46); ctx.stroke(); ctx.lineCap = 'butt'; ctx.globalAlpha = 1; } ultPut(o.S.type, o.x, o.y - 16, 38, o.t * 7); } },
+  uGeyser: { up(o) { if (o.t >= 0.42 && !o.hit) { o.hit = 1; ultBoom(o.x, o.y, o.S, 74, 54, false, o.done); } },
+    floor(o) { const T = ultC(o.S), u = Math.min(1, o.t / 0.42); if (!o.hit) { ctx.globalAlpha = 0.35 * u; disc(o.x, o.y, 74 * u, 74 * u, T.c); } ringAt(o.x, o.y, 74, T.c2, 4, o.hit ? Math.max(0, (o.life - o.t) * 2) : u); },
+    draw(o) { if (!o.hit) return; const T = ultC(o.S), u = (o.t - 0.42) / 0.53, h = Math.sin(Math.min(1, u * 1.15) * Math.PI) * 170; for (const [w, c, a] of [[30, T.c, 0.75], [17, T.c2, 0.9], [6, '#ffffff', 1]]) { ctx.globalAlpha = a; shape([[o.x - w, o.y], [o.x - w * 0.55, o.y - h * 0.7], [o.x, o.y - h], [o.x + w * 0.55, o.y - h * 0.7], [o.x + w, o.y]], c); } ctx.globalAlpha = 1; ultPut(o.S.type, o.x, o.y - h - 10, 52, u * 5); } },
+  uCut: { up(o) { if (o.t < 0) return; if (o.t < 0.14 && o.e && !o.e.dead) { o.x = o.e.x; o.y = o.e.y; } if (o.t >= 0.16 && !o.hit) { o.hit = 1; const q = { x: o.x - Math.cos(o.a) * 290, y: o.y - Math.sin(o.a) * 290, a: o.a }; for (const e of uLine(q, 34, 580)) strike(e, o.S, 43 * o.S.k, true); sfx('swish'); shake = Math.max(shake, 6); } },
+    top(o) { if (o.t < 0) return; const T = ultC(o.S), k = o.hit ? Math.max(0, 1 - (o.t - 0.16) / 0.26) : 0.25; ctx.save(); ctx.translate(o.x, o.y - 14); ctx.rotate(o.a); for (const [w, c] of [[38, T.c], [20, T.c2], [8, '#ffffff']]) { ctx.globalAlpha = o.hit ? 0.9 * k : k; shape([[-290, 0], [0, -w * (o.hit ? 1 : 0.15)], [290, 0], [0, w * (o.hit ? 1 : 0.15)]], c); } ctx.restore(); ctx.globalAlpha = 1; if (o.hit) { const d = -290 + 580 * Math.min(1, (o.t - 0.16) * 5); ultPut(o.S.type, o.x + Math.cos(o.a) * d, o.y - 14 + Math.sin(o.a) * d, 56, o.a); } } },
+  uDome: { up(o, dt) { o.x = player.x; o.y = player.y; o.tick -= dt; if (o.tick <= 0) { o.tick += 0.5; near(o.x, o.y, o.r, e => strike(e, uSoft(o.S), 13 * o.S.k)); } },
+    floor(o) { const T = ultC(o.S), k = Math.min(1, o.t * 5, (o.life - o.t) * 3); ctx.globalAlpha = 0.2 * k; disc(o.x, o.y, o.r, o.r, T.c); ringAt(o.x, o.y, o.r, T.c2, 6, 0.9 * k); },
+    top(o) { const T = ultC(o.S), k = Math.min(1, o.t * 5, (o.life - o.t) * 3); stand(o.x, o.y, () => { const h = o.r * 0.82; ctx.beginPath(); ctx.moveTo(-o.r, 0); ctx.bezierCurveTo(-o.r, -h * 1.33, o.r, -h * 1.33, o.r, 0); ctx.globalAlpha = 0.13 * k; ctx.fillStyle = T.c2; ctx.fill(); ctx.globalAlpha = 0.85 * k; ctx.strokeStyle = T.c2; ctx.lineWidth = 4; ctx.stroke(); }); ctx.globalAlpha = k; for (let i = 0; i < 8; i++) { const a = i * 0.785 + o.t * 1.6; ultPut(o.S.type, o.x + Math.cos(a) * o.r, o.y + Math.sin(a) * o.r - 18, 46, 0); } ctx.globalAlpha = 1; } },
+  uMeteor: { up(o) { if (o.t >= o.life) { ultBoom(o.x, o.y, o.S, 235, 215, true); fx.push({ kind: 'ring', x: o.x, y: o.y, r: 330, t: 0, life: 0.6, c: '#ffffff' }); shake = Math.max(shake, 20); } },
+    floor(o) { const T = ultC(o.S), u = o.t / o.life; ctx.globalAlpha = 0.3 * u; disc(o.x, o.y, 235 * u, 235 * u, T.c); ringAt(o.x, o.y, 235, T.c2, 6, 0.4 + 0.6 * u); ctx.globalAlpha = 1; },
+    top(o) { const T = ultC(o.S), u = o.t / o.life, d = 1 - u * u; stand(o.x, o.y, () => { const x = 300 * d, y = -640 * d - 40; for (let i = 5; i > 0; i--) { ctx.globalAlpha = 0.16; disc(x + i * 24, y - i * 50, 84 - i * 9, 84 - i * 9, i % 2 ? T.c : T.c2); } ctx.globalAlpha = 0.6; disc(x, y, 92, 92, T.c); ctx.globalAlpha = 1; ultPut(o.S.type, x, y, 190, o.t * 3); }); } },
+  uStar: { up(o, dt) { o.tick -= dt; if (o.tick > 0) return; o.tick += 0.26; const L = ultFoes(o.x, o.y, 520); if (!L.length) return; const e = L[Math.floor(Math.random() * L.length)]; o.b = { x: e.x, y: e.y, t: o.t }; near(e.x, e.y, 80, q => strike(q, uSoft(o.S), 15 * o.S.k)); burst(e.x, e.y, 7, ultC(o.S).c2, 240, 5); sfx('auto'); },
+    floor(o) { ringAt(o.x, o.y, 70 + Math.sin(time * 8) * 6, ultC(o.S).c2, 4, 0.6); },
+    top(o) { const T = ultC(o.S), k = Math.min(1, o.t * 3, (o.life - o.t) * 4), h = 130 / K34; if (o.b && o.t - o.b.t < 0.14) for (const [w, c] of [[18, T.c], [8, '#ffffff']]) { ctx.strokeStyle = c; ctx.lineWidth = w * (1 - (o.t - o.b.t) / 0.14); ctx.beginPath(); ctx.moveTo(o.x, o.y - h); ctx.lineTo(o.b.x, o.b.y); ctx.stroke(); } stand(o.x, o.y - h, () => { ctx.save(); ctx.rotate(time * 0.8); ctx.globalAlpha = 0.8 * k; for (let i = 0; i < 12; i++) { ctx.rotate(0.5236); shape([[-7, -40 * k], [7, -40 * k], [0, -(74 + (i % 2) * 18 + Math.sin(time * 9 + i) * 5) * k]], i % 2 ? T.c : T.c2); } ctx.restore(); ctx.globalAlpha = k; disc(0, 0, 46 * k, 46 * k, T.c); disc(0, 0, 38 * k, 38 * k, T.c2); disc(0, 0, 30 * k, 30 * k, '#1a0f2e'); ultPut(o.S.type, 0, 0, 54 * k); }); ctx.globalAlpha = 1; } },
+});
+// image du bouton et des fiches : le dessin du type, au milieu d'un éclat doré, avec un signe pour chacune des deux figures
+var ultArts = {};
+function ultArt(key) {
+  if (ultArts[key]) return ultArts[key]; const c = mk('canvas'), g = c.getContext('2d'), t = ROBOTS[key].type, T = tc(t), [, a, b] = ULT[key], O = Object.keys(ULT_D), n = 8 + O.indexOf(a); c.width = c.height = 128;
+  const G = g.createRadialGradient(64, 64, 6, 64, 64, 92); G.addColorStop(0, T.c2); G.addColorStop(0.45, T.c); G.addColorStop(1, '#0d0718'); g.fillStyle = G; g.fillRect(0, 0, 128, 128); g.save(); g.translate(64, 64); g.rotate(O.indexOf(b) * 0.4);
+  for (let i = 0; i < n; i++) { g.rotate(6.2832 / n); g.fillStyle = i % 2 ? 'rgba(255,240,190,.55)' : 'rgba(10,5,22,.4)'; g.beginPath(); g.moveTo(-4, -28); g.lineTo(4, -28); g.lineTo(9, -96); g.lineTo(-9, -96); g.fill(); }
+  g.restore(); g.strokeStyle = '#ffe9a8'; g.lineWidth = 4; g.beginPath(); g.arc(64, 64, 45, 0, 7); g.stroke(); g.lineWidth = 2; g.beginPath(); g.arc(64, 64, 52, 0, 7); g.stroke();
+  const m = O.indexOf(b) % 4 + 3; for (let i = 0; i < m; i++) { const q = i / m * 6.283 - 1.57; g.drawImage(ultGlyph(t), 64 + Math.cos(q) * 49 - 12, 64 + Math.sin(q) * 49 - 12, 24, 24); } g.drawImage(ultGlyph(t), 25, 25, 78, 78); return ultArts[key] = c;
+}
+// ---------- l'allure du robot éveillé ----------
+function awSeen(R, o) { if (o.white) return 0; if (o.aw != null) return o.aw; if (o.skin != null || o.noAw) return 0; const r = save && save.robots && save.robots[robotKeyOf(R)]; return awOf(r); } // le robot d'un autre n'affiche que ce qu'il envoie
+// une allure par classe, aux couleurs du type du robot :
+// tireur : réacteurs et viseur ; guerrier : éventail d'épées et cornes ; tank : éventail de boucliers ; soigneur : ailes d'ange et auréole ; mage : cercle magique et étoile
+var AW_LOOK = { tireur: 'Réacteurs', guerrier: 'Éventail d\'épées', tank: 'Éventail de boucliers', soigneur: 'Ailes d\'ange', mage: 'Cercle magique' };
+var AW_G = { K: '#0b0812', au: '#ffd34d', auL: '#fff0b0', auD: '#b87a10', st: '#dfe6f2', stM: '#8f9bb2', stD: '#3c465c' };
+var AWL = {
+  tireur: {
+    sol(q) { const { g, T, t } = q; q.ell(26, 9.5, T.c2, 1.6); for (let i = 0; i < 4; i++) { const a = i * 1.571 + t * 0.5, c = Math.cos(a), s = Math.sin(a); q.line([[c * 20, 1 + s * 7.3], [c * 34, 1 + s * 12.4]], AW_G.au, 2.6); g.strokeStyle = AW_G.au; g.lineWidth = 2.2; g.beginPath(); g.ellipse(0, 1, 31, 11.3, 0, a + 0.5, a + 1.07); g.stroke(); } },
+    vol(q, X, Y, i, a) { const { T, t } = q, d = X < 0 ? 1 : -1; q.poly([[X - 6, Y - 3], [X, Y - 6], [X + 6, Y - 3], [X + 6, Y + 2], [X, Y + 5], [X - 6, Y + 2]], AW_G.stM); q.poly([[X - 4, Y - 3], [X, Y - 5], [X + 4, Y - 3], [X, Y - 1]], AW_G.st, 0); q.poly([[X - d * 5, Y], [X - d * 11, Y], [X - d * 11, Y + 2.4], [X - d * 5, Y + 2.4]], AW_G.stD, 1); q.dot(X, Y + 1, 2.2, Math.sin(t * 6 + i) > -0.6 ? T.c2 : '#fff'); }, // petits drones armés
+    dos(q, big) { const { g, T, t } = q;
+      if (big) { g.globalAlpha = 0.85; g.save(); g.translate(0, -50); g.rotate(t * 0.35); g.strokeStyle = AW_G.au; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 41, 0, 7); g.stroke(); for (let i = 0; i < 4; i++) { g.rotate(1.5708); q.line([[33, 0], [50, 0]], AW_G.au, 3); g.strokeStyle = T.c2; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 46, 0.35, 1.2); g.stroke(); } g.restore(); g.globalAlpha = 1; }
+      for (const s of [-1, 1]) { const M = P => P.map(([x, y]) => [s * x, y]), fl = 9 + Math.sin(t * 23 + s) * 3 + (big ? 5 : 0);
+        for (const [x, y] of big ? [[25, -36], [39, -45]] : [[25, -36]]) { q.poly(M([[x - 4, y + 12], [x + 4, y + 12], [x, y + 14 + fl]]), T.c, 0); q.poly(M([[x - 2, y + 12], [x + 2, y + 12], [x, y + 13 + fl * 0.6]]), '#fff', 0); } // flammes
+        q.poly(M([[6, -46], [big ? 52 : 38, big ? -78 : -66], [big ? 56 : 42, big ? -70 : -59], [big ? 44 : 32, big ? -46 : -42], [8, -32]]), AW_G.stD); q.poly(M([[9, -45], [big ? 50 : 37, big ? -75 : -63], [big ? 49 : 36, big ? -68 : -57], [10, -39]]), AW_G.st, 0); q.poly(M([[12, -38], [big ? 48 : 35, big ? -65 : -54], [big ? 43 : 31, big ? -50 : -45], [12, -34]]), T.c, 0);
+        for (const [x, y] of big ? [[25, -36], [39, -45]] : [[25, -36]]) { q.poly(M([[x - 5, y - 3], [x + 5, y - 3], [x + 6, y + 9], [x + 4, y + 13], [x - 4, y + 13], [x - 6, y + 9]]), AW_G.stM); q.poly(M([[x - 5, y + 3], [x + 5, y + 3], [x + 5.5, y + 6], [x - 5.5, y + 6]]), T.c2, 0); }
+        if (big) { q.poly(M([[13, -56], [19, -56], [19, -96], [13, -96]]), AW_G.stM); q.poly(M([[14, -56], [16, -56], [16, -95], [14, -95]]), AW_G.st, 0); q.poly(M([[11, -88], [21, -88], [21, -98], [11, -98]]), T.c); } // canons d'épaule
+      } },
+    tete(q, Y) { const { g, T, t } = q; g.strokeStyle = AW_G.K; g.lineWidth = 5; g.beginPath(); g.arc(0, Y, 7.5, 0, 7); g.stroke(); g.strokeStyle = AW_G.au; g.lineWidth = 2.4; g.beginPath(); g.arc(0, Y, 7.5, 0, 7); g.stroke(); for (let i = 0; i < 4; i++) { const a = i * 1.571 + t * 1.2, c = Math.cos(a), s = Math.sin(a); q.line([[c * 5, Y + s * 5], [c * 12, Y + s * 12]], AW_G.K, 5); q.line([[c * 5, Y + s * 5], [c * 12, Y + s * 12]], AW_G.au, 2.4); } q.dot(0, Y, 2.2, T.c2); },
+  },
+  guerrier: {
+    sol(q) { const { g, T, t } = q; for (let i = 0; i < 10; i++) { const a = i * 0.6283 + t * 0.6, p = (r, d) => [Math.cos(a + d) * r, 1 + Math.sin(a + d) * r * 0.37]; q.poly([p(24, -0.13), p(i % 2 ? 33 : 38, 0), p(24, 0.13)], i % 2 ? T.c : AW_G.au, 0.8); } q.ell(24, 9, T.c2, 2); },
+    vol(q, X, Y, i) { q.blade(X, Y - 13, Math.PI / 2, 26, 0.85); }, // épées qui flottent, pointe en bas
+    dos(q, big) { const { T, t } = q, L = big ? [-1.72, 1.72, -1.32, 1.32, -0.92, 0.92, -0.52, 0.52, 0] : [-1.2, 1.2, -0.7, 0.7];
+      if (big) for (let i = 0; i < 9; i++) { const a = -2.75 + i * 0.295, r = 44 + Math.sin(t * 9 + i * 2.1) * 6 + (i % 2) * 8, p = (d, r) => [Math.cos(a + d) * r, -40 + Math.sin(a + d) * r]; q.poly([p(-0.17, 16), p(-0.1, 32), p(0, r), p(0.12, 30), p(0.17, 16)], T.c, 0); } // flammes
+      for (const d of L) q.blade(0, -38, d - 1.5708 + Math.sin(t * 2) * 0.03 * Math.sign(d), big ? 58 - Math.abs(d) * 3 : 46, 1, 11); },
+    tete(q, Y) { for (const s of [-1, 1]) { const M = P => P.map(([x, y]) => [s * x, Y + y]); q.poly(M([[3, 5], [11, 3], [18, -3], [20, -13], [14, -6], [8, -3], [3, -2]]), AW_G.auL); q.poly(M([[5, 5], [12, 3], [18, -3], [19.5, -10], [16, -2], [10, 2]]), AW_G.auD, 0); } q.poly([[-6, Y + 6], [-7, Y - 3], [0, Y - 9], [7, Y - 3], [6, Y + 6]], AW_G.au); q.poly([[0, Y - 6], [3, Y - 1], [0, Y + 4], [-3, Y - 1]], q.T.c, 0); }, // casque à cornes
+  },
+  tank: { fond: 1,
+    sol(q) { const { T, t } = q, H = (r, d = 0) => Array.from({ length: 6 }, (_, i) => { const a = i * 1.0472 + d; return [Math.cos(a) * r, 1 + Math.sin(a) * r * 0.38]; }); const A = H(35), B = H(27); for (let i = 0; i < 6; i++) { const j = (i + 1) % 6, m = (p, r, k) => [p[0] + (r[0] - p[0]) * k, p[1] + (r[1] - p[1]) * k]; q.poly([m(A[i], A[j], 0.1), m(A[i], A[j], 0.9), m(B[i], B[j], 0.9), m(B[i], B[j], 0.1)], (i + Math.floor(t * 2)) % 6 ? T.c : AW_G.au, 0.9); } },
+    vol(q, X, Y) { const H = k => Array.from({ length: 6 }, (_, i) => [X + Math.cos(i * 1.0472 + 0.5236) * 9 * k, Y + Math.sin(i * 1.0472 + 0.5236) * 10 * k]); q.poly(H(1), AW_G.au); q.poly(H(0.74), q.T.c, 0); q.poly([[X - 1.5, Y - 5], [X + 1.5, Y - 5], [X + 1.5, Y + 5], [X - 1.5, Y + 5]], '#fff', 0); q.poly([[X - 5, Y - 1.5], [X + 5, Y - 1.5], [X + 5, Y + 1.5], [X - 5, Y + 1.5]], '#fff', 0); }, // boucliers hexagonaux
+    dos(q, big) { const { g, T, t } = q, cy = big ? -46 : -44, R = big ? 45 : 37;
+      const sh = (d, r, z) => { const X = Math.sin(d) * r, Y = cy - Math.cos(d) * r + Math.sin(t * 2.2 + Math.abs(d) * 2) * 1.2, a = d * 0.42, c = Math.cos(a), s = Math.sin(a), P = (L, k) => L.map(([x, y]) => { x *= z * k; y = (y * k) * z; return [X + x * c - y * s, Y + x * s + y * c]; }), F = [[-11, -12], [-5, -11], [0, -15], [5, -11], [11, -12], [11, 1], [7, 10], [0, 17], [-7, 10], [-11, 1]];
+        q.poly(P(F, 1), AW_G.au, 1.7); q.poly(P(F, 0.76), T.c, 0); q.poly(P([[0, -15], [5, -11], [11, -12], [11, 1], [7, 10], [0, 17]], 0.76), 'rgba(0,0,0,.26)', 0); q.poly(P([[-1.8, -9], [1.8, -9], [1.8, -3], [7, -3], [7, 0.6], [1.8, 0.6], [1.8, 10], [-1.8, 10], [-1.8, 0.6], [-7, 0.6], [-7, -3], [-1.8, -3]], 1), T.c2, 0); }; // écu à bord doré et croix
+      if (big) { g.save(); g.translate(0, cy); for (let i = 0; i < 9; i++) { const d = -2.24 + i * 0.56, p = (e, r) => [Math.sin(d + e) * r, -Math.cos(d + e) * r]; q.poly([p(-0.09, 40), p(0, 64), p(0.09, 40)], AW_G.st, 1.4); q.poly([p(0, 40), p(0, 64), p(0.09, 40)], AW_G.stM, 0); } for (const [c, w] of [[AW_G.K, 7], [AW_G.au, 4], [AW_G.auL, 1.2]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, 0, 41, 2.3, 7.125); g.stroke(); } g.restore(); } // anneau et pointes d'acier
+      for (const d of big ? [-2.04, 2.04, -1.48, 1.48, -0.92, 0.92, -0.38, 0.38] : [-1.55, 1.55, -0.85, 0.85]) sh(d, big && Math.abs(d) < 0.5 ? R + 3 : R, big ? 0.98 : 1.02); },
+    tete(q, Y) { const { T } = q, P = [[-9, Y + 1]]; for (let i = 0; i <= 8; i++) { const a = -2.95 + i * 0.345, r = i % 2 ? 15 : 12.5; P.push([Math.cos(a) * r, Y + 1 + Math.sin(a) * r]); } P.push([9, Y + 1]); q.poly(P, T.c); q.poly([[-6, Y], [-5, Y - 7], [0, Y - 9], [5, Y - 7], [6, Y]], T.c2, 0); q.poly([[-11, Y + 7], [-10, Y - 1], [0, Y - 5], [10, Y - 1], [11, Y + 7], [5, Y + 7], [0, Y + 2], [-5, Y + 7]], AW_G.au); q.poly([[-9, Y + 1], [0, Y - 3], [9, Y + 1], [0, Y - 0.5]], AW_G.auL, 0); }, // casque à crête
+  },
+  soigneur: {
+    sol(q) { const { g, T, t } = q; for (let i = 0; i < 8; i++) { const a = i * 0.7854 + t * 0.35, c = Math.cos(a), s = Math.sin(a), p = (r, d) => [Math.cos(a + d) * r, 1 + Math.sin(a + d) * r * 0.38]; q.poly([p(15, 0), p(25, -0.27), p(33, -0.13), p(37, 0), p(33, 0.13), p(25, 0.27)], i % 2 ? T.c2 : '#ffffff', 0.9); } q.ell(14, 5.3, AW_G.au, 2); },
+    vol(q, X, Y) { const k = 6.5, w = 2.3; q.poly([[X - w, Y - k], [X + w, Y - k], [X + w, Y - w], [X + k, Y - w], [X + k, Y + w], [X + w, Y + w], [X + w, Y + k], [X - w, Y + k], [X - w, Y + w], [X - k, Y + w], [X - k, Y - w], [X - w, Y - w]], '#ffffff', 1.8); q.dot(X, Y, 1.8, '#3dff8a'); }, // croix de soin
+    dos(q, big) { const { g, T, t } = q, fl = Math.sin(t * 2.4) * 0.07;
+      if (big) { g.globalAlpha = 0.75; for (let i = 0; i < 14; i++) { const a = i * 0.4488 + t * 0.15, r = i % 2 ? 54 : 44; q.poly([[Math.cos(a - 0.05) * 20, -56 + Math.sin(a - 0.05) * 20], [Math.cos(a) * r, -56 + Math.sin(a) * r], [Math.cos(a + 0.05) * 20, -56 + Math.sin(a + 0.05) * 20]], AW_G.auL, 0); } g.globalAlpha = 1; } // rayons
+      const plume = (s, bx, by, a, l, c) => { const p = (d, w) => [s * (bx + Math.cos(a) * d - Math.sin(a) * w), by + Math.sin(a) * d + Math.cos(a) * w]; g.beginPath(); g.moveTo(...p(0, -2)); g.bezierCurveTo(...p(l * 0.4, -7), ...p(l * 0.95, -6), ...p(l, 1)); g.bezierCurveTo(...p(l * 0.8, 6), ...p(l * 0.35, 5), ...p(0, 3)); g.closePath(); g.strokeStyle = AW_G.K; g.lineWidth = 3; g.stroke(); g.fillStyle = c; g.fill(); q.poly([p(l * 0.62, -4.2), p(l * 0.95, -2.5), p(l, 1), p(l * 0.75, 3.6)], T.c2, 0); };
+      for (const s of [-1, 1]) { if (big) for (let i = 4; i >= 0; i--) plume(s, 9, -31 + i * 1.5, 0.15 + i * 0.25 - fl, 38 - i * 4, '#dfe8f4'); // 2e paire, en bas
+        const m = big ? 7 : 6; for (let i = m - 1; i >= 0; i--) plume(s, 9 + (m - i) * 0.6, -44 + i * 2.2, (big ? -1.15 : -0.95) + i * 0.27 + fl, (big ? 56 : 42) - i * (big ? 5 : 4), i % 2 ? '#eef4fc' : '#ffffff'); q.dot(s * 10, -40, 4, AW_G.au, 1.5); } },
+    tete(q, Y) { const { g } = q; for (const [c, w] of [[AW_G.K, 7], [AW_G.au, 4], [AW_G.auL, 1.6]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.ellipse(0, Y + 2, 14, 4.8, 0, 0, 7); g.stroke(); } }, // auréole
+  },
+  mage: { fond: 1,
+    sol(q) { const { T, t } = q, p = (i, r) => { const a = i * 1.2566 + t * 0.5; return [Math.cos(a) * r, 1 + Math.sin(a) * r * 0.38]; }; q.ell(35, 13, T.c2, 2); q.ell(30, 11, AW_G.au, 1.2); for (let i = 0; i < 5; i++) q.line([p(i, 30), p(i + 2, 30)], T.c2, 1.8); for (let i = 0; i < 5; i++) { const [x, y] = p(i, 34); q.dot(x, y, 2.6, AW_G.au, 1); } }, // étoile à 5 branches
+    vol(q, X, Y, i) { const { g, T, t } = q; for (let j = 3; j > 0; j--) { g.globalAlpha = 0.5 - j * 0.12; q.dot(X, Y + j * 5, 5 - j, T.c); } g.globalAlpha = 1; q.dot(X, Y, 5.4, T.c, 1.6); q.dot(X - 1.2, Y - 1.4, 2.6, T.c2); q.dot(X - 1.8, Y - 2, 1.1, '#fff'); }, // orbes
+    dos(q, big) { const { g, T, t } = q, R = big ? 45 : 35, star = (n, st, r, a0, c, w) => { for (let i = 0; i < n; i++) { const a = i / n * 6.2832 + a0, b = (i + st) / n * 6.2832 + a0; q.line([[Math.cos(a) * r, Math.sin(a) * r], [Math.cos(b) * r, Math.sin(b) * r]], c, w); } };
+      g.save(); g.translate(0, -50); g.globalAlpha = 0.5; q.dot(0, 0, R, AW_G.K); g.globalAlpha = 1; for (const [r, c, w] of [[R, AW_G.K, 6], [R, T.c2, 3], [R - 6, AW_G.au, 1.4]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); }
+      star(6, 2, R - 6, t * 0.4, T.c2, 2); if (big) { star(8, 3, R - 6, -t * 0.3, AW_G.au, 1.2); for (let i = 0; i < 16; i++) { const a = i * 0.3927 - t * 0.4, c = Math.cos(a), s = Math.sin(a); q.line([[c * (R + 2), s * (R + 2)], [c * (R + (i % 2 ? 5 : 8)), s * (R + (i % 2 ? 5 : 8))]], AW_G.au, 2); } }
+      const m = big ? 6 : 5; for (let i = 0; i < m; i++) { const a = big ? i * 1.0472 + t * 0.4 : -2.75 + i * 0.59, r = R + (big ? 9 : 5) + Math.sin(t * 2.5 + i) * 1.5, x = Math.cos(a) * r, y = Math.sin(a) * r, k = big ? 1.15 : 1; q.poly([[x, y - 9 * k], [x + 4.5 * k, y - 1], [x, y + 9 * k], [x - 4.5 * k, y - 1]], T.c, 1.6); q.poly([[x, y - 9 * k], [x, y + 9 * k], [x - 4.5 * k, y - 1]], T.c2, 0); } g.restore(); }, // cristaux autour du cercle
+    tete(q, Y) { const { g, t } = q; for (const [c, w] of [[AW_G.K, 3.2], [AW_G.au, 0]]) { g.beginPath(); g.arc(0, Y - 3, 11, 0.25, 2.9); g.quadraticCurveTo(0, Y + 7, 10.6, Y - 0.3); g.closePath(); if (w) { g.strokeStyle = c; g.lineWidth = w; g.lineJoin = 'round'; g.stroke(); } else { g.fillStyle = c; g.fill(); } } const k = 1 + Math.sin(t * 4) * 0.08, P = []; for (let i = 0; i < 8; i++) { const a = i * 0.7854 - 1.5708, r = (i % 2 ? 2.8 : 8.5) * k; P.push([Math.cos(a) * r, Y - 7 + Math.sin(a) * r]); } q.poly(P, q.T.c2, 1.4); }, // croissant et étoile
+  },
+};
+// en combat (o.fight), l'allure est réduite pour laisser voir l'arène et les esquives ; taille entière dans les menus et le vaisseau
+var AW_FIGHT = { sol: 0.74, dos: 0.58, vol: 0.7, tete: 0.68 };
+var AW_GAR = { sol: 0.78, dos: 0.68, vol: 0.75, tete: 0.62 }, AW_CARD = { sol: 0.58, dos: 0.54, vol: 0.6, tete: 0.46 }; // fiche du Garage et onglet Éveil ; cartes des robots (o.awf)
+function awDraw(g, R, n, x, y, o, front) { // appelé avant (front = false) et après le dessin du robot : cercle (I), objets qui flottent (II), dos (III), coiffe (IV), grande forme (V)
+  const T = tc(R.type), t = o.t || 0, back = !!o.back, L = AWL[R.role] || AWL.tireur, big = n >= 5; g.save(); g.translate(x, y); g.lineJoin = 'round';
+  const poly = (P, f, w = 1.5) => { g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); if (w) { g.strokeStyle = AW_G.K; g.lineWidth = w * 2; g.stroke(); } g.fillStyle = f; g.fill(); };
+  const q = { g, T, t, poly, line: (P, c, w) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); },
+    dot: (X, Y, r, c, w = 0) => { g.beginPath(); g.arc(X, Y, r, 0, 7); if (w) { g.strokeStyle = AW_G.K; g.lineWidth = w * 2; g.stroke(); } g.fillStyle = c; g.fill(); }, ell: (rx, ry, c, w) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.ellipse(0, 1, rx, ry, 0, 0, 7); g.stroke(); },
+    blade: (X, Y, a, l, k = 1, off = 0) => { const c = Math.cos(a), s = Math.sin(a), p = (d, w) => [X + c * (d + off) - s * w * k, Y + s * (d + off) + c * w * k], e = l - off; poly([p(0, -1.6), p(6, -1.6), p(6, 1.6), p(0, 1.6)], '#6a3a22'); poly([p(9, -4), p(e - 9, -3.4), p(e, 0), p(e - 9, 3.4), p(9, 4)], AW_G.st); poly([p(9, 0), p(e, 0), p(e - 9, 3.4), p(9, 4)], T.c, 0); poly([p(6, -7), p(9.5, -7), p(9.5, 7), p(6, 7)], AW_G.au, 1.2); } };
+  const F = o.awf || (o.fight ? AW_FIGHT : null), at = (k, cy, fn) => { if (!F) return fn(); g.save(); g.translate(0, cy); g.scale(F[k], F[k]); g.translate(0, -cy); fn(); g.restore(); };
+  if (!front) at('sol', 1, () => L.sol(q)); if (n >= 3 && front === (back && !L.fond)) at('dos', -42, () => L.dos(q, big)); // fond : toujours derrière le robot, même de dos
+  if (n >= 2) for (let i = 0, m = big ? 3 : 2; i < m; i++) { const a = t * 1.1 + i / m * 6.2832, s = Math.sin(a); if (s >= 0 === front) at('vol', -30, () => L.vol(q, Math.cos(a) * 33, -32 + s * 8 + Math.sin(t * 3 + i) * 2, i)); }
+  if (n >= 4 && front) at('tete', -76, () => L.tete(q, -84 + Math.sin(t * 2.4) * 1.5)); g.restore();
+}
+// ---------- Onglet Éveil du Garage ----------
+var AW_TAL = { 2: { a: ['Frappe lourde', '+8 % d\'attaque'], d: ['Blindage', '−8 % de dégâts reçus'], s: ['Surcharge', 'Sorts 1, 2 et 3 : recharge 8 % plus rapide'] },
+  4: { a: ['Coup de grâce', '+20 % de dégâts aux ennemis sous 30 % de vie'], d: ['Second souffle', 'Sous 30 % de vie : bouclier de 25 %, une fois par combat'], s: ['Résonance', 'Chaque sort lancé avance le sort ultime d\'une seconde'] } };
+var AW_TC = { a: '#ff6a4a', d: '#4aa8ff', s: '#c58cff' }, AW_TN = { a: 'Attaque', d: 'Défense', s: 'Sorts' };
+var AW_GET = [['Niveau 60', 'Nouvelle allure'], ['Niveau 70', '1er talent'], ['Niveau 80', 'Sort ultime'], ['Niveau 90', '2e talent'], ['Niveau 100', 'Ultime renforcé']];
+var noyN = () => Math.max(0, Math.floor(+itemN('noyau')) || 0), awSel = null, awLoop = 0;
+function awWhy(key) { // ce qui manque pour le prochain rang ('' : c'est bon)
+  const r = save.robots[key], n = awOf(r), C = AW.cost[n]; if (!C) return 'max'; if (r.stars < PROG.maxStars) return `Il faut ${PROG.maxStars} étoiles`; if (r.lvl < lvlCap(r)) return `Il faut le niveau ${lvlCap(r)}`;
+  const L = []; if (noyN() < C.n) L.push(`${C.n - noyN()} noyau${C.n - noyN() > 1 ? 'x' : ''}`); if (r.frags < C.f) L.push(`${C.f - r.frags} fragments`); if (save.acct.scopes < C.sc) L.push(`${fmtNum(Math.ceil(C.sc - save.acct.scopes))} Scopes`); return L.length ? 'Il manque ' + L.join(', ') : '';
+}
+var awTodo = key => { const r = save.robots[key], n = awOf(r); return awWhy(key) === '' || [2, 4].some(q => n >= q && !(r.tal && r.tal[q])); };
+function awake(key) {
+  const r = save.robots[key], C = AW.cost[awOf(r)]; if (awWhy(key)) return false; save.items.noyau = noyN() - C.n; r.frags -= C.f; save.acct.scopes -= C.sc; r.aw = awOf(r) + 1;
+  while (r.lvl < lvlCap(r) && r.xp >= PROG.xpNeed(r.lvl)) { r.xp -= PROG.xpNeed(r.lvl); r.lvl++; } // l'XP déjà pleine compte tout de suite
+  if (key === pickedRobot) selectRobot(key); persist(); renderTopbar(); return true;
+}
+function awPick(key, q, v) { const r = save.robots[key]; if (!r.tal || typeof r.tal !== 'object') r.tal = {}; const had = r.tal[q]; if (had === v || awOf(r) < q) return false; if (had) { if (save.acct.scopes < AW.swap) return false; save.acct.scopes -= AW.swap; renderTopbar(); } r.tal[q] = v; if (key === pickedRobot) selectRobot(key); persist(); return true; }
+function awBig(c, key, n, t) { const D = 3; if (c.width !== 170 * D) { c.width = 170 * D; c.height = 150 * D; } const g = c.getContext('2d'), T = tc(ROBOTS[key].type); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(D, 0, 0, D, 0, 0); const G = g.createRadialGradient(85, 75, 5, 85, 75, 80); G.addColorStop(0, `rgba(${T.rgb},.4)`); G.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = G; g.fillRect(0, 0, 170, 150); g.save(); g.translate(85, 130); g.scale(1.33, 1.33); drawRobot34(g, ROBOTS[key], 0, 0, { t, aw: n, fine: D, awf: AW_GAR }); g.restore(); }
+function awTick() { const c = $('awBig'); if (gTab !== 'awak' || $('garage').classList.contains('off') || $('garage').classList.contains('list') || !c) { awLoop = 0; return; } awLoop = requestAnimationFrame(awTick); const now = performance.now(); if (now - (awTick.at || 0) < 45 || document.hidden) return; awTick.at = now; awBig(c, gKey, awSel, now / 1000); }
+function renderAwak() {
+  const key = gKey, r = save.robots[key], n = awOf(r), T = tc(ROBOTS[key].type), L = $('awL'), B = $('awR'), y = B.scrollTop, hd = el('div', 'rnH'); if (awSel == null) awSel = Math.min(AW.max, Math.max(1, n));
+  const go = d => { const k = gOrder(); gKey = k[(k.indexOf(gKey) + k.length + d) % k.length]; awSel = null; renderGarage(); }, a = el('button', '', '‹'), b = el('button', '', '›'), nm = el('b', '', ROBOTS[key].name); a.type = b.type = 'button'; a.title = 'Robot précédent'; b.title = 'Robot suivant'; nm.style.color = T.c2; onTap(a, () => go(-1)); onTap(b, () => go(1)); hd.append(a, nm, b);
+  const big = el('canvas'); big.id = 'awBig'; L.replaceChildren(hd, big, el('p', 'awP', awSel > n ? `Aperçu : Éveil ${AW_R[awSel]}` : `Éveil ${AW_R[awSel]}`), el('p', 'awP2', `${CLS_LABEL[roleOf(key)]} · ${AW_LOOK[roleOf(key)]}`)); awBig(big, key, awSel, performance.now() / 1000);
+  const rk = el('div', 'awK'); AW_GET.forEach((q, i) => { const c = el('button', (i < n ? 'ok' : i === n ? 'nx' : '') + (awSel === i + 1 ? ' on' : '')); c.type = 'button'; c.append(el('b', '', AW_R[i + 1]), el('span', '', q[0]), el('small', '', q[1])); if (i < n) c.append(el('em', '', '✓')); onTap(c, () => { awSel = i + 1; sfx('auto'); renderAwak(); }); rk.append(c); });
+  const C = AW.cost[n], out = [rk];
+  if (C) { // le prix du prochain rang
+    const why = awWhy(key), box = el('div', 'awC'), one = (ic, have, need, lab) => { const d = el('div', have >= need ? 'ok' : ''); d.append(ic, el('b', '', `${fmtNum(Math.floor(have))} / ${fmtNum(need)}`), el('small', '', lab)); box.append(d); };
+    one(itemCanvas(ITEM.noyau), noyN(), C.n, 'Noyaux'); one(iconCv('frag'), r.frags, C.f, 'Fragments'); one(iconCv('scope'), save.acct.scopes, C.sc, 'Scopes');
+    const bt = el('button', 'pxb ' + (why ? 'vi poor' : 'gr'), `Éveil ${AW_R[n + 1]}`); bt.type = 'button'; onTap(bt, () => { const w = awWhy(gKey); if (w) { sfx('deny'); toast(w, 2600); return; } if (awake(gKey)) { awSel = awOf(save.robots[gKey]); renderGarage(); awShow(gKey); } }); box.append(bt); out.push(box);
+    if (why) out.push(el('p', 'awN', why + (r.stars >= PROG.maxStars && r.lvl >= lvlCap(r) && noyN() < C.n ? '. Les noyaux se gagnent chez les pirates et dans les donjons.' : '.')));
+  } else out.push(el('p', 'awN', 'Éveil complet : ce robot est à son maximum.'));
+  { const [name] = ULT[key], on = n >= 3, d = el('div', 'awU' + (on ? '' : ' no')), t = el('div'); d.style.setProperty('--k', T.c); t.append(el('small', '', on ? `Sort ultime · recharge ${n >= AW.max ? AW.ult.cd5 : AW.ult.cd} s` : 'Sort ultime · Éveil III'), el('b', '', name), el('span', '', ultDesc(key)), el('em', '', ultFx(key))); const cv = el('canvas'); cv.width = cv.height = 128; cv.getContext('2d').drawImage(ultArt(key), 0, 0); d.append(cv, t); out.push(d); }
+  for (const q of [2, 4]) { const on = n >= q, cur = r.tal && r.tal[q], h = el('h5', 'awH', `Talent · Éveil ${AW_R[q]}${on ? cur ? ` · changer : ${fmtNum(AW.swap)} Scopes` : ' · choisis-en un' : ''}`), row = el('div', 'awT' + (on ? '' : ' no')); if (on && !cur) h.classList.add('todo');
+    for (const v of ['a', 'd', 's']) { const [tn, td] = AW_TAL[q][v], c = el('button', cur === v && on ? 'on' : ''); c.type = 'button'; c.style.setProperty('--k', AW_TC[v]); c.append(el('small', '', AW_TN[v]), el('b', '', tn), el('span', '', td)); onTap(c, () => { if (!on) { sfx('deny'); toast(`Se débloque à l'Éveil ${AW_R[q]}`); return; } if (cur === v) return; const set = () => { if (awPick(gKey, q, v)) { sfx('wave-start'); toast(`Talent : ${tn}`); } else { sfx('deny'); toast(`Il faut ${fmtNum(AW.swap)} Scopes pour changer de talent`); } renderGarage(); }; if (!cur) { set(); return; } const rw = el('div', 'tw-row'), x = el('button', 'tw-x', 'Annuler'), g = el('button', 'tw-go', 'Changer'); x.type = g.type = 'button'; onTap(x, () => $('gqDlg').classList.add('off')); onTap(g, () => { $('gqDlg').classList.add('off'); set(); }); rw.append(x, g); gqDlg(el('h3', '', 'Changer de talent'), el('p', '', `${AW_TAL[q][cur][0]} devient ${tn}, pour ${fmtNum(AW.swap)} Scopes.`), rw); }); row.append(c); }
+    out.push(h, row); }
+  B.replaceChildren(...out); B.scrollTop = y; if (!awLoop) awLoop = requestAnimationFrame(awTick);
+}
+function awShow(key) { // la fenêtre de fête après un Éveil
+  const n = awOf(save.robots[key]), c = el('canvas'), row = el('div', 'tw-row'), b = el('button', 'tw-go', 'Génial !'), T = tc(ROBOTS[key].type); b.type = 'button'; c.className = 'awFx'; awBig(c, key, n, 1); onTap(b, () => $('gqDlg').classList.add('off')); row.append(b); sfx('win'); setTimeout(() => sfx('phase'), 350);
+  const h = el('h3', '', `${ROBOTS[key].name} · Éveil ${AW_R[n]}`); h.style.color = T.c2; const w = ['', 'Il peut monter jusqu\'au niveau 60.', 'Niveau 70, et un talent à choisir.', `Niveau 80, et son sort ultime : ${ULT[key][0]}. Le bouton doré est au-dessus du sort 2 en combat.`, 'Niveau 90, et un 2e talent à choisir.', 'Niveau 100, forme finale, et un sort ultime plus fort et plus rapide.'][n];
+  gqDlg(h, c, el('p', '', `+${Math.round(AW.stat * 100)} % de PV et d'attaque. ${w}`), row); let t0 = performance.now(); (function lp() { if (!c.isConnected || $('gqDlg').classList.contains('off')) return; requestAnimationFrame(lp); if (performance.now() - t0 > 45) { t0 = performance.now(); awBig(c, key, n, t0 / 1000); } })();
+}
+onTap($('gtE'), () => { awSel = null; setGTab('awak'); });
+function awCv(key, n) { const b = mk('canvas'), c = mk('canvas'); awBig(b, key, n, 1); c.width = c.height = 108; const g = c.getContext('2d'); g.imageSmoothingQuality = 'high'; g.drawImage(b, 60, 0, 390, 450, 7, 0, 94, 108); return c; } // petite image carrée
+
 window.__olin = { GQ, GQN, GQ_LIST, GQ_BOSS, GQ_LV, get gqF() { return gqF; }, live4, burns, FORGE, itStats, itemPower, upOf, forgeBonus, acts, bullets, NK, spellArt, spellSheet, spellInfo, SPELL_ART, SPELL_DESC, FB, LB, chatTest: l => { chatMsgs = l; $('hubChat').classList.add('on'); chatDraw(); }, get obj() { return obj; }, eshots, hubP, ACTS, ALL_LEVELS, setAct, weather, strikes, twisters, hazards, showRank, showGuild, ITEMS, usePot, showShop, buyItem, ROBOTS, drawRobot34, player, joy, cds, cast, buttons, game, get enemies() { return enemies; }, restart, MONSTERS, get WAVES() { return WAVES; }, typeMult, get BOSS() { return BOSS; }, ARENAS, ACT, allLevels, startLevel, showActs, showChapter, get LV() { return LV; }, get CUR() { return CUR; }, hit, get boss() { return boss; }, hazards, zones, turrets, applyStatus, step: dt => update(dt), stats, showTitle, endGame, pickRobot, get robot() { return robot; }, SPELLS, get save() { return save; }, robotStats, powerOf, rollItem, openGarage, showBag, showRoster, showCapsules, openCapsule, CAPS, rollStars, get curStats() { return curStats; }, get boss34cv() { return BP.cv; }, bossDraw, hub: { hbuf, hubP, hubFx, get HPX() { return HPX; }, get cam() { return [hubCamX, hubCamY]; } } };
 }
 </script>
