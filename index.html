@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="3114045897">
+<meta name="olin-build" content="3454075854">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -17372,6 +17372,7 @@ var PI = {
   hp: 740, cap: 1.7, revK: 1.15, dmg: 0.0064, pow: 0.6, role: { mage: 0.82, soigneur: 1.25 }, // vie d'un pirate (en dégâts d'un robot de base), chef, revanche ; dégâts : part des PV du joueur
   at: { u: -232, v: 296, a: [0.8544, 0.5196], x: 0, y: 0 }, L: 90, D: 54, gx: 20,
   st: '', k: 0, f: null, card: false, calm: 0, arena: ARENAS.findIndex(A => A.key === 'pont'), den: ARENAS.findIndex(A => A.key === 'repaire'),
+  hard: { from: 350, to: 650, hp: 0.08, dmg: 0.11 },     // vie et dégâts en plus : rien pour un robot de débutant, tout à partir de la puissance « to »
   more: [550, 750, 950], bonus: 0.2, wear: 0.08, room: 3, // un pirate de plus à partir de ces puissances du robot choisi ; Scopes en plus et vie en moins par pirate ajouté ; pirates à bord en même temps
   boss: ['Rouille', 'Barbe-Boulon', 'Croc-d\'Acier', 'Sale-Écrou', 'Court-Jus', 'Jambe-de-Fer', 'Mauvais-Œil', 'Tord-Boyaux'], crew: ['Tranche-Fer', 'Œil-de-Verre', 'Gros-Rivet', 'La Fuite', 'Pique-Huile', 'Clé-de-Douze', 'Bidon', 'Casse-Noix'],
   pal: [{ body: '#2a2630', shoulder: '#8a1620', edge: '#ff4a5a', core: '#ff2238' }, { body: '#3a2a2e', shoulder: '#15131a', edge: '#ff4a5a', core: '#ff2238' }, { body: '#4a1a22', shoulder: '#1c1a22', edge: '#e8d8c0', core: '#ff2238' }],
@@ -17446,7 +17447,7 @@ function piPick(l) { // écran de choix : le nombre de pirates suit le robot cho
 }
 const piBot = (k, i) => ({ ...ROBOTS[k], ...PI.pal[i % 3], key: k }), piCrew = (n, i) => i ? PI.crew[(n * 3 + i) % PI.crew.length] : 'Capitaine ' + PI.boss[n];
 const piCan = l => { if (l.pi.rev ? piRevOn() : piRec().e > Date.now()) return true; sfx('deny'); toast(l.pi.rev ? 'Trop tard pour la revanche' : 'Les pirates sont repartis', 2400); return false; };
-function piSetup(l) { l.pi.m = piNum(pickedRobot); CUR = { ...CUR, hpMult: 1, dmgMult: 1, tempo: 1 }; const p = powerOf(robotStats(pickedRobot)); l.pi.k = Math.max(1, l.power / p); l.pi.up = Math.max(0, Math.min(1, (p - 900) / 450)); } // up : 0 à 1, robot presque au maximum (ses sorts améliorés rendaient le combat trop facile) ; // robot choisi bien plus faible que le meilleur : le gang ne baisse pas autant
+function piSetup(l) { l.pi.m = piNum(pickedRobot); CUR = { ...CUR, hpMult: 1, dmgMult: 1, tempo: 1 }; const p = powerOf(robotStats(pickedRobot)); l.pi.k = Math.max(1, l.power / p); l.pi.up = Math.max(0, Math.min(1, (p - 900) / 450)); l.pi.hd = Math.max(0, Math.min(1, (p - PI.hard.from) / (PI.hard.to - PI.hard.from))); } // up : 0 à 1, robot presque au maximum (ses sorts améliorés rendaient le combat trop facile) ; // robot choisi bien plus faible que le meilleur : le gang ne baisse pas autant
 function piBegin(l) { if (l.pi.rev) { piRec().t--; persist(); } else { piRec().e = Date.now() + PI.stay * 6e4; persist(); } } // ils ne partent pas pendant le combat
 function piWave() {
   game.state = 'wave'; game.wave = 0; sfx('boss'); banner(LV.pi.rev ? 'À l\'attaque !' : 'À l\'abordage !', '#ff5a68', LV.name);
@@ -17459,7 +17460,7 @@ function piTick() { // le suivant (le chef en dernier) arrive dès qu'il ne rest
 function piSpawn(q) {
   const i = q === 'chef' ? 0 : q, key = LV.pi.g[i], R = piBotOf(i), rev = LV.pi.rev ? PI.revK : 1, p = spawnPoint(), a = Math.random() * 6.28;
   for (let n = 0; n < 12; n++) { const b = a + n * 0.52, o = { x: player.x + Math.cos(b) * 430, y: player.y + Math.sin(b) * 430, r: 40 }, x = o.x, y = o.y; keepOut(o); if (Math.hypot(o.x - x, o.y - y) < 4) { p.x = x; p.y = y; break; } } // ils sautent à bord, pas trop loin
-  const hp = Math.round(PI.hp * (1 + 0.08 * LV.pi.up) * (1 - PI.wear * (piGang().length - 3)) * (i ? 1 : PI.cap) * rev * LV.pi.k * curStats.atk / 100 * (R.role === 'tank' ? 1.15 : R.role === 'soigneur' ? 0.85 : 1)), M = { type: R.type, r: 26, name: piCrew(LV.pi.n, i), speed: 200, dmg: 0, reach: 0 };
+  const hp = Math.round(PI.hp * (1 + PI.hard.hp * LV.pi.hd) * (1 + 0.08 * LV.pi.up) * (1 - PI.wear * (piGang().length - 3)) * (i ? 1 : PI.cap) * rev * LV.pi.k * curStats.atk / 100 * (R.role === 'tank' ? 1.15 : R.role === 'soigneur' ? 0.85 : 1)), M = { type: R.type, r: 26, name: piCrew(LV.pi.n, i), speed: 200, dmg: 0, reach: 0 };
   const e = { kind: 'pirate', beh: 'pirate', pi: 1, M, elite: !i, type: R.type, x: p.x, y: p.y, vx: 0, vy: 0, r: 26, hp, max: hp, state: 'spawn', t: 0.7, angle: 0, flash: 0, step: Math.random() * 6 };
   const near = R.role === 'guerrier' || R.role === 'tank'; if (deco().deck) e.from = pontSlot(i); if (deco().den) { e.from = denSlot(i); e.den = 1; }
   e.m = { R, key, i, sk: '', n: M.name, x: p.x, y: p.y, a: 0, v: 0, near, want: near ? 70 : R.role === 'tireur' ? 330 : 290, cd: { s1: 1 + Math.random(), s2: 2.5 + Math.random() * 2, s3: 5 + Math.random() * 2 }, wind: null, turn: 0, dir: 0, gap: 0, heal: 0.35, q: [], dot: 0 };
@@ -17525,7 +17526,7 @@ function piStep(e, m, w, go, O, dt) { // son monde avance d'une image, puis le j
   const inv = player.dashT > 0 || player.invT > 0 || player.shieldT > 0;
   if (!inv) { const kx = Math.max(-26, Math.min(26, X.x - player.x)), ky = Math.max(-26, Math.min(26, X.y - player.y)); if (kx || ky) { player.x += kx; player.y += ky; keepOut(player); } } // poussé ou attiré
   if (!inv && X.st && (X.st.slow > 0 || X.st.stun > 0 || X.rootT > 0)) { player.frostT = 0.12; if (!(m.said > time)) { m.said = time + 2.5; texts.push({ x: player.x, y: player.y - 86, v: 'RALENTI', c: '#8fd0ff', t: 0, size: 14 }); } } // jamais paralysé : seulement ralenti
-  const k = PI.dmg * (1 + 0.2 * LV.pi.up) * (PI.role[robot.role] || 1) * (LV.pi.rev ? 1.08 : 1) * Math.sqrt(LV.pi.k) * curStats.hp / Math.sqrt(robot.hpMul || 1); // un robot résistant garde une partie de son avantage
+  const k = PI.dmg * (1 + PI.hard.dmg * LV.pi.hd) * (1 + 0.2 * LV.pi.up) * (PI.role[robot.role] || 1) * (LV.pi.rev ? 1.08 : 1) * Math.sqrt(LV.pi.k) * curStats.hp / Math.sqrt(robot.hpMul || 1); // un robot résistant garde une partie de son avantage
   if (m.dot > 0 && !inv) { let d = m.dot * k * 0.45; const a = Math.min(player.absorb, d); player.absorb -= a; d -= a; if (d > 0 && player.hp > 1) { const h = Math.min(d, player.hp - 1); player.hp -= h; stats.taken += h; texts.push({ x: player.x + (Math.random() - 0.5) * 30, y: player.y - 44, v: Math.max(1, Math.round(h)), c: '#ff9a6a', t: 0, size: 13 }); } } // brûlure, poison : ne tue jamais
   let b = null; for (const q of m.q) if (!b || q[0] > b[0]) b = q; if (!b) return;
   if (player.buf.mirror > 0) { hit(e, b[0], null); if (!inv) { player.invT = 0.2; texts.push({ x: player.x, y: player.y - 50, v: 'RENVOYÉ', c: '#c8fff4', t: 0, size: 16 }); } return; }
