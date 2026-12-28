@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2280546752">
+<meta name="olin-build" content="1630368064">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1736,7 +1736,7 @@ ROBOTS.volta = {
     s3: { name: 'Railgun',        kind: 'beam',   cd: 12, dmg: 160, length: 920, width: 36, charge: 0.5, spread: 0.04, manual: 0, stun: 1.2 },
   },
 };
-// ---- Guerriers : corps à corps (coup de base en arc, PV ×1,2, plus rapides, 3 % de vol de vie) ----
+// ---- Guerriers : corps à corps (coup de base en arc, PV ×1,2, plus rapides, −10 % de dégâts reçus, 4 % de vol de vie) ----
 const WAR = { role: 'guerrier', hp: 500, hpMul: 1.2, spdAdd: 25 };
 Object.assign(ROBOTS.brutus, { role: 'guerrier', hpMul: 1.3, spdAdd: 5 }); // gros poings
 ROBOTS.pyrolame = { ...WAR, name: 'Pyrolame-11', type: 'feu', weapon: 'sword',
@@ -6621,7 +6621,7 @@ function hit(e, base, atkType, big, dotCol) { // dotCol : dégâts sur la durée
   else {
     e.flash = 0.1; sfx('hit');
     damageText(e.x + (Math.random() - .5) * 24, e.y - e.r - 14, dmg, mult, big, e, crit);
-    const stK = (player.buf.steal > 0 ? player.buf.stealK : 0) + (robot.role === 'guerrier' ? 0.03 : 0) + rnV('vampire') / 100; // vol de vie (les guerriers : 3 % de base ; rune Vampire)
+    const stK = (player.buf.steal > 0 ? player.buf.stealK : 0) + (robot.role === 'guerrier' ? WAR_STEAL : 0) + rnV('vampire') / 100; // vol de vie (les guerriers : 4 % de base ; rune Vampire)
     if (stK > 0) heal(dmg * stK, true);
     if (e.st && e.st.leech > 0) heal(dmg * 0.3, true); // sangsue
     if (e.hp > 0 && rnHas('givre') && time > player.rnIce && Math.random() * 100 < rnV('givre')) { player.rnIce = time + 1.5; freeze(e, 1); }
@@ -6672,6 +6672,7 @@ function hurt(base, atkType) {
   if (player.buf.skin > 0) { const S = player.skinS; fx.push({ kind: 'slam', x: player.x, y: player.y, r: S.r, t: 0, life: 0.35, c: tc(S.type).c }); burst(player.x, player.y, 14, tc(S.type).c2, 240, 5); near(player.x, player.y, S.r, e => strike(e, S)); } // chaque coup reçu empoisonne autour
   if (tuto.on) dmg = Math.round(dmg * TUTO_DMG);
   if (robot.role === 'tank') dmg = Math.round(dmg * 0.85); // les tanks encaissent mieux
+  if (robot.role === 'guerrier') dmg = Math.round(dmg * WAR_ARMOR); // au contact : une petite armure
   if (inDome()) dmg = Math.round(dmg * 0.5); // dans le dôme : moitié moins
   if (player.buf.magnet > 0) { player.absorb += 25; player.absorbT = Math.max(player.absorbT, 3); } // le champ grossit à chaque coup
   if (player.buf.reduce > 0) dmg = Math.round(dmg * (1 - player.buf.reduceK)); // armure
@@ -7027,6 +7028,7 @@ function drawTurret(u) {
 // ---------- Corps à corps (guerriers) ----------
 const ROLE_LABEL = { tireur: 'Tireur', guerrier: 'Guerrier', tank: 'Tank', soigneur: 'Soigneur', mage: 'Mage' };
 const MELEE = { every: 0.5, dmg: 16, range: 140, width: 0.9 }; // coup de base des guerriers
+const WAR_ARMOR = 0.9, WAR_STEAL = 0.04; // guerriers : part des dégâts reçus, part des dégâts rendue en PV
 function swingCone(a, range, width, fn) {
   for (const e of enemies) {
     if (!alive(e) || e.dead) continue;
