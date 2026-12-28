@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="1500147668">
+<meta name="olin-build" content="4157301427">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1198,7 +1198,7 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 .mnode.away .mn-gem b{opacity:.75} .mnode.away .mn-st{opacity:.5}
  #gqTeam:not(.off)+#gqTR{margin-left:12px}
 @media (max-width:760px){#gqSub{display:none} #gqTeam{gap:3px;padding:5px} #gqTeam:not(.off)+#gqTR{margin-left:6px} #gqWho{padding:0 7px} #gqWho svg{display:none} #gq .stop{gap:8px}}
-.gqhow{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left} .gqhow div{display:grid;grid-template-columns:26px 1fr;align-items:center;column-gap:6px;padding:6px 8px;background:rgba(10,7,22,.85);border-radius:7px} .gqhow i{grid-row:1 / 3;font-style:normal;font-size:17px;text-align:center} .gqhow b{font:900 11.5px var(--mono);color:#ffe14a} .gqhow span{font:700 10.5px/1.35 var(--mono);color:#cfd8ea} .gqres-ic{width:64px;height:64px;image-rendering:pixelated}
+.gqhow{display:grid;grid-template-columns:1fr 1fr;gap:6px;text-align:left} .gqhow div{display:grid;grid-template-columns:26px 1fr;align-items:center;column-gap:6px;padding:6px 8px;background:rgba(10,7,22,.85);border-radius:7px} .gqhow i{grid-row:1 / 3;font-style:normal;font-size:17px;text-align:center} .gqhow div:not(.dgch) i>canvas{display:block;width:28px;height:28px} .gqhow b{font:900 11.5px var(--mono);color:#ffe14a} .gqhow span{font:700 10.5px/1.35 var(--mono);color:#cfd8ea} .gqres-ic{width:64px;height:64px;image-rendering:pixelated}
 #gqInfo{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;align-content:safe center;gap:10px;padding:6px 0} #gqInfo .advcard{max-width:470px;padding:12px 16px;gap:8px}
 #gqInfo .pxb{min-height:38px;padding:8px 18px} .gqres{display:flex;gap:14px;font:900 14px var(--mono);color:#fff} .gqrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .gqlv{display:flex;gap:6px} .gqlv button{flex:1;min-width:100px;border:0;padding:8px 6px;border-radius:7px;background:rgba(10,7,22,.9);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--kc) 45%,transparent);display:flex;flex-direction:column;align-items:center;gap:3px;color:#cfd8ea} .gqlv button.on{background:color-mix(in srgb,var(--kc) 26%,#0a0716);box-shadow:inset 0 0 0 2.5px var(--kc)} .gqlv b{font-size:13px!important} .gqlv small{font:700 9.5px var(--mono)}
@@ -3368,7 +3368,7 @@ const PROG = {
   invMax: 500,
 };
 // ---------- L'Éveil (après 10 étoiles et le niveau 50) : 5 rangs, réglages. Le reste est dans le module aw..., en bas du fichier ----------
-// save.robots[k].aw = rang (0 à 5), .tal = { 2: 'a', 4: 'd' } talents choisis (a : attaque, d : défense, s : sorts). Les noyaux sont dans save.items.noyau.
+// save.robots[k].aw = rang (0 à 5), .tal = { 2: 'a', 4: 'd' } talents choisis (a : attaque, d : défense, s : sorts). Les noyaux sont dans save.items : n_ + classe (n_tireur…), et « noyau » pour les noyaux libres d'avant.
 const AW = {
   max: 5, lvl: 10, stat: 0.03,                    // par rang : +10 niveaux possibles, +3 % PV et attaque
   cost: [{ n: 4, f: 200, sc: 5000 }, { n: 7, f: 300, sc: 8000 }, { n: 11, f: 400, sc: 12000 }, { n: 16, f: 500, sc: 18000 }, { n: 22, f: 600, sc: 25000 }], // noyaux, fragments, Scopes
@@ -13052,11 +13052,11 @@ function codexTab(tab, box) {
     codexCard(box, { name: 'Fragments', c: '#c58cff', sub: 'Pour les étoiles des robots', img: pix('frag'), lines: ['Gagnés contre les boss, et avec un robot déjà obtenu en capsule.', 'Servent à monter les étoiles d\'un robot au Garage.'] });
     { const G = el('div', 'cx-mat'); for (const t of gearOn()) { const s = el('span', '', ''); s.append(matCv(t), document.createTextNode(MATS[t][0])); G.append(s); } codexCard(box, { name: 'Objets de sorts', c: '#ff2bd6', sub: 'Pour améliorer les sorts', img: matCv('electrique'), lines: [G, `Mission gagnée : 1 objet du type d'un ennemi (${SP.two * 100} % de chances d'en avoir 2) · boss : ${SP.boss}.`, `Niveau 2 à 5 : ${[1, 2, 3, 4].map(SP.cost).join(', ')} objets, au Garage.`, `Échange : ${SP.trade} contre 1 d'un autre type.`] }); }
     for (const it of ITEMS) {
-      if (it.ic === 'mat') continue;
+      if (it.ic === 'mat' || it.key === 'noyau' && !itemN('noyau')) continue;
       const where = it.cap ? (CAPS.find(k => k.key === it.cap) || {}).how : POT_KEYS.includes(it.key) ? 'Coffres d\'étoiles des chapitres.' : '';
       const odds = it.cap ? (CAPS.find(k => k.key === it.cap) || { odds: [] }).odds.map(([s, p]) => `${s}★ ${String(p).replace('.', ',')} %`).join(' · ') : '';
       codexCard(box, { name: it.name, c: it.c, sub: it.cap ? 'Capsule robot' : it.ic === 'pot' ? 'Potion de combat' : it.ic === 'gbox' ? 'Équipement' : 'Objet', img: itemCanvas(it),
-        lines: [it.desc, odds && 'Chances : ' + odds, it.key === 'gbox' && RARITY.map(R => `${R.name} ${String(R.w).replace('.', ',')} %`).join(' · '), it.price ? `Boutique : <b>${it.price} ${it.cur ? 'Péris' : 'Scopes'}</b>` : 'À gagner : paliers des chapitres, actes à 100 % des étoiles, quêtes de la semaine.', where].filter(Boolean) });
+        lines: [it.desc, odds && 'Chances : ' + odds, it.key === 'gbox' && RARITY.map(R => `${R.name} ${String(R.w).replace('.', ',')} %`).join(' · '), it.price ? `Boutique : <b>${it.price} ${it.cur ? 'Péris' : 'Scopes'}</b>` : it.ic === 'noyau' ? 'Sert aux 5 rangs d\'Éveil : ' + AW.cost.map(q => q.n).join(', ') + ' noyaux.' : 'À gagner : paliers des chapitres, actes à 100 % des étoiles, quêtes de la semaine.', where].filter(Boolean) });
     }
   } else if (tab === 'foes') {
     ARENAS.forEach((A, i) => {
@@ -16637,7 +16637,9 @@ var ITEMS = [
   { key: 'gb_epique',     tab: 'gift', rar: 2, name: 'Coffre épique',     desc: 'Une pièce épique garantie : emplacement, type et classe au hasard',     c: '#b23cff', ic: 'gbox', use: true },
   { key: 'gb_legendaire', tab: 'gift', rar: 3, name: 'Coffre légendaire', desc: 'Une pièce légendaire garantie : emplacement, type et classe au hasard', c: '#ffd400', ic: 'gbox', use: true },
   { key: 'gb_zinzo',      tab: 'gift', rar: 4, name: 'Coffre Zinz',       desc: 'Une pièce Zinz garantie : emplacement, type et classe au hasard',       c: '#ff2626', ic: 'gbox', use: true },
-  { key: 'noyau', tab: 'gift', name: 'Noyau d\'Éveil', desc: 'Sert à éveiller un robot 10 étoiles niveau 50, au Garage. Gagné chez les pirates et sur les boss des donjons', c: '#c58cff', ic: 'noyau' }, // jamais vendu
+  // noyaux d'Éveil, un par classe : gagnés avec un robot de cette classe, jamais vendus. « noyau » : noyau libre (gagné avant les noyaux par classe), compte pour toutes
+  ...Object.entries({ tireur: '#29d3f5', guerrier: '#ff9a4a', tank: '#6aaeff', soigneur: '#3dff8a', mage: '#ff6ad5' }).map(([k, c]) => ({ key: 'n_' + k, tab: 'gift', cls: k, name: 'Noyau ' + CLS_LABEL[k].toLowerCase(), names: 'Noyaux ' + CLS_LABEL[k].toLowerCase(), desc: `Éveille un robot ${CLS_LABEL[k].toLowerCase()} (10 étoiles, niveau 50), au Garage. Gagné en jouant un robot de cette classe : pirates et boss des donjons`, c, ic: 'noyau' })),
+  { key: 'noyau', tab: 'gift', name: 'Noyau libre', names: 'Noyaux libres', desc: 'Éveille un robot de n\'importe quelle classe. On ne peut plus en gagner', c: '#cfd8ea', ic: 'noyau' },
   { key: 'typecap', tab: 'shop', name: 'Capsule de type',   desc: 'Donne à un de tes robots le 2e type de ton choix', price: 50000, c: '#3dff8a', ic: 'caps', crys: 'type', use: true },
   { key: 'cap_normal',     tab: 'shop', cap: 'normal',     name: 'Capsule robot normale',     desc: 'Un robot au hasard (1★)',          price: 250,  c: '#a9b1bd', ic: 'caps' },
   { key: 'cap_rare',       tab: 'shop', cap: 'rare',       name: 'Capsule robot rare',        desc: 'Un robot au hasard (1 à 2★)',      price: 600, c: '#1e90ff', ic: 'caps' },
@@ -16686,10 +16688,6 @@ function drawItem(g, it) {
     r(3, 16, 26, 13, M); r(3, 16, 26, 1, ML); r(3, 27, 26, 2, MD); r(3, 16, 3, 13, MD); r(26, 16, 3, 13, MD); r(4, 18, 1, 2, c); r(27, 18, 1, 2, c); r(4, 24, 1, 2, c); r(27, 24, 1, 2, c);
     r(10, 16, 12, 12, K); r(12, 17, 8, 2, cl); r(11, 19, 10, 3, c); r(11, 22, 10, 2, K); r(12, 22, 3, 1, '#ffffff'); r(17, 22, 3, 1, '#ffffff'); r(11, 24, 3, 3, c); r(18, 24, 3, 3, c); r(14, 24, 4, 1, cd);
     r(13, 9, 6, 3, K); r(14, 10, 4, 1, cl);
-  } else if (it.ic === 'noyau') { // noyau d'Éveil : cristal tenu par deux griffes d'or
-    const rw = (h, f) => { for (let y = -12; y <= 12; y++) { const w = Math.round((13 - Math.abs(y)) * 0.72) + h; if (w > 0) f(y + 15, w); } };
-    rw(1, (y, w) => r(16 - w, y, w * 2, 1, K)); rw(0, (y, w) => { r(16 - w, y, w, 1, y < 15 ? cl : c); r(16, y, w, 1, y < 15 ? c : cd); }); rw(-5, (y, w) => r(16 - w, y, w * 2, 1, '#ffffff')); r(12, 8, 1, 4, '#ffffff'); r(11, 11, 1, 3, '#ffffff');
-    for (const x of [2, 24]) { r(x, 8, 6, 15, K); r(x + 1, 9, 4, 13, '#ffd34d'); r(x + 1, 9, 4, 2, '#fff0b0'); r(x + 1, 19, 4, 3, '#a86f10'); } r(5, 12, 2, 7, '#ffd34d'); r(25, 12, 2, 7, '#ffd34d'); r(9, 28, 14, 3, K); r(10, 28, 12, 2, '#ffd34d'); r(10, 29, 12, 1, '#a86f10');
   } else if (it.ic === 'cube') { // cube de type : chaque face a la couleur d'un type
     r(5, 9, 22, 20, K); r(9, 4, 18, 6, K);
     r(6, 10, 14, 18, '#1f6a35'); r(20, 8, 6, 19, '#14482a'); r(10, 5, 16, 5, '#3dff8a'); r(7, 9, 13, 1, '#8affb8');
@@ -16703,6 +16701,37 @@ function drawItem(g, it) {
     r(11, 25, 10, 4, MD); r(11, 25, 10, 1, M); r(13, 29, 6, 1, K);
   }
 }
+// Noyaux d'Éveil, un dessin par classe, centré en 0,0 dans un carré de 128 : atome (tireur), réacteur à trois griffes (guerrier), bouclier (tank), sphère ailée (soigneur), étoile (mage) ; sans classe : anneau d'acier (noyau libre)
+function drawNoyau(g, cls) {
+  const K = '#0b0814', disc = (x, y, q, f) => { g.fillStyle = f; g.beginPath(); g.arc(x, y, q, 0, 7); g.fill(); }, poly = (f, p) => { g.fillStyle = f; g.beginPath(); for (const [x, y] of p) g.lineTo(x, y); g.closePath(); g.fill(); };
+  const halo = c => { const h = g.createRadialGradient(0, 0, 6, 0, 0, 63); h.addColorStop(0, c + '88'); h.addColorStop(1, c + '00'); g.fillStyle = h; g.fillRect(-64, -64, 128, 128); };
+  const orb = (r, a, b, c, d) => { disc(0, 0, r + 5, K); disc(0, 0, r, d); g.save(); g.beginPath(); g.arc(0, 0, r, 0, 7); g.clip(); disc(-r * 0.12, -r * 0.14, r * 0.88, c); disc(-r * 0.18, -r * 0.2, r * 0.64, b); disc(-r * 0.2, -r * 0.22, r * 0.36, a); g.restore(); };
+  const spin = (a, fn) => { g.save(); g.rotate(a); fn(); g.restore(); }, half = (x, y, w, h, fn) => { g.save(); g.beginPath(); g.rect(x, y, w, h); g.clip(); fn(); g.restore(); };
+  if (cls === 'tireur') {
+    halo('#29e7ff'); const T = [-0.62, 0.62], ring = (a, on) => spin(a, () => { const E = (w, c, dy) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.ellipse(0, dy, 55, 19, 0, on ? 0 : Math.PI, on ? Math.PI : 2 * Math.PI); g.stroke(); }; E(14, K, 0); E(8, on ? '#ffc02e' : '#a8690f', 0); if (on) E(2.5, '#fff3b8', -2); });
+    T.forEach(a => ring(a, false)); orb(25, '#ffffff', '#a6fbff', '#29d3f5', '#0f6fc0'); T.forEach(a => ring(a, true));
+    T.forEach((a, i) => spin(a, () => { g.translate(i ? -55 : 55, 0); orb(7, '#ffffff', '#ffffff', '#ffe27a', '#ff9d1c'); }));
+  } else if (cls === 'guerrier') {
+    const hex = (R, f) => poly(f, [0, 1, 2, 3, 4, 5].map(i => [Math.sin(i * Math.PI / 3) * R, -Math.cos(i * Math.PI / 3) * R]));
+    halo('#ff5a3c'); hex(60, K); hex(55, '#59627c'); half(-64, -64, 128, 62, () => hex(55, '#c9d3e8')); hex(45, '#2b3046'); hex(41, K); orb(28, '#ffffff', '#ffe9a0', '#ff9a2e', '#e0331f');
+    for (let i = 0; i < 3; i++) spin(i * Math.PI * 2 / 3, () => { poly(K, [[-15, -62], [15, -62], [9, -20], [0, -13], [-9, -20]]); poly('#e9eefa', [[-10, -57], [0, -57], [0, -20], [-5, -23]]); poly('#8c97b3', [[10, -57], [0, -57], [0, -20], [5, -23]]); g.fillStyle = '#ff7a2e'; g.fillRect(-3, -50, 6, 9); });
+  } else if (cls === 'tank') {
+    const sh = (k, f) => { g.save(); g.scale(k, k); g.fillStyle = f; g.beginPath(); g.moveTo(0, -60); g.lineTo(50, -46); g.lineTo(50, 4); g.quadraticCurveTo(46, 38, 0, 62); g.quadraticCurveTo(-46, 38, -50, 4); g.lineTo(-50, -46); g.closePath(); g.fill(); g.restore(); };
+    halo('#3f8cff'); sh(1, K); sh(0.91, '#4a5f8f'); half(-64, -64, 64, 128, () => sh(0.91, '#c4d6f5')); sh(0.7, K); sh(0.64, '#1f3f86');
+    for (const [x, y] of [[-41, -39], [41, -39], [-39, 8], [39, 8]]) { disc(x, y, 5.5, K); disc(x, y, 3, '#7fd0ff'); } orb(23, '#ffffff', '#bfe4ff', '#4a9dff', '#1b4fd0');
+  } else if (cls === 'soigneur') {
+    halo('#3dff8a');
+    for (const s of [-1, 1]) for (const [a, l] of [[0.12, 38], [-0.42, 45], [-0.95, 47]]) { // trois plumes de chaque côté
+      g.save(); g.scale(s, 1); g.translate(14, 2); g.rotate(a); const q = (o, f) => { g.fillStyle = f; g.beginPath(); g.moveTo(0, -8 - o); g.quadraticCurveTo(l * 0.7, -13 - o, l + o * 1.6, -2); g.quadraticCurveTo(l * 0.7, 10 + o, 0, 8 + o); g.closePath(); g.fill(); };
+      q(5, K); q(0, '#ffffff'); g.fillStyle = '#a9e8c4'; g.beginPath(); g.moveTo(0, 2); g.lineTo(l - 3, -1); g.quadraticCurveTo(l * 0.7, 9, 0, 8); g.fill(); g.restore();
+    }
+    orb(29, '#ffffff', '#b4ffd2', '#33e07c', '#0f8f4c');
+  } else if (cls === 'mage') {
+    const star = (R, q, f) => poly(f, [0, 1, 2, 3, 4, 5, 6, 7].map(i => { const a = i * Math.PI / 4 - Math.PI / 2, d = i % 2 ? q : R; return [Math.cos(a) * d, Math.sin(a) * d]; }));
+    halo('#ff4fd8'); for (const [c, k] of [[K, 1], ['#ff3bb0', 0.87]]) { star(62 * k, 24 * k, c); spin(Math.PI / 4, () => star(46 * k, 20 * k, c)); }
+    star(46, 17, '#ff9ae4'); orb(21, '#ffffff', '#fff0fb', '#ffb3ec', '#ff5cc6'); g.beginPath(); g.ellipse(0, 0, 47, 13, -0.35, 0, Math.PI); g.strokeStyle = K; g.lineWidth = 11; g.stroke(); g.strokeStyle = '#ffd34d'; g.lineWidth = 6; g.stroke();
+  } else { halo('#cfd8ea'); disc(0, 0, 54, K); disc(0, 0, 49, '#59627c'); half(-64, -64, 128, 62, () => disc(0, 0, 49, '#c9d3e8')); disc(0, 0, 38, K); orb(27, '#ffffff', '#f4f8ff', '#cfdcf5', '#8fa0c8'); }
+}
 function itemCanvas(it, cls) {
   const c = document.createElement('canvas'); c.width = 32; c.height = 32; if (cls) c.className = cls;
   if (it.ic === 'caps') { // capsule : la pierre de cristal, en finesse
@@ -16710,6 +16739,7 @@ function itemCanvas(it, cls) {
     const ag = g.createRadialGradient(64, 64, 4, 64, 64, 62); ag.addColorStop(0, K.c + '77'); ag.addColorStop(1, K.c + '00'); g.fillStyle = ag; g.fillRect(0, 0, 128, 128);
     { const z = K.miss ? 0.53 : 0.62; g.translate(64, K.miss ? 72 : 64); g.scale(z, z); } drawCrystal(g, K, 0.6); return c;
   }
+  if (it.ic === 'noyau') { const g = c.getContext('2d'); c.width = c.height = 128; c.style.imageRendering = 'auto'; g.translate(64, 64); drawNoyau(g, it.cls); return c; }
   drawItem(c.getContext('2d'), it); return c;
 }
 
@@ -17539,7 +17569,7 @@ function piHub() { // le bouton du haut et la petite fenêtre d'alerte
 setInterval(piHub, 500);
 function piCard(on) {
   const c = $('piCard'); PI.card = !!on; c.classList.toggle('on', !!on); if (!on) { PI.calm = 1; return; } const R = piRec();
-  c.replaceChildren(el('b', '', 'Alerte pirates !'), el('p', '', `Le gang de ${piName()} attaque ton vaisseau.`), el('p', 'ok', `Gagné : ${fmtNum(piWin())} Scopes, du butin, noyau d'Éveil`), el('p', 'ko', R.b ? `Perdu : ils volent ${piTxt(R.b)}` : 'Perdu : tu n\'as rien à voler'), mkRow(['Plus tard', () => { sfx('auto'); piCard(false); toast(`Ils attendent encore ${piLeft(R.e)}`, 2200); }], ['Défendre', piFight, 1])); piHub();
+  c.replaceChildren(el('b', '', 'Alerte pirates !'), el('p', '', `Le gang de ${piName()} attaque ton vaisseau.`), el('p', 'ok', `Gagné : ${fmtNum(piWin())} Scopes, du butin, noyau de la classe de ton robot`), el('p', 'ko', R.b ? `Perdu : ils volent ${piTxt(R.b)}` : 'Perdu : tu n\'as rien à voler'), mkRow(['Plus tard', () => { sfx('auto'); piCard(false); toast(`Ils attendent encore ${piLeft(R.e)}`, 2200); }], ['Défendre', piFight, 1])); piHub();
 }
 function piFight() { unlockAudio(); piCard(false); if (piRec().e <= Date.now()) return; openPick(piLevel(false), 'bots'); }
 onTap($('hubPi'), () => { unlockAudio(); sfx('auto'); if (PI.st === 'on') { piCard(true); return; } piRevDlg(); });
@@ -17556,7 +17586,7 @@ const piNum = k => 3 + PI.more.filter(p => powerOf(robotStats(k)) >= p).length, 
 const piPay = (l, w = piWin()) => Math.round(w * (l.pi.rev ? 0.6 : 1) * (1 + PI.bonus * (piGang(l).length - 3)) / 10) * 10; // et il y a plus à gagner
 const piBotOf = i => (LV.pi.R || (LV.pi.R = {}))[i] || (LV.pi.R[i] = piBot(LV.pi.g[i], i));
 function piPick(l) { // écran de choix : le nombre de pirates suit le robot choisi
-  const n = piNum(pickedRobot); if (l.pi.seen === n) return; l.pi.seen = n; foeCards($('pkFoes'), l); $('pkFoes').prepend(mk('div', 'pk-ds', piDesc(l)));
+  const n = piNum(pickedRobot) + roleOf(pickedRobot); if (l.pi.seen === n) return; l.pi.seen = n; foeCards($('pkFoes'), l); $('pkFoes').prepend(mk('div', 'pk-ds', piDesc(l)));
 }
 const piBot = (k, i) => ({ ...ROBOTS[k], ...PI.pal[i % 3], key: k }), piCrew = (n, i) => i ? PI.crew[(n * 3 + i) % PI.crew.length] : 'Capitaine ' + PI.boss[n];
 const piCan = l => { if (l.pi.rev ? piRevOn() : piRec().e > Date.now()) return true; sfx('deny'); toast(l.pi.rev ? 'Trop tard pour la revanche' : 'Les pirates sont repartis', 2400); return false; };
@@ -17680,7 +17710,7 @@ function piCv(k, i, s = 1) { const c = mk('canvas'), g = c.getContext('2d'); c.w
 function piFoes(F, l) { // fiche des ennemis avant le combat
   F.replaceChildren(); foeCvs = []; piGang(l).forEach((k, i) => { const T = ROBOTS[k].type, c = mk('div', 'foe'), ty = mk('span', 'f-t', typeName(T)); c.style.setProperty('--tc', tc(T).c); ty.style.setProperty('--tc', tc(T).c); c.append(piCv(k, i), mk('div', 'f-n', piCrew(l.pi.n, i)), ty, weakIcons(T), mk('div', 'f-tip', `${ROBOTS[k].name} · ${CLS_LABEL[roleOf(k)]}`)); if (!i) c.append(mk('span', 'f-el', 'Chef')); F.append(c); });
 }
-const piNoy = l => l.pi.rev ? AW.rev : AW.pi + (piNum(pickedRobot) >= 5 ? AW.piBig : 0), noyTxt = n => `${n} noyau${n > 1 ? 'x' : ''} d'Éveil`; // noyaux gagnés
+const piNoy = l => l.pi.rev ? AW.rev : AW.pi + (piNum(pickedRobot) >= 5 ? AW.piBig : 0), noyKey = () => 'n_' + roleOf(pickedRobot), noyTxt = (n, k = noyKey()) => `${n} ${(n > 1 ? ITEM[k].names : ITEM[k].name).toLowerCase()}`; // noyaux gagnés : de la classe du robot joué
 const piDesc = l => { const n = piNum(pickedRobot); return (l.pi.rev ? `Leur repaire. Gagne pour récupérer ${piTxt(piRec().s)}, plus ${fmtNum(piPay(l))} Scopes et ${noyTxt(piNoy(l))}.` : `Ils sont ${n} à bord ! Gagné : ${fmtNum(piPay(l))} Scopes, du butin et ${noyTxt(piNoy(l))}. Perdu : ils volent ${piTxt(piRec().b)}.`) + (n > 3 ? ` Robot bien évolué : ${n - 3} pirate${n > 4 ? 's' : ''} de plus, et plus de Scopes.` : ''); };
 // ---- la fin : butin gagné, volé ou repris ----
 function piRob() { // ils prennent ce qui était en jeu
@@ -17692,7 +17722,7 @@ function piRewards(win, out) {
   if (!win) { if (!rev) out.pi.lost = piRob(); return; }
   out.scopes = piPay(LV); if (rnHas('glouton')) out.scopes = Math.round(out.scopes * (1 + rnV('glouton') / 100)); R.w++;
   if (rev) { const s = R.s; if (s && s.sc) save.acct.scopes += s.sc; else if (s) save.items[s.it] = itemN(s.it) + s.q; out.pi.back = s; R.s = null; R.r = R.t = 0; } else { R.b = null; R.e = 0; PI.st = 'out'; PI.k = 0; }
-  out.pi.noy = piNoy(LV); save.items.noyau = noyN() + out.pi.noy;
+  out.pi.noy = piNoy(LV); out.pi.nk = noyKey(); save.items[out.pi.nk] = itemN(out.pi.nk) + out.pi.noy;
   if (Math.random() < 0.4 && save.inv.length < PROG.invMax) { const it = rollItem({ min: 1 }); save.inv.push(it); out.items.push(it); } else { const it = pickOne(PI_IT); save.items[it] = itemN(it) + 2; out.pi.it = it; }
 }
 function piEnd(win, rw) { // texte et boutons de l'écran de fin
@@ -17701,7 +17731,7 @@ function piEnd(win, rw) { // texte et boutons de l'écran de fin
   $('onext').style.display = 'none'; $('again').style.display = !win && more ? '' : 'none'; $('again').textContent = 'Revanche';
 }
 function piTiles(rw, tile) {
-  const p = rw.pi, t = (b, sg, lab, c) => { if (b) tile(b.sc ? iconCv('scope') : itemCanvas(ITEM[b.it]), sg + (b.sc || b.q), lab, c); }; t(p.back, '+', 'Récupéré', '#3dff8a'); t(p.lost, '−', p.lost && p.lost.it ? 'Volé · ' + ITEM[p.lost.it].name : 'Scopes volés', '#ff3b5c'); if (p.noy) tile(itemCanvas(ITEM.noyau), '+' + p.noy, ITEM.noyau.name, '#c58cff'); if (p.it) tile(itemCanvas(ITEM[p.it]), '×2', ITEM[p.it].name, '#ff2bd6');
+  const p = rw.pi, t = (b, sg, lab, c) => { if (b) tile(b.sc ? iconCv('scope') : itemCanvas(ITEM[b.it]), sg + (b.sc || b.q), lab, c); }; t(p.back, '+', 'Récupéré', '#3dff8a'); t(p.lost, '−', p.lost && p.lost.it ? 'Volé · ' + ITEM[p.lost.it].name : 'Scopes volés', '#ff3b5c'); if (p.noy) { const I = ITEM[p.nk]; tile(itemCanvas(I), '+' + p.noy, p.noy > 1 ? I.names : I.name, I.c); } if (p.it) tile(itemCanvas(ITEM[p.it]), '×2', ITEM[p.it].name, '#ff2bd6');
 }
 const piAgain = () => { if (piRevOn()) openPick(piLevel(true), 'bots'); else showTitle(); };
 function piQuit() { if (LV.pi.rev) { showTitle(); return; } const s = piRob(); showTitle(); toast(s ? `Tu abandonnes : les pirates volent ${piTxt(s)}` : 'Les pirates repartent les mains vides', 3200); }
@@ -19575,9 +19605,13 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 31, d: '28 décembre · Un noyau par classe', L: [
+    { ic: () => itemCanvas(ITEM.n_soigneur), t: 'Cinq noyaux d\'Éveil', x: 'Un par classe. Le noyau gagné est de la classe du robot que tu joues, chez les pirates comme dans les donjons.' },
+    { ic: () => itemCanvas(ITEM.n_tireur), t: 'Chacun le sien', x: 'Un robot s\'éveille avec les noyaux de sa classe. Pour éveiller un tank, joue un tank.' },
+    { ic: () => itemCanvas(ITEM.noyau), t: 'Rien n\'est perdu', x: 'Tes anciens noyaux deviennent des noyaux libres : ils comptent pour toutes les classes.' }] },
   { id: 30, d: '28 décembre · L\'Éveil', L: [
     { ic: () => awCv('phenix', 5), t: 'Dépasse les 10 étoiles', x: 'Un robot 10 étoiles niveau 50 peut s\'éveiller 5 fois : niveau 100, plus de puissance, et une allure propre à sa classe. Garage, onglet Éveil.' },
-    { ic: () => itemCanvas(ITEM.noyau), t: 'Les noyaux d\'Éveil', x: 'Il en faut pour éveiller un robot. Bats les pirates, ou le boss d\'un donjon.' },
+    { ic: () => itemCanvas(ITEM.n_guerrier), t: 'Les noyaux d\'Éveil', x: 'Il en faut pour éveiller un robot. Bats les pirates, ou le boss d\'un donjon.' },
     { ic: () => ultArt('volta'), t: '60 sorts ultimes', x: 'À l\'Éveil III, chaque robot débloque un 4e sort, le sien. Bouton doré en combat.' },
     { ic: () => ultArt('nautile'), t: 'Des talents à choisir', x: 'Attaque, défense ou sorts : un choix à l\'Éveil II, un autre à l\'Éveil IV.' }] },
   { id: 29, d: '28 décembre · Les pirates', L: [
@@ -20275,7 +20309,7 @@ function dgLoot(t) { // t : rareté du coffre. Rien n'est donné avant la victoi
   return P;
 }
 function dgChest(h) {
-  h.open = 0; if (bdF) bdF.ch.add(h.boss ? 'b' : String(dg.chests.indexOf(h))); cntAdd('chest'); if (h.t === 4) cntAdd('chz'); const P = dgLoot(h.t), c = RARITY[h.t].c; if (h.boss) { const v = AW.dg[LV.dg.lv] || 0, q = Math.floor(v) + (Math.random() < v % 1 ? 1 : 0); if (q) P.push({ it: 'noyau', q }); } dg.got.push(...P); sfx('win'); shake = 4 + h.t * 2;
+  h.open = 0; if (bdF) bdF.ch.add(h.boss ? 'b' : String(dg.chests.indexOf(h))); cntAdd('chest'); if (h.t === 4) cntAdd('chz'); const P = dgLoot(h.t), c = RARITY[h.t].c; if (h.boss) { const v = AW.dg[LV.dg.lv] || 0, q = Math.floor(v) + (Math.random() < v % 1 ? 1 : 0); if (q) P.push({ it: noyKey(), q }); } dg.got.push(...P); sfx('win'); shake = 4 + h.t * 2;
   burst(h.x, h.y, 24 + h.t * 14, c, 260 + h.t * 50, 6); burst(h.x, h.y, 16, '#ffe14a', 240, 5); fx.push({ kind: 'ring', x: h.x, y: h.y, r: 120 + h.t * 35, t: 0, life: 0.6, c });
   P.forEach((p, i) => dg.pops.push({ x: h.x, y: h.y, t: -0.35 - i * 0.7, ...dgPop(p) }));
   if (h.boss) dg.fin = 1.8 + P.length * 0.7;
@@ -20289,7 +20323,7 @@ function dgPop(p) {
   if (p.frag) return { cv: iconCv('frag'), txt: `+${p.frag} ${ROBOTS[p.k].name}`, c: '#d9b0ff' };
   if (p.rune) return { cv: runeCv(p.rune.k, p.rune.l), txt: 'Rune ' + RN[p.rune.k].name, c: RN[p.rune.k].c };
   if (p.scopes) return { cv: iconCv('scope'), txt: `+${p.scopes} Scopes`, c: '#ffd34d' };
-  return { cv: itemCanvas(ITEM[p.it]), txt: `+${p.q} ${ITEM[p.it].name}`, c: '#9ff0ff' };
+  return { cv: itemCanvas(ITEM[p.it]), txt: `+${p.q} ${p.q > 1 && ITEM[p.it].names || ITEM[p.it].name}`, c: ITEM[p.it].names ? ITEM[p.it].c : '#9ff0ff' };
 }
 function dgRewards(win, out) { // le butin des coffres n'est donné qu'ici, et seulement si le boss est vaincu
   out.prize = []; out.scopes = 0; if (!win) return; const F = {}, I = {};
@@ -20615,7 +20649,7 @@ function dgHelp() {
   add('⚡', 'Toujours difficile', 'Plus ton robot est puissant, plus les ennemis sont forts. La puissance affichée est un minimum.');
   add('👥', 'Avec ta guilde', 'Jusqu\'à 4, membres connectés. Chaque allié ajoute des monstres, plus résistants et plus violents. Chacun a son propre butin. Quand un joueur entre dans une salle, tout le monde le rejoint. Un robot détruit quitte le donjon et perd son butin.');
   add('👑', 'Le boss', 'Son coffre est au moins épique. Il change à chaque donjon.');
-  add(itemCanvas(ITEM.noyau), 'Noyaux d\'Éveil', 'Dans le coffre du boss. Normal : 1 chance sur 3 d\'en avoir 1. Difficile : 1. Cauchemar : 2.');
+  add(itemCanvas(ITEM[noyKey()]), 'Noyaux d\'Éveil', 'Dans le coffre du boss, de la classe de ton robot. Normal : 1 chance sur 3 d\'en avoir 1. Difficile : 1. Cauchemar : 2.');
   DG.loot.forEach((Q, t) => { add(dgChestCv(t), 'Coffre ' + RARITY[t].name.toLowerCase(), dgLootTxt(Q)); L.lastChild.classList.add('dgch'); L.lastChild.style.setProperty('--c', RARITY[t].c); });
   const row = el('div', 'tw-row'), b = el('button', 'tw-go', 'Compris'); b.type = 'button'; onTap(b, () => $('gqDlg').classList.add('off')); row.append(b); gqDlg(el('h3', '', 'Les donjons'), L, row);
 }
@@ -20849,14 +20883,14 @@ var AW_TAL = { 2: { a: ['Frappe lourde', '+8 % d\'attaque'], d: ['Blindage', '�
   4: { a: ['Coup de grâce', '+20 % de dégâts aux ennemis sous 30 % de vie'], d: ['Second souffle', 'Sous 30 % de vie : bouclier de 25 %, une fois par combat'], s: ['Résonance', 'Chaque sort lancé avance le sort ultime d\'une seconde'] } };
 var AW_TC = { a: '#ff6a4a', d: '#4aa8ff', s: '#c58cff' }, AW_TN = { a: 'Attaque', d: 'Défense', s: 'Sorts' };
 var AW_GET = [['Niveau 60', 'Nouvelle allure'], ['Niveau 70', '1er talent'], ['Niveau 80', 'Sort ultime'], ['Niveau 90', '2e talent'], ['Niveau 100', 'Ultime renforcé']];
-var noyN = () => Math.max(0, Math.floor(+itemN('noyau')) || 0), awSel = null, awLoop = 0;
+var noyOf = k => Math.max(0, Math.floor(+itemN(k)) || 0), noyN = key => noyOf('n_' + roleOf(key)) + noyOf('noyau'), awSel = null, awLoop = 0;
 function awWhy(key) { // ce qui manque pour le prochain rang ('' : c'est bon)
   const r = save.robots[key], n = awOf(r), C = AW.cost[n]; if (!C) return 'max'; if (r.stars < PROG.maxStars) return `Il faut ${PROG.maxStars} étoiles`; if (r.lvl < lvlCap(r)) return `Il faut le niveau ${lvlCap(r)}`;
-  const L = []; if (noyN() < C.n) L.push(`${C.n - noyN()} noyau${C.n - noyN() > 1 ? 'x' : ''}`); if (r.frags < C.f) L.push(`${C.f - r.frags} fragments`); if (save.acct.scopes < C.sc) L.push(`${fmtNum(Math.ceil(C.sc - save.acct.scopes))} Scopes`); return L.length ? 'Il manque ' + L.join(', ') : '';
+  const L = []; if (noyN(key) < C.n) L.push(noyTxt(C.n - noyN(key), 'n_' + roleOf(key))); if (r.frags < C.f) L.push(`${C.f - r.frags} fragments`); if (save.acct.scopes < C.sc) L.push(`${fmtNum(Math.ceil(C.sc - save.acct.scopes))} Scopes`); return L.length ? 'Il manque ' + L.join(', ') : '';
 }
 var awTodo = key => { const r = save.robots[key], n = awOf(r); return awWhy(key) === '' || [2, 4].some(q => n >= q && !(r.tal && r.tal[q])); };
 function awake(key) {
-  const r = save.robots[key], C = AW.cost[awOf(r)]; if (awWhy(key)) return false; save.items.noyau = noyN() - C.n; r.frags -= C.f; save.acct.scopes -= C.sc; r.aw = awOf(r) + 1;
+  const r = save.robots[key], C = AW.cost[awOf(r)]; if (awWhy(key)) return false; { const k = 'n_' + roleOf(key), a = Math.min(C.n, noyOf(k)); save.items[k] = noyOf(k) - a; if (C.n > a) save.items.noyau = noyOf('noyau') - (C.n - a); } r.frags -= C.f; save.acct.scopes -= C.sc; r.aw = awOf(r) + 1;
   while (r.lvl < lvlCap(r) && r.xp >= PROG.xpNeed(r.lvl)) { r.xp -= PROG.xpNeed(r.lvl); r.lvl++; } // l'XP déjà pleine compte tout de suite
   if (key === pickedRobot) selectRobot(key); persist(); renderTopbar(); return true;
 }
@@ -20871,9 +20905,9 @@ function renderAwak() {
   const C = AW.cost[n], out = [rk];
   if (C) { // le prix du prochain rang
     const why = awWhy(key), box = el('div', 'awC'), one = (ic, have, need, lab) => { const d = el('div', have >= need ? 'ok' : ''); d.append(ic, el('b', '', `${fmtNum(Math.floor(have))} / ${fmtNum(need)}`), el('small', '', lab)); box.append(d); };
-    one(itemCanvas(ITEM.noyau), noyN(), C.n, 'Noyaux'); one(iconCv('frag'), r.frags, C.f, 'Fragments'); one(iconCv('scope'), save.acct.scopes, C.sc, 'Scopes');
+    const NY = ITEM['n_' + roleOf(key)], free = noyOf('noyau'); one(itemCanvas(NY), noyN(key), C.n, free ? `Noyaux, dont ${free} libre${free > 1 ? 's' : ''}` : NY.names); one(iconCv('frag'), r.frags, C.f, 'Fragments'); one(iconCv('scope'), save.acct.scopes, C.sc, 'Scopes');
     const bt = el('button', 'pxb ' + (why ? 'vi poor' : 'gr'), `Éveil ${AW_R[n + 1]}`); bt.type = 'button'; onTap(bt, () => { const w = awWhy(gKey); if (w) { sfx('deny'); toast(w, 2600); return; } if (awake(gKey)) { awSel = awOf(save.robots[gKey]); renderGarage(); awShow(gKey); } }); box.append(bt); out.push(box);
-    if (why) out.push(el('p', 'awN', why + (r.stars >= PROG.maxStars && r.lvl >= lvlCap(r) && noyN() < C.n ? '. Les noyaux se gagnent chez les pirates et dans les donjons.' : '.')));
+    if (why) out.push(el('p', 'awN', why + (r.stars >= PROG.maxStars && r.lvl >= lvlCap(r) && noyN(key) < C.n ? `. Ils se gagnent en jouant un robot ${CLS_LABEL[roleOf(key)].toLowerCase()} : pirates et boss des donjons.` : '.')));
   } else out.push(el('p', 'awN', 'Éveil complet : ce robot est à son maximum.'));
   { const [name] = ULT[key], on = n >= 3, d = el('div', 'awU' + (on ? '' : ' no')), t = el('div'); d.style.setProperty('--k', T.c); t.append(el('small', '', on ? `Sort ultime · recharge ${n >= AW.max ? AW.ult.cd5 : AW.ult.cd} s` : 'Sort ultime · Éveil III'), el('b', '', name), el('span', '', ultDesc(key)), el('em', '', ultFx(key))); const cv = el('canvas'); cv.width = cv.height = 128; cv.getContext('2d').drawImage(ultArt(key), 0, 0); d.append(cv, t); out.push(d); }
   for (const q of [2, 4]) { const on = n >= q, cur = r.tal && r.tal[q], h = el('h5', 'awH', `Talent · Éveil ${AW_R[q]}${on ? cur ? ` · changer : ${fmtNum(AW.swap)} Scopes` : ' · choisis-en un' : ''}`), row = el('div', 'awT' + (on ? '' : ' no')); if (on && !cur) h.classList.add('todo');
