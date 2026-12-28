@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="1417732202">
+<meta name="olin-build" content="2569267573">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -4205,7 +4205,7 @@ function noise(dur, vol, freq, delay) {
   s.connect(f); f.connect(g); g.connect(audioOut()); s.start(t0);
 }
 function sfx(name) {
-  if (!soundOn || !actx || actx.state !== 'running') return;
+  if (gsOn || !soundOn || !actx || actx.state !== 'running') return;
   const now = actx.currentTime, gap = { hit: 0.06, auto: 0.1, kill: 0.05 }[name] || 0;
   if (gap && now - (sndLast[name] || -1) < gap) return;
   sndLast[name] = now;
@@ -6398,11 +6398,12 @@ function runeBolt(x0, y0) { // Éclair : décharge le long du dash
   for (const e of [...enemies]) if (alive(e) && !e.dead && distToSegment(e.x, e.y, x0, y0, x1, y1) < 55 + e.r) hit(e, d, null);
 }
 function cast(id, manual) {
-  if (game.fell || game.state === 'win' || game.state === 'lose' || game.state === 'title') return;
+  if (game.fell && !gsOn || game.state === 'win' || game.state === 'lose' || game.state === 'title') return;
   if (cds[id] > 0) { deny[id] = 0.25; sfx('deny'); return; }
+  if (!gsOn) gsNote(id, manual);
   press[id] = 0.12;
   const S = SPELLS[id];
-  cds[id] = S.cd * (id === 'dash' ? 1 - rnV('celerite') / 100 : robot.role === 'mage' ? MAGE_CDR : 1); tutoCast(id, manual); // mages : Arcanes
+  cds[id] = S.cd * (id === 'dash' ? 1 - rnV('celerite') / 100 : robot.role === 'mage' ? MAGE_CDR : 1); if (!gsOn) tutoCast(id, manual); // mages : Arcanes
   if (id !== 'dash' && Math.random() * 100 < rnV('echo')) queue.push({ t: 0.35, fn: () => { cds[id] = 0; runeTxt('ÉCHO', 'echo'); sfx('charge'); } }); // rune Écho : le sort est déjà prêt
   if (id === 'dash' && rnHas('eclair')) { const x0 = player.x, y0 = player.y; queue.push({ t: (S.dur || 0.2) + 0.03, fn: () => runeBolt(x0, y0) }); }
 
@@ -6515,6 +6516,7 @@ function weaponTip(R, o, off) { // [x, y] depuis les pieds, robot tourné vers l
   const L = MELEE_TIP[P.W] || 30; return [h[0] + Math.sin(P.wa) * L, h[1] - Math.cos(P.wa) * L];
 }
 const TIR_H = 26; // hauteur où les tirs touchent les ennemis
+let gsOn = false; // vrai pendant qu'on rejoue l'attaque d'un copain (voir gsIn)
 let kickAt = -9; // dernier tir : l'arme recule un court instant
 function muzzle(a) {
   kickAt = time;
@@ -6608,6 +6610,7 @@ function bossPhase2(e) { // le boss change de type (aussi quand les dégâts des
   if (d < 320) { player.x += dx / d * (320 - d) * 0.6; player.y += dy / d * (320 - d) * 0.6; }
 }
 function hit(e, base, atkType, big, dotCol) { // dotCol : dégâts sur la durée (petit chiffre de cette couleur)
+  if (gsOn) return 0; // attaque d'un copain rejouée : juste pour les yeux
   if (e.dead || e.trans > 0) return;
   // attaque du robot (niveau, étoiles, équipement) et coups critiques (×1,5)
   const crit = !dotCol && Math.random() * 100 < curStats.crit;
@@ -6655,6 +6658,7 @@ function hit(e, base, atkType, big, dotCol) { // dotCol : dégâts sur la durée
 
 // Dégâts reçus par le joueur (aucun pendant le dash)
 function hurt(base, atkType) {
+  if (gsOn) return;
   if (game.fell || player.dashT > 0 || player.invT > 0 || player.shieldT > 0 || game.state === 'lose' || game.state === 'win') return;
   const mult = typeMult(atkType, robot.type) * (robotT2 ? typeMult(atkType, robotT2) : 1); // double type : les deux comptent
   let dmg = Math.round(base * mult * CUR.dmgMult);
@@ -6710,7 +6714,7 @@ function hurt(base, atkType) {
 // e.st = { burn, poison, bleed : dégâts toutes les 0,5 s ; slow, stun, mark : secondes qui restent }
 const ST_COL = { burn: '#ff8a3d', poison: '#7dff5a', bleed: '#ff3b5c' };
 function applyStatus(e, S) {
-  if (!S || !e || e.dead) return;
+  if (gsOn || !S || !e || e.dead) return;
   const st = e.st || (e.st = {}), boss = e.kind === 'boss';
   if (S.burn) st.burn = { dps: S.burn[0], t: S.burn[1], tick: st.burn && st.burn.t > 0 ? st.burn.tick : 0.5 };
   if (S.bleed) st.bleed = { dps: S.bleed[0], t: S.bleed[1], tick: st.bleed && st.bleed.t > 0 ? st.bleed.tick : 0.5 };
@@ -6735,6 +6739,7 @@ function applyStatus(e, S) {
   if (S.healHit) heal(curStats.hp * S.healHit, true); // chaque goutte qui touche soigne
 }
 function freeze(e, t) { // bloc de glace : il ne bouge plus du tout
+  if (gsOn) return;
   const st = e.st || (e.st = {}), d = t * (e.kind === 'boss' ? 0.35 : 1);
   st.stun = Math.max(st.stun || 0, d); st.ice = Math.max(st.ice || 0, d); burst(e.x, e.y, 10, '#ffffff', 180, 5);
   texts.push({ x: e.x, y: e.y - e.r - 34, v: 'GELÉ', c: '#bfe9ff', t: 0, size: 15 });
@@ -6798,6 +6803,7 @@ function drawStatus(e, top) {
 
 // ---------- Bonus du robot ----------
 function heal(v, quiet) {
+  if (gsOn) return;
   const h = Math.min(curStats.hp - player.hp, v); if (h <= 0 || game.fell || game.state === 'lose') return;
   player.hp += h;
   if (!quiet) texts.push({ x: player.x, y: player.y - 50, v: '+' + Math.round(h), c: '#8fffc0', t: 0, size: 22 });
@@ -8780,6 +8786,14 @@ function update(dt) {
   for (const e of enemies) keepOut(e);
   keepOut(player);
 
+  updateBullets(dt);
+  enemies = enemies.filter(e => !e.dead);
+  updateFxs(dt);
+  for (let i = texts.length - 1; i >= 0; i--) { texts[i].t += dt; if (texts[i].t > 0.8) texts.splice(i, 1); }
+  shake = Math.max(0, shake - dt * 40);
+  followCam(dt);
+}
+function updateBullets(dt) {
   for (let i = bullets.length - 1; i >= 0; i--) {
     const b = bullets[i];
     if (b.homing) { // l'orbe tourne doucement vers l'ennemi le plus proche
@@ -8806,17 +8820,16 @@ function update(dt) {
     if (gone && b.st && b.st.back && !b.ret) { gone = false; b.ret = true; b.life = 2; if (b.hitSet) b.hitSet.clear(); } // la plume revient toujours
     if (gone) { bulletEnd(b); burst(b.x, b.y, b.big ? 6 : 3, b.type ? tc(b.type).c2 : FIRE2, 120, b.big ? 5 : 3); bullets.splice(i, 1); }
   }
-  enemies = enemies.filter(e => !e.dead);
-
+}
+function updateFxs(dt) {
   for (let i = fx.length - 1; i >= 0; i--) {
     const f = fx[i]; f.t += dt;
     if (f.kind === 'spark') { f.x += f.vx * dt; f.y += f.vy * dt; f.vx *= 0.9; f.vy *= 0.9; }
     if (f.t >= f.life) fx.splice(i, 1);
   }
-  for (let i = texts.length - 1; i >= 0; i--) { texts[i].t += dt; if (texts[i].t > 0.8) texts.splice(i, 1); }
   for (let i = ghosts.length - 1; i >= 0; i--) { ghosts[i].t += dt; if (ghosts[i].t > 0.22) ghosts.splice(i, 1); }
-  shake = Math.max(0, shake - dt * 40);
-
+}
+function followCam(dt) {
   // la caméra suit le joueur, et se décale vers le boss pour garder les deux à l'écran
   let tx = player.x, ty = player.y - 60; // en 3/4 les robots sont debout : on vise un peu au-dessus des pieds
   if (boss && !boss.dead) {
@@ -12037,7 +12050,7 @@ function render(t) {
   drawBackWall(t);
   drawTelegraphs();
   drawBurns();
-  drawZones();
+  drawZones(); gsDraw(drawZones);
   drawObjFloor();
   drawHazards(); drawLive4();
   drawWeather();
@@ -12052,7 +12065,7 @@ function render(t) {
   for (const g of ghosts) items.push({ y: g.y, d: () => drawGhost34(g) });
   for (const u of turrets) items.push({ y: u.y, d: () => at34(u.y, () => drawTurret(u)) });
   for (const o of acts) if (NK[o.k].draw) items.push({ y: o.y, d: () => at34(o.y, () => NK[o.k].draw(o)) });
-  items.push(...objItems(), ...xmItems(), ...dgItems(), ...gqItems(), ...bdItems());
+  items.push(...objItems(), ...xmItems(), ...dgItems(), ...gqItems(), ...bdItems(), ...gsItems());
   if (game.fell) items.push({ y: game.fell.y, d: () => at34(game.fell.y, () => coWreck(game.fell.x, game.fell.y, robot, save.acct.name || 'Toi', 'moi')) }); else items.push({ y: player.y, d: () => at34(player.y, () => { drawPlayer(); if (obj && obj.held) drawCrate(player.x, player.y - 78 - Math.round(Math.abs(Math.sin(time * 6)) * 3), 0.85); }) });
   items.sort((a, b) => a.y - b.y).forEach(i => i.d());
   ectx.setTransform(1, 0, 0, 1, 0, 0);
@@ -12069,7 +12082,7 @@ function render(t) {
   // 4. sorts, tirs, explosions : directement sur l'écran, par-dessus
   toWorld(ctx, FX_LIFT);
   drawMirrors(); drawLive4(true); xmDrawTop(); drawShots();
-  drawEffects(); gqDrawOrbs(); drawAir();
+  gsDraw(drawEffects); drawEffects(); drawAir();
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   // 5. chiffres de dégâts en pleine résolution, pour rester lisibles
   ctx.save();
@@ -17796,7 +17809,7 @@ function gqFight() {
 // ---- Combat : chacun simule l'arène chez lui ; le meneur (le premier arrivé) décide des attaques et les envoie aux autres ----
 var gqForm = pc => pc > 70 ? 0 : pc > 40 ? 1 : 2; // type du boss selon ses PV
 function gqBegin() { // appelé par startLevel
-  const r = gqRec(true); r.hits++; r.last = 'BOSS'; gqF = { base: r.dmg, r, j: gqNow(), mates: {}, host: true, last: '', n: 0, send: 0, save: 25, tg: null, warn: 0, orbs: [], why: '' };
+  const r = gqRec(true); r.hits++; r.last = 'BOSS'; gqF = { base: r.dmg, r, j: gqNow(), mates: {}, host: true, last: '', n: 0, send: 0, save: 25, tg: null, warn: 0, why: '' };
   const a = GQ.room.a; if (a) gqF.last = a.i; const m = gqThere('f')[0]; if (m) { const q = Math.random() * 6.28; gqF.drop = [(+m.x || 0) + Math.cos(q) * 120, (+m.y || 0) + Math.sin(q) * 120]; } else { const q = Math.random() * 6.28; gqF.drop = [Math.cos(q) * 110, 300 + Math.sin(q) * 60]; }
   player.x = gqF.drop[0]; player.y = gqF.drop[1]; keepOut(player); cam.x = player.x; cam.y = player.y; gqPut(); gqJoin(); $('gqHud').classList.add('on'); gqFit();
 }
@@ -17817,10 +17830,10 @@ function gqTick(dt) { // à chaque image du combat
     here[p.id] = 1; const m = F.mates[p.id] || (F.mates[p.id] = { x: +p.x || 0, y: +p.y || 0, b: +p.b || 0, step: 0, a: 0, vx: 0 }); Object.assign(m, { n: String(p.n).slice(0, 16), R: ROBOTS[p.r] || ROBOTS.feu, sk: SKIN[p.k] ? p.k : '', tx: +p.x || 0, ty: +p.y || 0, a: (+p.a || 0) / 100, h: Math.max(0, Math.min(100, +p.h || 0)) });
     const k = 1 - Math.exp(-dt * 9), ox = m.x, oy = m.y; if (Math.hypot(m.tx - m.x, m.ty - m.y) > 500) { m.x = m.tx; m.y = m.ty; } m.x += (m.tx - m.x) * k; m.y += (m.ty - m.y) * k; m.v = Math.hypot(m.x - ox, m.y - oy) / Math.max(dt, 0.001); m.step += m.v * dt * 0.045;
     thHear(F, p); coSee(m);
-    const d = (+p.b || 0) - m.b; m.sw = Math.max(0, (m.sw || 0) - dt); m.re = (m.re || 0) - dt; if (d > 0) { if (m.re <= 0) { m.sw = 0.22; m.re = 0.45; } m.b = +p.b; if (boss && !boss.dead) F.orbs.push({ x: m.x, y: m.y, t: 0, d, c: tc(m.R.type) }); }
+    gsHear(m, p); gsStep(m, dt);
+    const d = (+p.b || 0) - m.b; if (d > 0) { m.b = +p.b; if (boss && !boss.dead) texts.push({ x: boss.x + (Math.random() - .5) * 90, y: boss.y - boss.r - Math.random() * 30, v: Math.round(d), t: 0, c: tc(m.R.type).c2, size: 15 }); }
   }
   for (const u in F.mates) if (!here[u]) { const m = F.mates[u]; burst(m.x, m.y, 16, tc(m.R.type).c2, 220, 5); delete F.mates[u]; }
-  for (let i = F.orbs.length - 1; i >= 0; i--) { const o = F.orbs[i]; o.t += dt * 3.4; if (o.t >= 1) { if (boss) { texts.push({ x: boss.x + (Math.random() - .5) * 90, y: boss.y - boss.r - Math.random() * 30, v: Math.round(o.d), t: 0, c: o.c.c2, size: 15 }); burst(boss.x, boss.y - 30, 4, o.c.c2, 160, 5); } F.orbs.splice(i, 1); } }
   if (boss && !boss.dead) {
     F.r.dmg = F.base + (boss.mine || 0); boss.hp = gqHp(); const pc = 100 * boss.hp / boss.max, f = gqForm(pc);
     if (f > boss.form && boss.state !== 'spawn') { boss.form = f; boss.phase = 2; const t2 = BOSS.types[f]; boss.type = boss.M.type = t2; boss.trans = 1.3; boss.state = 'chase'; boss.next = 1; hazards.length = 0; live4.length = 0; eshots.length = 0; banner(`${BOSS.Le}${BOSS.name} passe au type ${typeName(t2)} !`, tc(t2).c2); sfx('phase'); shake = Math.max(shake, 14); fx.push({ kind: 'ring', x: boss.x, y: boss.y, r: 320, t: 0, life: 0.7, c: tc(t2).c }); burst(boss.x, boss.y, 40, tc(t2).c2, 340, 7); }
@@ -17829,7 +17842,7 @@ function gqTick(dt) { // à chaque image du combat
   }
   if ((F.save -= dt) <= 0) { F.save = 25; gqPut(); } // sauvé pendant l'assaut : rien n'est perdu si l'appli se ferme
   if ((F.send -= dt) <= 0 && GQ.live) {
-    F.send = 0.16; gqTry(() => GQN.send(GQ.rid, { ...coXY(), a: Math.round(player.angle * 100) || 0, h: coHp(), b: Math.round(F.r.dmg), s: 'f', hl: thOut(F) }));
+    F.send = 0.16; gqTry(() => GQN.send(GQ.rid, { ...coXY(), a: Math.round(player.angle * 100) || 0, h: coHp(), b: Math.round(F.r.dmg), s: 'f', hl: thOut(F), cs: gsOut(F), ab: player.absorb > 0 ? 1 : 0 }));
     if (F.host && boss && Object.keys(F.mates).length) gqTry(() => GQN.set(GQ.rid, 'b', [Math.round(boss.x), Math.round(boss.y)]));
   }
   const left = GQ_TIME - stats.t, n = L.length; if (left <= 30 && !F.warn) { F.warn = 1; banner('Plus que 30 secondes !', '#ffd34d'); }
@@ -17905,7 +17918,7 @@ function coWreck(x, y, R, n, key, sk) { // robot à terre : couché, éteint, av
 // Chaque joueur envoie, dans sa ligne de la salle, le total des soins qu'il a donnés à chaque copain (hl = { uid: ‰ des PV max }).
 // Le copain soigné compare avec le dernier total reçu et se soigne de la différence : rien ne se perd, même si un envoi saute.
 function teamHeal(x, y, r, frac) { // frac : part des PV max rendue à chaque copain dans le cercle
-  const F = gqF || bdF; if (!F || robot.role !== 'soigneur' || !(frac > 0)) return; F.hl = F.hl || {};
+  const F = gqF || bdF; if (gsOn || !F || robot.role !== 'soigneur' || !(frac > 0)) return; F.hl = F.hl || {};
   for (const u in F.mates) {
     const m = F.mates[u]; if (!(m.h > 0) || Math.hypot(m.x - x, m.y - y) > r + 24) continue;
     F.hl[u] = (F.hl[u] || 0) + frac * 1000; if (m.h >= 100) continue; // déjà plein : rien à montrer
@@ -17923,15 +17936,85 @@ function thHear(F, p) { // les soins reçus d'un copain soigneur
   fx.push({ kind: 'ring', x: player.x, y: player.y, r: 46, t: 0, life: 0.4, c: '#8fffc0' });
   if (d >= 60) texts.push({ x: player.x, y: player.y - 86, v: 'Soin de ' + String(p.n).slice(0, 16), c: '#8fffc0', t: 0, size: 13 });
 }
+// ---------- Les attaques des copains, rejouées chez moi (boss de guilde, Boss du jour, Noël, donjons) ----------
+// Chaque joueur envoie ses derniers sorts dans sa ligne de la salle : cs = « heure~sort~angle~robot|… ». Chez les autres, chaque copain a son petit monde (m.gs) :
+// son robot, ses tirs, ses zones, ses sorts actifs. gsIn met ce monde à la place du mien le temps d'un calcul ou d'un dessin, puis remet le mien. Pendant ce temps gsOn est vrai :
+// hit, heal, applyStatus, freeze, hurt et sfx ne font rien. Les ennemis y sont des copies : rien ne bouge pour de vrai. Le coup de base est rejoué tout seul.
+function gsNote(id, manual) { // je note mon sort pour les autres
+  const F = gqF || bdF; if (!F) return; const L = F.cs || (F.cs = []), n = Math.max(Math.round(gqNow()), F.csN + 1 || 0); F.csN = n;
+  L.push(`${n}~${id}~${manual == null ? '' : Math.round(manual * 100)}~${id === 'dash' ? '' : spKey(pickedRobot, id)}`); if (L.length > 5) L.shift(); if (F.send > 0.04) F.send = 0.04; // part tout de suite
+}
+var gsOut = F => (F.cs || []).join('|');
+function gsHear(m, p) {
+  const now = gqNow(); m.ab = p.ab; if (m.csN == null) m.csN = now - 1200; // déjà là à mon arrivée : pas ses vieux sorts
+  if (typeof p.cs !== 'string' || p.cs.length > 400) return;
+  for (const s of p.cs.split('|')) {
+    const q = /^(\d{1,15})~(s1|s2|s3|dash)~(-?\d{0,5})~(\w{0,24})$/.exec(s); if (!q || +q[1] <= m.csN) continue; m.csN = +q[1];
+    if (now - m.csN > 4000 || q[2] !== 'dash' && !Object.hasOwn(ROBOTS, q[4])) continue;
+    (m.cq || (m.cq = [])).push({ id: q[2], a: q[3] === '' || q[3] === '-' ? null : +q[3] / 100, k: q[4] });
+  }
+}
+function gsWorld(m) {
+  const buf = {}; for (const k in player.buf) buf[k] = 0; const SP = {}, k = Object.keys(ROBOTS).find(k => ROBOTS[k] === m.R) || 'feu';
+  for (const id of ['s1', 's2', 's3']) SP[id] = { ...ROBOTS[k].spells[id], type: m.R.type };
+  return { R: m.R, SP, buf, en: new Map(), pil: [], kick: -9, A: GS_ARR.map(() => []), st: { hp: 1000, atk: 100, spd: 300, crit: 0 },
+    p: { x: m.x, y: m.y, vx: 0, vy: 0, r: player.r, angle: m.a, speed: 300, step: 0, dashT: 0, dvx: 0, dvy: 0, autoT: Math.random() * 0.5, autoT2: 0, hp: 1000, absorb: 0, absorbMax: 1, absorbT: 0, buf, lockT: 0, lockA: 0, invT: 0, shieldT: 0, swingT: 0, hurtT: 0, hideT: 0, iceT: 0, z: 0, rn: null, leap: null, spin: null, orbit: null, charge: null, riposte: null, link: null, channel: null, shat: null } };
+}
+const GS_ARR = [bullets, fx, queue, ghosts, zones, turrets, acts, eshots, texts];
+const gsPut = (o, v) => { for (const k in o) if (!(k in v)) o[k] = undefined; Object.assign(o, v); };
+function gsIn(w, m, fn) {
+  const me = { ...player }, A = GS_ARR.map(L => L.slice()), old = [robot, robotT2, curStats, enemies, pillars, shake, kickAt], C = { ...cds }, P = { ...press }, D = { ...stats }, Q = [SPELLS.s1, SPELLS.s2, SPELLS.s3], base = pillars.filter(p => !p.temp);
+  gsOn = true;
+  try {
+    gsPut(player, w.p); GS_ARR.forEach((L, i) => { L.length = 0; for (const o of w.A[i]) L.push(o); });
+    robot = w.R; robotT2 = null; curStats = w.st; kickAt = w.kick; pillars = [...base, ...w.pil]; for (const k in cds) cds[k] = 0; Object.assign(SPELLS, w.SP);
+    enemies = old[3].filter(e => !e.dead).map(e => { let c = w.en.get(e); if (!c) { c = Object.create(e); w.en.set(e, c); } for (const k of ['x', 'y', 'vx', 'vy', 'rootT', 'state']) delete c[k]; c.st = {}; return c; });
+    fn();
+    w.p = { ...player }; w.A = GS_ARR.map(L => L.slice()); w.A[7] = []; w.A[8] = []; w.kick = kickAt; w.pil = pillars.filter(p => p.temp && !base.includes(p)); if (w.en.size > 80) for (const e of w.en.keys()) if (e.dead) w.en.delete(e);
+  } catch (e) { m.gs = null; if (window.ERR) ERR.push('gs ' + e.message); } // un souci dans un dessin ne doit jamais gêner le combat
+  finally {
+    gsPut(player, me); GS_ARR.forEach((L, i) => { L.length = 0; for (const o of A[i]) L.push(o); });
+    [robot, robotT2, curStats, enemies, pillars, shake, kickAt] = old; Object.assign(cds, C); Object.assign(press, P); Object.assign(stats, D); [SPELLS.s1, SPELLS.s2, SPELLS.s3] = Q; gsOn = false;
+  }
+}
+function gsStep(m, dt) { // à chaque image : ses sorts, son coup de base, ses tirs
+  if (!(m.h > 0) || !PLAYING[game.state]) { m.gs = null; m.cq = null; return; }
+  if (!m.gs || m.gs.R !== m.R) m.gs = gsWorld(m); const w = m.gs, cq = m.cq || []; m.cq = null;
+  for (const c of cq) { if (c.id !== 'dash') w.SP[c.id] = { ...ROBOTS[c.k].spells[c.id], type: ROBOTS[c.k].type }; if (c.id === 's2' || c.id === 's3') texts.push({ x: m.x, y: m.y - 122, v: w.SP[c.id].name, c: tc(w.SP[c.id].type).c2, t: 0, size: 14 }); }
+  gsIn(w, m, () => {
+    const p = player; for (const k of ['lockT', 'invT', 'shieldT', 'swingT', 'dashT', 'autoT2']) p[k] = Math.max(0, (p[k] || 0) - dt);
+    if (p.leap) updateLeap(dt); else { p.x = m.x; p.y = m.y; } if (p.channel) updateChannel(dt);
+    p.vx = m.v || 0; p.vy = 0; p.angle = p.lockT > 0 ? p.lockA : m.a; p.hp = Math.max(1, m.h * 10); if (p.dashT > 0) ghosts.push({ x: p.x, y: p.y, a: p.angle, t: 0 });
+    tickBuffs(dt);
+    for (const c of cq) { for (const k in cds) cds[k] = 0; cast(c.id, c.a); }
+    if (m.ab != null) { p.absorb = m.ab ? 1 : 0; p.absorbT = 1; } // sa vraie bulle de bouclier
+    p.autoT -= dt * (p.buf.frenzy > 0 ? 1.6 : 1);
+    if (p.autoT <= 0 && p.dashT <= 0 && !p.leap && !p.channel) {
+      const war = robot.role === 'guerrier', tank = robot.role === 'tank', t = nearestTarget(war ? (p.buf.blades > 0 ? p.bladesS.range : MELEE.range + 40) : tank ? TANK_HIT.range + 40 : AUTO.range + 20); // un peu plus loin : sa place arrive avec un léger retard
+      if (t) { if (war) { meleeAuto(t); p.autoT = MELEE.every; } else if (tank) { tankAuto(t); p.autoT = TANK_HIT.every; } else { autoShot(t); p.autoT = AUTO.every; } }
+    }
+    for (let i = queue.length - 1; i >= 0; i--) { queue[i].t -= dt; if (queue[i].t <= 0) { const q = queue[i]; queue.splice(i, 1); q.fn(); } }
+    updateMoves(dt); updateLink(dt); updateRiposte(dt); updateWalls(dt); updateAura(dt); updateZones(dt); updateTurrets(dt); updateActs(dt); updateBullets(dt); updateFxs(dt);
+    if (fx.length > 140) fx.splice(0, fx.length - 140); // pas trop d'étincelles à quatre
+  });
+}
+var gsMates = () => { const F = gqF || bdF; return F ? Object.values(F.mates).filter(m => m.gs) : []; };
+function gsDraw(fn) { for (const m of gsMates()) gsIn(m.gs, m, () => { enemies = []; ctx.save(); try { fn(); } finally { ctx.restore(); } }); }
+function gsItems() { // ce que les copains ont posé debout : tourelles, sorts actifs, murs, traînées
+  const L = []; for (const m of gsMates()) { const w = m.gs, add = (o, d) => L.push({ y: o.y, d: () => { if (m.gs === w) gsIn(w, m, () => { ctx.save(); try { d(); } finally { ctx.restore(); } }); } });
+    for (const g of w.A[3]) add(g, () => drawGhost34(g)); for (const u of w.A[5]) add(u, () => at34(u.y, () => drawTurret(u))); for (const o of w.A[6]) if (NK[o.k].draw) add(o, () => at34(o.y, () => NK[o.k].draw(o))); for (const p of w.pil) if (!p.hid) add(p, () => drawPillar34(p, time)); }
+  return L;
+}
 // les copains, dessinés debout avec leur nom et leur vie
 function gqItems() { return gqF ? Object.entries(gqF.mates).map(([u, m]) => ({ y: m.y, d: () => at34(m.y, () => gqMate(u, m)) })) : []; }
 function gqMate(u, m) {
   if (!(m.h > 0)) { coWreck(m.x, m.y, m.R, m.n, 'mate' + u, m.sk); return; }
-  const T = tc(m.R.type), f = { ...facing34(m.a), ...diagOpts(m.a) }, mv = m.v > 25; ctx.strokeStyle = `rgba(${T.rgb},.7)`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(m.x, m.y + 6, 32, 32 * K34, 0, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(m.x, m.y + 8, 22, 13, 0, 0, Math.PI * 2); ctx.fill();
-  blitRobot34(m.x, m.y + 8, m.R, { t: time, back: f.back, lean: f.lean, diag: f.diag, aim: f.aim, moving: mv, step: m.step, skin: m.sk, swing: m.sw > 0 ? 1 - m.sw / 0.22 : 0, kick: m.sw > 0.08 ? (m.sw - 0.08) / 0.14 : 0, cacheKey: 'mate' + u, fps: m.sw > 0 ? 30 : 10 });
+  const T = tc(m.R.type), g = m.gs, G = g && g.p, an = G && G.lockT > 0 ? G.lockA : m.a, sw = G && G.swingT > 0 ? 1 - G.swingT / 0.22 : 0, ki = g ? Math.max(0, 1 - (time - g.kick) / 0.14) : 0, z = G && G.z || 0;
+  const f = G && G.spin ? { back: Math.sin(time * 28) > 0, lean: Math.cos(time * 28), diag: ISO } : { ...facing34(an), ...diagOpts(an) }, mv = m.v > 25; ctx.strokeStyle = `rgba(${T.rgb},.7)`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(m.x, m.y + 6, 32, 32 * K34, 0, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(m.x, m.y + 8, 22, 13, 0, 0, Math.PI * 2); ctx.fill();
+  blitRobot34(m.x, m.y + 8 - z, m.R, { t: time, back: f.back, lean: f.lean, diag: f.diag, aim: f.aim, moving: mv && !z, step: m.step, skin: m.sk, swing: sw, kick: ki, cacheKey: 'mate' + u, fps: sw || ki || G && G.spin ? 30 : 10 });
+  if (g) gsIn(g, m, () => { drawBuffs34(player); if (player.shieldT > 0) { ctx.save(); ctx.strokeStyle = T.c2; ctx.lineWidth = 4; ctx.globalAlpha = 0.5 + 0.4 * Math.sin(time * 20); ctx.beginPath(); ctx.ellipse(player.x, player.y - 34, 46, 54, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); } });
   const y = m.y - 104; ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(m.x - 31, y, 62, 8); ctx.fillStyle = m.h > 35 ? '#3dff8a' : '#ff5a4a'; ctx.fillRect(m.x - 30, y + 1, 60 * m.h / 100, 6); ctx.font = '800 15px ' + UI_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineWidth = 4; ctx.strokeStyle = '#05030a'; ctx.strokeText(m.n, m.x, y - 5); ctx.fillStyle = '#ffffff'; ctx.fillText(m.n, m.x, y - 5);
 }
-function gqDrawOrbs() { if (gqF && boss) for (const o of gqF.orbs) { const x = o.x + (boss.x - o.x) * o.t, y = o.y + (boss.y - 30 - o.y) * o.t; disc(x, y, 13, 13, o.c.c); disc(x, y, 7, 7, '#ffffff'); } }
 onTap($('gqBack'), () => { gqLeave(); gqLob = false; $('gqDlg').classList.add('off'); showActList(); });
 // ---- Attaques du Dévoreur Oméga ----
 Object.assign(BOSS_ATK3, {
@@ -18295,8 +18378,9 @@ function bdTick(dt) {
     Object.assign(m, { n: String(p.n).slice(0, 16), R: ROBOTS[p.r] || ROBOTS.feu, sk: SKIN[p.k] ? p.k : '', tx: +p.x || 0, ty: +p.y || 0, a: (+p.a || 0) / 100, h: Math.max(0, Math.min(100, +p.h || 0)), j: +p.j || 0 });
     const k = 1 - Math.exp(-dt * 9), ox = m.x, oy = m.y; if (Math.hypot(m.tx - m.x, m.ty - m.y) > 500) { m.x = m.tx; m.y = m.ty; } m.x += (m.tx - m.x) * k; m.y += (m.ty - m.y) * k; m.v = Math.hypot(m.x - ox, m.y - oy) / Math.max(dt, 0.001); m.step += m.v * dt * 0.045;
     thHear(F, p); coSee(m);
-    const d = (+p.b || 0) - m.b; m.sw = Math.max(0, (m.sw || 0) - dt); m.re = (m.re || 0) - dt;
-    if (d > 0) { if (m.re <= 0) { m.sw = 0.22; m.re = 0.45; } m.b = +p.b; if (boss && !boss.dead) texts.push({ x: boss.x + (Math.random() - .5) * 90, y: boss.y - boss.r - Math.random() * 30, v: Math.round(d), t: 0, c: tc(m.R.type).c2, size: 15 }); }
+    gsHear(m, p); gsStep(m, dt);
+    const d = (+p.b || 0) - m.b;
+    if (d > 0) { m.b = +p.b; if (boss && !boss.dead) texts.push({ x: boss.x + (Math.random() - .5) * 90, y: boss.y - boss.r - Math.random() * 30, v: Math.round(d), t: 0, c: tc(m.R.type).c2, size: 15 }); }
   }
   for (const u in F.mates) if (!here[u]) { const m = F.mates[u]; burst(m.x, m.y, 16, tc(m.R.type).c2, 220, 5); if (dg && !dg.end) toast(`${m.n} n'est plus dans le donjon`, 2200); delete F.mates[u]; }
   // le meneur : le premier arrivé encore en vie (remplacé tout seul s'il part)
@@ -18312,7 +18396,7 @@ function bdTick(dt) {
     if (boss.hp <= 0) { boss.dead = true; burst(boss.x, boss.y, 90, '#ffd34d', 460, 9); shake = 20; sfx('slam'); game.slow = 1.4; fx.push({ kind: 'ring', x: boss.x, y: boss.y, r: 480, t: 0, life: 1, c: '#ffd34d' }); }
   }
   if ((F.send -= dt) <= 0) {
-    F.send = 0.16; gqTry(() => GQN.send(F.rid, { ...coXY(), a: Math.round(player.angle * 100) || 0, h: coHp(), b: coDmg(), s: 'f', hl: thOut(F), ...(dg ? dgCoRow(F) : {}) }));
+    F.send = 0.16; gqTry(() => GQN.send(F.rid, { ...coXY(), a: Math.round(player.angle * 100) || 0, h: coHp(), b: coDmg(), s: 'f', hl: thOut(F), cs: gsOut(F), ab: player.absorb > 0 ? 1 : 0, ...(dg ? dgCoRow(F) : {}) }));
     if (F.host && boss && Object.keys(F.mates).length) gqTry(() => GQN.set(F.rid, 'b', [Math.round(boss.x), Math.round(boss.y)]));
   }
 }
@@ -19499,7 +19583,7 @@ function dgCoTick(F) {
   const H = F.host ? null : (rows.find(p => p.id === F.hid) || {}).m, P = [[FB.uid, player.hp > 0 ? player : null], ...Object.entries(F.mates)].filter(([, m]) => m && (m === player || m.h > 0)), nb = {}, cap = Math.ceil(enemies.filter(e => e.g && !e.dead).length / Math.max(1, P.length)) + 1; // cap : monstres au plus sur un même robot, pour qu'ils se partagent
   for (const e of enemies) {
     if (!e.g || e.dead) continue; let t = (F.dm[e.g] || [])[e.gi] || 0; for (const u in F.od) t += (F.od[u][e.g] || [])[e.gi] || 0; e.hp = e.max - t;
-    const id = e.g + '_' + e.gi, x = dealt[id]; if (x) { const m = F.mates[x[1]]; texts.push({ x: e.x + (Math.random() - .5) * 40, y: e.y - e.r - 6, v: Math.round(x[0]), t: 0, c: m && m.R ? tc(m.R.type).c2 : '#ffffff', size: 14 }); if (m && !(m.re > 0)) { m.sw = 0.22; m.re = 0.45; } }
+    const id = e.g + '_' + e.gi, x = dealt[id]; if (x) { const m = F.mates[x[1]]; texts.push({ x: e.x + (Math.random() - .5) * 40, y: e.y - e.r - 6, v: Math.round(x[0]), t: 0, c: m && m.R ? tc(m.R.type).c2 : '#ffffff', size: 14 }); }
     if (e.hp <= 0 || F.fin.has(e.g)) { e.dead = true; burst(e.x, e.y, 14, tc(e.type).c2, 220, 6); sfx('kill'); stats.xp += Math.round((PROG.xpKill[e.kind] || 5) * (e.elite ? ELITE.hp : 1)); continue; }
     if (F.host) { let b = null, bd = 1e9; for (const [u, m] of P) { if ((nb[u] || 0) >= cap) continue; const d = (Math.hypot(m.x - e.x, m.y - e.y) + 80) * (u.slice(0, 6) === e.tu ? 0.7 : 1); if (d < bd) { bd = d; b = u; } } if (b) nb[b] = (nb[b] || 0) + 1; e.tu = b ? b.slice(0, 6) : ''; }
     else if (H && Array.isArray(H[id])) { e.tu = String(H[id][2] || ''); e.net = H[id]; } else e.net = null;
