@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2569267573">
+<meta name="olin-build" content="1464402878">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1069,6 +1069,10 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 .xmh{display:flex;align-items:center;gap:8px;font:900 18px var(--mono);color:#fff} .xmh canvas{width:24px;height:24px} .xmh div{flex:1;min-width:0;height:15px;position:relative;background:rgba(6,10,24,.9);box-shadow:inset 0 0 0 1px rgba(154,220,255,.5)} .xmh div i{position:absolute;inset:2px auto 2px 2px;max-width:calc(100% - 4px);background:#5ab8f0} .xmh div span{position:absolute;inset:0;font:800 9px/15px var(--mono);text-align:center;color:#fff}
 .xmg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;flex:1!important;min-height:min-content} .xmg button{border:0;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px 3px;clip-path:var(--ch);background:rgba(8,12,28,.85);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 70%,transparent);color:#fff} .xmg button>canvas{width:auto;height:48px} .xmg b{font:900 10px/1.1 var(--mono);text-transform:uppercase;text-align:center} .xmg em{font:900 11px var(--mono);font-style:normal;color:#bfe9ff;display:flex;align-items:center;gap:3px} .xmg em canvas{width:13px;height:13px} .xmg em.no{color:#8a90a8} .xmg em.ok{color:#3dff8a} .xmg u{position:absolute;right:6px;top:5px;font:800 9px var(--mono);text-decoration:none;color:#a9b4da}
 #advTabs button.xmt{box-shadow:inset 0 0 0 1px rgba(255,90,90,.6),inset 0 -3px 0 #ff5a5a} #advTabs button.xmt.on{background:rgba(200,32,44,.55)} #advTabs .xmt canvas{width:13px;height:13px}
+#title #hubMk{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 44px);right:calc(max(14px,env(safe-area-inset-right)) + 50px);z-index:2;display:none;align-items:center;gap:6px;margin:0;padding:0 12px 0 8px!important;min-height:36px!important;background:#14705f;font-size:12px} #title #hubMk.on{display:flex} #title #hubXm.on+#hubMk{top:calc(max(10px,env(safe-area-inset-top)) + 86px)} #hubMk svg{width:22px;height:20px;display:block}
+#shopTabs:has(.mksay){align-items:center} .mksay{flex:1;font:800 11px/1.25 var(--mono);color:#ffd98a} .mkt{font:900 11px var(--mono);color:#fff;background:#14705f;padding:8px 10px;white-space:nowrap} #shopTabs button:disabled{opacity:.45} #shopTabs button.mkg{background:#c23a86!important;color:#fff}
+#shopGrid.mk{grid-template-columns:repeat(6,minmax(0,1fr))} #shopGrid.mk .sitem{position:relative;padding:14px 5px 9px;overflow-wrap:break-word} #shopGrid.mk .sitem canvas{width:58px;height:58px} #shopGrid.mk .sbuy canvas{width:16px;height:16px} #shopGrid.mk .sbuy{padding:6px 7px;white-space:nowrap;gap:4px;min-height:34px} .sitem s{font:800 10px var(--mono);color:#8f9cc4;min-height:12px} @media (max-height:330px){#shopGrid.mk .sitem canvas{width:44px;height:44px}#shopGrid.mk .sbuy canvas{width:16px;height:16px}} .mktag{position:absolute;left:0;top:0;font:900 9px var(--mono);font-style:normal;padding:3px 7px;color:#08071a;background:#ffd34d;text-transform:uppercase} .mktag.off{background:#3dff8a}
+.mkp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:8px 0} .mkp button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;padding:6px 3px;border:0;clip-path:var(--ch);background:color-mix(in srgb,var(--k) 26%,#0d0a1c);box-shadow:inset 0 -3px 0 var(--k);color:#fff;font:800 10px var(--mono)} .mkp canvas{width:24px;height:24px;image-rendering:pixelated} .mkp small{color:#aab4cc;font:700 9px var(--mono)} #gqDlgIn .mkbig{width:72px;height:72px;image-rendering:pixelated;display:block;margin:8px auto}
 #title #hubXm{position:fixed;top:calc(max(10px,env(safe-area-inset-top)) + 44px);right:calc(max(14px,env(safe-area-inset-right)) + 50px);z-index:2;display:none;align-items:center;gap:6px;margin:0;padding:0 12px 0 8px!important;min-height:36px!important;background:#c8202c;font-size:12px} #title #hubXm.on{display:flex} #hubXm span,#hubXm canvas{display:block;width:20px;height:20px}
 .xmbig{display:block;margin:0 auto;height:120px;width:auto}
 @media (max-width:700px){#xmBox{gap:8px}#advTabs button{padding:6px 8px!important}.xml{width:184px}.xml>canvas{width:64px}.twinf.xmr2{width:404px;padding:6px 10px;gap:5px}.xmg button>canvas{height:34px}}
@@ -1411,6 +1415,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
   <button id="hubCal" class="pxb vi" type="button" aria-label="Récompenses de la semaine" title="Récompenses"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 1h2v2h6V1h2v2h3v15H2V3h3zM4 8v8h12V8zM6 10h2v2H6zm3 0h2v2H9zm3 0h2v2h-2zM6 13h2v2H6zm3 0h2v2H9z"/></svg><i></i></button>
   <button id="hubQst" class="pxb vi" type="button" aria-label="Quêtes de la semaine" title="Quêtes de la semaine"><svg viewBox="0 0 20 20" fill="currentColor" fill-rule="evenodd"><path d="M3 1h14v18H3zM5 3v14h10V3zM6 5h2v2H6zm3 0h5v2H9zM6 9h2v2H6zm3 0h5v2H9zM6 13h2v2H6zm3 0h5v2H9z"/></svg><i></i></button>
   <button id="hubXm" class="pxb" type="button"><span></span><b></b></button>
+  <button id="hubMk" class="pxb" type="button" aria-label="Aller voir le marchand"><svg viewBox="0 0 11 10" shape-rendering="crispEdges"><path fill="#f4e6cc" d="M1 0h9v3H1zM1 3h1v1H1zM5 3h1v1H5zM9 3h1v1H9z"/><path fill="#3fd0b4" d="M3 0h2v4H3zM7 0h2v4H7zM0 1h1v3H0zM10 1h1v3h-1z"/><path fill="#ffc83d" d="M1 6h9v2H1z"/><path fill="#a8700e" d="M1 8h9v2H1z"/></svg><b></b></button>
   <div id="hubTip"></div>
   <button id="hubNet" class="pxb vi" type="button"><svg viewBox="0 0 14 10" shape-rendering="crispEdges" fill="currentColor"><path d="M3 1h3v3H3zM8 1h3v3H8zM2 5h5v1h1v3H1V6h1zM9 5h3v1h1v3H9z"/></svg><b id="hubNetN">1</b></button><button id="hubChat" type="button"><span>Tchat</span><div id="hcMsgs"></div></button>
   <div id="topbar">
@@ -13376,8 +13381,8 @@ function openCapsule() {
   const top = L.reduce((a, o) => o.stars > a.stars ? o : a), slow = top.stars >= 3 || K.miss ? 0.7 : 0; // Patoche : même suspense, gagné ou perdu
   startCapAnim(L.length > 1 ? { many: L, kind: capKind, L: slow } : { ...top, L: slow });
 }
-function capOne(K) { // une capsule : tire le robot et le donne tout de suite
-  const keys = playKeys(), key = keys[Math.floor(Math.random() * keys.length)], stars = K.miss && Math.random() * 100 >= K.odds[0][1] ? 0 : rollStars(K);
+function capOne(K, keys = playKeys()) { // une capsule : tire le robot et le donne tout de suite
+  const key = keys[Math.floor(Math.random() * keys.length)], stars = K.miss && Math.random() * 100 >= K.odds[0][1] ? 0 : rollStars(K);
   const r = save.robots[key];
   let res;
   if (!stars) res = 'miss'; // capsule Patoche : perdu
@@ -13388,7 +13393,7 @@ function capOne(K) { // une capsule : tire le robot et le donne tout de suite
   return { key, stars, res };
 }
 // plusieurs capsules ouvertes : une carte par robot (nouveaux d'abord, puis étoiles gagnées, puis doublons)
-function revealMany(L, kind) {
+function revealMany(L, kind, T) { // T : titre (robot du marchand, sans bouton « Encore »)
   const M = {}, rank = { new: 0, up: 1, dup: 2 }, miss = L.filter(o => o.res === 'miss').length, sum = (a, fn) => a.reduce((x, o) => x + fn(o), 0), dupF = o => o.res === 'dup' ? CAPSULE.dupFrags * o.stars : 0;
   for (const o of L) if (o.res !== 'miss') { const m = M[o.key] || (M[o.key] = { key: o.key, n: 0, stars: 0, res: 'dup', fr: 0 }); m.n++; m.stars = Math.max(m.stars, o.stars); m.fr += dupF(o); if (rank[o.res] < rank[m.res]) m.res = o.res; }
   const list = Object.values(M).sort((a, b) => rank[a.res] - rank[b.res] || b.stars - a.stars || b.fr - a.fr), G = el('div', 'cmG'), nw = list.filter(m => m.res === 'new').length, fr = sum(L, dupF);
@@ -13398,9 +13403,9 @@ function revealMany(L, kind) {
     d.append(el('i', '', m.res === 'new' ? 'Nouveau !' : m.res === 'up' ? `Monte à ${m.stars}★` : 'Déjà obtenu'), cv, nm, el('span', 'cmS', '★'.repeat(m.stars)), el('small', '', m.fr ? `+${m.fr} fragments` : `${T.label} · ${CLS_LABEL[roleOf(m.key)]}`)); if (m.n > 1) d.append(el('u', '', '×' + m.n));
     G.append(d);
   }
-  const kids = [el('h3', '', `${L.length} capsules ouvertes`), el('p', 'tw-need', [nw && `${nw} nouveau${nw > 1 ? 'x' : ''} robot${nw > 1 ? 's' : ''}`, fr && `+${fmtNum(fr)} fragments`, fr && `+${fmtNum(fr / CAPSULE.dupFrags * ACCT.scopes.dup)} Scopes`].filter(Boolean).join(' · '))];
+  const kids = [el('h3', '', T || `${L.length} capsules ouvertes`), el('p', 'tw-need', [nw && `${nw} nouveau${nw > 1 ? 'x' : ''} robot${nw > 1 ? 's' : ''}`, fr && `+${fmtNum(fr)} fragments`, fr && `+${fmtNum(fr / CAPSULE.dupFrags * ACCT.scopes.dup)} Scopes`].filter(Boolean).join(' · '))];
   if (miss) kids.push(el('div', 'cmM', `${capOf('patoche').miss}${list.length ? ` (×${miss})` : ''}`));
-  const row = el('div', 'tw-row'), x = el('button', 'tw-x', 'Fermer'), left = save.caps[kind] || 0, n = capMany(left); x.type = 'button'; onTap(x, () => $('gqDlg').classList.add('off')); row.append(x);
+  const row = el('div', 'tw-row'), x = el('button', 'tw-x', 'Fermer'), left = T ? 0 : save.caps[kind] || 0, n = capMany(left); x.type = 'button'; onTap(x, () => $('gqDlg').classList.add('off')); row.append(x);
   if (left) { const b = el('button', 'tw-go', n > 1 ? `Encore ×${n}` : 'Encore une'); b.type = 'button'; onTap(b, () => { $('gqDlg').classList.add('off'); openCapsule(); }); row.append(b); }
   gqDlg(...kids, G, row); G.scrollTop = 0;
 }
@@ -14394,6 +14399,7 @@ let hubLaid = false;
 function hubLayout() { // passe d'un plan à l'autre quand on change le réglage « Vue du jeu »
   const iso = hubIso(); if (iso === hubLaid) return; hubLaid = iso;
   for (const S of HUB_SPOTS) {
+    if (S === MK_SPOT) continue; // le marchand : place fixe
     const M = HUB_ISO[S.key], B = S._base || (S._base = { foot: S.foot, lab: S.lab, ix: S.ix, iy: S.iy }), F = iso && M.foot || B.foot, w = (F[2] - F[0]) / 2, d = (F[3] - F[1]) / 2;
     if (!iso) { Object.assign(S, B, { fr: null, box: null }); continue; }
     const [gx, gy] = uv2r(...M.go);
@@ -14413,7 +14419,8 @@ function hubUV(u, v, h = 0) { return [HUB.w / 2 + u - hubCamX, HISO.OY + v * HIS
 // ---- collisions : bords du vaisseau et meubles, avec la vraie largeur du robot ----
 const SHIP_M = 12;
 const SHIP_EDGES = [[SHIP.L, SHIP.N], [SHIP.N, SHIP.R], [SHIP.R, SHIP.T], [SHIP.T, SHIP.L]].map(([a, b]) => { const dx = b[0] - a[0], dy = b[1] - a[1], l = Math.hypot(dx, dy); return { a, n: [-dy / l, dx / l] }; }); // n : vers l'intérieur
-function shipPush(x, y) { // remet le robot à une place permise
+function shipPush(x, y) { const q = shipPush0(x, y); return mkWalk() ? mkFix(x, y, q) : q; } // le pont du marchand compte aussi quand il est à quai
+function shipPush0(x, y) { // remet le robot à une place permise
   for (let k = 0; k < 3; k++) {
     for (const S of HUB_SPOTS) {
       if (!S.box) continue; const B = S.box, p = frLoc(S.fr, ...r2uv(x, y)), m = SHIP_M;
@@ -14429,13 +14436,14 @@ function shipPush(x, y) { // remet le robot à une place permise
   return [x, y];
 }
 function shipFree(u, v, m = SHIP_M) {
+  if (mkWalk() && mkIn(u, v, m)) return true;
   for (const E of SHIP_EDGES) if ((u - E.a[0]) * E.n[0] + (v - E.a[1]) * E.n[1] < m - 0.01) return false;
   for (const S of HUB_SPOTS) { if (!S.box) continue; const B = S.box, p = frLoc(S.fr, u, v); if (p[0] > B[0] - m + 0.01 && p[0] < B[2] + m - 0.01 && p[1] > B[1] - m + 0.01 && p[1] < B[3] + m - 0.01) return false; }
   return true;
 }
 // trajet : on cherche le chemin sur une grille, puis on enlève les détours inutiles
 function shipPath(x, y) {
-  const G = 10, nu = 51, nv = 61, U = i => (i % nu - 25) * G, V = i => Math.floor(i / nu) * G - 300, free = []; for (let i = 0; i < nu * nv; i++) free.push(shipFree(U(i), V(i)));
+  const G = 10, nu = mkWalk() ? 65 : 51, nv = mkWalk() ? 69 : 61, U = i => (i % nu - (nu - 1) / 2) * G, V = i => Math.floor(i / nu) * G - 300, free = []; for (let i = 0; i < nu * nv; i++) free.push(shipFree(U(i), V(i)));
   const near = (u, v) => { let b = -1, bd = 1e9; for (let i = 0; i < free.length; i++) if (free[i]) { const d = Math.hypot(U(i) - u, V(i) - v); if (d < bd) { bd = d; b = i; } } return b; };
   const A = r2uv(hubP.x, hubP.y), Z = r2uv(...shipPush(x, y)), s = near(...A), from = new Int32Array(nu * nv).fill(-1), q = [s]; from[s] = s;
   for (let k = 0; k < q.length; k++) { const i = q[k], c = i % nu; for (const d of [1, -1, nu, -nu]) { const j = i + d; if (j < 0 || j >= free.length || !free[j] || from[j] >= 0 || (Math.abs(d) === 1 && Math.abs(j % nu - c) !== 1)) continue; from[j] = i; q.push(j); } }
@@ -15108,7 +15116,7 @@ function hubFrame(now) {
   hubLoopId = requestAnimationFrame(hubFrame);
   if (menuBg.classList.contains('on')) return; // un écran entier cache le vaisseau : rien à dessiner
   const me = hubP.moving || hubP.target || hubInput();
-  if (!hubGate(now, me ? FPS.game : hubDlgOn() ? FPS.hubDlg : Object.values(NET.bots).some(b => b.moving) ? 30 : FPS.hubIdle)) return; // à l'arrêt : 20 images par seconde suffisent, 30 si un autre joueur marche
+  if (!hubGate(now, me ? FPS.game : hubDlgOn() ? FPS.hubDlg : MK.st === 'in' || MK.st === 'out' || Object.values(NET.bots).some(b => b.moving) ? 30 : FPS.hubIdle)) return; // à l'arrêt : 20 images par seconde suffisent, 30 si un autre joueur marche
   fpsN++;
   const t = now / 1000, dt = Math.min(0.05, t - hubLast || 0); hubLast = t; hubT = t;
   hubUpdate(dt); netMove(dt);
@@ -15156,7 +15164,7 @@ function hubGo(x, y) {
 function hubBlocks() { return HUB_SPOTS.filter(s => !s.wallDoor).map(s => s.foot).concat(HUB_BLOCK); }
 function hubUpdate(dt) {
   const p = hubP, SPD = 175; // vitesse dans le vaisseau (rapide : on traverse la salle en 3 s environ)
-  hubLayout();
+  mkStep(dt); hubLayout();
   let mv = hubInput(); const iso = hubIso();
   if (mv && iso) { const m = Math.hypot(mv.x, mv.y), a = mv.x, b = mv.y / HISO.K, x = (a - b) * C45, y = (a + b) * C45, n = Math.hypot(x, y); mv = { x: x / n * m, y: y / n * m }; } // joystick : direction de l'écran → direction dans la salle
   const look = (x, y) => { const a = x + y, b = (y - x) * HISO.K, n = Math.hypot(a, b) || 1; p.back = b / n < -0.12; p.lean = Math.abs(a) / n < 0.15 ? p.lean : Math.sign(a); }; // de face ou de dos, à gauche ou à droite, vu à l'écran
@@ -15243,23 +15251,24 @@ function hubRender(t) {
   const iso = hubIso();
   const [px, py] = (() => { if (iso) { hubCamX = hubCamY = 0; return hubIsoXY(hubP.x, hubP.y, 0); } const s = hubS(hubP.y); return [HUB.w / 2 + (hubP.x - HUB.w / 2) * s, HUB.OY + hubP.y * HUB.K]; })();
   // la barre du haut cache le haut de l'écran : la scène commence juste en dessous
-  const sceneW = HUB.w, sceneTop = iso ? HISO.OY - 165 - HISO.wall - 10 : HUB.OY - HUB.wall * 0.8 - 6, sceneBot = iso ? HISO.OY + 157 + 44 : HUB.OY + HUB.d * HUB.K + 34, barH = Math.ceil(52 / HPX), M = 90; // M : on voit le vide de chaque côté
+  const sceneW = HUB.w, sceneTop = iso ? HISO.OY - 165 - HISO.wall - 10 : HUB.OY - HUB.wall * 0.8 - 6, sceneBot = iso ? HISO.OY + 157 + 44 + mkCam() : HUB.OY + HUB.d * HUB.K + 34, barH = Math.ceil(52 / HPX), M = 90; // M : on voit le vide de chaque côté
   hubCamX = sceneW <= vw ? (sceneW - vw) / 2 : Math.max(-M, Math.min(sceneW - vw + M, px - vw / 2));
   const minY = sceneTop - barH, maxY = sceneBot - vh;
   hubCamY = maxY <= minY ? (minY + maxY) / 2 : Math.max(minY, Math.min(maxY, py - barH - (vh - barH) * 0.6));
+  if (iso) hubCamX += mkPan();
   hubCamX = Math.round(hubCamX); hubCamY = Math.round(hubCamY); hubFx.cx = (sceneW - vw) / 2; hubFx.cy = (minY + maxY) / 2;
   hubHiG = hubG; hubHiK = hubCv.width / innerWidth; hubHiW = Math.round(vw * HPX * hubHiK); hubHiH = Math.round(vh * HPX * hubHiK);
-  hubRoom(t); hubDirty = true;
+  hubRoom(t); mkBack(t); hubDirty = true;
   const items = HUB_SPOTS.filter(s => !s.wallDoor).map(S => ({ foot: S.foot, y: S.sortY != null ? S.sortY : S.foot[3], d: () => { hubFr = S.fr || null; hubDrawSpot(S, t); hubFr = null; hubDirty = true; }, S }));
   if (iso && xmOn()) items.push(xmTree(t));
   if (!iso) items.push({ foot: HUB_BLOCK[0], y: 34, d: () => hubBox(8, 6, 44, 34, 24, '#3a3058', '#2a2240', '#1c1630') });
   if (!iso) items.push({ foot: HUB_BLOCK[1], y: 30, d: () => { hubBox(506, 4, 552, 30, 20, '#3a3058', '#2a2240', '#1c1630'); hubBox(512, 8, 540, 26, 34, '#4a3e68', '#3a3058', '#2a2240'); const [x, y] = hp(526, 26, 34); hubRect(x - 4, y - 2, 8, 2, '#ffe14a'); } });
   const me = { y: hubP.y, d: () => { const [x, y] = hp(hubP.x, hubP.y); hubRobot(ROBOTS[pickedRobot], x, y, { t, back: hubP.back, lean: hubP.lean, moving: hubP.moving, step: hubP.step, diag: iso }); } };
   if (iso) { // meubles du plus loin au plus près ; le robot se place juste avant le premier meuble qui est devant lui
-    const L = items.sort((a, b) => a.S.fr.v - b.S.fr.v), B = [{ ...me, x: hubP.x }, ...netBots(t)].map(b => { const U = r2uv(b.x, b.y), i = L.findIndex(s => hubBehind(s.S, ...U)); return { b, v: U[1], i: i < 0 ? L.length : i }; }).sort((a, b) => a.v - b.v);
+    const L = items.sort((a, b) => a.S.fr.v - b.S.fr.v), B = [{ ...me, x: hubP.x }, ...netBots(t), ...mkBots()].map(b => { const U = r2uv(b.x, b.y), i = L.findIndex(s => hubBehind(s.S, ...U)); return { b, v: U[1], i: i < 0 ? L.length : i }; }).sort((a, b) => a.v - b.v);
     for (let i = 0; i <= L.length; i++) { for (const q of B) if (q.i === i) q.b.d(); if (L[i]) L[i].d(); }
   } else { items.push(me, ...netBots(t)); items.sort((a, b) => a.y - b.y).forEach(i => { hubDirty = true; i.d(); }); }
-  hubFrontShips(t); // vaisseaux qui passent tout près, devant la coque
+  mkFront(t); hubFrontShips(t); // vaisseaux qui passent tout près, devant la coque
   if (xmOn()) xmFall(t);
   // assemblage en gros pixels, puis le joystick en pleine résolution
   const g = hubG, k = hubCv.width / innerWidth;
@@ -16486,7 +16495,7 @@ function drawItem(g, it) {
 function itemCanvas(it, cls) {
   const c = document.createElement('canvas'); c.width = 32; c.height = 32; if (cls) c.className = cls;
   if (it.ic === 'caps') { // capsule : la pierre de cristal, en finesse
-    const K = capOf(it.cap || it.crys), g = c.getContext('2d'); c.width = c.height = 128; c.style.imageRendering = 'auto';
+    const K = it.ck ? { ...capOf('epique'), c: it.c } : capOf(it.cap || it.crys), g = c.getContext('2d'); c.width = c.height = 128; c.style.imageRendering = 'auto';
     const ag = g.createRadialGradient(64, 64, 4, 64, 64, 62); ag.addColorStop(0, K.c + '77'); ag.addColorStop(1, K.c + '00'); g.fillStyle = ag; g.fillRect(0, 0, 128, 128);
     { const z = K.miss ? 0.53 : 0.62; g.translate(64, K.miss ? 72 : 64); g.scale(z, z); } drawCrystal(g, K, 0.6); return c;
   }
@@ -16845,6 +16854,8 @@ onTap($('fgMUp'), () => setForgeMode('up')); onTap($('fgMFu'), () => setForgeMod
 var shopTab = 'shop';
 const goTypeCap = () => { capKind = 'type'; showCapsules(); }; // au menu Capsule, sur la capsule de type
 function showShop(from) {
+  if (from === 'mk') shopTab = 'march'; else if (shopTab === 'march') shopTab = 'shop';
+  const ttl = $('shop').querySelector('.pxl'); ttl.dataset.t = shopTab === 'march' ? 'MARCHAND' : 'BOUTIQUE'; ttl.dataset.c = shopTab === 'march' ? 'ye' : 'vi';
   showShop.gq = from === 'gq'; $('shopBack').textContent = showShop.gq ? '‹ Quête' : '‹ Accueil';
   toMenu(); hideScreens(); $('title').classList.add('off'); $('shop').classList.remove('off');
   menuBgOn(true); fillPx($('shop')); renderShop();
@@ -16876,12 +16887,12 @@ function qtyRow(it, change) {
 // Ouvre une boîte (achetée : free = false, on paie) ou un coffre gagné (free = true, on en retire un du stock).
 // La pièce va tout de suite dans le sac ; la fenêtre montre ensuite ce qui est sorti.
 const openBoxOk = (B, free) => free ? itemN(B.key) > 0 : save.acct.scopes >= B.price;
-function openBox(B, free, n = 1) {
+function openBox(B, free, n = 1, M = null) { // M : boîte du marchand, déjà payée ; ce que la pièce doit respecter (type, classe, emplacement, rareté)
   if (n > 1) { openBoxes(B, n); return; }
-  if (!openBoxOk(B, free)) { sfx('deny'); toast(free ? 'Tu n\'en as plus' : 'Pas assez de Scopes'); return; }
+  if (!M && !openBoxOk(B, free)) { sfx('deny'); toast(free ? 'Tu n\'en as plus' : 'Pas assez de Scopes'); return; }
   if (save.inv.length >= PROG.invMax) { sfx('deny'); toast('Ton sac est plein'); return; }
-  if (free) save.items[B.key]--; else save.acct.scopes -= B.price;
-  const it = rollItem({ rarity: B.rar }); save.inv.push(it); persist(); renderTopbar();
+  if (M); else if (free) save.items[B.key]--; else save.acct.scopes -= B.price;
+  const it = rollItem({ rarity: B.rar, ...M }); save.inv.push(it); persist(); renderTopbar();
   if (!$('shop').classList.contains('off')) { const top = $('shopGrid').scrollTop; renderShop(); $('shopGrid').scrollTop = top; }
   if (!$('bag').classList.contains('off')) { bagSel = it.id; renderBag(); }
   sfx('charge'); const cv = itemCanvas(B, 'gbx');
@@ -16894,7 +16905,7 @@ function openBox(B, free, n = 1) {
     const tl = el('div', 'rwtiles gbr'), who = ownedKeys().filter(k => canWear(it, k)).map(k => ROBOTS[k].name); tl.append(card);
     const x = el('button', 'tw-x', 'Fermer'), a = el('button', 'tw-go'); x.type = a.type = 'button';
     if (free) a.textContent = `Encore · ×${itemN(B.key)}`; else a.append(iconCv('scope', 'scoin'), document.createTextNode(`Encore · ${B.price}`)); a.disabled = !openBoxOk(B, free); if (a.disabled) a.style.opacity = '.45';
-    onTap(x, () => $('gqDlg').classList.add('off')); onTap(a, () => { if (!a.disabled) openBox(B, free); }); row.append(x); if (!free || !a.disabled) row.append(a);
+    onTap(x, () => $('gqDlg').classList.add('off')); onTap(a, () => { if (!a.disabled) openBox(B, free); }); row.append(x); if (!M && (!free || !a.disabled)) row.append(a);
     sfx('win'); gqDlg(el('h3', '', 'Dans ton sac !'), tl, el('p', 'gqnt', itemText(it)), el('p', 'gqnt', who.length ? 'Va sur : ' + who.join(', ') : `Aucun de tes robots ne peut la porter pour l'instant.`), row);
   }, 750);
 }
@@ -16922,6 +16933,7 @@ function useItem(it) {
   } else if (it.ic === 'mat') matTrade(null, it.type); else if (it.key === 'typecap') goTypeCap(); else if (it.ic === 'gbox') openBox(it, true);
 }
 function renderShop() {
+  if (shopTab === 'march') { mkRender(); return; } $('shopGrid').classList.remove('mk');
   $('shopScopes').replaceChildren(...(shopTab === 'alli' ? [iconCv('tavuk', 'scoin'), `${fmtNum(save.acct.tavuk)} Péris`] : [iconCv('scope', 'scoin'), `${fmtNum(save.acct.scopes)} Scopes`]));
   const tabs = $('shopTabs'); tabs.innerHTML = '';
   for (const [k, n] of [['shop', 'Boutique'], ['alli', 'Guilde'], ['mine', 'Mes objets']]) {
@@ -16951,6 +16963,187 @@ function renderShop() {
   }
 }
 onTap($('shopBack'), () => { if (showShop.gq) { showGQ(); gqTeamDlg(); } else showTitle(); });
+// =====================================================================
+// ---------- Le marchand : un vaisseau de passage, amarré à l'arrière droit ----------
+// =====================================================================
+// save.mk = { e: départ, x: prochaine visite possible, o: [[article, prix, stock]], g: cadeau pris, h: marchandage (1 réussi, -1 raté) }
+// Il arrive quand le joueur est dans son vaisseau, reste MK.stay, puis revient MK.gap plus tard (au hasard, environ un jour sur deux).
+var MK = {
+  stay: [2, 3], gap: [18, 48],                     // heures
+  at: { u: 226, v: 290, a: ER, x: 0, y: 0 }, L: 88, D: 56, gx: 4, // sa place, le long du bord arrière droit ; gx : passerelle
+  zone: [[-6, -134, 14, -36], [-46, -48, 14, -36], [-46, -48, -4, 40]], // où le robot peut marcher : passerelle, entrée, tapis (repère du vaisseau marchand)
+  st: '', k: 0, f: null,                             // '' absent, in il arrive, on amarré, out il repart ; k : avancée du trajet
+  hag: { p: 0.5, win: -15, lose: 10 },               // marchandage : chance, puis % sur tous les prix
+};
+MK.f = { ...MK.at };
+// Articles exclusifs : un par rayon. n : stock, w : chance d'être choisi, pick : le joueur choisit (type, classe, emplacement)
+var MK_EXC = [
+  [{ k: 'btype', name: 'Boîte de type', desc: 'Une pièce du type que tu choisis', price: 4000, n: 3, c: '#ff8a2a', ic: 'gbox', pick: 'type' },
+   { k: 'bcls', name: 'Boîte de classe', desc: 'Une pièce de la classe que tu choisis', price: 2500, n: 3, c: '#29e7ff', ic: 'gbox', pick: 'cls' },
+   { k: 'bslot', name: 'Boîte précise', desc: 'Casque, torse, arme… tu choisis l\'emplacement', price: 2500, n: 3, c: '#3dff8a', ic: 'gbox', pick: 'slot' }],
+  [{ k: 'ccls', name: 'Capsule de classe', desc: 'Un robot de la classe que tu choisis (2 à 4★)', price: 15000, n: 1, c: '#29e7ff', ic: 'caps', cap: 'epique', pick: 'cls' },
+   { k: 'ctyp', name: 'Capsule d\'élément', desc: 'Un robot du type que tu choisis (2 à 4★)', price: 25000, n: 1, c: '#ff6ad5', ic: 'caps', cap: 'epique', pick: 'type' }],
+  [{ k: 'myst', name: 'Caisse mystère', desc: 'Personne ne sait. Même pas lui', price: 500, n: 2, c: '#ff2bd6', ic: 'gbox' },
+   { k: 'gep', name: 'Coffre épique', desc: 'Une pièce épique garantie', price: 3000, n: 1, c: '#b23cff', ic: 'gbox', rar: 2 },
+   { k: 'gle', name: 'Coffre légendaire', desc: 'Une pièce légendaire garantie', price: 12000, n: 1, w: 0.4, c: '#ffd400', ic: 'gbox', rar: 3 }],
+];
+// Articles de la boutique en promotion : [objet, % de remise, stock, chance]
+var MK_OFF = [['pv', 50, 5, 1], ['def', 50, 5, 1], ['vit', 50, 5, 1], ['nrj', 40, 5, 1.5], ['cap_rare', 30, 3, 1.5], ['cap_epique', 30, 2, 1.5], ['cap_legendaire', 35, 1, 1.2], ['typecap', 30, 1, 0.4]];
+// Caisse mystère : [chance en %, texte, ce qu'on gagne]
+var MK_MYS = [[30, '2 potions d\'énergie', { it: 'nrj', n: 2 }], [28, 'Une pièce rare ou mieux', { min: 1 }], [16, 'Une pièce épique ou mieux', { min: 2 }], [14, 'Une capsule rare', { cap: 'rare', n: 1 }], [7, 'Une capsule épique', { cap: 'epique', n: 1 }], [2, '5 000 Scopes', { sc: 5000 }], [3, 'Un vieux boulon et 50 Scopes', { sc: 50 }]];
+var MK_GIFT = [{ it: 'pv', n: 2 }, { it: 'nrj', n: 1 }, { sc: 150 }, { cap: 'normal', n: 1 }];
+var MK_DEF = {}; for (const i of MK_EXC.flat()) MK_DEF[i.k] = i; for (const [k, off] of MK_OFF) MK_DEF[k] = { ...ITEM[k], k, it: k, off, name: ITEM[k].name.replace('Capsule robot', 'Capsule') };
+function mkDraw(L, w) { let t = Math.random() * L.reduce((a, i) => a + w(i), 0); for (const i of L) { t -= w(i); if (t < 0) return i; } return L[L.length - 1]; }
+function mkRec() { // la visite, vérifiée
+  const now = Date.now(), H = 36e5; let R = save.mk; if (!R || typeof R !== 'object' || Array.isArray(R)) R = save.mk = { e: 0, x: 0, o: [], g: 0, h: 0 };
+  R.e = +R.e || 0; R.x = +R.x || 0; if (R.e > now + MK.stay[1] * H) R.e = now + MK.stay[1] * H; if (R.x > now + (MK.gap[1] + MK.stay[1]) * H) R.x = now; // horloge du téléphone changée
+  R.o = (Array.isArray(R.o) ? R.o : []).filter(o => Array.isArray(o) && Object.hasOwn(MK_DEF, o[0]) && o[1] > 0); if (R.e > now && !R.o.length) R.e = 0;
+  return R;
+}
+function mkNew() { // nouvelle visite : 3 exclusivités et 3 promotions, dont au moins une capsule
+  const R = mkRec(), rnd = a => (a[0] + Math.random() * (a[1] - a[0])) * 36e5, L = MK_EXC.map(r => mkDraw(r, i => i.w || 1)).map(i => [i.k, i.price, i.n]), P = MK_OFF.slice(), off = [];
+  const add = Q => { const i = mkDraw(Q, i => i[3]); P.splice(P.indexOf(i), 1); off.push(i); };
+  add(P.filter(i => ITEM[i[0]].ic === 'caps')); add(P); add(P);
+  for (const [k, pc, n] of off.sort((a, b) => ITEM[b[0]].price - ITEM[a[0]].price)) L.push([k, Math.round(ITEM[k].price * (100 - pc) / 500) * 5, n]);
+  R.e = Date.now() + rnd(MK.stay); R.x = R.e + rnd(MK.gap); R.o = L; R.g = R.h = 0; persist();
+}
+const mkLeft = () => { const m = Math.max(0, Math.ceil((mkRec().e - Date.now()) / 6e4)); return m >= 60 ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, '0')}` : m > 0 ? `${m} min` : 'il va partir'; };
+const mkWalk = () => MK.st === 'on' && hubIso();
+// ---- où l'on peut marcher : le vaisseau, plus la passerelle et le pont du marchand ----
+function mkIn(u, v, m = SHIP_M) { const [x, y] = frLoc(MK.at, u, v), e = SHIP_M - m + 0.01; return MK.zone.some(z => x >= z[0] - e && x <= z[2] + e && y >= z[1] - e && y <= z[3] + e); }
+function mkFix(x, y, q) { // q : place corrigée par le vaisseau du joueur ; on garde la plus proche des deux
+  const p = r2uv(x, y); if (mkIn(...p)) return [x, y];
+  const l = frLoc(MK.at, ...p); let b = null, bd = Math.hypot(q[0] - x, q[1] - y);
+  for (const z of MK.zone) { const a = Math.max(z[0], Math.min(z[2], l[0])), c = Math.max(z[1], Math.min(z[3], l[1])), d = Math.hypot(a - l[0], c - l[1]); if (d < bd) { bd = d; b = [a, c]; } }
+  return b ? uv2r(...frUV(MK.at, ...b)) : q;
+}
+// ---- arrivée, départ, étiquette ----
+var MK_SPOT = { key: 'merch', name: 'MARCHAND', c: '#ffd34d', wallDoor: true, foot: [0, 0, 0, 0], lab: [0, 0, 0], hgt: 84, open: () => mkShop() };
+{ const c = uv2r(...frUV(MK.at, 40, 2)), g = uv2r(...frUV(MK.at, -16, 4)); Object.assign(MK_SPOT, { cen: c, ix: g[0], iy: g[1], lab3: [...frUV(MK.at, 38, 0), 126] }); }
+HUB_ISO.merch = { c: [226, 290], door: [[8, -30], [66, -30], [8, 42], [66, 42]].map(p => frUV(MK.at, ...p)) };
+function mkStep(dt) { // à chaque image du vaisseau
+  if (!save) return; const now = Date.now(), i = HUB_SPOTS.indexOf(MK_SPOT);
+  if (!MK.st) {
+    const R = mkRec();
+    if (R.e > now) { MK.st = 'on'; MK.k = 1; }
+    else if (now >= R.x && !newbie() && ownedKeys().length && $('intro').style.display === 'none' && hubFree()) { mkNew(); MK.st = 'in'; MK.k = 0; }
+  } else if (MK.st === 'in') { MK.k += dt / 4; if (MK.k >= 1) { MK.k = 1; MK.st = 'on'; toast('Un marchand s\'est amarré à ton vaisseau !', 3200); sfx('auto'); } }
+  else if (MK.st === 'on') { if (now % 1000 < 60 && now >= mkRec().e && hubFree() && $('gqDlg').classList.contains('off')) { MK.st = 'out'; MK.k = 0; const p = hubP, q = shipPush(p.x, p.y); if (Math.hypot(q[0] - p.x, q[1] - p.y) > 1) { [p.x, p.y] = q; p.target = p.path = p.goTo = null; } toast('Le marchand repart. À bientôt !', 2600); } }
+  else { MK.k += dt / 3.5; if (MK.k >= 1) { MK.st = ''; MK.k = 0; } }
+  const on = mkWalk(); if (on && i < 0) HUB_SPOTS.push(MK_SPOT); else if (!on && i >= 0) { HUB_SPOTS.splice(i, 1); if (hubNear === MK_SPOT) { hubNear = null; $('hubAct').classList.remove('on'); } }
+  if (on) MK_SPOT.name = `MARCHAND ${mkLeft().toUpperCase()}`;
+  const k = MK.st === 'in' ? Math.min(1, MK.k / 0.8) : 1, d = MK.st === 'in' ? -520 * (1 - k) ** 3 : MK.st === 'out' ? 620 * MK.k ** 3 : 0; [MK.f.u, MK.f.v] = [MK.at.u + d * MK.at.a[0], MK.at.v + d * MK.at.a[1]];
+}
+const mkBot = () => $('hubMk');
+function mkHub() { const on = MK.st === 'on' && hubNear !== MK_SPOT, b = mkBot(); b.classList.toggle('on', on); if (on) b.lastChild.textContent = mkLeft(); }
+setInterval(mkHub, 500);
+onTap(mkBot(), () => { unlockAudio(); if (!hubIso()) { mkShop(); return; } sfx('auto'); if (hubNear === MK_SPOT) { hubOpen(MK_SPOT); return; } hubGo(MK_SPOT.ix, MK_SPOT.iy); hubP.goTo = MK_SPOT; }); // le robot y marche tout seul
+// ---- dessin : la coque et le pont (derrière), le vendeur et son comptoir, puis l'auvent (devant) ----
+const mkCam = () => !hubIso() || !MK.st ? 0 : 62 * (MK.st === 'in' ? Math.min(1, MK.k * 1.3) : MK.st === 'out' ? 1 - MK.k : 1); // la caméra peut descendre un peu plus bas
+function mkPan() { // la caméra se décale vers le marchand quand on est sur son pont
+  const go = mkWalk() ? Math.max(0, Math.min(1, (frLoc(MK.at, ...r2uv(hubP.x, hubP.y))[1] + 115) / 60)) : 0; MK.pan = (MK.pan || 0) + (go - (MK.pan || 0)) * 0.12; return MK.pan * 66;
+}
+function mkGlow(x, y, r, c, a) { const G = hb.createRadialGradient(x, y, 0, x, y, r); G.addColorStop(0, c); G.addColorStop(1, 'rgba(0,0,0,0)'); hb.globalAlpha = a; hb.fillStyle = G; hb.fillRect(x - r, y - r, r * 2, r * 2); hb.globalAlpha = 1; }
+function mkCrys(x, y, c, d) { mkGlow(x, y - 9, 13, c, 0.45); hubPoly([[x - 6, y - 9], [x, y - 18], [x, y], [x - 4, y - 1]], c); hubPoly([[x + 6, y - 9], [x, y - 18], [x, y], [x + 4, y - 1]], d); hubPoly([[x - 3, y - 10], [x, y - 16], [x, y - 6]], '#ffffff'); }
+function mkBack(t) {
+  if (!MK.st || !hubIso()) return; hubFr = MK.f; const g = hb, q = (x, y, h = 0) => hp(x, y, h), L = MK.L, D = MK.D, dn = (p, h) => [p[0], p[1] + h], fly = MK.st !== 'on';
+  const O = [[-L, -D], [L * 0.72, -D], [L * 1.25, 0], [L * 0.72, D], [-L, D]].map(p => q(...p)), I = [[-L + 9, -D + 9], [L * 0.68, -D + 9], [L * 1.12, 0], [L * 0.68, D - 9], [-L + 9, D - 9]].map(p => q(...p)), U = O.map(p => dn(p, 26));
+  for (const s of [-0.55, 0.1, 0.6]) { // réacteurs : plus forts en vol
+    const a = q(-L, D * s), z = q(-L - (fly ? 62 : 26) - Math.sin(t * 17 + s * 9) * 7, D * s), w = q(-L, D * s - 10), y = q(-L, D * s + 10), G = g.createLinearGradient(a[0], a[1] + 8, z[0], z[1] + 8);
+    G.addColorStop(0, 'rgba(255,214,120,.9)'); G.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = G; g.beginPath(); g.moveTo(w[0], w[1] + 8); g.lineTo(z[0], z[1] + 8); g.lineTo(y[0], y[1] + 8); g.closePath(); g.fill();
+  }
+  for (let i = 0; i < 5; i++) { const j = (i + 1) % 5; hubPoly([O[i], O[j], U[j], U[i]], i % 2 ? '#4a2618' : '#6a3a22'); }
+  for (const [a, b] of [[4, 3], [3, 2]]) { // hublots des deux flancs visibles
+    for (let k = 0; k < 9; k++) { const e = (k + 0.5) / 9, x = O[a][0] + (O[b][0] - O[a][0]) * e, y = O[a][1] + (O[b][1] - O[a][1]) * e; hubRect(x - 3, y + 8, 6, 4, k % 3 ? '#ffd98a' : '#ffffff'); hubRect(x - 4, y + 18, 8, 2, '#2e1710'); }
+    hubStroke([dn(O[a], 3), dn(O[b], 3)], '#ffb35a', 2);
+  }
+  hubPoly(O, '#8a5230'); hubPoly(I, '#3a2430'); g.save(); g.beginPath(); I.forEach((p, i) => i ? g.lineTo(...p) : g.moveTo(...p)); g.closePath(); g.clip();
+  for (let y = -D; y < D; y += 11) hubStroke([q(-L, y), q(L * 1.2, y)], '#2a1822', 1); for (let x = -L; x < L * 1.2; x += 36) hubStroke([q(x, -D), q(x, D)], '#54343a', 1); g.restore(); hubStroke([...I, I[0]], '#ffb35a', 1);
+  const e = fly ? MK.st === 'in' ? Math.max(0, MK.k * 5 - 4) : 0 : 1; // la passerelle sort une fois à quai
+  if (e > 0) { const w = 17, x = MK.gx, a = -D + 4, b = -D - 58 * e; hubPoly([q(x - w, b), q(x + w, b), q(x + w, a), q(x - w, a)], '#3a3058'); hubPoly([q(x + w, b), q(x + w, a), dn(q(x + w, a), 6), dn(q(x + w, b), 6)], '#151028'); for (let y = b + 5; y < a; y += 9) hubStroke([q(x - w + 3, y), q(x + w - 3, y)], '#5a4c80', 2); for (const s of [-1, 1]) hubStroke([q(x + s * w, b), q(x + s * w, a)], '#ffd98a', 2); }
+  hubPoly([q(-48, -46), q(-4, -46), q(-4, 38), q(-48, 38)], '#1f5a5a'); hubStroke([q(-44, -43), q(-8, -43), q(-8, 35), q(-44, 35), q(-44, -43)], '#7de8d0', 1); // tapis
+  hubBox(-84, -46, -62, -20, 22, '#9a6a3e', '#7a4e2c', '#54341e'); hubBox(-82, -44, -64, -26, 38, '#b8844e', '#8e5e36', '#5e3c22', 22); hubBox(-82, 14, -62, 38, 16, '#4a7a8a', '#33586a', '#223c4a'); hubBox(60, -46, 80, -24, 30, '#7a5ac8', '#54389a', '#36246a'); hubBox(62, -20, 80, 0, 18, '#9a6a3e', '#7a4e2c', '#54341e');
+  hubFr = null;
+}
+function mkGoods() { // comptoir et marchandises
+  hubFr = MK.f; hubBox(6, -24, 22, 42, 20, '#b06a3a', '#7e4626', '#54301c');
+  for (const [y, c, d] of [[-16, '#b23cff', '#6a1a9e'], [-2, '#ffd400', '#a88400'], [12, '#3dff8a', '#1f6a35']]) { const p = hp(14, y, 20); mkCrys(p[0], p[1], c, d); }
+  hubBox(8, 22, 20, 38, 32, '#ff9a4a', '#c85a26', '#8a3a18', 20); const p = hp(14, 38, 27); hubRect(p[0] - 2, p[1] - 2, 4, 4, '#fff0b0'); hubFr = null; hubDirty = true;
+}
+function mkBots() { // le vendeur, trié avec les robots
+  if (!MK.st || !hubIso()) return []; const R = MK.R || (MK.R = { ...ROBOTS.soudeur, name: 'Marchand', body: '#1f8a7a', shoulder: '#7a4a2a', edge: '#ffd98a', core: '#ffe14a' }), p = uv2r(...frUV(MK.f, 40, 2));
+  return [{ x: p[0], y: p[1], d: () => { const [x, y] = hp(...p); hubRobot(R, x, y, { t: hubT, back: false, lean: -1, moving: false, step: 0, diag: true, net: 'mkbot' }); mkGoods(); } }];
+}
+function mkFront(t) { // auvent, lanternes et grande pièce : devant tout le monde
+  if (!MK.st || !hubIso()) return; hubFr = MK.f; const g = hb, q = (x, y, h = 0) => hp(x, y, h);
+  for (const [x, y, h] of [[8, -28, 92], [66, -46, 110], [8, 44, 92], [66, 44, 110]]) { const a = q(x, y, 0), b = q(x, y, h); hubRect(a[0] - 1, b[1], 3, a[1] - b[1], '#5e3c22'); hubRect(a[0] - 1, b[1], 1, a[1] - b[1], '#b8844e'); }
+  for (let i = 0; i < 8; i++) { const y0 = -50 + i * 12.4, y1 = y0 + 12.4, a = q(4, y0, 92), b = q(4, y1, 92); hubPoly([q(70, y0, 112), q(70, y1, 112), b, a], i % 2 ? '#f4e6cc' : '#1fa08c'); hubPoly([a, b, [b[0], b[1] + 6], [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2 + 10], [a[0], a[1] + 6]], i % 2 ? '#cbb894' : '#14705f'); }
+  { const a = q(4, 49, 92), b = q(70, 49, 112); hubPoly([a, b, [b[0], b[1] + 7], [a[0], a[1] + 7]], '#cbb894'); }
+  for (const y of [-46, 42]) { const p = q(4, y, 82), s = Math.sin(t * 2 + y) * 1.5; mkGlow(p[0] + s, p[1] + 6, 24, '#ffb35a', 0.6); hubRect(p[0] + s - 3, p[1] + 2, 7, 8, '#ffd98a'); hubRect(p[0] + s - 3, p[1] + 1, 7, 1, '#5e3c22'); }
+  const a = q(-72, -35, 38), b = q(-72, -35, 86), w = Math.abs(Math.cos(t * 1.1)) * 6 + 10; hubRect(a[0] - 1, b[1], 3, a[1] - b[1], '#8e5e36'); mkGlow(b[0], b[1], 34, '#ffd34d', 0.45);
+  for (const [c, r, o] of [['#8a5a10', 1, 1.5], ['#ffc83d', 1, 0], ['#fff0a0', 0.68, 0]]) { g.fillStyle = c; g.beginPath(); g.ellipse(b[0] + o, b[1], w * r, 16 * r, 0, 0, 7); g.fill(); }
+  for (const [x, y, l, h] of [[-4, -6, 8, 3], [-4, -6, 3, 6], [-4, -1, 8, 3], [1, -1, 3, 6], [-4, 4, 8, 3]]) hubRect(b[0] + x, b[1] + y, l, h, '#a8700e'); // un S, comme Scopes
+  hubFr = null; hubDirty = true;
+}
+// ---- sa boutique ----
+function mkShop() { if (MK.st !== 'on') return; showShop('mk'); }
+const mkPrice = o => Math.max(5, Math.round(o[1] * (100 + (mkRec().h > 0 ? MK.hag.win : mkRec().h < 0 ? MK.hag.lose : 0)) / 500) * 5);
+const mkOff = () => $('gqDlg').classList.add('off');
+function mkRow(...B) { const r = el('div', 'tw-row'); for (const [t, f, go] of B) { const b = el('button', go ? 'tw-go' : 'tw-x', t); b.type = 'button'; onTap(b, f); r.append(b); } return r; }
+function mkGain(G) { // donne un petit gain et renvoie [image, texte]
+  if (G.sc) { save.acct.scopes += G.sc; return [iconCv('scope', 'mkbig'), `${fmtNum(G.sc)} Scopes`]; }
+  if (G.cap) { save.caps[G.cap] = (save.caps[G.cap] || 0) + G.n; const I = ITEM['cap_' + G.cap]; return [itemCanvas(I, 'mkbig'), I.name]; }
+  save.items[G.it] = itemN(G.it) + G.n; return [itemCanvas(ITEM[G.it], 'mkbig'), `${ITEM[G.it].name}${G.n > 1 ? ' ×' + G.n : ''}`];
+}
+function mkRender() {
+  const R = mkRec(), bar = $('shopTabs'), grid = $('shopGrid'), say = R.h > 0 ? 'D\'accord, tu m\'as eu. Moins 15 % sur tout !' : R.h < 0 ? 'Tu te moques de moi ? Plus 10 % sur tout !' : 'Salut pilote ! Des promos et du sur-mesure, mais le sur-mesure, ça se paie.', b = el('button', '', R.h ? 'Marchandé' : 'Marchander'), c = el('button', '', R.g ? 'Cadeau pris' : 'Cadeau');
+  $('shopScopes').replaceChildren(iconCv('scope', 'scoin'), `${fmtNum(save.acct.scopes)} Scopes`); b.type = c.type = 'button'; b.disabled = !!R.h; c.disabled = !!R.g; if (!R.g) c.className = 'mkg'; onTap(b, mkHaggle); onTap(c, mkGift);
+  bar.replaceChildren(el('div', 'mksay', `« ${say} »`), el('div', 'mkt', mkLeft()), b, c); grid.replaceChildren(); grid.classList.add('mk'); grid.scrollTop = 0;
+  for (const o of R.o) {
+    const D = MK_DEF[o[0]], p = mkPrice(o), card = el('div', 'sitem' + (o[2] > 0 ? '' : ' lock')), t = el('i', 'mktag' + (D.off ? ' off' : ''), D.off ? `−${D.off} %` : 'Exclusif'), buy = el('button', 'pxb ye sbuy'); card.style.setProperty('--kc', D.c); buy.type = 'button';
+    if (o[2] > 0) { buy.append(iconCv('scope', 'scoin'), fmtNum(p)); if (save.acct.scopes < p) buy.classList.add('poor'); onTap(buy, () => mkBuy(o)); } else { buy.textContent = 'Vendu'; buy.disabled = true; }
+    card.append(t, itemCanvas(D.pick && D.cap ? { ...D, ck: 1 } : D), el('b', '', D.name), el('p', '', D.desc), el('span', 'own', o[2] > 0 ? `${o[2]} restant${o[2] > 1 ? 's' : ''}` : ' '), D.off ? el('s', '', fmtNum(D.price)) : el('s', '', ''), buy); grid.append(card);
+  }
+}
+function mkHaggle() {
+  const H = MK.hag; if (mkRec().h) return;
+  gqDlg(el('h3', '', 'Marchander ?'), el('p', 'gqnt', `Une seule chance par visite, une chance sur deux. Réussi : ${-H.win} % de moins sur tout. Raté : il se vexe, ${H.lose} % de plus.`), mkRow(['Laisser tomber', mkOff], ['Tenter', () => { const R = mkRec(); if (R.h) return; R.h = Math.random() < H.p ? 1 : -1; persist(); mkOff(); renderShop(); sfx(R.h > 0 ? 'win' : 'deny'); toast(R.h > 0 ? 'Il baisse ses prix !' : 'Il est vexé…', 2400); }, 1]));
+}
+function mkGift() {
+  const R = mkRec(); if (R.g) return; R.g = 1; const [ic, t] = mkGain(MK_GIFT[Math.floor(Math.random() * MK_GIFT.length)]); persist(); renderTopbar(); renderShop(); sfx('win');
+  gqDlg(el('h3', '', 'C\'est offert par la maison'), ic, el('p', 'tw-need', t), mkRow(['Merci !', mkOff, 1]));
+}
+const mkCan = o => { if (o[2] <= 0) return false; if (save.acct.scopes < mkPrice(o)) { sfx('deny'); toast('Pas assez de Scopes'); return false; } if (MK_DEF[o[0]].ic === 'gbox' && save.inv.length >= PROG.invMax) { sfx('deny'); toast('Ton sac est plein'); return false; } return true; };
+function mkPay(o) { if (!mkCan(o)) return false; save.acct.scopes -= mkPrice(o); o[2]--; return true; }
+const mkDone = () => { persist(); renderTopbar(); renderShop(); };
+function mkBuy(o) {
+  const D = MK_DEF[o[0]]; if (!mkCan(o)) return;
+  if (D.pick) { mkPick(o, D); return; }
+  if (o[0] === 'myst') {
+    const L = el('div', 'gqbr'); for (const [p, t] of MK_MYS) { const d = el('div', '', ''); d.append(el('b', '', p + ' %'), document.createTextNode(t)); L.append(d); }
+    gqDlg(el('h3', '', D.name), L, mkRow(['Non merci', mkOff], [`Ouvrir · ${fmtNum(mkPrice(o))}`, () => { if (!mkPay(o)) return; const G = mkDraw(MK_MYS, i => i[0])[2]; if (G.min) { mkDone(); openBox(D, false, 1, { min: G.min }); return; } const [ic, t] = mkGain(G); mkDone(); mkWait(D, () => { sfx(G.sc === 50 ? 'deny' : 'win'); gqDlg(el('h3', '', 'Dans la caisse…'), ic, el('p', 'tw-need', t), mkRow(['Fermer', mkOff, 1])); }); }, 1]));
+    return;
+  }
+  if (!mkPay(o)) return;
+  if (D.rar) { mkDone(); openBox(D, false, 1, { rarity: D.rar }); return; }
+  if (D.cap) save.caps[D.cap] = (save.caps[D.cap] || 0) + 1; else save.items[D.it] = itemN(D.it) + 1;
+  mkDone(); sfx('charge'); toast(`Acheté : ${D.name}`);
+}
+function mkWait(D, f) { sfx('charge'); const cv = itemCanvas(D.pick && D.cap ? { ...D, ck: 1 } : D, 'gbx'); gqDlg(el('h3', '', D.name), cv); setTimeout(() => { if (cv.isConnected && !$('gqDlg').classList.contains('off')) f(); }, 800); }
+function mkPick(o, D) { // le joueur choisit, puis paie
+  const G = el('div', 'mkp'), rob = v => playKeys().filter(k => D.pick === 'cls' ? roleOf(k) === v : ROBOTS[k].type === v), all = D.pick === 'slot' ? SLOTS.map(s => s.key) : D.pick === 'cls' ? GEAR_CLS : gearOn();
+  for (const v of all) {
+    const K = D.cap ? rob(v) : null; if (K && !K.length) continue;
+    const S = D.pick === 'slot' && SLOTS.find(s => s.key === v), b = el('button', ''), c = D.pick === 'type' ? tc(v).c : D.pick === 'cls' ? CLS_COL[v] : '#3dff8a', own = K && K.filter(k => save.robots[k].owned).length; b.type = 'button'; b.style.setProperty('--k', c);
+    b.append(D.pick === 'type' ? typeIcon(v) : D.pick === 'cls' ? clsPix(v) : slotIcon(v, c, 0, c, 'tireur'), el('b', '', S ? S.name : D.pick === 'cls' ? CLS_LABEL[v] : typeName(v))); if (K) b.append(el('small', '', `${own} / ${K.length} obtenus`));
+    onTap(b, () => {
+      if (!mkPay(o)) return;
+      if (!K) { mkDone(); openBox(D, false, 1, { [D.pick]: v }); return; }
+      save.caps[D.cap] = (save.caps[D.cap] || 0) + 1; const r = capOne(CAPS.find(k => k.key === D.cap), K); mkDone(); mkWait(D, () => revealMany([r], D.cap, 'Ton robot'));
+    }); G.append(b);
+  }
+  gqDlg(el('h3', '', D.name), el('p', 'gqnt', `Touche ton choix pour payer ${fmtNum(mkPrice(o))} Scopes.`), G, mkRow(['Annuler', mkOff]));
+}
 // =====================================================================
 // ---------- Classement et guildes ----------
 // =====================================================================
@@ -18783,6 +18976,9 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 28, d: '28 décembre · Le marchand', L: [
+    { ic: () => itemCanvas({ ic: 'caps', ck: 1, c: '#29e7ff' }), t: 'Un marchand s\'amarre à ton vaisseau', x: 'Il passe au hasard, reste 2 à 3 heures, puis repart. Prends la passerelle et va lui parler.' },
+    { ic: () => itemCanvas({ ic: 'gbox', c: '#ff8a2a' }), t: 'Promos et sur-mesure', x: 'Boîte du type de ton choix, capsule de classe, caisse mystère… Un cadeau à chaque visite, et tu peux marchander.' }] },
   { id: 27, d: '28 décembre · Capsules', L: [
     { ic: () => itemCanvas(ITEM.cap_epique), t: 'Plusieurs capsules d\'un coup', x: 'Choisis ×1, ×5, ×10 ou Tout avant d\'ouvrir : tous les robots gagnés s\'affichent ensemble.' }] },
   { id: 26, d: '28 décembre · Difficile et Cauchemar', L: [
