@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="481734973">
+<meta name="olin-build" content="3889791938">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -936,7 +936,7 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 #spellWin.off{display:none}
 #spellCard{--c:var(--sc);position:relative;width:min(600px,calc(92*var(--vw)));height:min(290px,calc(calc(100*var(--vh)) - 16px));box-sizing:border-box;padding:12px;display:flex;gap:14px;color:#dfe8ff;text-align:left}
 #spellCard .sw-l{flex:none;width:150px;display:flex;flex-direction:column;gap:8px;justify-content:center}
-#spellCard .sw-l>.spic{width:150px;height:150px;box-shadow:0 0 0 2px var(--sc),0 0 22px color-mix(in srgb,var(--sc) 55%,transparent)}
+#spellCard .sw-l>canvas.spic{image-rendering:pixelated!important} #spellCard .sw-l>.spic{width:144px;height:144px;box-shadow:0 0 0 2px var(--sc),0 0 22px color-mix(in srgb,var(--sc) 55%,transparent)}
 #spellCard .sw-duo{display:flex;gap:6px;margin:0 76px 7px 0} #spellCard .sw-duo button{flex:1 1 0;min-width:0;display:flex;align-items:center;gap:6px;min-height:36px;padding:3px 6px;border:0;clip-path:var(--ch);background:rgba(255,255,255,.07);color:#a9b4da;text-align:left;opacity:.75}
 #spellCard .sw-duo button.on{opacity:1;color:#fff;background:color-mix(in srgb,var(--kc) 38%,#0d0a1c);box-shadow:inset 0 0 0 2px var(--kc)} #spellCard .sw-duo .tyic{width:20px;height:20px;flex:none} #spellCard .sw-duo div{flex:1;min-width:0} #spellCard .sw-duo small{display:block;font:700 8.5px/11px var(--mono);text-transform:uppercase;white-space:nowrap} #spellCard .sw-duo b{display:block;font:900 10.5px/12px var(--mono);overflow:hidden;text-overflow:ellipsis;white-space:nowrap} #spellCard .sw-duo i{flex:none;font:900 12px var(--mono);font-style:normal;color:#3dff8a}
 .gsp>.tyic{flex:none;width:20px;height:20px} #gnm .tyic{width:17px;height:17px;margin-left:5px;vertical-align:-3px} .cr-duo{font:800 11px var(--mono);color:#cfd8ea;margin-top:4px}
@@ -8972,7 +8972,7 @@ function hiQ(g, S) { const T = g.getTransform(); return Math.min(4, Math.max(1, 
 function hiCv(cv, w, h, q) {
   const cw = Math.ceil(w * q), ch = Math.ceil(h * q);
   if (cv.width < cw || cv.height < ch) { cv.width = Math.max(cv.width, cw); cv.height = Math.max(cv.height, ch); }
-  const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cw, ch); g.setTransform(q, 0, 0, q, 0, 0);
+  const g = cv.getContext('2d'); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, cv.width, cv.height); g.setTransform(q, 0, 0, q, 0, 0);
   cv._q = q;
   return g;
 }
@@ -11064,24 +11064,22 @@ const mon34cv = document.createElement('canvas'); mon34cv.width = 80; mon34cv.he
 const MON3 = { W: 104, H: 104, X: 52, Y: 84, pool: [], out: [0, 1].map(() => document.createElement('canvas')), depth: { drone: 8, liane: 7, blinde: 9, rafale: 5, roc: 11, arc: 6, loup: 7, crapaud: 12, sentinelle: 10, cogneur: 11, oeil: 13, ombre: 7 } };
 function drawMonster3(e, white) {
   const s0 = Math.sin(e.angle) * K34, back = s0 < -0.12, wind = e.state === 'wind', d = Math.cos(e.angle) < 0 ? -1 : 1, S = MON34.S;
-  const q = hiQ(ctx, S), k = e.kind + back + wind + !!white + q, now = performance.now() / 1000;
+  const q = hiQ(ctx, S), k = e.kind + back + wind + q, now = performance.now() / 1000;
   let m = MON3.pool.find(p => p.e === e);
-  if (!m) { m = MON3.pool.find(p => p.e.dead || (!p.e.ally && !enemies.includes(p.e))); if (m) m.k = ''; else MON3.pool.push(m = { cv: document.createElement('canvas') }); m.e = e; m.sd = Math.random() * 20; }
+  if (!m) { m = MON3.pool.find(p => p.e.dead || (!p.e.ally && !enemies.includes(p.e))); if (m) m.k = ''; else MON3.pool.push(m = { cv: document.createElement('canvas'), wv: document.createElement('canvas') }); m.e = e; m.sd = Math.random() * 20; }
   monSeed = m.sd;
-  if (m.k !== k || now - m.at > 1 / 12) {
-    m.k = k; m.at = now;
+  if (MON3.t !== time) { MON3.t = time; MON3.n = 0; }
+  if (!m.k || (m.k !== k || now - m.at > 1 / 12) && MON3.n < 3) { // 3 monstres redessinés par image au plus : les autres attendent leur tour, au lieu de tous tomber sur la même image
+    m.k = k; m.at = now; MON3.n++; m.w = 0;
     const { W, H, X, Y } = MON3, w = Math.ceil(W * q), h = Math.ceil(H * q), prof = e.kind === 'rafale' || e.kind === 'loup' || e.kind === 'crapaud', dep = MON3.depth[e.kind] || 7;
     const slope = (back ? 0.24 : -0.24) * (prof ? -1 : 1), D = (back ? 1 : -1) * (prof ? -1 : 1);
     const layer = (cv, thick) => {
-      monPaint(e, white, back, thick);
+      monPaint(e, false, back, thick);
       if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
       const g = cv.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.imageSmoothingEnabled = false;
-      const n = Math.max(2, Math.round(1 / Math.abs(slope))), sw = Math.round(80 * q), shh = Math.round(68 * q), mid = 40 * q;
-      for (let x = 0; x < sw; x += n) {
-        const b = Math.min(sw, x + n), x0 = Math.round(X * q + (x - mid) * 0.88), x1 = Math.round(X * q + (b - mid) * 0.88);
-        g.drawImage(mon34cv, x, 0, b - x, shh, x0, Math.round((Y - 62) * q + (x + n / 2 - mid) * slope), x1 - x0, shh);
-      }
-      if (thick && !white) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = back ? 'rgba(8,4,24,.36)' : 'rgba(8,4,24,.5)'; g.fillRect(0, 0, w, h); }
+      const sw = Math.round(80 * q), shh = Math.round(68 * q), mid = 40 * q, sl = Math.sign(slope) / Math.max(2, Math.round(1 / Math.abs(slope)));
+      g.setTransform(0.88, sl, 0, 1, X * q - mid * 0.88, (Y - 62) * q - mid * sl); g.drawImage(mon34cv, 0, 0, sw, shh, 0, 0, sw, shh); g.setTransform(1, 0, 0, 1, 0, 0); // une seule copie inclinée (avant : une par colonne)
+      if (thick) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = back ? 'rgba(8,4,24,.36)' : 'rgba(8,4,24,.5)'; g.fillRect(0, 0, w, h); }
     };
     layer(MON3.out[0], true); layer(MON3.out[1], false);
     if (m.cv.width !== w || m.cv.height !== h) { m.cv.width = w; m.cv.height = h; }
@@ -11089,13 +11087,17 @@ function drawMonster3(e, white) {
     const put = (c, z) => g.drawImage(c, Math.round(D * (z - dep / 2) * q), -Math.round((z - dep / 2) * 0.45 * q));
     for (let z = dep; z > 0; z -= 1 / q) put(MON3.out[0], z);
     put(MON3.out[1], 0);
-    if (!white) { const B = MON3.rim || (MON3.rim = document.createElement('canvas')); if (B.width < w || B.height < h) { B.width = w; B.height = h; } rimLight(g, m.cv, B.getContext('2d'), B, w, h, q, tc(e.type).c); }
+    rimLight(g, m.cv, w, h, q, tc(e.type).c);
+  }
+  if (white && !m.w) { // touché : sa silhouette blanche, tirée du dessin déjà fait
+    m.w = 1; if (m.wv.width !== m.cv.width || m.wv.height !== m.cv.height) { m.wv.width = m.cv.width; m.wv.height = m.cv.height; }
+    const g = m.wv.getContext('2d'); g.globalCompositeOperation = 'copy'; g.drawImage(m.cv, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#fff'; g.fillRect(0, 0, m.wv.width, m.wv.height);
   }
   const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = true;
   // il respire, se tasse avant de frapper, encaisse les coups et se penche en marchant ; les pieds ne bougent pas
   const vt = time + m.sd, br = Math.sin(vt * 3.4), sy = white ? 0.93 : wind ? 0.95 + Math.sin(time * 26) * 0.012 : 1 + br * 0.022;
   ctx.save(); ctx.translate(e.x, e.y + e.r * 0.4 - (e.z || 0)); ctx.scale(d, 1); ctx.transform(2 - sy, 0, wind ? 0.07 : -0.035 * Math.sin(vt * 1.7), sy, 0, 0);
-  ctx.drawImage(m.cv, -MON3.X * S, -MON3.Y * S, MON3.W * S, MON3.H * S);
+  ctx.drawImage(white ? m.wv : m.cv, -MON3.X * S, -MON3.Y * S, MON3.W * S, MON3.H * S);
   if (!white) vieAt(ctx, 0, 0, S, e.type, time + m.sd, Math.floor(m.sd), 40, (MON34[e.kind] || MON34.blinde).h, e.elite ? 5 : 3, 1.2);
   ctx.restore(); ctx.imageSmoothingEnabled = sm;
 }
@@ -12062,31 +12064,48 @@ const SPELL_ART = {
 };
 const DASH_ART = k => { k.l('#ffffff', 5, 'M-56-18H-34M-58 2H-38M-56 22H-34'); k.flame(-26, 10, 0.85, -1.57); k.flame(-22, -14, 0.55, -1.57); k.at(12, 0, 0.12, 1.02, () => k.bot(0, 0, 1, k.C, '#ffffff', '#29e7ff')); };
 // fond : écran de vaisseau (grille d'hexagones, cercle de visée, circuits), couleur du type
-function artBack(g, type, ult) {
-  const [N, D, C, L] = ART_PAL[type], U = ult ? '#ffd34d' : L, G = g.createRadialGradient(0, -2, 4, 0, 0, 78);
-  if (ult) { G.addColorStop(0, '#ffe9a0'); G.addColorStop(0.3, C); G.addColorStop(0.7, D); G.addColorStop(1, N); } else { G.addColorStop(0, C); G.addColorStop(0.5, D); G.addColorStop(1, N); }
-  g.fillStyle = G; g.fillRect(-58, -58, 116, 116); g.save(); g.lineCap = 'round'; g.strokeStyle = U; g.fillStyle = U;
-  g.globalAlpha = ult ? 0.3 : 0.24; g.lineWidth = 1.3; g.beginPath();
-  for (let r = -4; r <= 4; r++) for (let q = -4; q <= 4; q++) { const x = q * 19 + (r & 1) * 9.5, y = r * 16.5; for (let i = 0; i <= 6; i++) { const a = i * 1.0472 + 0.5236, X = x + Math.cos(a) * 11, Y = y + Math.sin(a) * 11; i ? g.lineTo(X, Y) : g.moveTo(X, Y); } }
-  g.stroke();
-  if (ult) { g.globalAlpha = 0.42; for (let i = 0; i < 14; i++) { const a = i / 14 * 6.2832 + 0.2; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a - 0.1) * 90, Math.sin(a - 0.1) * 90); g.lineTo(Math.cos(a + 0.1) * 90, Math.sin(a + 0.1) * 90); g.fill(); } }
-  g.globalAlpha = 0.75; g.lineWidth = 2.4; for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(0, 0, 51, i * 1.5708 + 0.32, i * 1.5708 + 1.25); g.stroke(); } // cercle de visée
-  g.globalAlpha = 0.9; g.lineWidth = 2.6; for (const sx of [-1, 1]) for (const sy of [-1, 1]) { g.beginPath(); g.moveTo(sx * 53, sy * 34); g.lineTo(sx * 53, sy * 47); g.lineTo(sx * 47, sy * 53); g.lineTo(sx * 34, sy * 53); g.stroke(); } // coins
-  g.restore();
+// ---------- Pixel art : le dessin est réduit sur une grille de ART_P × ART_P gros pixels, comme les robots et l'arène ----------
+const ART_P = 48;
+const artRGB = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)), artMix = (a, b, k) => a.map((v, i) => Math.round(v + (b[i] - v) * k));
+// fond : écran de vaisseau en 5 tons tramés, lignes d'écran, coins de visée ; ultime : rayons dorés
+function artBack(px, type, ult) {
+  const N = ART_P, [n, d, c, l] = ART_PAL[type].map(artRGB), au = [255, 211, 77], T = ult ? [n, artMix(n, d, 0.6), d, artMix(d, c, 0.55), artMix(c, au, 0.5), artMix(au, [255, 255, 255], 0.35)] : [artMix(n, [6, 3, 14], 0.35), n, artMix(n, d, 0.55), d, artMix(d, c, 0.45), artMix(d, c, 0.8)], U = ult ? au : l, m = N / 2 - 0.5, B4 = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const X = x - m, Y = y - m, q = Math.hypot(X, Y) / (N * 0.7), ray = ult && Math.sin(Math.atan2(Y, X) * 10 + 0.4) > 0.25 ? 0.85 : 0;
+    let v = (1 - q) * 4.6 + ray + (B4[(y & 3) * 4 + (x & 3)] / 16 - 0.5) * 0.9; v = Math.max(0, Math.min(5, Math.round(v)));
+    let C = T[v]; if (!ult && y % 4 === 3) C = artMix(C, [6, 3, 14], 0.22);
+    const ex = Math.min(x, N - 1 - x), ey = Math.min(y, N - 1 - y); if (ex === 2 && ey >= 2 && ey < 9 || ey === 2 && ex >= 2 && ex < 9) C = U; // coins de visée
+    px[y * N + x] = C;
+  }
 }
-function artMake(type, draw, ult) { // → image carrée : fond d'écran de vaisseau, contour noir puis néon, sujet éclairé
-  const n = ART_N, mkc = () => { const c = document.createElement('canvas'); c.width = c.height = n; return c; }, A = mkc(), B = mkc(), O = mkc(), a = A.getContext('2d'), b = B.getContext('2d'), o = O.getContext('2d'), s = n / 116;
-  a.setTransform(s, 0, 0, s, n / 2, n / 2); const k = artKit(a, type); k.flask = (c1 = k.X[2], c2 = k.X[3]) => { k.f('#dff4ff', 'M-8-38H8V-14L26 18C30 28 24 36 16 36H-16C-24 36-30 28-26 18L-8-14Z'); k.f(c1, 'M-17 4H17L25 18C28 27 23 33 16 33H-16C-23 33-28 27-25 18Z', 0); k.f(c2, 'M-17 4H17L20 10H-20Z', 0); k.c('#ffffff', -6, 20, 4, 4, 0, 0); k.c('#ffffff', 8, 24, 3, 3, 0, 0); k.f(k.S[2], 'M-10-46H10V-36H-10Z'); k.neon('M-6-41H6', 2.4); k.pan('M10-6H4M14 2H7'); };
-  if (!ult) a.scale(0.92, 0.92); draw(k);
-  a.setTransform(1, 0, 0, 1, 0, 0); a.globalCompositeOperation = 'source-atop'; const H = a.createLinearGradient(n * 0.2, 0, n * 0.8, n); H.addColorStop(0, 'rgba(255,255,255,.2)'); H.addColorStop(0.45, 'rgba(255,255,255,0)'); H.addColorStop(1, 'rgba(12,0,40,.34)'); a.fillStyle = H; a.fillRect(0, 0, n, n); a.fillStyle = 'rgba(255,255,255,.13)'; a.beginPath(); a.moveTo(n * 0.1, 0); a.lineTo(n * 0.44, 0); a.lineTo(0, n * 0.44); a.lineTo(0, n * 0.1); a.moveTo(n * 0.95, 0); a.lineTo(n, 0); a.lineTo(n, n * 0.08); a.lineTo(n * 0.08, n); a.lineTo(0, n); a.lineTo(0, n * 0.95); a.fill();
-  b.drawImage(A, 0, 0); b.globalCompositeOperation = 'source-in'; b.fillStyle = '#0b0714'; b.fillRect(0, 0, n, n);
-  o.setTransform(s, 0, 0, s, n / 2, n / 2); artBack(o, type, ult); o.setTransform(1, 0, 0, 1, 0, 0);
-  o.save(); o.shadowColor = ult ? '#fff0b0' : ART_PAL[type][3]; o.shadowBlur = 20; o.drawImage(B, 0, 0); o.restore();
-  const M = mkc(), m = M.getContext('2d'); m.drawImage(B, 0, 0); m.globalCompositeOperation = 'source-in'; m.fillStyle = ult ? '#ffe28a' : ART_PAL[type][3]; m.fillRect(0, 0, n, n);
-  for (let i = 0; i < 16; i++) o.drawImage(M, Math.cos(i * 0.3927) * 5.4, Math.sin(i * 0.3927) * 5.4); // fin contour lumineux
-  for (let i = 0; i < 10; i++) o.drawImage(B, Math.cos(i * 0.6283) * 3, Math.sin(i * 0.6283) * 3 + 1); o.drawImage(A, 0, 0);
-  const V = o.createRadialGradient(n / 2, n / 2, n * 0.42, n / 2, n / 2, n * 0.74); V.addColorStop(0, 'rgba(8,2,20,0)'); V.addColorStop(1, 'rgba(8,2,20,.7)'); o.fillStyle = V; o.fillRect(0, 0, n, n);
-  O.className = 'spic'; return O;
+function artMake(type, draw, ult) { // → image carrée : fond pixel, contour sombre puis liseré lumineux, sujet en gros pixels
+  const Z = 4, n = ART_P * Z, N = ART_P, A = document.createElement('canvas'); A.width = A.height = n; const a = A.getContext('2d', { willReadFrequently: true }), s = n / 116;
+  a.setTransform(s, 0, 0, s, n / 2, n / 2); const k = artKit(a, type);
+  k.flask = (c1 = k.X[2], c2 = k.X[3]) => { k.f('#dff4ff', 'M-8-38H8V-14L26 18C30 28 24 36 16 36H-16C-24 36-30 28-26 18L-8-14Z'); k.f(c1, 'M-17 4H17L25 18C28 27 23 33 16 33H-16C-23 33-28 27-25 18Z', 0); k.f(c2, 'M-17 4H17L20 10H-20Z', 0); k.c('#ffffff', -6, 20, 4, 4, 0, 0); k.c('#ffffff', 8, 24, 3, 3, 0, 0); k.f(k.S[2], 'M-10-46H10V-36H-10Z'); k.neon('M-6-41H6', 2.4); k.pan('M10-6H4M14 2H7'); };
+
+  a.scale(ult ? 0.94 : 0.9, ult ? 0.94 : 0.9); draw(k);
+  // 1. chaque gros pixel prend la couleur la plus présente dans sa case : des aplats francs, jamais de mélange flou
+  const D = a.getImageData(0, 0, n, n).data, P = new Array(N * N).fill(null), F = new Array(N * N).fill(null), px = new Array(N * N), cnt = new Map();
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    cnt.clear(); let on = 0, best = null, sum = 0;
+    for (let j = 0; j < Z; j++) for (let i = 0; i < Z; i++) {
+      const o = ((y * Z + j) * n + x * Z + i) * 4, al = D[o + 3]; if (al < 90) continue; on++; sum += al;
+      const r = D[o], g = D[o + 1], b = D[o + 2], key = (r >> 5) << 6 | (g >> 5) << 3 | b >> 5, dark = r + g + b < 130; let e = cnt.get(key); if (!e) cnt.set(key, e = [0, 0, 0, 0, 0]);
+      e[0] += dark ? 1.25 : r + g + b > 690 ? 1.2 : 1; e[1] += r; e[2] += g; e[3] += b; e[4]++; if (!best || e[0] > best[0]) best = e; // les traits de contour et les éclats blancs restent lisibles
+    }
+    if (on >= Z * Z * 0.45) (ult && sum / on < 200 ? F : P)[y * N + x] = [best[1] / best[4], best[2] / best[4], best[3] / best[4]].map(v => Math.min(255, Math.round(v / 17) * 17)); // couleurs arrondies : petite palette
+  }
+  // 2. arêtes, comme sur les robots : claire en haut à gauche, sombre en bas à droite
+  const at = (Q, x, y) => x < 0 || y < 0 || x >= N || y >= N ? null : Q[y * N + x], ink = [11, 7, 20], L = P.slice(), dk = c => !c || c[0] + c[1] + c[2] < 130;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const c = at(P, x, y); if (dk(c)) continue; const up = dk(at(P, x, y - 1)), lf = dk(at(P, x - 1, y)), dn = dk(at(P, x, y + 1)), rt = dk(at(P, x + 1, y)); if (up && dn || lf && rt) continue; if (up || lf) L[y * N + x] = artMix(c, [255, 255, 255], 0.34); else if (dn || rt) L[y * N + x] = artMix(c, [20, 4, 50], 0.34); }
+  // 3. contour sombre d'un pixel, puis liseré lumineux
+  artBack(px, type, ult); F.forEach((c, i) => { if (c) px[i] = artMix(artMix(px[i], ART_PAL[type].map(artRGB)[0], 0.45), c, 0.42); }); // ultime : la 2e figure reste une ombre dans le décor
+  const neon = ult ? [255, 226, 138] : artRGB(ART_PAL[type][3]), near = (Q, x, y, diag) => at(Q, x - 1, y) || at(Q, x + 1, y) || at(Q, x, y - 1) || at(Q, x, y + 1) || diag && (at(Q, x - 1, y - 1) || at(Q, x + 1, y - 1) || at(Q, x - 1, y + 1) || at(Q, x + 1, y + 1)), O = P.slice();
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) if (!at(P, x, y) && near(P, x, y, true)) O[y * N + x] = ink;
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) { const i = y * N + x; if (P[i]) px[i] = L[i]; else if (O[i]) px[i] = ink; else if (near(O, x, y)) px[i] = neon; }
+  // 4. agrandi net
+  const S1 = document.createElement('canvas'), out = document.createElement('canvas'); S1.width = S1.height = N; out.width = out.height = ART_N; const g1 = S1.getContext('2d'), im = g1.createImageData(N, N); px.forEach((c, i) => { im.data[i * 4] = c[0]; im.data[i * 4 + 1] = c[1]; im.data[i * 4 + 2] = c[2]; im.data[i * 4 + 3] = 255; }); g1.putImageData(im, 0, 0);
+  const o = out.getContext('2d'); o.imageSmoothingEnabled = false; o.drawImage(S1, 0, 0, ART_N, ART_N); out.className = 'spic'; return out;
 }
 function spellArt(key, id) { // → image du sort (gardée en mémoire)
   if (id !== 'dash') key = spKey(key, id); const ck = id === 'dash' ? 'dash' : key + id; if (spellArtCache[ck]) return spellArtCache[ck];
@@ -12176,7 +12195,8 @@ function render(t) {
   ctx = ectx; ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, ew, eh);
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.translate(W / 2 + sx, H / 2 + sy); ctx.scale(zoom, zoom); ctx.translate(-cam.x, -cam.y * K34);
   const items = pillars.filter(p => !p.hid).map(p => ({ y: p.y, d: () => drawPillar34(p, t) })); // hid : obstacle dessiné par son sort (menhir, glace)
-  for (const e of enemies) if (!(e.frog > 0)) items.push({ y: e.y, d: () => at34(e.y, () => e.kind === 'boss' ? drawBoss34(e) : drawEnemy(e)) }); // le boss est trié avec les autres (il peut passer derrière un pilier)
+  const vx = W / 2 / zoom + 150, vy = (H / 2 / zoom + 200) / K34; // hors de l'écran : pas dessiné
+  for (const e of enemies) if (!(e.frog > 0) && (e.kind === 'boss' || Math.abs(e.x - cam.x) < vx && Math.abs(e.y - cam.y) < vy)) items.push({ y: e.y, d: () => at34(e.y, () => e.kind === 'boss' ? drawBoss34(e) : drawEnemy(e)) }); // le boss est trié avec les autres (il peut passer derrière un pilier)
   for (const g of ghosts) items.push({ y: g.y, d: () => drawGhost34(g) });
   for (const u of turrets) items.push({ y: u.y, d: () => at34(u.y, () => drawTurret(u)) });
   for (const o of acts) if (NK[o.k].draw) items.push({ y: o.y, d: () => at34(o.y, () => NK[o.k].draw(o)) });
@@ -13676,7 +13696,7 @@ const skOf = (R, o) => { const k = o.skin != null ? o.skin : mySkin(R); return S
 // lueur autour du robot : sa silhouette, plusieurs fois, presque transparente (bien moins lourd qu'un vrai flou)
 function skGlow(g, S, R, x, y, w, h) {
   const a = g.globalAlpha; rbBg.globalCompositeOperation = 'source-in'; rbBg.fillStyle = S.glow(R, tc(R.type)); rbBg.fillRect(0, 0, w, h); rbBg.globalCompositeOperation = 'source-over';
-  g.globalAlpha = a * S.ga; for (const [d, n] of SET.eco ? [[2, 4]] : [[1.6, 6], [3.2, 6]]) for (let i = 0; i < n; i++) { const q = i / n * Math.PI * 2 + d; g.drawImage(rbB, 0, 0, w, h, x - RB_X + Math.cos(q) * d, y - RB_Y + Math.sin(q) * d, RB_W, RB_H); }
+  g.globalAlpha = a * S.ga; for (const [d, n] of SET.eco ? [[2, 4]] : [[1.6, 6], [3.2, 6]]) for (let i = 0; i < n; i++) { const q = i / n * Math.PI * 2 + d; g.drawImage(rbB, 0, 0, w, h, x - RT_X + Math.cos(q) * d, y - RT_Y + Math.sin(q) * d, RT_W, RT_H); }
   g.globalAlpha = a;
 }
 function skSparks(g, S, x, y, t) { // petites étoiles qui s'allument et s'éteignent
@@ -13711,16 +13731,16 @@ function vieMotes(g, type, t, sd, w, h, n, s) {
   g.globalAlpha = a0;
 }
 // liseré de lumière : blanc en haut à gauche, couleur du type en bas à droite (lumière renvoyée). A : le dessin, B : une toile de travail de même taille
-function rimLight(ga, A, gb, B, w, h, q, col) {
-  const sm = gb.imageSmoothingEnabled;
-  for (const [d, c, a] of [[1.1, "#ffffff", 0.42], [-1, col, 0.6]]) {
-    const k = Math.max(1, Math.round(d * q)) * (d < 0 ? 0 : 1) || -Math.max(1, Math.round(-d * q));
-    gb.setTransform(1, 0, 0, 1, 0, 0); gb.globalCompositeOperation = 'source-over'; gb.clearRect(0, 0, w, h); gb.drawImage(A, 0, 0, w, h, 0, 0, w, h);
-    gb.globalCompositeOperation = 'destination-out'; gb.drawImage(A, 0, 0, w, h, k, k < 0 ? 0 : k, w, h);
-    gb.globalCompositeOperation = 'source-in'; gb.fillStyle = c; gb.fillRect(0, 0, w, h); gb.globalCompositeOperation = 'source-over';
-    ga.globalCompositeOperation = 'source-atop'; ga.globalAlpha = a; ga.drawImage(B, 0, 0, w, h, 0, 0, w, h); ga.globalAlpha = 1; ga.globalCompositeOperation = 'source-over';
+// (calculé en demi-taille : quatre fois moins de travail, et le dessin A n'est relu que deux fois)
+const RIM = document.createElement('canvas'), RIMg = RIM.getContext('2d');
+function rimLight(ga, A, w, h, q, col) {
+  const W = Math.ceil(w / 2), H = Math.ceil(h / 2), k = Math.max(1, Math.round(1.1 * q)) / 2; if (RIM.width < W || RIM.height < H) { RIM.width = Math.max(RIM.width, W); RIM.height = Math.max(RIM.height, H); }
+  for (const [x, y, c, a] of [[k, k, '#ffffff', 0.42], [-k, 0, col, 0.6]]) {
+    RIMg.globalCompositeOperation = 'copy'; RIMg.drawImage(A, 0, 0, w, h, 0, 0, W, H);
+    RIMg.globalCompositeOperation = 'destination-out'; RIMg.drawImage(A, 0, 0, w, h, x, y, W, H);
+    RIMg.globalCompositeOperation = 'source-in'; RIMg.fillStyle = c; RIMg.fillRect(0, 0, RIM.width, RIM.height);
+    ga.globalCompositeOperation = 'source-atop'; ga.globalAlpha = a; ga.drawImage(RIM, 0, 0, W, H, 0, 0, w, h); ga.globalAlpha = 1; ga.globalCompositeOperation = 'source-over';
   }
-  gb.imageSmoothingEnabled = sm;
 }
 const VIE_V = { feu: 0.75, eau: 0.8, plante: 0.3, roche: 0.9, vol: 0.7, electrique: 1.5, glace: 0.28, poison: 0.5, acier: 0.9, combat: 0.9, psy: 1, tenebres: 0.45 };
 // En combat, les particules sont dessinées après le contour sombre (sinon il les noircirait) : on garde la place et on dessine plus tard.
@@ -13740,6 +13760,7 @@ function vieRobot(g, R, x, y, o) {
 }
 // Le robot est dessiné sur une image à part, à la finesse de l'écran, puis entouré d'un fin contour sombre
 const RB_W = 180, RB_H = 140, RB_X = 90, RB_Y = 126;
+const RT_W = 152, RT_H = 110, RT_X = 76, RT_Y = 93; // toile de travail : au plus près du robot (repeindre du vide coûtait cher). Un robot, son arme et sa coiffe doivent tenir dedans
 const rbA = document.createElement('canvas'), rbB = document.createElement('canvas');
 const rbAg = rbA.getContext('2d'), rbBg = rbB.getContext('2d');
 function drawRobot34(g, R, x, y, o = {}) {
@@ -13750,29 +13771,29 @@ function drawRobot34(g, R, x, y, o = {}) {
   const res = Math.max(o.fine || 1, sc < 1.5 ? 1 : Math.min(3, Math.round(sc * 2) / 2)); // fine : finesse minimale, pour un petit robot net
   if (o.hold) { rbHeld(g, R, x, y, o, res, sk); if (SKN && SKN.spark) skSparks(g, SKN, x, y, o.t || 0); vieRobot(g, R, x, y, o); return; }
   // les toiles ne font que grandir : les recréer à chaque changement de finesse faisait ramer
-  const w = Math.ceil(RB_W * res), h = Math.ceil(RB_H * res);
+  const w = Math.ceil(RT_W * res), h = Math.ceil(RT_H * res);
   if (rbA.width < w || rbA.height < h) { rbA.width = rbB.width = Math.max(rbA.width, w); rbA.height = rbB.height = Math.max(rbA.height, h); }
   rbAg.setTransform(1, 0, 0, 1, 0, 0); rbAg.clearRect(0, 0, w, h);
-  drawRobotBody(rbAg, R, RB_X * res, RB_Y * res, { ...o, noShadow: true, res });
+  drawRobotBody(rbAg, R, RT_X * res, RT_Y * res, { ...o, noShadow: true, res });
   if (res > 1 && !o.white) { // ombrage doux : lumière en haut, ombre vers les pieds
     rbAg.globalCompositeOperation = 'source-atop';
-    const gr = rbAg.createLinearGradient(0, (RB_Y - 70) * res, 0, RB_Y * res);
+    const gr = rbAg.createLinearGradient(0, (RT_Y - 70) * res, 0, RT_Y * res);
     gr.addColorStop(0, 'rgba(255,255,255,.14)'); gr.addColorStop(0.45, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(10,0,30,.32)');
     rbAg.fillStyle = gr; rbAg.fillRect(0, 0, w, h);
     rbAg.globalCompositeOperation = 'source-over';
   }
-  if (res > 1 && !o.white) rimLight(rbAg, rbA, rbBg, rbB, w, h, res, tc(R.type).c);
+  if (res > 1 && !o.white) rimLight(rbAg, rbA, w, h, res, tc(R.type).c);
   rbBg.clearRect(0, 0, w, h);
   const ow = Math.max(1, Math.round(res * 0.55));
-  const dirs = res > 1 ? [[-1, 0], [1, 0], [0, -1], [0, 1], [-0.7, -0.7], [0.7, -0.7], [-0.7, 0.7], [0.7, 0.7]] : [[-1, 0], [1, 0], [0, -1], [0, 1]];
+  const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]]; // 4 poses suffisent (8 avant)
   for (const [dx, dy] of dirs) rbBg.drawImage(rbA, 0, 0, w, h, Math.round(dx * ow), Math.round(dy * ow), w, h);
   if (SKN && SKN.glow) skGlow(g, SKN, R, x, y, w, h);
   if (awN) awDraw(g, R, awN, x, y, o, false);
   rbBg.globalCompositeOperation = 'source-in'; rbBg.fillStyle = o.white ? '#ffffff' : '#0b0812'; rbBg.fillRect(0, 0, w, h);
   rbBg.globalCompositeOperation = 'source-over';
   const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = res > 1;
-  if (res > 1) { g.drawImage(rbB, 0, 0, w, h, x - RB_X, y - RB_Y, RB_W, RB_H); g.drawImage(rbA, 0, 0, w, h, x - RB_X, y - RB_Y, RB_W, RB_H); }
-  else { x = Math.round(x); y = Math.round(y); g.drawImage(rbB, 0, 0, w, h, x - RB_X, y - RB_Y, w, h); g.drawImage(rbA, 0, 0, w, h, x - RB_X, y - RB_Y, w, h); }
+  if (res > 1) { g.drawImage(rbB, 0, 0, w, h, x - RT_X, y - RT_Y, RT_W, RT_H); g.drawImage(rbA, 0, 0, w, h, x - RT_X, y - RT_Y, RT_W, RT_H); }
+  else { x = Math.round(x); y = Math.round(y); g.drawImage(rbB, 0, 0, w, h, x - RT_X, y - RT_Y, w, h); g.drawImage(rbA, 0, 0, w, h, x - RT_X, y - RT_Y, w, h); }
   g.imageSmoothingEnabled = sm;
   if (awN) awDraw(g, R, awN, x, y, o, true);
   if (SKN && SKN.spark && !o.held) skSparks(g, SKN, x, y, o.t || 0);
@@ -13908,14 +13929,10 @@ function drawRobotBody(g, R, x, y, o = {}) {
     const G0 = g, w = PT_W * RS, h = PT_H * RS, q = v => Math.round(v * RS) / RS;
     for (const c of ptC) if (c.width < w || c.height < h) { c.width = Math.max(c.width, Math.ceil(w)); c.height = Math.max(c.height, Math.ceil(h)); }
     const layer = (dst, dark) => {
-      ext = dark; g = ptG[0]; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.setTransform(RS, 0, 0, RS, PT_X * RS, PT_Y * RS); fn(); g = G0; ext = false;
-      const d = ptG[dst]; d.globalCompositeOperation = 'source-over'; d.clearRect(0, 0, w, h); d.imageSmoothingEnabled = false;
-      const n = Math.max(2, Math.round(1 / Math.abs(slope || 1))), cw = slope ? n : w, mid = PT_X * RS;
-      for (let X = slope ? mid - Math.ceil(mid / cw) * cw : 0; X < w; X += cw) { // une colonne à la fois, décalée d'un pixel entier
-        const a = Math.max(0, X), b = Math.min(w, X + cw); if (b <= a) continue;
-        const x0 = Math.round(mid + (a - mid) * squeeze), x1 = Math.round(mid + (b - mid) * squeeze), dy = slope ? Math.round((X + cw / 2 - mid) * slope) : 0;
-        if (x1 > x0) d.drawImage(ptC[0], a, 0, b - a, h, x0, dy, x1 - x0, h);
-      }
+      ext = dark; g = ptG[0]; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, ptC[0].width, ptC[0].height); g.setTransform(RS, 0, 0, RS, PT_X * RS, PT_Y * RS); fn(); g = G0; ext = false;
+      const d = ptG[dst]; d.globalCompositeOperation = 'source-over'; d.clearRect(0, 0, ptC[dst].width, ptC[dst].height); d.imageSmoothingEnabled = false; // toute la toile : sinon un reste d'un dessin plus fin pouvait réapparaître
+      const mid = PT_X * RS, sl = Math.sign(slope) / Math.max(2, Math.round(1 / Math.abs(slope || 1)));
+      d.setTransform(squeeze, sl, 0, 1, mid - mid * squeeze, -mid * sl); d.drawImage(ptC[0], 0, 0, w, h, 0, 0, w, h); d.setTransform(1, 0, 0, 1, 0, 0); // une seule copie inclinée : sans lissage, les pixels se décalent en escalier (avant : une copie par colonne, 700 par robot)
       if (dark && !o.white) { d.globalCompositeOperation = 'source-atop'; d.fillStyle = back ? 'rgba(8,4,24,.34)' : 'rgba(8,4,24,.48)'; d.fillRect(0, 0, w, h); }
     };
     const put = (c, k) => g.drawImage(c, 0, 0, w, h, -PT_X + q(D3 * (k - depth / 2)), -PT_Y - q((k - depth / 2) * RISE), PT_W, PT_H);
@@ -14390,6 +14407,47 @@ function drawRobotBody(g, R, x, y, o = {}) {
       }
     }
   };
+  // ---- bas en vrai volume (vue en diagonale) : arrière-train de centaure et pattes d'araignée ----
+  // sol : [avant, côté] → écran ; l'avant part vers la droite (en bas de face, en haut de dos)
+  const legs3 = () => {
+    const mv = !!o.moving, v = back ? -1 : 1, shade = (pts, a) => { if (!o.white) poly(pts, 'rgba(8,4,24,' + a + ')'); };
+    const walk = (ph, a, up) => mv ? [Math.cos(ph) * a, Math.max(0, -Math.sin(ph)) * up] : [0, 0];
+    if (K.legs === 'spider') { // quatre pattes en carré autour du corps, les plus loin d'abord
+      const feet = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([f, s]) => [f * 7 + s * 15, (f * 3 - s * 4) * v, f, s]).sort((a, b) => a[1] - b[1]);
+      feet.forEach(([X, Y, f, s], i) => {
+        const far = i < 2, [w, up] = walk(st + (f * s > 0 ? 0 : Math.PI) + (f > 0 ? 0 : 0.5), 4, 5), hx = X * 0.24, hy = yb + 4 + Y * 0.3, fx = X + w * 0.92, fy = -1 + Y - up + w * 0.36 * v;
+        const kx = X * 0.7 + w * 0.4, ky = hipY - 6 + Y * 0.85 - up * 0.6, mx = kx + (fx - kx) * 0.6 + Math.sign(X) * 1.6, my = ky + (fy - ky) * 0.5;
+        limb(hx, hy, kx, ky, 4.4, 3.4, far ? AD : A, far ? 0 : AL, far ? 0 : AD); limb(kx, ky, mx, my, 3.8, 3, far ? FD : F, far ? 0 : FL); limb(mx, my, fx, fy, 2.8, 1.2, far ? FD : F, far ? 0 : FL);
+        disc(kx, ky, 2.9, far ? PD : P); disc(kx, ky, 1.1, FD); disc(mx, my, 1.8, FD); disc(hx, hy, 2.4, FD); if (fine) { disc(kx, ky, 0.8, Math.floor(vt * 4) % 4 === i ? '#ffffff' : G); disc(mx, my, 0.7, FL); }
+      });
+      return;
+    }
+    // centaure : l = 0 devant, 1 derrière ; w = 0 côté visible, 1 côté caché
+    const y0 = hipY - 3, y1 = hipY + 6, U = [0.92, 0.37 * v], at = (l, w, y) => back ? [8 - 17 * l - 11 * w, 0.5 + 6.8 * l - 5 * w + y] : [-3 - 17 * l + 11 * w, 3 - 6.8 * l - 5 * w + y];
+    const face = (l0, w0, l1, w1, a, b, c) => { const p = [at(l0, w0, a), at(l1, w1, a), at(l1, w1, b), at(l0, w0, b)]; poly(p, c); return p; };
+    const leg = (l, w, ph) => {
+      const hind = l > 0.5, vis = w < 0.5, [m, up] = walk(ph, 4, 4), [X, Y] = at(l, w, 0), q = (u, h) => [X + u * U[0], Y + u * U[1] + h], hy = y1 - 2, k = joint2(0, hy, m - 1, -2.5 - up, 6.5, 7, hind ? -1 : 1);
+      const H = q(0, hy), N = q(k[0], k[1]), Q2 = q(m - 1, -2.5 - up);
+      for (const d of [1, 0]) { // épaisseur de la patte, puis sa face éclairée
+        const dx = d * 1.9, dy = d * -0.8;
+        limb(H[0] + dx, H[1] + dy, N[0] + dx, N[1] + dy, 5.6, 4, d || !vis ? AD : A, d || !vis ? 0 : AL); limb(N[0] + dx, N[1] + dy, Q2[0] + dx, Q2[1] + dy, 3.4, 2.8, d ? FD : F, d ? 0 : FL);
+      }
+      disc(H[0], H[1], 3.4, vis ? P : PD); disc(H[0] - 0.4, H[1] - 0.6, 1.5, vis ? PL : P); disc(N[0], N[1], 2.1, vis ? P : PD); disc(N[0], N[1], 0.8, fine ? G : FD);
+      const [fx, fy] = q(m, -2.5 - up); poly([[fx - 3, fy - 1], [fx + 1.5, fy - 1.8], [fx + 3.8, fy + 0.6], [fx + 3.8, fy + 2.4], [fx - 0.6, fy + 3.4], [fx - 3.2, fy + 2]], FD); poly([[fx - 3, fy - 1], [fx + 1.5, fy - 1.8], [fx + 2.8, fy - 0.2], [fx - 1, fy + 0.8]], vis ? FL : F); // sabot
+    };
+    const hull = () => {
+      const e = back ? 1 : 0; // bout visible : le poitrail de face, la croupe de dos
+      const side0 = face(0, 0, 1, 0, y0, y1, A), end = face(e, 0, e, 1, y0, y1, A);
+      face(0, 0, 1, 0, y1 - 2, y1, AD); face(e, 0, e, 1, y1 - 2, y1, AD); face(0.3, 0, 0.92, 0, y0 + 3, y0 + 5, P); for (const l of [0.36, 0.66]) face(l, 0, l + 0.05, 0, y0 + 1, y1 - 1, AD);
+      face(e, 0.2, e, 0.8, y0 + 2, y1 - 2, P); face(e, 0.3, e, 0.7, y0 + 3.2, y0 + 4.6, back ? G : FD);
+      if (fine) { for (let k = 0; k < 4; k++) face(0.42 + k * 0.06, 0, 0.45 + k * 0.06, 0, y0 + 6, y0 + 7, Math.floor(vt * 5) % 6 === k ? '#ffffff' : FD); face(0.76, 0, 0.84, 0, y0 + 5.8, y0 + 7.4, G); }
+      shade(back ? side0 : end, 0.3); // la face tournée vers la droite est dans l'ombre
+      poly([at(0, 0, y0), at(1, 0, y0), at(1, 1, y0), at(0, 1, y0)], AL); poly([at(0.1, 0.32, y0), at(0.96, 0.32, y0), at(0.96, 0.68, y0), at(0.1, 0.68, y0)], P); poly([at(0.72, 0.4, y0), at(0.88, 0.4, y0), at(0.88, 0.6, y0), at(0.72, 0.6, y0)], G); // dos et son échine
+      if (K.back !== 'tail') { const T0 = at(1, 0.5, y0 + 1.5), sw2 = Math.sin(vt * 2.2) * 1.4; limb(T0[0], T0[1], T0[0] - 4, T0[1] - 1.5, 3, 2.6, FD, F); limb(T0[0] - 4, T0[1] - 1.5, T0[0] - 6 + sw2, T0[1] + 6, 3.4, 1.4, P, PL, PD); } // queue
+    };
+    const D = [[0.13, 0.12, 0], [0.9, 0.12, Math.PI], [0.13, 0.88, Math.PI * 1.5], [0.9, 0.88, Math.PI / 2]].map(a => [...a, at(a[0], a[1], 0)[1]]).sort((a, b) => a[3] - b[3]);
+    leg(...D[0]); hull(); for (const a of D.slice(1)) leg(...a);
+  };
   // ---- bassin et torse ----
   const torso = () => {
     const T = K.torso, x0 = lean;
@@ -14536,7 +14594,7 @@ function drawRobotBody(g, R, x, y, o = {}) {
   const body = () => {
     if (!dg) { legs(); torso(); head(); haloItem(); return; }
     const L = K.legs;
-    if (L === 'quad') part(legs, 5, -SL3 * 1.2, 0.85); else if (L === 'spider') part(legs, 0, SL3, 0.95);
+    if (L === 'quad' || L === 'spider') legs3();
     else part(legs, { tread: 11, heavy: 6, wheel: 5, hover: 5 }[L] || 4, SL3, L === 'tread' ? 0.78 : L === 'wheel' ? 0.8 : 0.9);
     part(torso, { slim: 6, block: 8, barrel: 8, hunch: 7, core: 7 }[K.torso] || 6, SL3, 0.84);
     part(head, K.head === 'sensor' ? 5 : 6, SL3, 0.86);
@@ -19645,6 +19703,10 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 34, d: '28 décembre · Les sorts en pixel art', L: [
+    { ic: () => spellPic('feu', 's1'), t: 'Images des sorts en pixel art', x: 'Les mêmes dessins, en gros pixels comme les robots et les arènes. Les ultimes aussi.' },
+    { ic: () => awCv('trident', 0), t: 'Neuf robots redessinés', x: 'Trident, Récif, Abysse, Bubon et les cinq araignées ont un bas en vrai volume.' },
+    { ic: () => spellPic('volta', 's3'), t: 'Combats plus fluides', x: 'Les petits freezes en combat sont corrigés.' }] },
   { id: 33, d: '28 décembre · Des robots plus vivants', L: [
     { ic: () => awCv('boreal', 0), t: 'Robots et monstres plus détaillés', x: 'Rivets, voyants, tuyaux, lumières : les 60 robots et tous les monstres sont redessinés plus finement.' },
     { ic: () => { const c = mk('canvas'); c.width = 324; c.height = 354; bossPortrait(c, ARENAS[0].boss, 1); return c; }, t: 'Tout le monde bouge', x: 'Robots, monstres et boss respirent et clignent des yeux, avec des braises, des gouttes ou des flocons autour d\'eux selon leur type.' }] },
