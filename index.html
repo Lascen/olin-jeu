@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2889184948">
+<meta name="olin-build" content="3099321804">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -786,7 +786,7 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 .soRow{display:flex;align-items:center;gap:8px;padding:5px 8px;flex:none;background:rgba(155,92,255,.1);clip-path:var(--ch)} .soRow .pxb{flex:none;min-width:34px;min-height:30px;padding:0 9px;font-size:10px}
 .chRow{display:flex;gap:9px;padding:6px 8px;flex:none;background:rgba(155,92,255,.08);cursor:pointer} .chRow.me{background:rgba(41,231,255,.1)}
 .chW{flex:1;min-width:0} .chH{display:flex;gap:8px;align-items:baseline} .chH b{font:900 12px var(--mono);color:#c9a8ff} .chH b{padding:5px 8px 5px 0;margin:-5px 0} .chRow.me .chH b{color:#29e7ff} .chH small{font:700 9px var(--mono);color:#7d88ac}
-.chW p{margin:2px 0 0;font:700 13px/17px var(--mono);color:#eef2fb;overflow-wrap:anywhere} .chA{display:flex;gap:8px;margin-top:6px} .chA .pxb{min-height:30px;padding:0 10px;font-size:10px}
+.chW p{margin:2px 0 0;font:700 13px/17px var(--mono);color:#eef2fb;overflow-wrap:anywhere} .chA{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px} .mdA{align-items:center} .mdA small{font:800 11px var(--mono);color:#ffd34d} .mdA button:disabled{opacity:.5} .mdH{margin:4px 0 0;font:900 11px var(--mono);color:#ff7ae0;text-transform:uppercase;letter-spacing:.08em;flex:none} .mdBy{font:700 10px var(--mono);color:#7d88ac} #chMod{margin-left:auto} #chIn:disabled{opacity:.7;border-color:#5a4a7a} #chT{flex:none} #ppLeft .mdA{justify-content:center;gap:6px} #ppLeft .mdA small{width:100%} #ppLeft .mdA .pxb{width:auto;padding:0 10px;margin:0} .ppTwo{display:flex;gap:8px;width:100%} #ppLeft .ppTwo .pxb{flex:1;width:auto;min-width:0;padding:0 4px} .chA .pxb{min-height:30px;padding:0 10px;font-size:10px}
 #title #hubNet{position:fixed;top:calc(max(10px,var(--sat)) + 128px);right:max(14px,var(--sar));z-index:2;padding:0!important;margin:0;min-width:40px;min-height:36px!important;display:none;align-items:center;justify-content:center} #title #hubNet.on{display:flex} #hubNet svg{width:25px;height:18px;display:block} #hubNet b{position:absolute;right:-5px;bottom:-4px;min-width:16px;height:16px;padding:0 3px;box-sizing:border-box;font:900 11px/16px var(--mono);text-align:center;color:#06120a;background:#3dff8a}
 #netCard{width:min(520px,100%);height:100%;max-height:400px;display:flex;flex-direction:column;gap:6px;padding:10px 14px 12px;box-sizing:border-box} #netList{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;flex-direction:column;gap:5px;padding-right:6px} .netF{font:900 11px var(--mono);color:#3dff8a;text-transform:uppercase;padding:0 10px}
 #pbCard{width:min(780px,100%);height:100%;max-height:420px;display:flex;flex-direction:column;gap:6px;padding:10px 12px 10px;box-sizing:border-box} #pbB{flex:1;min-height:0;display:flex;gap:9px} #pbL{width:23%;flex:none;min-height:0;overflow:auto;display:flex;flex-direction:column;align-items:center;text-align:center;gap:2px} #pbL canvas{width:100%;max-width:150px} #pbL b{font:900 14px var(--mono);text-transform:uppercase} #pbL em{font:900 13px var(--mono);color:#ffe14a} #pbL small{font:700 10.5px/14px var(--mono);color:#cfd8ea} #pbL .stars{font-size:13px}
@@ -1515,7 +1515,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
   <div class="soCol"><h5><span>Mes amis</span><b id="soN"></b></h5><div id="soList" class="soL"></div></div></div>
 </div></div>
 <!-- Tchat général -->
-<div id="chatDlg"><div id="chCard" class="pxp cy"><div class="dlgHd"><b>Tchat</b><input id="chIn" type="text" autocomplete="off" placeholder="Écris à tous les joueurs"><button id="chGo" class="pxb gr" type="button">Envoyer</button><button id="chX" class="pxb vi" type="button">✕</button></div><div id="chList"></div></div></div>
+<div id="chatDlg"><div id="chCard" class="pxp cy"><div class="dlgHd"><b id="chT">Tchat</b><input id="chIn" type="text" autocomplete="off" placeholder="Écris à tous les joueurs"><button id="chGo" class="pxb gr" type="button">Envoyer</button><button id="chMod" class="pxb vi" type="button" style="display:none">Modération</button><button id="chX" class="pxb vi" type="button">✕</button></div><div id="chList"></div></div></div>
 <!-- Partie en ligne et code de récupération -->
 <div id="clDlg"><div id="clCard" class="pxp cy"><div class="dlgHd"><b id="clT"></b><button id="clX" class="pxb vi" type="button">✕</button></div><div id="clBody"></div></div></div>
 <!-- Paramètres -->
@@ -19138,8 +19138,11 @@ function ppLeft(p) {
   if (p.me) { L.append(mk('small', 'rksoon', 'C\'est toi : voilà ce que voient les autres')); return; }
   if (p.gone) return;
   const redo = () => { ppLeft(p); if ($('soDlg').classList.contains('on')) soFriends(); chatDraw(); }, mute = save.mute && save.mute[p.id];
-  L.append(isFriend(p.id) ? mk('div', 'rksoon', 'Dans tes amis') : soBtn('Ajouter en ami', 'gr', () => { addFriend(p); redo(); }),
-    soBtn(mute ? 'Réafficher au tchat' : 'Masquer au tchat', 'vi', () => { if (mute) delete save.mute[p.id]; else (save.mute || (save.mute = {}))[p.id] = p.name; persist(); redo(); }));
+  if (p.rep) { const back = () => { p.rep = 0; redo(); }; L.replaceChildren(n, mdWhy(p, '', back, back)); return; }
+  const two = mk('div', 'ppTwo'); L.append(isFriend(p.id) ? mk('div', 'rksoon', 'Dans tes amis') : soBtn('Ajouter en ami', 'gr', () => { addFriend(p); redo(); }),
+    two);
+  two.append(soBtn(mute ? 'Réafficher' : 'Masquer', 'vi', () => { if (mute) delete save.mute[p.id]; else (save.mute || (save.mute = {}))[p.id] = p.name; persist(); redo(); }),
+    soBtn(repDone(p.id) ? 'Signalé' : 'Signaler', repDone(p.id) ? 'gy' : 'rd', () => { if (repDone(p.id)) return; p.rep = 1; redo(); }));
 }
 async function openPlayer(p) {
   const R = $('ppRight'), my = ++ppSeq; sfx('auto');
@@ -19782,6 +19785,8 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 37, d: '28 décembre · Un tchat plus sûr', L: [
+    { ic: () => iconCv('energy'), t: 'Signaler un joueur', x: 'Un message te choque ? Touche-le dans le tchat, puis Signaler. Tu peux aussi masquer le joueur.' }] },
   { id: 36, d: '28 décembre · Vaisseau de guilde', L: [
     { ic: () => { const c = document.createElement('canvas'); c.width = c.height = 72; const g = c.getContext('2d'); for (const [k, x, y] of [['volta', 22, 62], ['feu', 50, 66]]) { g.save(); g.translate(x, y); g.scale(0.72, 0.72); drawRobot34(g, ROBOTS[k], 0, 0, { t: 1, lean: 1, diag: true, noShadow: true, fine: 2 }); g.restore(); } return c; }, t: 'Un vaisseau par guilde', x: 'Tu croises les membres de ta guilde dans ton vaisseau. Sans guilde, tu es seul à bord. Le tchat reste ouvert à tous.' },
     { ic: () => iconCv('xp'), t: 'Ta place au classement', x: 'Les 50 meilleurs s\'affichent, et ta place si tu es plus loin.' }] },
@@ -20032,13 +20037,15 @@ async function chatStart() {
 setInterval(() => chatStart(), 3000);
 const chatTime = t => { const d = new Date(t), h = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); return d.toDateString() === new Date().toDateString() ? h : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ' ' + h; };
 function chatDraw() {
+  mdHead();
   const l = chatSee(), H = $('hcMsgs'), open = $('chatDlg').classList.contains('on');
   if (open && l[0]) save.chatSeen = l[0].t;
   H.replaceChildren();
   for (const m of l.slice(0, 3).reverse()) { const p = mk('p'); p.append(mk('b', m.me ? 'me' : '', m.name + ' '), m.txt); H.append(p); }
   if (!l.length) H.append(mk('p', '', 'Aucun message. Dis bonjour !'));
-  $('hubChat').classList.toggle('new', !!l[0] && !l[0].me && l[0].t > (save.chatSeen || 0));
+  $('hubChat').classList.toggle('new', !!l[0] && !l[0].me && l[0].t > (save.chatSeen || 0) || MD.n > MD.seen);
   if (!open) return;
+  if (MD.open) { mdDraw(); return; }
   const L = $('chList'); L.replaceChildren(); // les plus récents en haut : lisibles même avec le clavier ouvert
   if (!l.length) L.append(mk('div', 'rkempty', 'Aucun message pour l\'instant. Écris le premier !'));
   for (const m of l) {
@@ -20046,32 +20053,106 @@ function chatDraw() {
     const P = { id: m.uid, name: m.name, av: m.av, me: m.me };
     h.append(toP(mk('b', '', m.name), P), mk('small', '', chatTime(m.t))); w.append(h, mk('p', '', m.txt));
     if (chatOpen === m.id) { // toucher un message : ses actions
-      const A = mk('div', 'chA');
+      let A = mk('div', 'chA'); const back = () => { MD.sub = ''; chatDraw(); }, sub = k => () => { MD.sub = k; chatDraw(); };
       if (m.me) A.append(soBtn('Supprimer', 'rd', () => { LB.chatDel(m.id).catch(() => toast('Impossible pour l\'instant, réessaie')); }));
       else A.append(soBtn(isFriend(m.uid) ? 'Déjà ami' : 'Ajouter en ami', 'gr', () => { addFriend({ id: m.uid, name: m.name, av: m.av }); chatOpen = null; chatDraw(); }),
-        soBtn('Masquer ce joueur', 'vi', () => { (save.mute || (save.mute = {}))[m.uid] = m.name; persist(); chatOpen = null; toast(`${m.name} est masqué. Tu peux le réafficher dans Social.`, 2600); chatDraw(); }));
+        soBtn('Masquer ce joueur', 'vi', () => { (save.mute || (save.mute = {}))[m.uid] = m.name; persist(); chatOpen = null; toast(`${m.name} est masqué. Tu peux le réafficher dans Social.`, 2600); chatDraw(); }), soBtn(repDone(m.uid) ? 'Signalé' : 'Signaler', repDone(m.uid) ? 'gy' : 'rd', () => { if (!repDone(m.uid)) sub('rep')(); }));
+      if (!m.me && mdIs()) A.append(soBtn('Supprimer', 'rd', () => { LB.chatDel(m.id).catch(() => toast('Impossible pour l\'instant, réessaie')); }), soBtn('Bloquer', 'rd', sub('ban')));
+      if (!m.me && MD.sub === 'rep') A = mdWhy(P, m.txt, back, back); else if (!m.me && MD.sub === 'ban' && mdIs()) A = mdBanRow(P, back, back);
       w.append(A);
     }
     r.append(toP(avCv(m.av, m.name), P), w); L.append(r);
-    onTap(r, e => { if (e.target.closest && e.target.closest('.chA,.toP')) return; chatOpen = chatOpen === m.id ? null : m.id; chatDraw(); });
+    onTap(r, e => { if (e.target.closest && e.target.closest('.chA,.toP')) return; MD.sub = ''; chatOpen = chatOpen === m.id ? null : m.id; chatDraw(); });
   }
 }
 async function chatSend() {
   const I = $('chIn'), txt = I.value.replace(/\s+/g, ' ').trim().slice(0, CHAT.max);
   if (!txt) return;
   if (!save.acct.named) { openNameDlg(); return; }
+  if (MD.ban > Date.now()) { sfx('deny'); toast('Tu es bloqué du tchat ' + mdDate(MD.ban), 2800); return; }
   if (performance.now() - chatSent < CHAT.wait && chatSent) { sfx('deny'); toast('Doucement ! Attends quelques secondes'); return; }
   const old = chatSent; chatSent = performance.now(); I.value = '';
   try { await LB.chatAdd(txt); sfx('auto'); cntAdd('msg'); persist(); }
-  catch (e) { console.warn('Olin tchat :', e && (e.code || e.message)); chatSent = old; if (!I.value) I.value = txt; sfx('deny'); toast('Message pas envoyé, réessaie'); }
+  catch (e) { console.warn('Olin tchat :', e && (e.code || e.message)); chatSent = old; if (!I.value) I.value = txt; sfx('deny'); if (e && e.code === 'permission-denied') await mdCheck(true); toast(MD.ban > Date.now() ? 'Tu es bloqué du tchat ' + mdDate(MD.ban) : 'Message pas envoyé, réessaie', 2800); }
 }
-function openChat() { unlockAudio(); chatOpen = null; $('chatDlg').classList.add('on'); chatDraw(); persist(); }
-function closeChat() { $('chIn').blur(); $('chatDlg').classList.remove('on'); persist(); }
+function openChat() { unlockAudio(); chatOpen = null; MD.sub = ''; mdCheck(); $('chatDlg').classList.add('on'); chatDraw(); persist(); }
+function closeChat() { MD.open = false; $('chIn').blur(); $('chatDlg').classList.remove('on'); persist(); }
 onTap($('hubChat'), openChat);
 onTap($('chX'), closeChat);
 onTap($('chGo'), chatSend);
 $('chIn').maxLength = CHAT.max;
 $('chIn').addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') chatSend(); });
+
+// ---- Tchat : signaler un joueur (tout le monde), bloquer un joueur du tchat (administrateur seulement) ----
+// reports/{joueur signalé}_{celui qui signale} : who, name, by, from, why, txt, t. bans/{joueur} : name, until, t (dates).
+// L'administrateur est reconnu par son numéro de joueur, ici et surtout dans firebase-regles.txt : changer le jeu ne donne aucun droit.
+var MD_ADMIN = ['h5GblgznA7ZCExK5cDgoDHU0dcW2'], MD_WHY = { ins: 'Insultes', har: 'Harcèlement', spam: 'Spam', nom: 'Pseudo choquant', aut: 'Autre' }, MD_DAYS = [['1 jour', 1], ['7 jours', 7], ['Toujours', 36500]];
+var MD = { open: false, n: 0, seen: 0, at: 0, sub: '', subT: 0, data: null, err: false, ban: 0, banAt: 0, load: false };
+var mdIs = () => !!FB.uid && MD_ADMIN.includes(FB.uid), mdDate = t => t > Date.now() + 3650 * 864e5 ? 'pour toujours' : 'jusqu\'au ' + new Date(t).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long' }) + ' à ' + new Date(t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
+var mdMs = t => t && t.toMillis ? t.toMillis() : +t || 0, repDone = id => save.rep && Date.now() - save.rep[id] < 864e5;
+async function mdReport(p, why, txt) {
+  if (!await fbOk()) throw new Error('hors ligne');
+  const F = FB.f; await fbTimeout(F.setDoc(fbDoc('reports', p.id + '_' + FB.uid), { who: p.id, name: String(p.name || 'Pilote').slice(0, 16), by: FB.uid, from: save.acct.name.slice(0, 16) || 'Pilote', why, txt: String(txt || '').slice(0, CHAT.max), t: F.serverTimestamp() }), 10000);
+  const R = save.rep || (save.rep = {}); R[p.id] = Date.now(); for (const k in R) if (!repDone(k)) delete R[k]; persist();
+}
+// une rangée de petits boutons ; le 2e « clic » du même toucher est ignoré
+function mdRow(label, list, go, back) {
+  const A = mk('div', 'chA mdA'), t0 = performance.now(), ok = f => b => { if (performance.now() - t0 < 400) return; f(b); }; A.append(mk('small', '', label));
+  for (const [n, v] of list) A.append(soBtn(n, 'rd', ok(async b => { const l = [...A.querySelectorAll('button')]; if (b.disabled) return; l.forEach(x => { x.disabled = true; }); const s = b.textContent; b.textContent = '…'; try { await go(v); } catch (e) { console.warn('Olin tchat :', e && (e.code || e.message)); sfx('deny'); toast('Impossible pour l\'instant, réessaie'); l.forEach(x => { x.disabled = false; }); b.textContent = s; } })));
+  A.append(soBtn('Annuler', 'vi', ok(back))); return A;
+}
+const mdWhy = (p, txt, done, back) => mdRow('Pourquoi ?', Object.entries(MD_WHY).map(([k, n]) => [n, k]), async k => { await mdReport(p, k, txt); sfx('auto'); toast('Merci, c\'est signalé. Tu peux aussi masquer ce joueur', 2800); done(); }, back);
+const mdBanRow = (p, done, back) => mdRow('Bloquer du tchat :', MD_DAYS, async d => { await mdBan(p, d); sfx('auto'); toast(`${p.name} est bloqué du tchat ${mdDate(Date.now() + d * 864e5)}`, 2800); done(); }, back);
+// ---- côté administrateur ----
+async function mdBan(p, days) { // bloque, efface ses messages affichés et ses signalements
+  const F = FB.f, b = F.writeBatch(FB.db); b.set(fbDoc('bans', p.id), { name: String(p.name || 'Pilote').slice(0, 16), until: F.Timestamp.fromMillis(Date.now() + days * 864e5), t: F.serverTimestamp() });
+  for (const m of chatMsgs) if (m.uid === p.id) b.delete(fbDoc('chat', m.id)); await fbTimeout(b.commit(), 10000); await mdClear(p.id).catch(() => {}); MD.data = null;
+}
+async function mdClear(id) { const F = FB.f, s = await fbTimeout(F.getDocs(F.query(F.collection(FB.db, 'reports'), F.where('who', '==', id), F.limit(200))), 10000), b = F.writeBatch(FB.db); s.docs.forEach(d => b.delete(d.ref)); await fbTimeout(b.commit(), 10000); MD.n = Math.max(0, MD.n - s.docs.length); MD.data = null; }
+async function mdLoad() {
+  const F = FB.f; MD.load = true; MD.err = false;
+  try {
+    const [r, b] = await fbTimeout(Promise.all([F.getDocs(F.query(F.collection(FB.db, 'reports'), F.orderBy('t', 'desc'), F.limit(100))), F.getDocs(F.query(F.collection(FB.db, 'bans'), F.limit(200)))]), 10000);
+    const P = {}; for (const d of r.docs) { const v = d.data(), g = P[v.who] || (P[v.who] = { id: String(v.who), name: String(v.name), l: [] }); g.l.push({ why: MD_WHY[v.why] || MD_WHY.aut, txt: String(v.txt || ''), from: String(v.from), t: mdMs(v.t) }); }
+    MD.n = MD.seen = r.docs.length; const now = Date.now(), B = b.docs.map(d => ({ id: d.id, name: String(d.data().name), until: mdMs(d.data().until) })); for (const x of B) if (x.until < now) F.deleteDoc(fbDoc('bans', x.id)).catch(() => {});
+    MD.data = { rep: Object.values(P).sort((a, b) => b.l.length - a.l.length || b.l[0].t - a.l[0].t), ban: B.filter(x => x.until > now).sort((a, b) => a.name.localeCompare(b.name)) };
+  } catch (e) { console.warn('Olin modération :', e && (e.code || e.message)); MD.err = true; }
+  MD.load = false; if (MD.open) chatDraw();
+}
+function mdDraw() {
+  const L = $('chList'), D = MD.data; L.replaceChildren();
+  if (!D) { L.append(mk('div', 'rkempty', MD.err ? 'Impossible de lire les signalements pour l\'instant.' : 'Chargement…')); if (!MD.err && !MD.load) mdLoad(); return; }
+  const redo = () => { MD.sub = ''; chatDraw(); }, sub = k => () => { MD.sub = k; chatDraw(); };
+  L.append(mk('h5', 'mdH', `Signalés · ${D.rep.length}`)); if (!D.rep.length) L.append(mk('div', 'rkempty', 'Aucun signalement. Tout va bien !'));
+  for (const p of D.rep) {
+    const r = mk('div', 'chRow'), w = mk('div', 'chW'), h = mk('div', 'chH'), y = [...new Set(p.l.map(x => x.why))].join(', '), by = [...new Set(p.l.map(x => x.from))];
+    h.append(toP(mk('b', '', p.name), p), mk('small', '', `${p.l.length} signalement${p.l.length > 1 ? 's' : ''} · ${y}`)); w.append(h);
+    for (const t of [...new Set(p.l.map(x => x.txt).filter(Boolean))].slice(0, 3)) w.append(mk('p', '', `« ${t} »`)); w.append(mk('small', 'mdBy', `Par ${by.slice(0, 4).join(', ')}${by.length > 4 ? '…' : ''} · ${chatTime(p.l[0].t)}`));
+    if (MD.sub === p.id) w.append(mdBanRow(p, redo, redo)); else { const A = mk('div', 'chA'); A.append(soBtn('Bloquer', 'rd', sub(p.id)), soBtn('Ignorer', 'vi', async b => { if (b.disabled) return; b.disabled = true; try { await mdClear(p.id); redo(); } catch (_) { b.disabled = false; toast('Impossible pour l\'instant, réessaie'); } })); w.append(A); }
+    r.append(w); L.append(r);
+  }
+  L.append(mk('h5', 'mdH', `Bloqués du tchat · ${D.ban.length}`)); if (!D.ban.length) L.append(mk('div', 'rkempty', 'Personne n\'est bloqué.'));
+  for (const p of D.ban) { const r = mk('div', 'chRow'), w = mk('div', 'chW'), h = mk('div', 'chH'), A = mk('div', 'chA'); h.append(toP(mk('b', '', p.name), p), mk('small', '', 'Bloqué ' + mdDate(p.until))); A.append(soBtn('Débloquer', 'gr', async b => { if (b.disabled) return; b.disabled = true; try { await fbTimeout(FB.f.deleteDoc(fbDoc('bans', p.id)), 10000); MD.data = null; toast(`${p.name} peut de nouveau écrire`); redo(); } catch (_) { b.disabled = false; toast('Impossible pour l\'instant, réessaie'); } })); w.append(h, A); r.append(w); L.append(r); }
+}
+function mdHead() { // l'en-tête : bouton Modération pour l'administrateur, champ fermé pour un joueur bloqué
+  const b = $('chMod'), I = $('chIn'), on = mdIs(), bl = MD.ban > Date.now(); if (!on) MD.open = false;
+  b.style.display = on ? '' : 'none'; b.textContent = MD.open ? 'Tchat' : MD.n ? `Modération · ${MD.n}` : 'Modération'; $('chT').textContent = MD.open ? 'Modération' : 'Tchat';
+  I.style.display = $('chGo').style.display = MD.open ? 'none' : ''; I.disabled = bl; $('chGo').disabled = bl; I.placeholder = bl ? 'Tchat bloqué ' + mdDate(MD.ban) : 'Écris à tous les joueurs';
+}
+async function mdPoll() { // administrateur : combien de signalements attendent (1 lecture toutes les 10 min)
+  if (!mdIs() || document.hidden || PLAYING[game.state] || MD.at && performance.now() - MD.at < 6e5) return; MD.at = performance.now();
+  try { MD.n = (await FB.f.getCountFromServer(FB.f.collection(FB.db, 'reports'))).data().count; MD.seen = Math.min(MD.seen, MD.n); chatDraw(); } catch (e) { console.warn('Olin modération :', e && e.code); }
+}
+setInterval(mdPoll, 5000);
+// suis-je bloqué ? (au plus une lecture toutes les 10 min) ; olin-bl garde le numéro du joueur bloqué, même après une réinitialisation
+async function mdCheck(force) {
+  if (!FB.uid || !force && MD.banAt && performance.now() - MD.banAt < 6e5) return; MD.banAt = performance.now(); let old = ''; try { old = localStorage.getItem('olin-bl') || ''; } catch (_) {}
+  try {
+    let until = 0, who = ''; for (const u of new Set([FB.uid, old].filter(Boolean))) { const d = await fbTimeout(FB.f.getDoc(fbDoc('bans', u)), 8000), t = d.exists() ? mdMs(d.data().until) : 0; if (t > Date.now() && t > until) { until = t; who = u; } }
+    MD.ban = until; try { if (who) localStorage.setItem('olin-bl', who); else localStorage.removeItem('olin-bl'); } catch (_) {} mdHead();
+  } catch (_) {}
+}
+onTap($('chMod'), () => { MD.open = !MD.open; MD.sub = ''; MD.data = null; MD.err = false; $('chIn').blur(); chatDraw(); });
 
 // ---------- Vaisseau de guilde : les membres d'une même guilde s'y voient en direct ; sans guilde, on est seul et sans connexion en direct ----------
 // Base en direct (la même que le boss de guilde) : rooms/guilde_{id}/p/{joueur} = nom, image, robot, skin, place ; la ligne s'efface toute seule quand il part.
