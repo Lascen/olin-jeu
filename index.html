@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="1032018549">
+<meta name="olin-build" content="3673332899">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -703,13 +703,13 @@ canvas.scoin{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5
 #gqPop{position:fixed;left:50%;top:max(8px,var(--sat));z-index:94;--c:#3dff8a;display:flex;align-items:center;gap:10px;max-width:calc(86*var(--vw));padding:7px 16px 7px 11px;background:#140c28;box-shadow:inset 0 0 0 2px var(--c);clip-path:var(--ch);font-family:var(--mono);pointer-events:none;opacity:0;transform:translate(-50%,-70px);transition:transform .3s,opacity .3s} #gqPop.on{opacity:1;transform:translate(-50%,0)} #gqPop>i{font-style:normal;font-size:24px;color:var(--c)} #gqPop small{display:block;font:800 9px var(--mono);color:#a9b4da;text-transform:uppercase} #gqPop b{display:block;font:900 13px/16px var(--mono);color:#fff} #gqPop span{font:700 10.5px var(--mono);color:var(--c)} #gqPop.on{pointer-events:auto;cursor:pointer} #gqPop em{font:900 11px var(--mono);color:#0a0616;background:var(--c);padding:7px 10px;white-space:nowrap}
 @media(max-width:700px){#acL{width:172px} #acG.tt{grid-template-columns:repeat(2,1fr)} .acT em{display:none}}
 /* ---------- Profil d'un autre joueur ---------- */
-#pfRight,#pfAchList,#ppRight,#avCard{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+#pfRight,#pfAchList,#ppLeft,#ppRight,#avCard{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .toP{cursor:pointer}
 #ppDlg,#calDlg,#qstDlg,#nwDlg,#netDlg,#pbDlg{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:rgba(6,4,16,.85);padding:max(8px,var(--sat)) max(10px,var(--sar)) max(8px,var(--sab)) max(10px,var(--sal));font-family:var(--mono)}
 #ppDlg.on,#calDlg.on,#qstDlg.on,#nwDlg.on,#netDlg.on,#pbDlg.on{display:flex} #netDlg{z-index:7} #pbDlg{z-index:9}
 #ppCard{width:min(720px,100%);height:100%;max-height:420px;display:flex;flex-direction:column;gap:8px;padding:10px 14px 12px;box-sizing:border-box}
 #ppBody{display:flex;gap:12px;flex:1;min-height:0}
-#ppLeft{width:32%;flex:none;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;overflow:auto}
+#ppLeft{width:32%;flex:none;touch-action:pan-y;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;overflow:auto}
 #ppLeft canvas.avS{width:72px;height:72px;margin-bottom:3px}
 #ppName{font:900 16px/19px var(--mono);color:#fff;overflow-wrap:anywhere} #ppTitle{font:900 11px var(--mono);letter-spacing:.08em;text-transform:uppercase} #ppSub{font:700 11px/15px var(--mono);color:#a9b4da;margin-bottom:5px}
 #ppLeft .pxb{width:100%;flex:none;min-height:36px;padding:0 6px;font-size:11px;margin-top:4px}
@@ -15336,7 +15336,7 @@ function hubDrawSpot(S, t) {
     for (let i = 0; i < 4; i++) { const p = (t * 0.6 + i * 0.25) % 1, a = i * 1.7 + t; hubRect(cx + Math.cos(a) * 11, cy - 4 - p * 10, 1, 1, p < 0.5 ? '#ffffff' : '#ffd34d'); }
   } else if (S.key === 'guild' && hubIso()) {
     // quartier général de la Guilde : grand mur au blason (couleur de ta guilde), une bannière de chaque côté, deux flammes, table de commandement devant
-    const gc = save.guild ? save.guild.c : '#5c8bff', au = '#ffd34d', glow = (x, y, r, a) => { const G = g.createRadialGradient(x, y, 0, x, y, r); G.addColorStop(0, gc); G.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = a; g.fillStyle = G; g.fillRect(x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; };
+    const gc = save.guild && /^#[0-9a-f]{6}$/i.test(save.guild.c) ? save.guild.c : '#5c8bff', au = '#ffd34d', glow = (x, y, r, a) => { const G = g.createRadialGradient(x, y, 0, x, y, r); G.addColorStop(0, gc); G.addColorStop(1, 'rgba(0,0,0,0)'); g.globalAlpha = a; g.fillStyle = G; g.fillRect(x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; };
     hubBox(140, 174, 216, 197, 5, '#3a4674', '#232d54', '#182040'); hubFace(197, () => { hubRect(140, -5, 76, 1, gc); for (let i = 0; i < 9; i++) hubRect(144 + i * 8, -3, 4, 1, (Math.floor(t * 4) + i) % 9 ? '#38467c' : '#ffffff'); }); // estrade
     hubBox(142, 175, 214, 181, 56, '#5a6cae', '#1c2750', '#2a3668', 5);
     hubFace(181, () => {
@@ -16728,7 +16728,7 @@ const INF_DATA = () => [
   ['Sur ton appareil', 'Ta partie, tes réglages et une copie des classements.'],
   ['En ligne, que toi seul peux relire dans le jeu', 'Une copie de ta partie et ton code de récupération. Celui qui a ton code peut prendre ta partie : ne le donne à personne.'],
   ['En ligne, visible par les autres joueurs', 'Ton pseudo, ton image, ta fiche de pilote, ta puissance, ta guilde, tes records, tes résultats de quête de guilde et tes messages du tchat. Quand tu es connecté : ta présence et ta position dans le vaisseau de ta guilde.'],
-  ['Signalements', 'Si tu signales un joueur, ou si on te signale, le créateur du jeu voit les deux pseudos, la raison et le message.'],
+  ['Signalements', 'Si tu signales un joueur, ou si on te signale, le créateur du jeu voit les deux pseudos, la raison et le message. Le pseudo d\'un joueur bloqué du tchat ou retiré du classement est aussi gardé.'],
   ['Où', 'Le jeu est hébergé par GitHub, et ce qui est en ligne est gardé par Firebase, un service de Google. Comme tout site, ils reçoivent ton adresse IP quand tu joues.'],
   ['Tout effacer', 'Paramètres, Compte, « Réinitialiser le compte », en étant connecté à Internet. Ta partie, ton code, ta fiche, tes records et tes derniers messages (200 au plus) sont effacés. Tes lignes dans les anciennes quêtes de guilde et les signalements te concernant peuvent rester.' + (DISCORD ? ' Pour les faire retirer, demande sur le Discord.' : '')],
 ];
@@ -17999,7 +17999,8 @@ async function lbSyncNow() {
   const card = myCard(), me = JSON.stringify([name, power, G && G.id, av, card]), gme = name + power + (G ? G.id : '');
   // anciennes règles de la base : on renvoie la ligne sans la fiche, puis sans l'image, pour garder sa place au classement
   const put = () => F.setDoc(fbDoc('players', FB.uid), { name, power, guild: G ? G.id : null, gname: G ? G.name : '', t: F.serverTimestamp(), ...(FB.noAv ? {} : { av }), ...(FB.noCard ? {} : { card }) });
-  const tryPut = () => put().catch(e => { if (FB.noAv || !e || e.code !== 'permission-denied') throw e; if (FB.noCard) FB.noAv = true; else FB.noCard = true; return tryPut(); });
+  if (FB.out) return; // retiré du classement
+  const tryPut = () => put().catch(async e => { if (e && e.code === 'permission-denied' && await lbIsOut()) throw e; if (FB.noAv || !e || e.code !== 'permission-denied') throw e; if (FB.noCard) FB.noAv = true; else FB.noCard = true; return tryPut(); });
   if (FB.sent.me !== me) jobs.push(tryPut().then(() => { FB.sent.me = me; }));
   for (const k in save.brec) {
     const r = save.brec[k], s = name + r.t;
@@ -18011,6 +18012,7 @@ async function lbSyncNow() {
   lbKeep();
 }
 const fbPlayer = d => { const v = d.data(), me = d.id === FB.uid; return { id: d.id, name: String(v.name), power: v.power || 0, guild: v.gname || '', av: me ? myAv() : v.av || '', me, tt: me ? myTitle().n : cardTitle(v.card) }; };
+async function lbIsOut() { try { FB.out = (await fbTimeout(FB.f.getDoc(fbDoc('exclus', FB.uid)), 8000)).exists(); if (FB.out) { LBC.d.s = FB.sent = {}; LBC.d.l = {}; lbKeep(); } } catch (_) {} return FB.out; } // refusé par la base : retiré par l'administrateur ? (relu au prochain lancement)
 function cardTitle(c) { try { const v = JSON.parse(c), T = titleOf(v.t) || lvTitle(Math.max(1, Math.min(ACCT.maxLvl, +v.l || 1))); return T ? T.n : ''; } catch (_) { return ''; } } // titre d'un joueur, lu dans sa fiche
 // ---------- Classements allégés : une liste lue est gardée sur l'appareil un moment, on ne relit que ce qui manque ----------
 // LBC.d (localStorage olin-lbc) : u joueur, l { liste: [heure, lignes, nombre de joueurs devant moi] }, a { joueur: [image, heure] }, s = ce qui est déjà envoyé, st = date de ce relevé
@@ -18060,7 +18062,7 @@ async function fbAvs(ids) {
   for (const id of ids) m[id] = A[id] ? A[id][0] : ''; if (FB.uid) m[FB.uid] = myAv(); return m;
 }
 const lbGuild = d => { const v = d.data(), m = Object.values(v.members || {}); return { id: d.id, name: v.name, c: v.c, power: m.reduce((a, x) => a + (x.power || 0), 0), members: m.length }; };
-const lbOut = (L, r, val, sub) => { const m = r.list.out; if (m) L.append(el('div', 'rkhead', 'Ta place'), rankRow(m.pos || '?', m.name + ' (toi)', sub(m), val(m), true, null, m.av)); };
+const lbOut = (L, r, val, sub) => { if (FB.out) L.append(el('div', 'rkempty', 'Ton compte a été retiré du classement : les autres joueurs ne voient plus tes scores.')); const m = r.list.out; if (m) L.append(el('div', 'rkhead', 'Ta place'), rankRow(m.pos || '?', m.name + ' (toi)', sub(m), val(m), true, null, m.av)); };
 const LB = {
   get online() { return !!FB.uid; },
   // chercher un joueur par son pseudo (majuscules et accents ignorés)
@@ -19185,10 +19187,12 @@ function ppLeft(p) {
   if (p.gone) return;
   const redo = () => { ppLeft(p); if ($('soDlg').classList.contains('on')) soFriends(); chatDraw(); }, mute = save.mute && save.mute[p.id];
   if (p.rep) { const back = () => { p.rep = 0; redo(); }; L.replaceChildren(n, mdWhy(p, '', back, back)); return; }
+  if (p.out) { const back = () => { p.out = 0; redo(); }; L.replaceChildren(n, mdOutRow(p, () => { closePlayer(); if (!$('rank').classList.contains('off')) showRank(); }, back)); return; }
   const two = mk('div', 'ppTwo'); L.append(isFriend(p.id) ? mk('div', 'rksoon', 'Dans tes amis') : soBtn('Ajouter en ami', 'gr', () => { addFriend(p); redo(); }),
     two);
   two.append(soBtn(mute ? 'Réafficher' : 'Masquer', 'vi', () => { if (mute) delete save.mute[p.id]; else (save.mute || (save.mute = {}))[p.id] = p.name; persist(); redo(); }),
     soBtn(repDone(p.id) ? 'Signalé' : 'Signaler', repDone(p.id) ? 'gy' : 'rd', () => { if (repDone(p.id)) return; p.rep = 1; redo(); }));
+  if (mdIs()) L.append(soBtn('Retirer du classement', 'rd', () => { p.out = 1; redo(); }));
 }
 async function openPlayer(p) {
   const R = $('ppRight'), my = ++ppSeq; sfx('auto');
@@ -20157,14 +20161,24 @@ async function mdBan(p, days) { // bloque, efface ses messages affichés et ses 
   const F = FB.f, b = F.writeBatch(FB.db); b.set(fbDoc('bans', p.id), { name: String(p.name || 'Pilote').slice(0, 16), until: F.Timestamp.fromMillis(Date.now() + days * 864e5), t: F.serverTimestamp() });
   for (const m of chatMsgs) if (m.uid === p.id) b.delete(fbDoc('chat', m.id)); await fbTimeout(b.commit(), 10000); await mdClear(p.id).catch(() => {}); MD.data = null;
 }
+// ---- retirer un tricheur du classement : sa ligne, ses records et sa place dans sa guilde sont effacés, et la base refuse les suivants (exclus/{joueur}) ----
+async function mdOut(p) {
+  if (!await fbOk()) throw new Error('hors ligne'); const F = FB.f, P = await fbTimeout(F.getDoc(fbDoc('players', p.id)), 10000), g = P.exists() && P.data().guild, b = F.writeBatch(FB.db);
+  b.set(fbDoc('exclus', p.id), { name: String(p.name || 'Pilote').slice(0, 16), t: F.serverTimestamp() }); b.delete(fbDoc('players', p.id));
+  for (const k of [...rankBosses().map(x => x.B.key), twKey(), 'bdj_' + dayKey(-1), bdKey()]) b.delete(fbDoc('bosses', k, 'runs', p.id));
+  await fbTimeout(b.commit(), 10000);
+  if (g) try { const r = fbDoc('guilds', g), d = await fbTimeout(F.getDoc(r), 8000), M = d.exists() && d.data().members || {}; if (M[p.id]) { if (Object.keys(M).length > 1) await fbTimeout(F.updateDoc(r, { ['members.' + p.id]: F.deleteField() }), 8000); } } catch (e) { console.warn('Olin modération :', e && (e.code || e.message)); }
+  LBC.d.l = {}; delete LBC.d.a[p.id]; delete LBC.pf[p.id]; lbKeep(); MD.data = null;
+}
+const mdOutRow = (p, done, back) => mdRow('Effacer sa puissance et ses records ?', [['Oui, retirer', 1]], async () => { await mdOut(p); sfx('auto'); toast(`${p.name} est retiré du classement`, 2800); done(); }, back);
 async function mdClear(id) { const F = FB.f, s = await fbTimeout(F.getDocs(F.query(F.collection(FB.db, 'reports'), F.where('who', '==', id), F.limit(200))), 10000), b = F.writeBatch(FB.db); s.docs.forEach(d => b.delete(d.ref)); await fbTimeout(b.commit(), 10000); MD.n = Math.max(0, MD.n - s.docs.length); MD.data = null; }
 async function mdLoad() {
   const F = FB.f; MD.load = true; MD.err = false;
   try {
-    const [r, b] = await fbTimeout(Promise.all([F.getDocs(F.query(F.collection(FB.db, 'reports'), F.orderBy('t', 'desc'), F.limit(100))), F.getDocs(F.query(F.collection(FB.db, 'bans'), F.limit(200)))]), 10000);
+    const [r, b, o] = await fbTimeout(Promise.all([F.getDocs(F.query(F.collection(FB.db, 'reports'), F.orderBy('t', 'desc'), F.limit(100))), F.getDocs(F.query(F.collection(FB.db, 'bans'), F.limit(200))), F.getDocs(F.query(F.collection(FB.db, 'exclus'), F.limit(200))).catch(() => ({ docs: [] }))]), 10000);
     const P = {}; for (const d of r.docs) { const v = d.data(), g = P[v.who] || (P[v.who] = { id: String(v.who), name: String(v.name), l: [] }); g.l.push({ why: MD_WHY[v.why] || MD_WHY.aut, txt: String(v.txt || ''), from: String(v.from), t: mdMs(v.t) }); }
     MD.n = MD.seen = r.docs.length; const now = Date.now(), B = b.docs.map(d => ({ id: d.id, name: String(d.data().name), until: mdMs(d.data().until) })); for (const x of B) if (x.until < now) F.deleteDoc(fbDoc('bans', x.id)).catch(() => {});
-    MD.data = { rep: Object.values(P).sort((a, b) => b.l.length - a.l.length || b.l[0].t - a.l[0].t), ban: B.filter(x => x.until > now).sort((a, b) => a.name.localeCompare(b.name)) };
+    MD.data = { rep: Object.values(P).sort((a, b) => b.l.length - a.l.length || b.l[0].t - a.l[0].t), ban: B.filter(x => x.until > now).sort((a, b) => a.name.localeCompare(b.name)), out: o.docs.map(d => ({ id: d.id, name: String(d.data().name), t: mdMs(d.data().t) })).sort((a, b) => b.t - a.t) };
   } catch (e) { console.warn('Olin modération :', e && (e.code || e.message)); MD.err = true; }
   MD.load = false; if (MD.open) chatDraw();
 }
@@ -20182,6 +20196,8 @@ function mdDraw() {
   }
   L.append(mk('h5', 'mdH', `Bloqués du tchat · ${D.ban.length}`)); if (!D.ban.length) L.append(mk('div', 'rkempty', 'Personne n\'est bloqué.'));
   for (const p of D.ban) { const r = mk('div', 'chRow'), w = mk('div', 'chW'), h = mk('div', 'chH'), A = mk('div', 'chA'); h.append(toP(mk('b', '', p.name), p), mk('small', '', 'Bloqué ' + mdDate(p.until))); A.append(soBtn('Débloquer', 'gr', async b => { if (b.disabled) return; b.disabled = true; try { await fbTimeout(FB.f.deleteDoc(fbDoc('bans', p.id)), 10000); MD.data = null; toast(`${p.name} peut de nouveau écrire`); redo(); } catch (_) { b.disabled = false; toast('Impossible pour l\'instant, réessaie'); } })); w.append(h, A); r.append(w); L.append(r); }
+  L.append(mk('h5', 'mdH', `Retirés du classement · ${D.out.length}`)); if (!D.out.length) L.append(mk('div', 'rkempty', 'Personne. Pour retirer un tricheur : touche son nom dans le classement.'));
+  for (const p of D.out) { const r = mk('div', 'chRow'), w = mk('div', 'chW'), h = mk('div', 'chH'), A = mk('div', 'chA'); h.append(mk('b', '', p.name), mk('small', '', 'Retiré ' + chatTime(p.t))); A.append(soBtn('Remettre', 'gr', async b => { if (b.disabled) return; b.disabled = true; try { await fbTimeout(FB.f.deleteDoc(fbDoc('exclus', p.id)), 10000); MD.data = null; toast(`${p.name} reviendra au classement quand il rouvrira le jeu`, 2800); redo(); } catch (_) { b.disabled = false; toast('Impossible pour l\'instant, réessaie'); } })); w.append(h, A); r.append(w); L.append(r); }
 }
 function mdHead() { // l'en-tête : bouton Modération pour l'administrateur, champ fermé pour un joueur bloqué
   const b = $('chMod'), I = $('chIn'), on = mdIs(), bl = MD.ban > Date.now(); if (!on) MD.open = false;
