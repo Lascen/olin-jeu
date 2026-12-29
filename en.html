@@ -23,7 +23,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="4154075392">
+<meta name="olin-build" content="3641449564">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -20082,10 +20082,13 @@ let chatMsgs = [], chatOn = false, chatTry = 0, chatSent = 0, chatOpen = null;
 // ---- Filtre du tchat : les gros mots et les insultes sont remplacés par des étoiles à l'affichage (la base garde le message d'origine, montré à l'administrateur s'il est signalé) ----
 // Mots entiers seulement : « con » est caché, « concours » non. « * » à la fin : tout ce qui commence ainsi. Accents, majuscules, chiffres (c0n), lettres répétées (puuute) et lettres séparées (p.u.t.e, p u t e) sont compris.
 const BAD_W = 'encul* jtencul* tencul* connard* conard* connass* conass* con cons conne connes connerie* merd* emmerd* demerd* pute putes putain* putin ptain ptin ptn salop* bite bites teub teubs couille* cul culs trouduc* chatte chattes nichon* branler branleu* branlett* baise baiser baiseu* nique niques niquer niquez niquent niquee* nik ntm fdp tg ftg pd pds pede pedes tapette* tarlouz* tafiol* gouine* chier chiass* foutre bordel batard* petass* pouffiass* poufiass* partouz* suce sucer suceu* zob zobs bougnoul* bicot* negre* negro* youpin* nazi* hitler viol violer violeu* porno* fuck* motherfuck* shit shits shitty bullshit bitch* asshole* cunt* dick dicks pussy nigger* nigga* faggot* whore* slut* puta putas puto putos mierda* cabron* kys';
+const BAD_EN = 'fck fcking fcked fuk fuking fking phuck* mofo* ass asses asshat* dumbass* jackass* badass arsehole* shithead* shitface* dipshit* horseshit bastard* cock cocks cocksuck* dickhead* prick pricks twat* wank* douchebag* piss pissed pissing blowjob* handjob* dildo* jerkoff* cum cums cumming tits titties boob boobs porn hoe hoes hooker* skank* thot thots fag fags dyke dykes tranny trannies retarded* retardo* rapist* pedophile* paedophile* pedo pedos coon coons chink chinks gook gooks kike kikes spic spics wetback* paki pakis stfu gtfo'; // anglais, dans les deux langues
+const BAD_UK = 'retard retards rape raped rapes raping'; // page anglaise seulement : « en retard », « fromage râpé »
+const BAD_FR = ['con', 'cons', 'bite', 'bites']; // page française seulement : « bite » veut dire morsure en anglais
 const BAD_RX = (() => { // pas de « (?<! » : les iPhone d'avant iOS 16.4 ne le lisent pas et le jeu ne démarrerait plus
-  const S = '[._*\\-~|+\\u0001]{0,2}', L = c => 'aeiouy'.includes(c) ? c + '+' : `${c}(?:${c}{2,})?`, W = BAD_W.split(' ').sort((a, b) => b.length - a.length);
+  const S = '[._*\\-~|+\\u0001]{0,2}', L = c => 'aeiouy'.includes(c) ? c + '+' : `${c}(?:${c}{2,})?`, EN = document.documentElement.lang === 'en', W = (BAD_W + ' ' + BAD_EN + (EN ? ' ' + BAD_UK : '')).split(' ').filter(w => !EN || !BAD_FR.includes(w)).sort((a, b) => b.length - a.length);
   const one = W.map(w => { const st = w.endsWith('*'), l = [...w.replace('*', '')]; return l.map(L).join(S) + (st ? '[a-z]*' : ''); }), far = W.filter(w => w.replace('*', '').length > 2).map(w => [...w.replace('*', '')].join('\\s+'));
-  return new RegExp(`(^|[^a-z])(ta\\s+gueule|sales?\\s+(?:juif|juive|arabe|noir|noire|blanc|blanche)s?|${one.join('|')}|${far.join('|')})(?![a-z])`, 'g');
+  return new RegExp(`(^|[^a-z])(ta\\s+gueule|sales?\\s+(?:juif|juive|arabe|noir|noire|blanc|blanche)s?|kill\\s+(?:your|ur)\\s*self|${one.join('|')}|${far.join('|')})(?![a-z])`, 'g');
 })();
 const BAD_C = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '@': 'a', '$': 's', '€': 'e', 'а': 'a', 'е': 'e', 'о': 'o', 'с': 'c', 'р': 'p', 'у': 'y', 'х': 'x', 'і': 'i' };
 function chatClean(t) {
