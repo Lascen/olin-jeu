@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2885878231">
+<meta name="olin-build" content="1034203195">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -3445,6 +3445,8 @@ function lvTag(it, n = upOf(it)) {
 const BASE_STATS = { hp: 500, atk: 100, spd: 300, crit: 5 };
 
 function newRobotSave() { return { lvl: 1, xp: 0, stars: 1, frags: 0, gear: {}, runes: [null, null, null], sk: { k: 0, b: 0, p: 0, t: 0 }, skin: '', skN: 0, sp: { s1: 1, s2: 1, s3: 1 }, sx: {}, aw: 0, tal: {} }; }
+// guildes renommées : le numéro de la guilde ne change jamais (membres, quêtes et salles en dépendent), seul le nom affiché change
+var gName = (id, name) => id === 'les-encules' ? 'Les Zinzos' : name;
 function newSave() { return { v: 1, robots: {}, inv: [], nextId: 1, bests: {}, cleared: {}, levels: {}, games: 0, capsules: 0, caps: { normal: 0, rare: 0, epique: 0, legendaire: 0, patoche: 0 }, gifts: {}, brec: {}, guild: null, daily: { n: 0, last: '' }, acct: newAcct() }; }
 // Un nouveau joueur commence avec rien : juste 1 cristal normal (un robot 1 étoile). Les cadeaux donnés aux anciennes sauvegardes ne s'appliquent pas.
 function freshSave() {
@@ -3713,6 +3715,7 @@ function fixSave(s) {
     it.cls = RB.role || 'tireur';
     if (it.type !== RB.type && it.type !== s.robots[k].type2) it.type = RB.type;
   }
+  if (s.guild) s.guild.name = gName(s.guild.id, s.guild.name);
   { const nm = String(s.acct && s.acct.name || '').trim().toLowerCase(), R = s.tour; if (!s.gifts.twVie2212 && ['thibezedzed', 'fleaz'].includes(nm) && R && R.w === '2026-12-21' && R.hp) { s.gifts.twVie2212 = 1; let n = 0; for (const k in R.hp) if (R.hp[k] <= 0) { delete R.hp[k]; n++; } if (n) R.vie = 2; } } // réanimation unique (22/12) : robots perdus au boss de l'étage 30 avant qu'il soit adouci
   if (s.items.rev > 0) { s.acct.scopes += 80 * s.items.rev; delete s.items.rev; } // résurrection retirée : remboursée
   if (!s.gifts.shop1) { s.gifts.shop1 = 1; s.acct.scopes += 500; } // pour essayer la boutique
@@ -16144,10 +16147,10 @@ function introFrame(now) {
   requestAnimationFrame(introFrame);
 }
 // Le jeu ouvert dans le navigateur et le jeu ouvert par son icône ont chacun leur sauvegarde (iPhone) : on prévient au lancement.
-// Jamais depuis l'icône ni sur ordinateur. Nouveau joueur : à chaque lancement ; déjà une partie ici : une seule fois.
+// Jamais depuis l'icône ni sur ordinateur. Ni dans le cadre d'un autre site (itch.io) : l'icône ouvrirait leur page. Nouveau joueur : à chaque lancement ; déjà une partie ici : une seule fois.
 const byIcon = () => navigator.standalone === true || ['standalone', 'fullscreen', 'minimal-ui'].some(m => matchMedia(`(display-mode: ${m})`).matches);
 function iconTip() {
-  if (byIcon() || !matchMedia('(pointer: coarse)').matches) return false;
+  if (window.self !== window.top || byIcon() || !matchMedia('(pointer: coarse)').matches) return false;
   try { if (save.acct.named && localStorage.getItem('olin-icone')) return false; } catch (_) {}
   const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1), had = save.acct.named;
   $('icT').textContent = had ? 'Ta partie est ici, pas sur l\'icône' : 'Lance toujours le jeu avec son icône';
@@ -17996,7 +17999,7 @@ async function lbSyncNow() {
   if (!await fbOk()) { FB.syncT = 0; return; }
   lbMine(); const F = FB.f, name = save.acct.name.slice(0, 16) || 'Pilote', power = Math.round(acctPower()), G = save.guild, av = myAv();
   const jobs = [];
-  const card = myCard(), me = JSON.stringify([name, power, G && G.id, av, card]), gme = name + power + (G ? G.id : '');
+  const card = myCard(), me = JSON.stringify([name, power, G && G.id, G && G.name, av, card]), gme = name + power + (G ? G.id : '');
   // anciennes règles de la base : on renvoie la ligne sans la fiche, puis sans l'image, pour garder sa place au classement
   const put = () => F.setDoc(fbDoc('players', FB.uid), { name, power, guild: G ? G.id : null, gname: G ? G.name : '', t: F.serverTimestamp(), ...(FB.noAv ? {} : { av }), ...(FB.noCard ? {} : { card }) });
   if (FB.out) return; // retiré du classement
@@ -18011,7 +18014,7 @@ async function lbSyncNow() {
   for (const r of await Promise.allSettled(jobs)) if (r.status === 'rejected') console.warn('Olin en ligne (envoi) :', r.reason && (r.reason.code || r.reason.message));
   lbKeep();
 }
-const fbPlayer = d => { const v = d.data(), me = d.id === FB.uid; return { id: d.id, name: String(v.name), power: v.power || 0, guild: v.gname || '', av: me ? myAv() : v.av || '', me, tt: me ? myTitle().n : cardTitle(v.card) }; };
+const fbPlayer = d => { const v = d.data(), me = d.id === FB.uid; return { id: d.id, name: String(v.name), power: v.power || 0, guild: gName(v.guild, v.gname || ''), av: me ? myAv() : v.av || '', me, tt: me ? myTitle().n : cardTitle(v.card) }; };
 async function lbIsOut() { try { FB.out = (await fbTimeout(FB.f.getDoc(fbDoc('exclus', FB.uid)), 8000)).exists(); if (FB.out) { LBC.d.s = FB.sent = {}; LBC.d.l = {}; lbKeep(); } } catch (_) {} return FB.out; } // refusé par la base : retiré par l'administrateur ? (relu au prochain lancement)
 function cardTitle(c) { try { const v = JSON.parse(c), T = titleOf(v.t) || lvTitle(Math.max(1, Math.min(ACCT.maxLvl, +v.l || 1))); return T ? T.n : ''; } catch (_) { return ''; } } // titre d'un joueur, lu dans sa fiche
 // ---------- Classements allégés : une liste lue est gardée sur l'appareil un moment, on ne relit que ce qui manque ----------
@@ -18061,7 +18064,7 @@ async function fbAvs(ids) {
   } catch (_) {}
   for (const id of ids) m[id] = A[id] ? A[id][0] : ''; if (FB.uid) m[FB.uid] = myAv(); return m;
 }
-const lbGuild = d => { const v = d.data(), m = Object.values(v.members || {}); return { id: d.id, name: v.name, c: v.c, power: m.reduce((a, x) => a + (x.power || 0), 0), members: m.length }; };
+const lbGuild = d => { const v = d.data(), m = Object.values(v.members || {}); return { id: d.id, name: gName(d.id, v.name), c: v.c, power: m.reduce((a, x) => a + (x.power || 0), 0), members: m.length }; };
 const lbOut = (L, r, val, sub) => { if (FB.out) L.append(el('div', 'rkempty', 'Ton compte a été retiré du classement : les autres joueurs ne voient plus tes scores.')); const m = r.list.out; if (m) L.append(el('div', 'rkhead', 'Ta place'), rankRow(m.pos || '?', m.name + ' (toi)', sub(m), val(m), true, null, m.av)); };
 const LB = {
   get online() { return !!FB.uid; },
@@ -18124,7 +18127,7 @@ const LB = {
     if (!await fbOk()) return LB_LOCAL.guilds();
     await lbSync();
     const F = FB.f, [, rows] = await lbList('guilds', LB_AGE.guilds, async () => [(await lbDocs(F.query(F.collection(FB.db, 'guilds'), F.limit(300)))).map(lbGuild)]);
-    return rows.filter(g => g.members > 0).map(g => ({ ...g, mine: !!(save.guild && save.guild.id === g.id) }));
+    return rows.filter(g => g.members > 0).map(g => ({ ...g, name: gName(g.id, g.name), mine: !!(save.guild && save.guild.id === g.id) }));
   },
   // une seule guilde, avec ses membres : une seule lecture
   async guild(id) {
@@ -18136,7 +18139,7 @@ const LB = {
   async createGuild(name, c) {
     if (!await fbOk()) throw new Error('hors ligne');
     const F = FB.f, id = guildId(name), ref = fbDoc('guilds', id);
-    if ((await F.getDoc(ref)).exists()) throw new Error('pris');
+    if (id === 'les-zinzos' || (await F.getDoc(ref)).exists()) throw new Error('pris'); // « Les Zinzos » : nom déjà porté par une guilde renommée
     await F.setDoc(ref, { name, c, chief: FB.uid, members: { [FB.uid]: { name: save.acct.name.slice(0, 16), power: Math.round(acctPower()) } }, created: F.serverTimestamp() }); delete LBC.d.l.guilds;
     save.guild = { id, name, c, chief: true, since: Date.now() }; persist(); FB.sent.g = null; lbSync(true);
     return save.guild;
@@ -20058,6 +20061,20 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && $('qstDlg').classLi
 // ---------- Tchat général ----------
 const CHAT = { max: 120, n: 40, wait: 4000 }; // longueur d'un message, messages affichés, attente entre 2 messages
 let chatMsgs = [], chatOn = false, chatTry = 0, chatSent = 0, chatOpen = null;
+// ---- Filtre du tchat : les gros mots et les insultes sont remplacés par des étoiles à l'affichage (la base garde le message d'origine, montré à l'administrateur s'il est signalé) ----
+// Mots entiers seulement : « con » est caché, « concours » non. « * » à la fin : tout ce qui commence ainsi. Accents, majuscules, chiffres (c0n), lettres répétées (puuute) et lettres séparées (p.u.t.e, p u t e) sont compris.
+const BAD_W = 'encul* jtencul* tencul* connard* conard* connass* conass* con cons conne connes connerie* merd* emmerd* demerd* pute putes putain* putin ptain ptin ptn salop* bite bites teub teubs couille* cul culs trouduc* chatte chattes nichon* branler branleu* branlett* baise baiser baiseu* nique niques niquer niquez niquent niquee* nik ntm fdp tg ftg pd pds pede pedes tapette* tarlouz* tafiol* gouine* chier chiass* foutre bordel batard* petass* pouffiass* poufiass* partouz* suce sucer suceu* zob zobs bougnoul* bicot* negre* negro* youpin* nazi* hitler viol violer violeu* porno* fuck* motherfuck* shit shits shitty bullshit bitch* asshole* cunt* dick dicks pussy nigger* nigga* faggot* whore* slut* puta putas puto putos mierda* cabron* kys';
+const BAD_RX = (() => { // pas de « (?<! » : les iPhone d'avant iOS 16.4 ne le lisent pas et le jeu ne démarrerait plus
+  const S = '[._*\\-~|+\\u0001]{0,2}', L = c => 'aeiouy'.includes(c) ? c + '+' : `${c}(?:${c}{2,})?`, W = BAD_W.split(' ').sort((a, b) => b.length - a.length);
+  const one = W.map(w => { const st = w.endsWith('*'), l = [...w.replace('*', '')]; return l.map(L).join(S) + (st ? '[a-z]*' : ''); }), far = W.filter(w => w.replace('*', '').length > 2).map(w => [...w.replace('*', '')].join('\\s+'));
+  return new RegExp(`(^|[^a-z])(ta\\s+gueule|sales?\\s+(?:juif|juive|arabe|noir|noire|blanc|blanche)s?|${one.join('|')}|${far.join('|')})(?![a-z])`, 'g');
+})();
+const BAD_C = { '0': 'o', '1': 'i', '3': 'e', '4': 'a', '5': 's', '7': 't', '@': 'a', '$': 's', '€': 'e', 'а': 'a', 'е': 'e', 'о': 'o', 'с': 'c', 'р': 'p', 'у': 'y', 'х': 'x', 'і': 'i' };
+function chatClean(t) {
+  t = String(t == null ? '' : t).normalize('NFC'); let s = '';
+  for (let i = 0; i < t.length; i++) { const c = t[i].normalize('NFKD')[0].toLowerCase()[0]; s += /[\u0300-\u036f\u200b-\u200f\u2060\ufeff\u00ad]/.test(c) ? '\u0001' : BAD_C[c] && (c > '9' || /[a-z@$]/i.test((t[i - 1] || '') + (t[i + 1] || ''))) ? BAD_C[c] : c; } // une lettre pour une lettre : les places restent les mêmes
+  return s.replace(BAD_RX, (all, av, m, at) => { at += av.length; if (m === 'cul' && /^-de-sac/.test(s.slice(at + 3))) return m; t = t.slice(0, at) + '*'.repeat(m.length) + t.slice(at + m.length); return all; }) && t;
+}
 const chatSee = () => chatMsgs.filter(m => !(save.mute && save.mute[m.uid]));
 // écoute les nouveaux messages ; si la base refuse (règles pas encore publiées) ou sans réseau, la bulle reste cachée et on réessaie plus tard
 async function chatStart() {
@@ -20066,7 +20083,7 @@ async function chatStart() {
   if (!await fbOk() || chatOn) return;
   const F = FB.f; chatOn = true;
   F.onSnapshot(F.query(F.collection(FB.db, 'chat'), F.orderBy('t', 'desc'), F.limit(CHAT.n)), s => {
-    chatMsgs = s.docs.map(d => { const v = d.data({ serverTimestamps: 'estimate' }); return { id: d.id, uid: v.uid, name: v.name, av: v.av, txt: v.txt, t: v.t ? v.t.toMillis() : Date.now(), me: v.uid === FB.uid }; });
+    chatMsgs = s.docs.map(d => { const v = d.data({ serverTimestamps: 'estimate' }); return { id: d.id, uid: v.uid, name: v.name, nm: chatClean(v.name), av: v.av, txt: v.txt, tx: chatClean(v.txt), t: v.t ? v.t.toMillis() : Date.now(), me: v.uid === FB.uid }; });
     $('hubChat').classList.add('on'); chatDraw();
   }, e => { console.warn('Olin tchat :', e && e.code); chatOn = false; chatTry = performance.now() + 120000; $('hubChat').classList.remove('on'); });
 }
@@ -20077,7 +20094,7 @@ function chatDraw() {
   const l = chatSee(), H = $('hcMsgs'), open = $('chatDlg').classList.contains('on');
   if (open && l[0]) save.chatSeen = l[0].t;
   H.replaceChildren();
-  for (const m of l.slice(0, 3).reverse()) { const p = mk('p'); p.append(mk('b', m.me ? 'me' : '', m.name + ' '), m.txt); H.append(p); }
+  for (const m of l.slice(0, 3).reverse()) { const p = mk('p'); p.append(mk('b', m.me ? 'me' : '', m.nm + ' '), m.tx); H.append(p); }
   if (!l.length) H.append(mk('p', '', 'Aucun message. Dis bonjour !'));
   $('hubChat').classList.toggle('new', !!l[0] && !l[0].me && l[0].t > (save.chatSeen || 0) || MD.n > MD.seen);
   if (!open) return;
@@ -20087,7 +20104,7 @@ function chatDraw() {
   for (const m of l) {
     const r = mk('div', 'chRow' + (m.me ? ' me' : '')), w = mk('div', 'chW'), h = mk('div', 'chH');
     const P = { id: m.uid, name: m.name, av: m.av, me: m.me };
-    h.append(toP(mk('b', '', m.name), P), mk('small', '', chatTime(m.t))); w.append(h, mk('p', '', m.txt));
+    h.append(toP(mk('b', '', m.nm), P), mk('small', '', chatTime(m.t))); w.append(h, mk('p', '', m.tx));
     if (chatOpen === m.id) { // toucher un message : ses actions
       let A = mk('div', 'chA'); const back = () => { MD.sub = ''; chatDraw(); }, sub = k => () => { MD.sub = k; chatDraw(); };
       if (m.me) A.append(soBtn('Supprimer', 'rd', () => { LB.chatDel(m.id).catch(() => toast('Impossible pour l\'instant, réessaie')); }));
