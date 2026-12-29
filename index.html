@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="3673332899">
+<meta name="olin-build" content="2885878231">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1192,7 +1192,6 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 .gqvT{flex:1;min-width:0;display:grid;grid-template-columns:repeat(5,1fr);gap:6px} .gqvT>div{min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px} .gqvT canvas{width:32px!important;height:32px!important;border-radius:7px} .gqvT b{font:800 9px var(--mono);color:#cfd8ea;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .gqvT .gqlife{width:100%} .gqvT .ko canvas{filter:grayscale(1) brightness(.5)} .gqvT .ko b{color:#ff6a80} .gqvT .ko .gqlife span{font-size:8px;white-space:nowrap} .gqvT p{grid-column:1/-1;margin:0;font:700 10.5px/1.4 var(--mono);color:#93a4c7}
 #gqTime{font:900 13px var(--mono);color:var(--nye);white-space:nowrap}
 #gqMap{flex:1;min-height:0;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;touch-action:pan-x;overscroll-behavior:contain;margin:4px -8px;scrollbar-width:none;clip-path:var(--ch)} #gqMap::-webkit-scrollbar{display:none}
-#gqDlgIn .noT{position:relative;font:900 clamp(15px,calc(2.5*var(--vw)),21px)/1.3 var(--mono);color:#fff;text-shadow:0 2px 0 #a3122e,0 0 14px rgba(255,60,90,.6);max-width:520px;margin:2px auto 10px;text-wrap:balance} #gqDlgIn:has(.noT) .rwt{min-width:128px} #gqDlgIn:has(.noT) .rwt small{white-space:normal}
 .nosn{position:absolute;inset:4px;-webkit-mask-image:linear-gradient(90deg,#000 6%,transparent 15%,transparent 85%,#000 94%);mask-image:linear-gradient(90deg,#000 6%,transparent 15%,transparent 85%,#000 94%);overflow:hidden;pointer-events:none} .nosn i{position:absolute;top:-6px;width:var(--z);height:var(--z);background:#fff;opacity:.75;animation:noFall 6s linear infinite} @keyframes noFall{to{transform:translate(14px,340px)}}
 .gqrB{gap:9px} .gqrI{display:grid;grid-template-columns:repeat(4,1fr);gap:6px} .gqrI div{display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px;background:rgba(10,7,22,.85);border-radius:8px;box-shadow:inset 0 0 0 1.5px var(--kc)} .gqrI b{font:900 13px var(--mono);color:var(--kc);white-space:nowrap} .gqrI small{font:700 9.5px var(--mono);color:#93a4c7}
 .gqrP{display:flex;justify-content:center;align-items:flex-end;gap:6px} .gqrP>div{width:112px;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0} .gqrP canvas.avS{border-radius:9px;box-shadow:0 0 0 2px var(--pc)} .gqrP .p1 canvas.avS{width:48px;height:48px} .gqrP span{font:900 11px var(--mono);color:#fff;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .gqrP .me span{color:#ffe14a} .gqrP .st{width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;border-radius:6px 6px 0 0;background:linear-gradient(var(--pc),color-mix(in srgb,var(--pc) 45%,#120c24));color:#140c22} .gqrP .st b{font:900 17px/1 var(--mono)} .gqrP .st small{font:900 10px var(--mono)} .gqrP .p1{--pc:#ffd34d} .gqrP .p2{--pc:#c8d4e8} .gqrP .p3{--pc:#e09a5a} .gqrP .p1 .st{height:52px} .gqrP .p2 .st{height:42px} .gqrP .p3 .st{height:34px}
@@ -3714,7 +3713,6 @@ function fixSave(s) {
     it.cls = RB.role || 'tireur';
     if (it.type !== RB.type && it.type !== s.robots[k].type2) it.type = RB.type;
   }
-  { const r = s.gq && s.gq['les-encules:1']; if (r && !r.vie) { const T = (r.team || []).filter(k => s.robots[k] && s.robots[k].owned); r.vie = 1; if (T.length && T.every(k => r.hp && r.hp[k] <= 0)) { r.vie = 2; r.hp = {}; delete r.res; } } } // réparation unique (21/12) : équipe perdue avant les potions de guilde, relevée une fois
   { const nm = String(s.acct && s.acct.name || '').trim().toLowerCase(), R = s.tour; if (!s.gifts.twVie2212 && ['thibezedzed', 'fleaz'].includes(nm) && R && R.w === '2026-12-21' && R.hp) { s.gifts.twVie2212 = 1; let n = 0; for (const k in R.hp) if (R.hp[k] <= 0) { delete R.hp[k]; n++; } if (n) R.vie = 2; } } // réanimation unique (22/12) : robots perdus au boss de l'étage 30 avant qu'il soit adouci
   if (s.items.rev > 0) { s.acct.scopes += 80 * s.items.rev; delete s.items.rev; } // résurrection retirée : remboursée
   if (!s.gifts.shop1) { s.gifts.shop1 = 1; s.acct.scopes += 500; } // pour essayer la boutique
@@ -13113,7 +13111,7 @@ const CAPS = [
   { key: 'rare',       name: 'Rare',       c: '#1e90ff', c2: '#0e4f99', odds: [[1, 65], [2, 35]],         how: 'Dernier palier d\'étoiles des chapitres.' },
   { key: 'epique',     name: 'Épique',     c: '#b23cff', c2: '#6a1a9e', odds: [[2, 60], [3, 35], [4, 5]], how: 'Terminer un acte à 100 % des étoiles, ou Boutique.' },
   { key: 'legendaire', name: 'Légendaire', c: '#ffd400', c2: '#a88400', odds: [[3, 55], [4, 40], [5, 5]],  how: 'À la Boutique, contre des Scopes.' },
-  { key: 'patoche',    name: 'Patoche',    c: '#ff2238', c2: '#8a0e1c', odds: [[5, 0.1]], miss: 'DANS TON CUL LE 5 ETOILES', how: 'À la Boutique, contre des Scopes.' }, // miss : 99,9 % du temps elle ne donne rien, sauf ce message
+  { key: 'patoche',    name: 'Patoche',    c: '#ff2238', c2: '#8a0e1c', odds: [[5, 0.1]], miss: 'RATÉ ! PAS DE 5 ÉTOILES', how: 'À la Boutique, contre des Scopes.' }, // miss : 99,9 % du temps elle ne donne rien, sauf ce message
 ];
 const CAPSULE = { dupFrags: 11 }; // robot déjà obtenu → 11 fragments par étoile tirée
 // capsule de type : le joueur choisit le robot et son 2e type (gardée dans save.items.typecap)
@@ -16337,7 +16335,7 @@ const ACHIEVEMENTS = [];
   add('stuff', 2, 'Chaud devant', 'Une pièce forgée à +7', 7, () => save.inv.reduce((a, i) => Math.max(a, upOf(i)), 0));
   add('stuff', 3, 'Marteau d\'or', 'Une pièce forgée à +10', 10, () => save.inv.reduce((a, i) => Math.max(a, upOf(i)), 0), 'Marteau d\'or');
   add('stuff', 0, 'Looser', 'Rater 10 fois à la forge', 10, C('fko'), 'Looser');
-  add('stuff', 2, 'Looser de merde', 'Rater 100 fois à la forge', 100, C('fko'), 'Looser de merde');
+  add('stuff', 2, 'Roi des loosers', 'Rater 100 fois à la forge', 100, C('fko'), 'Roi des loosers');
   add('stuff', 1, 'Deux en un', 'Fusionner 10 fois', 10, C('fuse'), 'Bricoleur');
   add('stuff', 3, 'Alchimiste', 'Fusionner 100 fois', 100, C('fuse'), 'Alchimiste');
   add('stuff', 0, 'Vide-grenier', 'Vendre 25 pièces', 25, C('sell'));
@@ -16411,6 +16409,8 @@ const ACHIEVEMENTS = [];
 const ACH_OLD = 17; // rangés dans « a » de la fiche en ligne (anciennes versions du jeu) ; les suivants dans « b »
 const achSave = () => save.ach && typeof save.ach === 'object' ? save.ach : (save.ach = {});
 const achN = () => Object.keys(achSave()).filter(i => ACHIEVEMENTS[i]).length;
+const achOff = i => ACHIEVEMENTS[i].n === 'Cadeau de Noël 2026' && !achHas(i); // cadeau terminé : succès montré seulement à ceux qui l'ont (il garde sa place, les numéros sont enregistrés)
+const achTot = () => ACHIEVEMENTS.filter((A, i) => !achOff(i)).length, ttTot = () => TITLES.filter(T => T.lvl || !achOff(T.a));
 const achHas = i => achSave()[i] != null; // un succès gagné reste gagné
 const achV = A => { const v = Math.floor(+A.v() || 0); return Math.max(0, Math.min(A.g, v)); };
 // ---------- Titres : grades (niveau du pilote) et titres gagnés avec un succès ----------
@@ -16455,18 +16455,18 @@ function achRow(i, short) {
 function renderAch() {
   const L = $('acL'), G = $('acG'), y = G.scrollTop, y2 = L.scrollTop, cur = myTitle(); L.replaceChildren(); G.replaceChildren();
   if (save.achSeen) { save.achSeen = 0; persist(); }
-  const me = mk('div', 'acMe'), nb = achN(), bar = mk('div', 'acB'), f = mk('i'), nm = mk('b', '', cur.n); nm.style.color = cur.c; f.style.width = 100 * nb / ACHIEVEMENTS.length + '%'; bar.append(f, mk('u', '', `${nb} / ${ACHIEVEMENTS.length} succès`));
+  const me = mk('div', 'acMe'), nb = achN(), bar = mk('div', 'acB'), f = mk('i'), nm = mk('b', '', cur.n); nm.style.color = cur.c; f.style.width = 100 * nb / achTot() + '%'; bar.append(f, mk('u', '', `${nb} / ${achTot()} succès`));
   me.append(mk('small', '', 'Mon titre'), nm, bar); L.append(me);
   const tab = (k, n, a, b, c) => { const e = mk('button', k === acTab ? 'on' : ''); e.type = 'button'; e.style.setProperty('--c', c); e.append(mk('span', '', n), mk('b', '', `${a}/${b}`)); onTap(e, () => { if (acTab === k) return; acTab = k; sfx('auto'); G.scrollTop = 0; renderAch(); }); L.append(e); };
-  tab('titres', 'Titres', TITLES.filter(titleHas).length, TITLES.length, '#ffffff');
-  ACH_CATS.forEach(([k, n, c]) => { const I = ACHIEVEMENTS.map((A, i) => i).filter(i => ACHIEVEMENTS[i].c === k); tab(k, n, I.filter(achHas).length, I.length, c); });
+  tab('titres', 'Titres', TITLES.filter(titleHas).length, ttTot().length, '#ffffff');
+  ACH_CATS.forEach(([k, n, c]) => { const I = ACHIEVEMENTS.map((A, i) => i).filter(i => ACHIEVEMENTS[i].c === k && !achOff(i)); tab(k, n, I.filter(achHas).length, I.length, c); });
   G.className = acTab === 'titres' ? 'tt' : '';
   if (acTab === 'titres') {
     const auto = !titleOf(save.acct.title) || !titleHas(titleOf(save.acct.title)), pick = k => { save.acct.title = k; persist(); sfx('wave-start'); renderAch(); renderProfile(); lbSync(true); };
     const tile = (n, c, d, ok, on, k) => { const b = mk('button', 'ttT' + (ok ? '' : ' no') + (on ? ' on' : '')); b.type = 'button'; b.style.setProperty('--c', c); b.append(mk('b', '', n), mk('span', '', d)); if (on) b.append(mk('u', '', 'Porté')); onTap(b, () => { if (ok) { if (!on) pick(k); } else { sfx('deny'); toast(`Pour l'avoir : ${d}`, 2400); } }); G.append(b); };
     const lt = lvTitle(save.acct.lvl); tile('Mon grade', lt.c, `Suit ton niveau : ${lt.n}`, true, auto, '');
-    for (const T of TITLES.slice().sort((a, b) => titleHas(b) - titleHas(a) || a.r - b.r)) { const A = T.lvl ? null : ACHIEVEMENTS[T.a], ok = titleHas(T), hid = A && A.s && !ok; tile(hid ? '? ? ?' : T.n, T.c, T.lvl ? `Pilote niveau ${T.lvl}` : hid ? 'Titre secret' : A.d, ok, !auto && T === cur, T.k); }
-  } else ACHIEVEMENTS.map((A, i) => i).filter(i => ACHIEVEMENTS[i].c === acTab).sort((a, b) => achHas(a) - achHas(b) || ACHIEVEMENTS[a].r - ACHIEVEMENTS[b].r).forEach(i => G.append(achRow(i)));
+    for (const T of ttTot().sort((a, b) => titleHas(b) - titleHas(a) || a.r - b.r)) { const A = T.lvl ? null : ACHIEVEMENTS[T.a], ok = titleHas(T), hid = A && A.s && !ok; tile(hid ? '? ? ?' : T.n, T.c, T.lvl ? `Pilote niveau ${T.lvl}` : hid ? 'Titre secret' : A.d, ok, !auto && T === cur, T.k); }
+  } else ACHIEVEMENTS.map((A, i) => i).filter(i => ACHIEVEMENTS[i].c === acTab && !achOff(i)).sort((a, b) => achHas(a) - achHas(b) || ACHIEVEMENTS[a].r - ACHIEVEMENTS[b].r).forEach(i => G.append(achRow(i)));
   G.scrollTop = y; L.scrollTop = y2;
 }
 // fiche en ligne : les succès après le 17e, 4 par chiffre hexadécimal
@@ -16495,7 +16495,7 @@ function renderProfile() {
   $('pfLvl').textContent = `Pilote niveau ${a.lvl}` + (max ? ' · max' : ` · XP ${fmtNum(a.xp)} / ${fmtNum(ACCT.xpNeed(a.lvl))}`);
   $('pfXp').firstChild.style.width = max ? '100%' : `${Math.min(100, 100 * a.xp / ACCT.xpNeed(a.lvl))}%`;
   // les succès les plus proches d'être gagnés
-  const list = $('pfAchList'); list.replaceChildren(); $('pfAchN').textContent = `${achN()} / ${ACHIEVEMENTS.length}`;
+  const list = $('pfAchList'); list.replaceChildren(); $('pfAchN').textContent = `${achN()} / ${achTot()}`;
   const near = ACHIEVEMENTS.map((A, i) => ({ i, p: achHas(i) || A.s ? -1 : achV(A) / A.g - A.r * 0.02 })).filter(x => x.p > -0.5).sort((x, y) => y.p - x.p).slice(0, 4);
   for (const x of near) list.append(achRow(x.i, true)); if (!near.length) list.append(mk('div', 'pfNone', 'Tout est débloqué !'));
   // chiffres du compte
@@ -17143,7 +17143,7 @@ function forgeItem() {
 }
 function forgeEnd(ok) {
   fgAnim = null; renderForge();
-  const m = $('fgMsg'); m.className = ''; m.textContent = ok ? 'BIEN JOUE BG MECHEUX' : 'ECHEC LOOSER DE MERDE'; void m.offsetWidth; m.className = 'on ' + (ok ? 'ok' : 'ko');
+  const m = $('fgMsg'); m.className = ''; m.textContent = ok ? 'BIEN JOUE BG MECHEUX' : 'ÉCHEC, LOOSER !'; void m.offsetWidth; m.className = 'on ' + (ok ? 'ok' : 'ko');
   clearTimeout(fgMsgT); fgMsgT = setTimeout(() => { m.className = ''; }, 2400);
   if (ok) { sfx('win'); forgeConfetti(); } else {
     sfx('lose'); const F = $('fgL'); F.classList.remove('shk'); void F.offsetWidth; F.classList.add('shk');
@@ -19210,7 +19210,7 @@ async function openPlayer(p) {
   const st = (l, v, c) => S.append(mk('span', '', l), mk('b', c || '', v));
   st('Puissance totale', '⚡ ' + fmtNum(p.power), 'pw');
   if (C) {
-    st('Robots obtenus', `${C.n} / ${playKeys().length}`); st('Étoiles de l\'histoire', `${C.s} / ${ALL_LEVELS.length * 3}`); st('Combats joués', fmtNum(C.g)); st('Succès', `${C.ok.length} / ${ACHIEVEMENTS.length}`);
+    st('Robots obtenus', `${C.n} / ${playKeys().length}`); st('Étoiles de l\'histoire', `${C.s} / ${ALL_LEVELS.length * 3}`); st('Combats joués', fmtNum(C.g)); st('Succès', `${C.ok.length} / ${achTot()}`);
     if (C.r.length) {
       const T3 = mk('div'); T3.id = 'ppTop3'; const F = p.bots && p.bots.length; R.append(mk('h5', '', 'Meilleurs robots' + (F ? ' · touche un robot pour voir son équipement' : '')));
       for (const r of F ? p.bots : C.r.slice(0, 3)) { const b = mk(F ? 'button' : 'div', 'pfR pxp' + (F ? ' tap' : '')); profRobotBox(b, r.k, false, r); if (F) { b.type = 'button'; onTap(b, () => openBot(r, p.name)); } T3.append(b); }
@@ -19967,28 +19967,11 @@ function openNews(all) {
   $('nwDlg').classList.add('on'); G.scrollTop = 0;
 }
 function closeNews() { $('nwDlg').classList.remove('on'); if (newsNew().length) { save.news = NEWS[0].id; persist(); } }
-// ---- Cadeau de Noël : s'ouvre tout seul au vaisseau le 25 décembre 2026 (jusqu'au 31 pour les absents), une seule fois par joueur ----
-const NOEL = { id: 'noel26', from: '2026-12-25', to: '2026-12-31', box: 'gb_zinzo', cap: 'legendaire', n: 2, sc: 10000,
-  msg: 'Joyeux noel les frères, pour ça le père noel avec sa grosse hotte et sa grosse bite vous offre ceci, je vous aime ❤️' };
-const noelReady = () => !save.gifts[NOEL.id] && dayKey() >= NOEL.from && dayKey() <= NOEL.to;
-function noelShow() {
-  const w = el('div', 'rwtiles'), tile = (ic, v, n, c) => { const d = el('div', 'rwt'); d.style.setProperty('--rc', c); d.append(ic, el('b', '', v), el('small', '', n)); w.append(d); };
-  tile(itemCanvas(ITEM[NOEL.box]), '×1', 'Coffre · 1 équipement Zinz', '#ff2626'); tile(itemCanvas(ITEM['cap_' + NOEL.cap]), '×' + NOEL.n, 'Capsules légendaires', '#ffd400'); tile(iconCv('scope'), '+' + fmtNum(NOEL.sc), 'Scopes', '#ffd34d');
-  const row = el('div', 'tw-row'), b = el('button', 'tw-go', 'Récupérer'), snow = el('div', 'nosn'); b.type = 'button';
-  for (let i = 0; i < 60; i++) { const s = el('i'); s.style.cssText = `left:${(i * 37) % 100}%;animation-duration:${4 + (i * 7) % 5}s;animation-delay:${-(i * 1.3) % 8}s;--z:${2 + i % 3}px`; snow.append(s); }
-  onTap(b, () => {
-    if (save.gifts[NOEL.id]) return;
-    save.gifts[NOEL.id] = 1; save.items[NOEL.box] = itemN(NOEL.box) + 1; save.caps[NOEL.cap] = (save.caps[NOEL.cap] || 0) + NOEL.n; save.acct.scopes += NOEL.sc; persist(); renderTopbar(); sfx('win');
-    const o = el('button', 'tw-go', 'Ouvrir le coffre'), x = el('button', 'tw-x', 'Fermer'); o.type = x.type = 'button'; onTap(o, () => openBox(ITEM[NOEL.box], true)); onTap(x, () => $('gqDlg').classList.add('off')); row.replaceChildren(o, x); note.textContent = 'C\'est à toi ! Le coffre est dans ton sac, les capsules dans le menu Capsule.';
-  });
-  const note = el('p', 'gqnt', ''); row.append(b); gqDlg(el('p', 'noT', NOEL.msg), snow, w, note, row); sfx('win');
-}
 function calAuto() {
   const ok = dailyReady(), news = newsNew().length > 0; $('hubCal').classList.toggle('new', ok);
-  const noel = noelReady(), xm = xmNews(), cl = CL.st.code && CL.st.n && !CL.st.seen; if (!(noel || news || cl || xm || (ok && calSeen !== dayKey())) || document.hidden || newbie() || !ownedKeys().length || $('title').classList.contains('off') || $('intro').style.display !== 'none') return;
+  const xm = xmNews(), cl = CL.st.code && CL.st.n && !CL.st.seen; if (!(news || cl || xm || (ok && calSeen !== dayKey())) || document.hidden || newbie() || !ownedKeys().length || $('title').classList.contains('off') || $('intro').style.display !== 'none') return;
   if (['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'nameDlg', 'ppDlg', 'calDlg', 'qstDlg', 'nwDlg', 'clDlg', 'infDlg'].some(d => $(d).classList.contains('on'))) return;
   if (!$('gqDlg').classList.contains('off') || PI.st === 'in' || PI.card) return;
-  if (noel) { noelShow(); return; }
   if (news) { openNews(); return; } // d'abord les nouveautés, le calendrier vient quand la fenêtre est fermée
   if (cl) { openCl('code'); return; } // le code de récupération, montré une fois
   if (xm) { xmHello(xm); return; }
