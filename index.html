@@ -2,6 +2,16 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
+<script id="langue">
+// langue choisie : index.html est en français, en.html (fabriqué par outils/traduire.pl) en anglais. Même sauvegarde pour les deux.
+// Premier lancement sur un appareil qui n'est pas en français : anglais. Une partie déjà commencée ne change jamais de langue toute seule.
+(function () { try {
+  if (!/\/(index\.html|en\.html)?$/.test(location.pathname)) return; // copies de test
+  var S = localStorage, page = document.documentElement.lang, L = S.getItem('olin-langue');
+  if (!L) { L = S.getItem('olin-save') ? 'fr' : /^fr/i.test(navigator.language || 'fr') ? 'fr' : 'en'; if (page === 'en') L = 'en'; S.setItem('olin-langue', L); }
+  if (L !== page && (L === 'fr' || L === 'en') && /^https?:$/.test(location.protocol)) location.replace((L === 'en' ? 'en.html' : 'index.html') + location.search + location.hash);
+} catch (_) {} })();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Olin — prototype</title>
 <!-- mode « appli » : icône sur l'écran d'accueil, plein écran -->
@@ -13,7 +23,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="1034203195">
+<meta name="olin-build" content="4154075392">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -612,7 +622,7 @@ canvas.scoin{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5
 #infBody{overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;min-height:0;margin-top:8px;padding-right:6px} #infBody h5{margin:10px 0 3px;font:900 11.5px var(--mono);color:#29e7ff;text-transform:uppercase} #infBody h5:first-child{margin-top:0} #infBody p{margin:0 0 4px;font:700 11.5px/16px var(--mono);color:#e6ebf7}
 #infBody pre{margin:6px 0;padding:8px 10px;background:#0b0818;box-shadow:inset 0 0 0 1px #4a3d7a;font:700 10px/15px var(--mono);color:#cfd8ea;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
 #infFoot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;flex:none;margin-top:10px} #infFoot:empty{display:none} #infFoot .pxb{min-height:40px;padding:0 18px;font-size:11.5px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
-#wInfo{padding:8px 14px 2px;background:none;border:0;color:#a9b4da;font:700 10px var(--mono);text-decoration:underline;cursor:pointer}
+#wLang,#wInfo{padding:8px 14px 2px;background:none;border:0;color:#a9b4da;font:700 10px var(--mono);text-decoration:underline;cursor:pointer}
 /* message « passe par l'icône » au lancement */
 #iconTip{position:absolute;inset:0;z-index:2;display:none;align-items:center;justify-content:center;background:rgba(6,4,16,.8);padding:10px;font-family:var(--mono)}
 #iconTip.on{display:flex}
@@ -1480,7 +1490,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
     <p>Choisis ton pseudo de pilote</p>
     <div class="wrow"><input id="wName" type="text" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Ton pseudo"><button id="wDice" class="pxb vi" type="button" title="Un pseudo au hasard">⚄</button></div>
     <button id="wGo" class="pxb" type="button">C'est parti</button>
-    <button id="wCode" type="button">J'ai déjà une partie</button><button id="wInfo" type="button">Tes données</button>
+    <button id="wLang" type="button"></button><button id="wCode" type="button">J'ai déjà une partie</button><button id="wInfo" type="button">Tes données</button>
   </div>
 </div>
 <!-- Profil du pilote (appui sur le profil en haut à gauche) -->
@@ -16183,6 +16193,7 @@ function welcomeOk() {
   renderTopbar(); introEnd(); toast(`Bienvenue à bord, ${v} !`);
 }
 onTap($('wGo'), welcomeOk);
+$('wLang').textContent = document.documentElement.lang === 'en' ? 'Fran\u00e7ais' : 'English'; onTap($('wLang'), () => setLang(LANG === 'en' ? 'fr' : 'en'));
 $('wName').addEventListener('keydown', e => { if (e.key === 'Enter') welcomeOk(); e.stopPropagation(); });
 
 // =====================================================================
@@ -16644,12 +16655,16 @@ const SET_ROWS = [
   { k: 'fps', l: 'Afficher FPS', d: 'images par seconde', opts: [[false, 'Non'], [true, 'Oui']], apply: () => $('fpsBox').classList.toggle('on', SET.fps) },
 ];
 const TEST_CODE = 1255374113; // empreinte du code d'accès de test
+var LANG = document.documentElement.lang; // 'fr' ou 'en' : chaque langue a sa page
+function setLang(l) { if (l === LANG) return; persist(); try { localStorage.setItem('olin-langue', l); } catch (_) { return; } location.replace(l === 'en' ? 'en.html' : 'index.html'); } // hors combat : les paramètres et l'accueil seulement
 function saveSet() { try { localStorage.setItem('olin-settings', JSON.stringify(SET)); } catch (_) {} }
 function renderSettings() {
   const H = $('setHeadT'); if (!H.firstChild) H.appendChild(pxText('PARAMÈTRES', 2.2, '#ffffff'));
   const meta = document.querySelector('meta[name="olin-build"]');
   $('setVer').textContent = 'Olin' + (meta && meta.content ? ' · version ' + meta.content : '');
   const B = $('setBody'); B.innerHTML = '';
+  { B.appendChild(mk('div', 'setSec', 'Langue / Language')); const row = mk('div', 'setRow'), lab = mk('label', '', 'Langue du jeu'), sw = mk('div', 'setSw'); // écrits pareil dans les deux langues
+    for (const [v, t] of [['fr', 'Fran\u00e7ais'], ['en', 'English']]) { const b = mk('button', LANG === v ? 'on' : '', t); b.type = 'button'; onTap(b, () => setLang(v)); sw.append(b); } lab.append(mk('small', '', PLAYING[game.state] ? 'le combat en cours sera perdu' : 'Language')); row.append(lab, sw); B.append(row); }
   for (const R of SET_ROWS) {
     if (R.sec) { B.appendChild(mk('div', 'setSec', R.sec)); continue; }
     if (R.trk) { // morceau en cours, et bouton pour passer au suivant
@@ -19838,6 +19853,9 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 39, d: '29 décembre · Le jeu en anglais', L: [
+    { ic: () => iconCv('xp'), t: 'Olin parle anglais', x: 'Paramètres, Langue : choisis Français ou English. Ta partie reste la même.' },
+    { ic: () => iconCv('energy'), t: 'Un tchat plus propre', x: 'Les gros mots sont remplacés par des étoiles.' }] },
   { id: 38, d: '29 décembre · Le Discord d\'Olin', L: [
     { ic: () => iconCv('energy'), t: 'Un bug ? Dis-le', x: 'Paramètres, Aide, Signaler un bug : copie les infos et colle-les sur le Discord du jeu.' },
     { ic: () => iconCv('xp'), t: 'Tes données', x: 'Paramètres, Aide, Mes données : ce que le jeu garde, et comment tout effacer.' }] },
