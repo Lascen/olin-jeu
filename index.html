@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="3099321804">
+<meta name="olin-build" content="1032018549">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -606,6 +606,13 @@ canvas.scoin{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5
 .clR{display:flex;flex-wrap:wrap;gap:10px;justify-content:center} .clR .pxb{min-height:40px;padding:0 18px;font-size:11.5px} .clW{display:flex;gap:12px;width:100%} .clS{flex:1;display:flex;flex-direction:column;gap:4px;padding:9px 12px;background:#120c26;box-shadow:inset 0 0 0 1px #4a3d7a} .clS b{font:900 15px var(--mono);color:#fff} .clS span{font:800 11px var(--mono);color:#cfd8ea}
 #clIn{width:min(300px,100%);box-sizing:border-box;font:900 18px var(--mono);letter-spacing:.06em;text-align:center;text-transform:uppercase;color:#fff;background:#0b0818;border:2px solid #29e7ff;padding:10px;outline:none}
 #wGo{width:100%;margin:10px 0 0;min-height:42px;font-size:13px}
+/* infos sur les données gardées, et signaler un bug */
+#infDlg{position:fixed;inset:0;z-index:996;display:none;align-items:center;justify-content:center;background:rgba(6,4,16,.85);padding:max(8px,var(--sat)) max(10px,var(--sar)) max(8px,var(--sab)) max(10px,var(--sal));font-family:var(--mono)} #infDlg.on{display:flex}
+#infCard{width:min(620px,100%);max-height:100%;display:flex;flex-direction:column;padding:12px 16px 14px;box-sizing:border-box}
+#infBody{overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;min-height:0;margin-top:8px;padding-right:6px} #infBody h5{margin:10px 0 3px;font:900 11.5px var(--mono);color:#29e7ff;text-transform:uppercase} #infBody h5:first-child{margin-top:0} #infBody p{margin:0 0 4px;font:700 11.5px/16px var(--mono);color:#e6ebf7}
+#infBody pre{margin:6px 0;padding:8px 10px;background:#0b0818;box-shadow:inset 0 0 0 1px #4a3d7a;font:700 10px/15px var(--mono);color:#cfd8ea;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+#infFoot{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;flex:none;margin-top:10px} #infFoot:empty{display:none} #infFoot .pxb{min-height:40px;padding:0 18px;font-size:11.5px;display:inline-flex;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}
+#wInfo{padding:8px 14px 2px;background:none;border:0;color:#a9b4da;font:700 10px var(--mono);text-decoration:underline;cursor:pointer}
 /* message « passe par l'icône » au lancement */
 #iconTip{position:absolute;inset:0;z-index:2;display:none;align-items:center;justify-content:center;background:rgba(6,4,16,.8);padding:10px;font-family:var(--mono)}
 #iconTip.on{display:flex}
@@ -1474,7 +1481,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
     <p>Choisis ton pseudo de pilote</p>
     <div class="wrow"><input id="wName" type="text" maxlength="14" autocomplete="off" spellcheck="false" placeholder="Ton pseudo"><button id="wDice" class="pxb vi" type="button" title="Un pseudo au hasard">⚄</button></div>
     <button id="wGo" class="pxb" type="button">C'est parti</button>
-    <button id="wCode" type="button">J'ai déjà une partie</button>
+    <button id="wCode" type="button">J'ai déjà une partie</button><button id="wInfo" type="button">Tes données</button>
   </div>
 </div>
 <!-- Profil du pilote (appui sur le profil en haut à gauche) -->
@@ -1518,6 +1525,8 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
 <div id="chatDlg"><div id="chCard" class="pxp cy"><div class="dlgHd"><b id="chT">Tchat</b><input id="chIn" type="text" autocomplete="off" placeholder="Écris à tous les joueurs"><button id="chGo" class="pxb gr" type="button">Envoyer</button><button id="chMod" class="pxb vi" type="button" style="display:none">Modération</button><button id="chX" class="pxb vi" type="button">✕</button></div><div id="chList"></div></div></div>
 <!-- Partie en ligne et code de récupération -->
 <div id="clDlg"><div id="clCard" class="pxp cy"><div class="dlgHd"><b id="clT"></b><button id="clX" class="pxb vi" type="button">✕</button></div><div id="clBody"></div></div></div>
+<!-- Données gardées par le jeu, et signaler un bug -->
+<div id="infDlg"><div id="infCard" class="pxp cy"><div class="dlgHd"><b id="infT"></b><button id="infX" class="pxb vi" type="button">✕</button></div><div id="infBody"></div><div id="infFoot"></div></div></div>
 <!-- Paramètres -->
 <div id="setDlg"><div id="setCard" class="pxp cy">
   <div id="setHead"><span id="setHeadT"></span><button id="setX" class="pxb vi" type="button">✕</button></div>
@@ -4505,7 +4514,7 @@ function resetInputs() {
 addEventListener('blur', resetInputs);
 document.addEventListener('visibilitychange', () => { if (document.hidden) resetInputs(); });
 // on bloque le défilement de la page (joystick, zoom), sauf dans les listes qui défilent au doigt
-const TOUCH_SCROLL = '#awR,#acL,#acG,#ocols,.twcol,.twinf,.fbar,#gleft,#gright,#rnL,#rnGrid,#rnInfo,#skGrid,#spellCard .sw-s,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gqInfo,#gqDlgIn,.cmG,.gqvL,#shopGrid,#qstList,#nwList,#netList,#pbL,#pbG,#pbR,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
+const TOUCH_SCROLL = '#infBody, #awR,#acL,#acG,#ocols,.twcol,.twinf,.fbar,#gleft,#gright,#rnL,#rnGrid,#rnInfo,#skGrid,#spellCard .sw-s,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gqInfo,#gqDlgIn,.cmG,.gqvL,#shopGrid,#qstList,#nwList,#netList,#pbL,#pbG,#pbR,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
 // Champs de texte : un seul appui suffit pour ouvrir le clavier, même si le doigt glisse un peu
 const textField = t => t && t.closest ? t.closest('input:not([type=range])') : null;
 let tapField = null;
@@ -15432,7 +15441,7 @@ function hubDrawLabel(S, t, g, k) {
 }
 
 const hubGate = fpsGate();
-const hubDlgOn = () => ['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'nameDlg', 'ppDlg', 'pbDlg', 'calDlg', 'qstDlg', 'nwDlg', 'clDlg', 'netDlg'].some(d => $(d).classList.contains('on')) || !$('gqDlg').classList.contains('off'); // pas setDlg : on y voit le zoom changer
+const hubDlgOn = () => ['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'nameDlg', 'ppDlg', 'pbDlg', 'calDlg', 'qstDlg', 'nwDlg', 'clDlg', 'infDlg', 'netDlg'].some(d => $(d).classList.contains('on')) || !$('gqDlg').classList.contains('off'); // pas setDlg : on y voit le zoom changer
 function hubFrame(now) {
   if ($('title').classList.contains('off')) { hubLoopId = 0; return; }
   hubLoopId = requestAnimationFrame(hubFrame);
@@ -16687,6 +16696,9 @@ function renderSettings() {
   };
   onTap(cb, okCode); ci.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') okCode(); });
   cr.append(cl, ci, cb); B.appendChild(cr);
+  // Aide : signaler un bug sur le Discord, données gardées par le jeu
+  B.appendChild(mk('div', 'setSec', 'Aide'));
+  for (const [t, d, b, m] of [...(DISCORD ? [['Un bug ?', 'dis-le sur le Discord du jeu', 'Signaler un bug', 'bug']] : []), ['Mes données', 'ce que le jeu garde, et comment l\'effacer', 'Voir', 'data']]) { const row = mk('div', 'setRow setReset'), lab = mk('label', '', t), x = mk('button', 'pxb', b); lab.appendChild(mk('small', '', d)); x.type = 'button'; onTap(x, () => openInf(m)); row.append(lab, x); B.appendChild(row); }
   // Compte : tout effacer pour repartir de zéro (2 touches pour confirmer)
   B.appendChild(mk('div', 'setSec', 'Compte'));
   { const row = mk('div', 'setRow setReset'), lab = mk('label', '', 'Ma partie'), a = mk('button', 'pxb', 'Mon code'); lab.appendChild(mk('small', '', clState())); a.type = 'button'; onTap(a, () => { openCl('code'); clSync(); }); row.append(lab, a); B.appendChild(row); }
@@ -16699,6 +16711,40 @@ function renderSettings() {
   });
   row.append(lab, rb); B.appendChild(row);
 }
+// ---------- Données gardées par le jeu, et signaler un bug ----------
+// DISCORD : lien d'invitation du serveur du jeu (« https://discord.gg/… », sans date de fin). Vide : aucun bouton Discord.
+var DISCORD = 'https://discord.gg/3nZWn67uT5';
+var bugErr = []; // les dernières erreurs du jeu : seulement en mémoire, jamais envoyées toutes seules
+addEventListener('error', e => { if (e.message) bugNote(e.message + (e.lineno ? ' (' + e.lineno + ')' : '')); }); addEventListener('unhandledrejection', e => bugNote(String(e.reason && e.reason.message || e.reason)));
+function bugNote(t) { t = t.replace(/https?:\S+/g, '').slice(0, 140); if (bugErr[bugErr.length - 1] !== t) bugErr.push(t); if (bugErr.length > 3) bugErr.shift(); }
+function bugInfo() { // rien de personnel : ni pseudo, ni code, ni identifiant
+  const u = navigator.userAgent, ios = /OS (\d+[_\d]*) like Mac/.exec(u), an = /Android [\d.]+/.exec(u), meta = document.querySelector('meta[name="olin-build"]');
+  const app = matchMedia('(display-mode: standalone)').matches || matchMedia('(display-mode: fullscreen)').matches || navigator.standalone;
+  return [`Version : ${meta && meta.content || 'dev'}`, `Appareil : ${ios ? 'iOS ' + ios[1].replace(/_/g, '.') : an ? an[0] : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac ou iPad' : 'autre'}, ${app ? 'icône' : 'navigateur'}, écran ${innerWidth} × ${innerHeight}`,
+    `Niveau : ${save.acct.lvl} · Robot : ${ROBOTS[pickedRobot] ? ROBOTS[pickedRobot].name : 'aucun'}`, `Erreurs : ${bugErr.length ? bugErr.join(' | ') : 'aucune'}`].join('\n');
+}
+const INF_DATA = () => [
+  ['En bref', 'Pas de publicité, pas de suivi, aucune donnée vendue. Le jeu ne te demande ni ton nom, ni ton e-mail, ni ton numéro. Évite de mettre ton vrai nom dans ton pseudo.'],
+  ['Sur ton appareil', 'Ta partie, tes réglages et une copie des classements.'],
+  ['En ligne, que toi seul peux relire dans le jeu', 'Une copie de ta partie et ton code de récupération. Celui qui a ton code peut prendre ta partie : ne le donne à personne.'],
+  ['En ligne, visible par les autres joueurs', 'Ton pseudo, ton image, ta fiche de pilote, ta puissance, ta guilde, tes records, tes résultats de quête de guilde et tes messages du tchat. Quand tu es connecté : ta présence et ta position dans le vaisseau de ta guilde.'],
+  ['Signalements', 'Si tu signales un joueur, ou si on te signale, le créateur du jeu voit les deux pseudos, la raison et le message.'],
+  ['Où', 'Le jeu est hébergé par GitHub, et ce qui est en ligne est gardé par Firebase, un service de Google. Comme tout site, ils reçoivent ton adresse IP quand tu joues.'],
+  ['Tout effacer', 'Paramètres, Compte, « Réinitialiser le compte », en étant connecté à Internet. Ta partie, ton code, ta fiche, tes records et tes derniers messages (200 au plus) sont effacés. Tes lignes dans les anciennes quêtes de guilde et les signalements te concernant peuvent rester.' + (DISCORD ? ' Pour les faire retirer, demande sur le Discord.' : '')],
+];
+function openInf(mode) {
+  const B = $('infBody'), R = $('infFoot'); B.replaceChildren(); R.replaceChildren(); $('infT').textContent = mode === 'bug' ? 'Signaler un bug' : 'Mes données';
+  const dis = t => { const a = mk('a', 'pxb', t); a.href = DISCORD; a.target = '_blank'; a.rel = 'noopener noreferrer'; R.append(a); }; // vrai lien : l'iPhone l'ouvre toujours
+  if (mode === 'bug') {
+    const t = bugInfo(); B.append(mk('p', '', '1. Copie les infos ci-dessous : elles aident à trouver le bug.'), mk('p', '', '2. Ouvre le Discord, colle-les, et raconte ce que tu faisais. Une capture d\'écran aide beaucoup.'), mk('pre', '', t), mk('p', '', 'Ne montre jamais ton code de récupération.'));
+    R.append(soBtn('Copier les infos', 'gr', async () => { try { await navigator.clipboard.writeText(t); toast('Infos copiées'); } catch (_) { toast('Copie impossible : fais une capture d\'écran', 3000); } })); dis('Ouvrir le Discord');
+  } else { for (const [h, p] of INF_DATA()) B.append(mk('h5', '', h), mk('p', '', p)); if (DISCORD) dis('Une question ? Le Discord'); }
+  $('infDlg').classList.add('on'); B.scrollTop = 0;
+}
+function closeInf() { $('infDlg').classList.remove('on'); }
+onTap($('infX'), closeInf); onTap($('wInfo'), () => openInf('data'));
+$('infDlg').addEventListener('pointerdown', e => { if (e.target === $('infDlg')) closeInf(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('infDlg').classList.contains('on')) { e.stopPropagation(); closeInf(); } }, true);
 // efface tout : le compte en ligne (guilde, classement, records), le joueur anonyme, la sauvegarde ; puis le jeu redémarre comme au premier jour
 async function resetAccount() {
   CL.lock = true; // plus aucune copie en ligne : elle est effacée aussi, et le code ne marche plus
@@ -19556,7 +19602,7 @@ function bdInvOk(v) {
 }
 function bdInvites() {
   if (!save.guild || !NET.live || BD.lob || bdF || PLAYING[game.state] || document.hidden || newbie()) return;
-  if (!$('gqDlg').classList.contains('off') || ['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'nameDlg', 'ppDlg', 'calDlg', 'qstDlg', 'nwDlg', 'clDlg'].some(d => $(d).classList.contains('on'))) return;
+  if (!$('gqDlg').classList.contains('off') || ['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'nameDlg', 'ppDlg', 'calDlg', 'qstDlg', 'nwDlg', 'clDlg', 'infDlg'].some(d => $(d).classList.contains('on'))) return;
   const gid = String(save.guild.id).slice(0, 40), p = netList().find(q => q.gi === gid && q.bi && (q.bi.dj ? dgOpen(q.bi.a) : (q.bi.xm ? xmOn() : bdOpen()) && q.bi.d === dayKey()) && gqNow() - q.bi.t < 10 * 60e3 && !BD.seen[q.bi.id + q.bi.t]); if (!p) return;
   const I = p.bi; BD.seen[I.id + I.t] = 1; const L = (I.dj ? DG : BD).lv[I.lv], BS = ARENAS[I.dj ? I.ar : I.xm ? XM.arena : bdArena()].boss, RC = I.xm ? xmRec().bd : bdRec();
   const row = el('div', 'tw-row'), b = el('button', 'tw-go', 'Rejoindre'), x = el('button', 'tw-x', 'Non merci'); b.type = x.type = 'button';
@@ -19785,6 +19831,9 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 38, d: '29 décembre · Le Discord d\'Olin', L: [
+    { ic: () => iconCv('energy'), t: 'Un bug ? Dis-le', x: 'Paramètres, Aide, Signaler un bug : copie les infos et colle-les sur le Discord du jeu.' },
+    { ic: () => iconCv('xp'), t: 'Tes données', x: 'Paramètres, Aide, Mes données : ce que le jeu garde, et comment tout effacer.' }] },
   { id: 37, d: '28 décembre · Un tchat plus sûr', L: [
     { ic: () => iconCv('energy'), t: 'Signaler un joueur', x: 'Un message te choque ? Touche-le dans le tchat, puis Signaler. Tu peux aussi masquer le joueur.' }] },
   { id: 36, d: '28 décembre · Vaisseau de guilde', L: [
@@ -19933,7 +19982,7 @@ function noelShow() {
 function calAuto() {
   const ok = dailyReady(), news = newsNew().length > 0; $('hubCal').classList.toggle('new', ok);
   const noel = noelReady(), xm = xmNews(), cl = CL.st.code && CL.st.n && !CL.st.seen; if (!(noel || news || cl || xm || (ok && calSeen !== dayKey())) || document.hidden || newbie() || !ownedKeys().length || $('title').classList.contains('off') || $('intro').style.display !== 'none') return;
-  if (['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'nameDlg', 'ppDlg', 'calDlg', 'qstDlg', 'nwDlg', 'clDlg'].some(d => $(d).classList.contains('on'))) return;
+  if (['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'nameDlg', 'ppDlg', 'calDlg', 'qstDlg', 'nwDlg', 'clDlg', 'infDlg'].some(d => $(d).classList.contains('on'))) return;
   if (!$('gqDlg').classList.contains('off') || PI.st === 'in' || PI.card) return;
   if (noel) { noelShow(); return; }
   if (news) { openNews(); return; } // d'abord les nouveautés, le calendrier vient quand la fenêtre est fermée
