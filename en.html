@@ -23,7 +23,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="3289738791">
+<meta name="olin-build" content="452675343">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -6002,11 +6002,13 @@ function withPortrait(t, f) {
   ctx = portraitCtx; time = t;
   try { f(); } finally { ctx = c0; time = t0; BOSS = b0; fx.length = n; }
 }
-function monPortrait(cv, kind, elite, t, hd = 0) {
-  withPortrait(t, () => drawMonster34({ kind, elite, hd, angle: 0.25, state: 'walk', step: t * 7, x: kind.length * 37, y: 0, r: 20 }, false));
-  const g = cv.getContext('2d'); g.imageSmoothingEnabled = false; g.clearRect(0, 0, cv.width, cv.height);
-  const q = mon34cv._q; g.imageSmoothingEnabled = true;
-  if (hd) g.drawImage(mon34cv, 4 * q, 0, 72 * q, 68 * q, 0, cv.height * 0.05, cv.width, cv.height * 0.945); else g.drawImage(mon34cv, 10 * q, 6 * q, 60 * q, 60 * q, 0, 0, cv.width, cv.height);
+function monPortrait(cv, kind, elite, t, hd = 0) { // le même volume qu'en combat, vu de face
+  const e = { kind, elite, hd, type: MONSTERS[kind].type, angle: 0.25, state: 'walk', step: t * 7, x: kind.length * 37, y: 0, r: 20 }, q = 4, dir = MON_PROF.has(kind) ? 1 : -1;
+  withPortrait(t, () => { monSeed = 0; monVol(e, false, q, dir, MON3.depth[kind] || 12); });
+  const P = MV3.p || (MV3.p = document.createElement('canvas')), w = MON3.W * q, h = MON3.H * q; if (P.width !== w) { P.width = w; P.height = h; }
+  monSkew(P.getContext('2d'), w, h, q, dir);
+  const g = cv.getContext('2d'), s = Math.min(cv.width, cv.height), c = hd ? 92 : 78, y0 = hd ? 7 : 16; g.imageSmoothingEnabled = true; g.clearRect(0, 0, cv.width, cv.height);
+  g.drawImage(P, (MON3.X - c / 2) * q, y0 * q, c * q, c * q, (cv.width - s) / 2, (cv.height - s) / 2, s, s);
 }
 function bossPortrait(cv, boss, t, typeIdx = 0) {
   withPortrait(t, () => { BOSS = boss; drawBoss34({ type: boss.types[typeIdx], angle: 0.25, state: 'idle', stage: 1, phase: 1, r: boss.r, x: 0, y: 0, t: 0, flash: 0, trans: 0 }); });
@@ -8388,7 +8390,7 @@ Object.assign(NK, {
     draw(o) { const m = o.m, k = mgK(o); if (m.state === 'spawn') { const u = Math.min(1, m.t / 0.45); ctx.globalAlpha = 1 - u * 0.6; ctx.fillStyle = '#3dff8a'; ctx.fillRect(m.x - 14 * (1 - u * 0.5), m.y - 220, 28 * (1 - u * 0.5), 220); ctx.globalAlpha = 1; if (u < 0.6) return; }
       const p = MON3.pool.find(q => q.e === m); ctx.save(); ctx.globalAlpha = k;
       if (p && p.cv.width) { const T = o.tint || (o.tint = document.createElement("canvas")); if (T.width !== p.cv.width || T.height !== p.cv.height) { T.width = p.cv.width; T.height = p.cv.height; } const tg = T.getContext("2d"); tg.globalCompositeOperation = "copy"; tg.drawImage(p.cv, 0, 0); tg.globalCompositeOperation = "source-in"; tg.fillStyle = "#3dff8a"; tg.fillRect(0, 0, T.width, T.height); tg.globalCompositeOperation = "source-over";
-        const S = MON34.S, d = Math.cos(m.angle) < 0 ? -1 : 1, w = 3 + Math.sin(time * 6 + o.i); ctx.save(); ctx.translate(m.x, m.y + m.r * 0.4 - (m.z || 0)); ctx.scale(d, 1); for (const [dx, dy] of [[-w, 0], [w, 0], [0, -w], [0, w]]) ctx.drawImage(T, -MON3.X * S + dx, -MON3.Y * S + dy, MON3.W * S, MON3.H * S); ctx.restore(); } // contour vert : c'est un allié
+        const S = MON34.S * (MON3.size[m.kind] || 1), d = Math.cos(m.angle) < 0 ? -1 : 1, w = 3 + Math.sin(time * 6 + o.i); ctx.save(); ctx.translate(m.x, m.y + m.r * 0.4 - (m.z || 0)); ctx.scale(d, 1); for (const [dx, dy] of [[-w, 0], [w, 0], [0, -w], [0, w]]) ctx.drawImage(T, -MON3.X * S + dx, -MON3.Y * S + dy, MON3.W * S, MON3.H * S); ctx.restore(); } // contour vert : c'est un allié
       drawMonster34(m, false); ctx.restore(); },
     top(o) { const m = o.m; if (m.state === 'spawn') return; const k = mgK(o), y0 = m.y - (MON34[m.kind] || MON34.blinde).h * MON34.S - 14, bw = 40, u = 1 - o.t / o.life;
       ctx.save(); ctx.globalAlpha = k; ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(m.x - bw / 2 - 1, y0 - 1, bw + 2, 7); ctx.fillStyle = '#3dff8a'; ctx.fillRect(m.x - bw / 2, y0, bw * u, 5);
@@ -11323,7 +11325,7 @@ const MON_HD = (() => {
   const M = [null, { a: '#aab4cc', h: '#eef3ff', d: '#434c66', k: '#12141f', g: '#ff9a3d', G: '#ffe0a8' }, { a: '#5c3468', h: '#c98ae0', d: '#2a1236', k: '#0c0414', g: '#ff2f55', G: '#ffb0bc' }];
   // pique : pointe vers le haut (d = 0), la gauche (-1) ou la droite (1) ; x, y = milieu de la base
   const pk = (r, x, y, w, h, d, P) => { const n = Math.max(3, Math.round(h / 1.5)), s = h / n; for (let i = 0; i < n; i++) { const q = Math.max(1, w * (1 - i / n)); if (!d) { r(x - q / 2, y - (i + 1) * s, q, s + 0.3, i > n - 2 ? P.h : P.a); r(x + q / 2 - q * 0.35, y - (i + 1) * s, q * 0.35, s + 0.3, P.d); } else { r(d > 0 ? x + i * s : x - (i + 1) * s, y - q / 2, s + 0.3, q, i > n - 2 ? P.h : P.a); r(d > 0 ? x + i * s : x - (i + 1) * s, y + q / 2 - q * 0.35, s + 0.3, q * 0.35, P.d); } } };
-  const box = (r, x, y, w, h, P) => { r(x - 1, y - 1, w + 2, h + 2, P.k); r(x, y, w, h, P.a); r(x, y, w, 1.5, P.h); r(x, y + h - 1.5, w, 1.5, P.d); };
+  const box = (r, x, y, w, h, P) => { r(x - 1, y - 1, w + 2, h + 2, P.k, P.a); r(x, y, w, h, P.a); r(x, y, w, 1.5, P.h); r(x, y + h - 1.5, w, 1.5, P.d); };
   const eye = (r, x, y, w, h, P, back) => { if (back) return; r(x - 1, y - 1, w + 2, h + 2, P.k); r(x, y, w, h, P.g); r(x + w * 0.3, y + h * 0.25, w * 0.35, h * 0.4, '#ffffff'); };
   const F = {
     drone: { y: (e, t) => -22 + Math.round(Math.sin(t * 8 + e.step) * 2),
@@ -11340,7 +11342,7 @@ const MON_HD = (() => {
       fr(r, n, P, b, t, bk) { box(r, 7, b - 13, 10, 4, P); pk(r, 8, b - 13, 5, n > 1 ? 11 : 7, 0, P); pk(r, 18, b - 5, 5, n > 1 ? 11 : 7, 1, P); box(r, -7, b - 7, 13, 3, P); if (n > 1) { pk(r, 13, b - 13, 5, 9, 0, P); eye(r, 12, b - 8, 3.5, 3, P, bk); for (const x of [-5, 2]) for (const q of [0, 3]) r(x + q, b + 10, 1.5, 5, P.h); } } },
     roc: { y: () => 0,
       bk(r, n, P, b, t) { const C = n > 1 ? ['#ff5a3c', '#ffd0a0', '#7a1420'] : ['#ff9a3d', '#ffe0a8', '#a8501a'], c = { a: C[0], h: C[1], d: C[2] }; for (const [x, y, w, h] of n > 1 ? [[-15, -42, 8, 17], [-7, -46, 7, 15], [12, -44, 8, 17], [19, -38, 7, 12], [-21, -36, 6, 11]] : [[-14, -42, 7, 12], [13, -42, 7, 11]]) pk(r, x, y, w, h, 0, c); },
-      fr(r, n, P, b, t, bk) { const gl = Math.sin(t * 3) > 0 ? P.G : P.g; box(r, -18, -45, 9, 5, P); box(r, 9, -45, 9, 5, P); r(-10, -34, 2, 14, gl); r(-10, -27, 9, 2, gl); r(4, -36, 2, 9, gl); for (const x of [-27, 17]) for (let i = 0; i < 3; i++) pk(r, x + 2 + i * 3.6, -26, 3.4, 5, 0, P); if (n > 1) { r(-7, -26, 14, 9, P.k); r(-5, -24, 10, 5, gl); r(-3, -23, 6, 3, '#ffffff'); for (let i = 0; i < 4; i++) r(-5 + i * 3, -26, 1.5, 3, P.a); eye(r, -5, -49, 4, 3, P, bk); eye(r, 2, -49, 4, 3, P, bk); } } },
+      fr(r, n, P, b, t, bk) { const gl = Math.sin(t * 3) > 0 ? P.G : P.g; box(r, -18, -45, 9, 5, P); box(r, 9, -45, 9, 5, P); r(-10, -34, 2, 14, gl); r(-10, -27, 9, 2, gl); r(4, -36, 2, 9, gl); for (const x of [-27, 17]) for (let i = 0; i < 3; i++) pk(r, x + 2 + i * 3.6, -26, 3.4, 5, 0, P); if (n > 1 && !bk) { r(-7, -26, 14, 9, P.k); r(-5, -24, 10, 5, gl); r(-3, -23, 6, 3, '#ffffff'); for (let i = 0; i < 4; i++) r(-5 + i * 3, -26, 1.5, 3, P.a); eye(r, -5, -49, 4, 3, P, bk); eye(r, 2, -49, 4, 3, P, bk); } } },
     arc: { y: () => 0,
       bk(r, n, P, b, t) { for (const s of [-1, 1]) { const x = s * 17; r(x - 1.5, -30, 3, 18, P.d); for (let i = 0; i < 3; i++) { r(x - 4 + i * 0.6, -17 - i * 5, 8 - i * 1.2, 3, '#c87a3a'); r(x - 4 + i * 0.6, -17 - i * 5, 8 - i * 1.2, 1, '#ffb070'); } r(x - 4, -38, 8, 8, n > 1 ? P.g : '#ffe14a'); r(x - 2, -37, 3, 3, '#ffffff'); r(Math.min(x, s * 5), -15, 12, 3, P.d); if (Math.sin(t * 23 + s) > 0) for (let i = 0; i < 4; i++) r(s * (6 + i * 2.6) - 1, -44 + i * 2 + (i % 2) * 3, 3, 1.2, '#fff6b0'); } },
       fr(r, n, P, b, t, bk) { box(r, -12, -18, 24, 3, P); pk(r, -6, -50, 4, 8, 0, P); pk(r, 6, -50, 4, 8, 0, P); if (n > 1) { for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283 + t * 2; if (Math.sin(a) > -0.3 || i % 2) r(Math.cos(a) * 14 - 1.5, -45 + Math.sin(a) * 5 - 1, 3.4, 2.4, i % 3 ? P.a : P.g); } eye(r, -4, -47, 3, 3, P, bk); eye(r, 1.5, -47, 3, 3, P, bk); pk(r, 0, -52, 5, 9, 0, P); } } },
@@ -11352,46 +11354,83 @@ const MON_HD = (() => {
       fr(r, n, P, b, t, bk) { box(r, -18, -19 + b, 14, 4, P); for (const x of [-15, -9, -3]) pk(r, x, -19 + b, 4, 6, 0, P); pk(r, 6, -34 + b, 4, 7, 0, P); pk(r, 17, -33 + b, 4, 6, 0, P); if (n > 1) { eye(r, 10, -39 + b, 5, 4, P, bk); r(3, -14 + b, 15, 2, P.g); for (let i = 0; i < 5; i++) r(5 + i * 3, -14 + b, 1.4, 4, '#ffffff'); const u = (t * 1.2) % 1; r(16, -8 + b + u * 8, 2, 3, '#c4f04a'); } } },
     sentinelle: { y: (e, t, w) => w || e.state === 'rest' ? 16 : 0,
       bk(r, n, P, b, t) { pk(r, -15, -42, 7, n > 1 ? 13 : 9, 0, P); pk(r, 14, -42, 7, n > 1 ? 13 : 9, 0, P); if (n > 1) { for (const [x, y] of [[-27, -46], [-31, -34]]) { const s = Math.round(t * 20) % 2; r(x - 7, y - 5, 14, 10, P.a); r(x - 5, y - 7, 10, 14, P.a); r(x - 2, y - 2, 4, 4, P.g); if (s) { r(x - 7, y - 7, 3, 3, P.h); r(x + 4, y + 4, 3, 3, P.h); } else { r(x + 4, y - 7, 3, 3, P.h); r(x - 7, y + 4, 3, 3, P.h); } } r(-22, -40, 10, 4, P.d); } },
-      fr(r, n, P, b, t, bk) { const x = b ? 16 : 12, y = -46 + b; pk(r, x + 13, y + 9, 7, n > 1 ? 9 : 6, 1, P); pk(r, x + 13, y + 24, 7, n > 1 ? 9 : 6, 1, P); box(r, x, y + 15, 13, 3, P); box(r, -9, -53, 17, 3, P); pk(r, 0, -54, 5, n > 1 ? 8 : 6, 0, P); if (n > 1) { r(-2, -46, 8, 2.6, P.g); r(1, -46, 2, 2, '#ffffff'); pk(r, x + 13, y + 16, 8, 12, 1, P); eye(r, x + 4, y + 11, 5, 9, P, false); } } },
+      fr(r, n, P, b, t, bk) { const x = b ? 16 : 12, y = -46 + b; pk(r, x + 13, y + 9, 7, n > 1 ? 9 : 6, 1, P); pk(r, x + 13, y + 24, 7, n > 1 ? 9 : 6, 1, P); box(r, x, y + 15, 13, 3, P); box(r, -9, -53, 17, 3, P); pk(r, 0, -54, 5, n > 1 ? 8 : 6, 0, P); if (n > 1) { if (!bk) { r(-2, -46, 8, 2.6, P.g); r(1, -46, 2, 2, '#ffffff'); } pk(r, x + 13, y + 16, 8, 12, 1, P); eye(r, x + 4, y + 11, 5, 9, P, false); } } },
     cogneur: { y: (e, t, w) => w ? 2 : Math.round(Math.abs(Math.sin(t * 7 + e.x)) * 2),
       bk(r, n, P, b, t) { const arm = (s, y) => { r(s < 0 ? -24 : 12, y, 12, 6, '#6e3414'); r(s < 0 ? -33 : 21, y - 6, 13, 13, '#7a1a26'); r(s < 0 ? -33 : 21, y - 6, 13, 3, '#c22f3c'); for (let i = 0; i < 3; i++) r(s < 0 ? -34 : 33, y - 4 + i * 4, 2, 2, P.h); }; if (n > 1) { arm(-1, -46 + b + Math.sin(t * 5) * 2); arm(1, -48 + b - Math.sin(t * 5) * 2); } for (const s of [-1, 1]) pk(r, s * 15, -42 + b, 7, n > 1 ? 12 : 8, 0, P); },
-      fr(r, n, P, b, t, bk) { box(r, -18, -44 + b, 8, 4, P); box(r, 10, -44 + b, 8, 4, P); for (let i = 0; i < 3; i++) { r(-10 + i * 4.5, -36 + b, 2, 3, P.h); r(11 + i * 4.5, -43 + b, 2, 3, P.h); } box(r, -6, -34 + b, 14, 3, P); if (n > 1) { pk(r, -7, -53 + b, 5, 9, 0, P); pk(r, 7, -53 + b, 5, 9, 0, P); eye(r, 0, -46 + b, 3, 3, P, bk); eye(r, 5, -46 + b, 3, 3, P, bk); r(-3, -29 + b, 7, 7, P.k); r(-1.5, -27.5 + b, 4, 4, P.g); } } },
+      fr(r, n, P, b, t, bk) { box(r, -18, -44 + b, 8, 4, P); box(r, 10, -44 + b, 8, 4, P); for (let i = 0; i < 3; i++) { r(-10 + i * 4.5, -36 + b, 2, 3, P.h); r(11 + i * 4.5, -43 + b, 2, 3, P.h); } box(r, -6, -34 + b, 14, 3, P); if (n > 1) { pk(r, -7, -53 + b, 5, 9, 0, P); pk(r, 7, -53 + b, 5, 9, 0, P); eye(r, 0, -46 + b, 3, 3, P, bk); eye(r, 5, -46 + b, 3, 3, P, bk); if (!bk) { r(-3, -29 + b, 7, 7, P.k); r(-1.5, -27.5 + b, 4, 4, P.g); } } } },
     oeil: { y: (e, t) => -44 + Math.round(Math.sin(t * 3 + e.x) * 3),
       bk(r, n, P, b, t) { for (const s of [-1, 1]) { pk(r, s * 18, b + 13, 9, n > 1 ? 16 : 10, s, P); pk(r, s * 14, b + 22, 6, n > 1 ? 13 : 8, s, P); if (n > 1) pk(r, s * 15, b + 4, 6, 11, s, P); } const m = n > 1 ? 4 : 2; for (let i = 0; i < m; i++) { const a = t * 1.3 + i / m * 6.283, x = Math.cos(a) * 31, y = b + 13 + Math.sin(a) * 9; if (Math.sin(a) < 0) { r(x - 4, y - 4, 8, 8, '#e0b4d0'); r(x - 2, y - 2, 4, 4, P.g); } } },
       fr(r, n, P, b, t, bk) { box(r, -13, b - 3, 26, 3, P); for (const x of n > 1 ? [-10, -3, 4, 11] : [-9, 9]) pk(r, x, b - 3, 5, n > 1 ? 13 : 9, 0, P); box(r, -11, b + 26, 22, 3, P); const m = n > 1 ? 4 : 2; for (let i = 0; i < m; i++) { const a = t * 1.3 + i / m * 6.283, x = Math.cos(a) * 31, y = b + 13 + Math.sin(a) * 9; if (Math.sin(a) >= 0) { r(x - 5, y - 5, 10, 10, P.k); r(x - 4, y - 4, 8, 8, '#fff2fa'); r(x - 2, y - 2, 4, 4, P.g); r(x - 1.5, y - 1.5, 1.5, 1.5, '#ffffff'); } } if (n > 1 && !bk) { r(2, b + 9, 4, 8, '#ff2f55'); r(3, b + 8, 1.6, 10, '#ffffff'); } } },
     ombre: { y: (e, t, w) => w ? 99 : Math.round(Math.sin(t * 4 + e.x) * 2) - 4,
       bk(r, n, P, b, t) { if (b === 99) return; for (const s of [-1, 1]) for (let i = 0; i < 5 + n * 2; i++) r(s * (9 + i * 2.2) - 2, -52 + b - i * 1.6 + (i > 4 ? (i - 4) * -2 : 0), 4, 5, i % 2 ? P.d : P.a); if (n > 1) { r(-26, -60 + b, 3, 56, '#3a2a3e'); r(-26, -60 + b, 1, 56, '#8a6a92'); for (let i = 0; i < 9; i++) r(-26 + i * 2.6, -61 + b + (i * i) * 0.18, 4, 6 - i * 0.45, i > 6 ? '#ffffff' : '#c8c0d8'); } },
-      fr(r, n, P, b, t, bk) { if (b === 99) { if (n > 1) for (const x of [-26, 23]) r(x, -11, 3, 10, P.g); return; } box(r, -15, -35 + b, 30, 3, P); for (const s of [-1, 1]) pk(r, s * 14, -35 + b, 6, 8, 0, P); if (n > 1) { eye(r, 0, -45 + b, 4, 5, P, bk); eye(r, 7, -45 + b, 4, 5, P, bk); r(-2, -28 + b, 6, 6, P.k); r(-0.5, -26.5 + b, 3, 3, P.g); for (let i = 0; i < 4; i++) { const u = (t * 0.7 + i * 0.25) % 1; r(-13 + i * 8, -16 + b - u * 22, 2.4 * (1 - u) + 0.6, 3, P.g); } } } },
+      fr(r, n, P, b, t, bk) { if (b === 99) { if (n > 1) for (const x of [-26, 23]) r(x, -11, 3, 10, P.g); return; } box(r, -15, -35 + b, 30, 3, P); for (const s of [-1, 1]) pk(r, s * 14, -35 + b, 6, 8, 0, P); if (n > 1) { eye(r, 0, -45 + b, 4, 5, P, bk); eye(r, 7, -45 + b, 4, 5, P, bk); if (!bk) { r(-2, -28 + b, 6, 6, P.k); r(-0.5, -26.5 + b, 3, 3, P.g); } for (let i = 0; i < 4; i++) { const u = (t * 0.7 + i * 0.25) % 1; r(-13 + i * 8, -16 + b - u * 22, 2.4 * (1 - u) + 0.6, 3, P.g); } } } },
   };
   return (r, kind, part, e, n, t, wind, back) => { const K = F[kind]; if (K) K[part](r, n, M[n], K.y(e, t, wind), t, back); };
 })();
 // monstre en vue isométrique : penché en escalier et épaissi, comme les robots. Redessiné 12 fois par seconde, puis réutilisé (beaucoup de monstres à la fois).
-const MON3 = { W: 104, H: 104, X: 52, Y: 84, pool: [], out: [0, 1].map(() => document.createElement('canvas')), depth: { drone: 8, liane: 7, blinde: 9, rafale: 5, roc: 11, arc: 6, loup: 7, crapaud: 12, sentinelle: 10, cogneur: 11, oeil: 13, ombre: 7 } };
+const MON3 = { W: 104, H: 104, X: 52, Y: 84, pool: [], depth: { drone: 11, liane: 10, blinde: 13, rafale: 7, roc: 14, arc: 8, loup: 9, crapaud: 14, sentinelle: 12, cogneur: 12, oeil: 14, ombre: 10 },
+  size: { drone: 0.93, liane: 0.88, blinde: 0.93, rafale: 0.88, roc: 0.94, arc: 0.87, loup: 0.92, crapaud: 0.95, sentinelle: 0.93, cogneur: 0.91, oeil: 0.93, ombre: 0.88 } }; // size : taille en combat, pour ne pas prendre plus de place que les anciens dessins plats
+// Vrai volume : chaque pièce du dessin devient un bloc avec un devant, un côté et un dessus. Une pièce posée sur une plus grande est collée dessus, en relief.
+// Tout est dessiné droit, puis penché en une seule copie (l'arrière part vers le haut et le côté visible : dir = -1 à gauche, 1 à droite).
+const MON_PROF = new Set(['rafale', 'loup', 'crapaud']); // dessinés de profil
+const MV3 = { W: 136, H: 112, X: 68, Y: 92, cv: document.createElement('canvas'), c: {} };
+function volC(c, k) { // k > 0 : plus clair (dessus), k < 0 : plus sombre (côté)
+  const id = c + k; if (MV3.c[id]) return MV3.c[id];
+  const o = c[0] === '#' ? hexRgb(c) : c.match(/[\d.]+/g).slice(0, 3).map(Number); return MV3.c[id] = rgbCss(k > 0 ? mixRgb(o, [255, 255, 255], k) : mixRgb(o, [14, 6, 40], -k));
+}
+function monSkew(g, w, h, q, dir) { // copie penchée du volume, dans une image de MON3.W x MON3.H
+  const sl = dir / 4, a = Math.ceil(MV3.W * q), b = Math.ceil(MV3.H * q); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.imageSmoothingEnabled = false;
+  g.setTransform(0.88, sl, 0, 1, (MON3.X - MV3.X * 0.88) * q, (MON3.Y - MV3.Y - MV3.X * sl) * q); g.drawImage(MV3.cv, 0, 0, a, b, 0, 0, a, b); g.setTransform(1, 0, 0, 1, 0, 0);
+}
+// de dos : trappe d'aération et voyants (les espèces qui ont déjà leur dos dessiné sont dans monPaint)
+function monBack(r, e, col, t) {
+  const B = { roc: [-9, -37, 18, 15], liane: [-6, -27, 12, 7], cogneur: [-9, -38, 17, 14], sentinelle: [-10, -35, 18, 14] }[e.kind], y0 = e.kind === 'cogneur' ? (e.state === 'wind' ? 2 : Math.round(Math.abs(Math.sin(time * 7 + e.x)) * 2)) : 0;
+  if (e.kind === 'ombre' && e.state !== 'wind') { const y = Math.round(Math.sin(time * 4 + e.x) * 2) - 4; r(-2, -48 + y, 3, 32, '#1c0f38'); for (let i = 0; i < 5; i++) r(-1.4, -45 + y + i * 6, 1.8, 2.4, Math.floor(t * 5) % 5 === i ? '#ffffff' : col); return; }
+  if (!B) return; const [x, y, w, h] = B, Y = y + y0;
+  if (e.kind === 'roc') { for (const [a, b, c, d] of [[-7, -36, 5, 12], [0, -39, 6, 16], [8, -34, 4, 9]]) { r(a, b, c, d, '#e0701a'); r(a, b, 1.4, d, '#ffe0a8'); r(a + c - 1.2, b + 1, 1.2, d - 1, '#a8501a'); } return; }
+  r(x, Y, w, h, '#1b2234'); r(x + 1, Y + 1, w - 2, h - 2, '#39445e'); for (let i = 0; i < Math.floor((h - 3) / 2.4); i++) { r(x + 2, Y + 2 + i * 2.4, w - 8, 1.2, '#121826'); } for (let i = 0; i < 3; i++) if (i * 3.4 < h - 4) r(x + w - 4, Y + 2 + i * 3.4, 2, 2, Math.floor(t * 4) % 3 === i ? '#ffffff' : col);
+}
+function monVol(e, back, q, dir, dep) {
+  const L = [], S = [], g = hiCv(MV3.cv, MV3.W, MV3.H, q), ux = dir * 1.136, uy = -0.734, glow = MON_GLOW[e.hd || 0] || tc(e.type).c, sn = v => Math.round(v * q) / q, full = c => c[3] !== 'a'; monPaint(e, false, back, L);
+  for (const p of L) {
+    const a = p.w * p.h; let on = null, nf = 0;
+    for (let i = S.length - 1; i >= 0; i--) { const s = S[i], ox = Math.min(p.x + p.w, s.x + s.w) - Math.max(p.x, s.x); if (ox <= 0) continue; const oy = Math.min(p.y + p.h, s.y + s.h) - Math.max(p.y, s.y); if (oy <= 0) continue; const k = ox * oy / a; if (k >= 0.6 && s.zp * p.zp >= 0) { on = s; break; } if (k > 0.12) nf = Math.max(nf, s.f); }
+    if (on) { p.d = p.zp > 0 && on.zp !== p.zp ? p.zp : Math.min(p.w, p.h) >= 4 && full(p.c) ? 1.2 : 0; p.f = on.f + p.d; p.on = 1; if (p.d) S.push(p); }
+    else { const d = Math.min(dep, p.zd, Math.max(1, p.w)); p.f = d / 2 + p.zp; p.d = d; if (nf > p.f && p.zp >= 0) { p.d += nf - p.f; p.f = nf; } if (a >= 3 && full(p.c)) S.push(p); }
+    p.X = sn(MV3.X + p.x - ux * p.f); p.Y = sn(MV3.Y + p.y - uy * p.f);
+  }
+  const quad = (a, b, c, d, i, j) => { g.beginPath(); g.moveTo(a, b); g.lineTo(c, d); g.lineTo(c + i, d + j); g.lineTo(a + i, b + j); g.fill(); };
+  const hull = p => { // le dessus, puis le côté visible
+    const i = ux * p.d, j = uy * p.d, x = p.X, y = p.Y, xs = dir < 0 ? x : x + p.w, c = p.s || p.c, o = 0.3;
+    g.fillStyle = volC(c, 0.2); quad(x, y + o, x + p.w, y + o, i, j - o); g.fillStyle = volC(c, -0.42); quad(xs - dir * o, y, xs - dir * o, y + p.h, i + dir * o, j);
+    if (p.d < 7) return;
+    if (p.h >= 9) { // côté : joint, plaque plus claire et petite lumière
+      g.fillStyle = volC(c, -0.22); quad(xs + i * 0.2, y + j * 0.2 + 2, xs + i * 0.2, y + j * 0.2 + p.h - 2, i * 0.58, j * 0.58); g.fillStyle = volC(c, -0.62); quad(xs + i * 0.47, y + j * 0.47 + 2, xs + i * 0.47, y + j * 0.47 + p.h - 2, i * 0.06, j * 0.06);
+      if (p.h >= 14) { g.fillStyle = glow; const h = Math.min(6, p.h * 0.25), k = p.h * 0.4; quad(xs + i * 0.62, y + j * 0.62 + k, xs + i * 0.62, y + j * 0.62 + k + h, i * 0.1, j * 0.1); }
+    }
+    if (p.w >= 12) { g.fillStyle = volC(c, 0.04); quad(x + 2 + i * 0.25, y + j * 0.25, x + p.w - 2 + i * 0.25, y + j * 0.25, i * 0.5, j * 0.5); } // dessus : plaque en creux
+  };
+  const key = p => p.y + p.h + (dir < 0 ? p.x : -p.x - p.w) * 0.6 - p.zp * 0.5; // du plus bas et du plus caché vers le plus haut et le plus visible
+  L.filter(p => !p.on && full(p.c)).sort((a, b) => key(b) - key(a)).forEach(hull);
+  for (const p of L) {
+    if (p.on && p.d) hull(p); g.fillStyle = p.c; g.fillRect(p.X, p.Y, p.w, p.h);
+    if (p.w > 5 && p.h > 4) { g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(p.X, p.Y, p.w, 0.5); g.fillStyle = 'rgba(6,2,20,.28)'; g.fillRect(p.X, p.Y + p.h - 0.5, p.w, 0.5); g.fillRect(p.X + p.w - 0.5, p.Y, 0.5, p.h); }
+  }
+  g.globalCompositeOperation = 'source-atop'; const gr = g.createLinearGradient(0, MV3.Y - 62, 0, MV3.Y); gr.addColorStop(0, 'rgba(255,255,255,.12)'); gr.addColorStop(0.5, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(10,0,30,.3)'); g.fillStyle = gr; g.fillRect(0, 0, MV3.W, MV3.H); g.globalCompositeOperation = 'source-over';
+}
 function drawMonster3(e, white) {
-  const s0 = Math.sin(e.angle) * K34, back = s0 < -0.12, wind = e.state === 'wind', d = Math.cos(e.angle) < 0 ? -1 : 1, S = MON34.S;
+  const s0 = Math.sin(e.angle) * K34, back = s0 < -0.12, wind = e.state === 'wind', d = Math.cos(e.angle) < 0 ? -1 : 1, S = MON34.S * (MON3.size[e.kind] || 1);
   const q = hiQ(ctx, S), k = e.kind + back + wind + q + (e.hd || 0), now = performance.now() / 1000;
   let m = MON3.pool.find(p => p.e === e);
   if (!m) { m = MON3.pool.find(p => p.e.dead || (!p.e.ally && !enemies.includes(p.e))); if (m) m.k = ''; else MON3.pool.push(m = { cv: document.createElement('canvas'), wv: document.createElement('canvas') }); m.e = e; m.sd = Math.random() * 20; }
   monSeed = m.sd;
   if (MON3.t !== time) { MON3.t = time; MON3.n = 0; }
-  if (!m.k || (m.k !== k || now - m.at > 1 / 12) && MON3.n < 3) { // 3 monstres redessinés par image au plus : les autres attendent leur tour, au lieu de tous tomber sur la même image
+  if (!m.k || (m.k !== k || now - m.at > 1 / 12) && MON3.n < 2) { // 2 monstres redessinés par image au plus : les autres attendent leur tour, au lieu de tous tomber sur la même image
     m.k = k; m.at = now; MON3.n++; m.w = 0;
-    const { W, H, X, Y } = MON3, w = Math.ceil(W * q), h = Math.ceil(H * q), prof = e.kind === 'rafale' || e.kind === 'loup' || e.kind === 'crapaud', dep = MON3.depth[e.kind] || 7;
-    const slope = (back ? 0.24 : -0.24) * (prof ? -1 : 1), D = (back ? 1 : -1) * (prof ? -1 : 1);
-    const layer = (cv, thick) => {
-      monPaint(e, false, back, thick);
-      if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
-      const g = cv.getContext('2d'); g.globalCompositeOperation = 'source-over'; g.clearRect(0, 0, w, h); g.imageSmoothingEnabled = false;
-      const sw = Math.round(80 * q), shh = Math.round(68 * q), mid = 40 * q, sl = Math.sign(slope) / Math.max(2, Math.round(1 / Math.abs(slope)));
-      g.setTransform(0.88, sl, 0, 1, X * q - mid * 0.88, (Y - 62) * q - mid * sl); g.drawImage(mon34cv, 0, 0, sw, shh, 0, 0, sw, shh); g.setTransform(1, 0, 0, 1, 0, 0); // une seule copie inclinée (avant : une par colonne)
-      if (thick) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = back ? 'rgba(8,4,24,.36)' : 'rgba(8,4,24,.5)'; g.fillRect(0, 0, w, h); }
-    };
-    layer(MON3.out[0], true); layer(MON3.out[1], false);
+    const { W, H } = MON3, w = Math.ceil(W * q), h = Math.ceil(H * q), dir = (back ? 1 : -1) * (MON_PROF.has(e.kind) ? -1 : 1);
+    monVol(e, back, q, dir, MON3.depth[e.kind] || 12);
     if (m.cv.width !== w || m.cv.height !== h) { m.cv.width = w; m.cv.height = h; }
-    const g = m.cv.getContext('2d'); g.clearRect(0, 0, w, h); g.imageSmoothingEnabled = false;
-    const put = (c, z) => g.drawImage(c, Math.round(D * (z - dep / 2) * q), -Math.round((z - dep / 2) * 0.45 * q));
-    for (let z = dep; z > 0; z -= 1 / q) put(MON3.out[0], z);
-    put(MON3.out[1], 0);
+    const g = m.cv.getContext('2d'); monSkew(g, w, h, q, dir);
     rimLight(g, m.cv, w, h, q, MON_GLOW[e.hd || 0] || tc(e.type).c);
   }
   if (white && !m.w) { // touché : sa silhouette blanche, tirée du dessin déjà fait
@@ -11414,29 +11453,31 @@ function drawMonster34(e, white) {
   const mq = mon34cv._q; ctx.drawImage(mon34cv, 0, 0, 80 * mq, 68 * mq, -40 * S, -62 * S, 80 * S, 68 * S);
   ctx.restore(); ctx.imageSmoothingEnabled = sm;
 }
-// thick : dessin de l'épaisseur, sans les pièces trop fines (antennes, flammes, traits de vitesse)
-function monPaint(e, white, back, thick) {
-  const g = hiCv(mon34cv, 80, 68, hiQ(ctx, MON34.S));
+// vol : liste où ranger les pièces au lieu de les dessiner (voir monVol). zp : avance (+) ou recul (-) d'une pièce, zd : son épaisseur maximale.
+function monPaint(e, white, back, vol) {
+  const g = vol ? null : hiCv(mon34cv, 80, 68, hiQ(ctx, MON34.S)); let zp = 0, zd = 99;
   const hd = e.hd || 0, C = c => white ? '#ffffff' : hd ? monCol(c, hd) : c, X = 40, Y = 62; // pieds en (40, 62)
-  const r = (x, y, w, h, c) => { if (thick && (w < 4 || h < 4)) return; g.fillStyle = C(c); g.fillRect(X + x, Y + y, w, h);
-    if (w > 5 && h > 4 && !thick && !white) { g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(X + x, Y + y, w, 0.5); g.fillStyle = 'rgba(6,2,20,.28)'; g.fillRect(X + x, Y + y + h - 0.5, w, 0.5); g.fillRect(X + x + w - 0.5, Y + y, 0.5, h); } }; // arêtes des grandes pièces
+  const r = (x, y, w, h, c) => { if (vol) { vol.push({ x, y, w, h, c: C(c), zp, zd }); return; } g.fillStyle = C(c); g.fillRect(X + x, Y + y, w, h);
+    if (w > 5 && h > 4 && !white) { g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(X + x, Y + y, w, 0.5); g.fillStyle = 'rgba(6,2,20,.28)'; g.fillRect(X + x, Y + y + h - 0.5, w, 0.5); g.fillRect(X + x + w - 0.5, Y + y, 0.5, h); } }; // arêtes des grandes pièces
   const bolt = (x, y) => { r(x, y, 1.5, 1.5, 'rgba(6,2,20,.6)'); r(x, y, 1, 1, 'rgba(255,255,255,.75)'); }, vt = time + monSeed, lid = (vt * 0.31) % 1 < 0.05, run = n => Math.floor(vt * 6) % n; // boulon, paupières, voyant qui court
   const wind = e.state === 'wind', el = !!e.elite;
   const blink = Math.sin(time * 6 + e.x) > 0, GOLD = '#ffd34d', GOLD2 = '#c8902a';
-  const rh = (x, y, w, h, c) => { if (thick && (w < 4 || h < 4)) return; g.fillStyle = white ? '#ffffff' : c; g.fillRect(X + x, Y + y, w, h); }; if (hd) MON_HD(rh, e.kind, 'bk', e, hd, time, wind, back);
+  const rh = (x, y, w, h, c, s) => { if (vol) { vol.push({ x, y, w, h, c, s, zp, zd }); return; } g.fillStyle = white ? '#ffffff' : c; g.fillRect(X + x, Y + y, w, h); };
+  const prof = MON_PROF.has(e.kind), late = back && !prof && e.kind !== 'oeil', behind = () => { if (!hd) return; zp = prof ? 0 : back ? 3 : -3; if (prof) zd = 5; MON_HD(rh, e.kind, 'bk', e, hd, time, wind, back); zp = 0; zd = 99; }; // pièces portées dans le dos : de dos, elles passent devant
+  if (!late) behind();
   if (e.kind === 'rafale') {
     // faucon rafale (Vol) : oiseau-drone à grandes ailes de métal, œil jaune, queue en plumes
     const hv = Math.round(Math.sin(time * 9 + e.step) * 2), b = -24 + hv, fl = Math.round(Math.sin(time * 18 + e.x) * 3);
     const H = '#7fa8cc', HL = '#e0f4ff', HD = '#3f5f80', K = '#121c2a';
     for (let i = 0; i < 3; i++) r(-18 - i * 3, b + 2 + i, 5, 2, i % 2 ? HD : H);                 // queue en plumes
     r(-22, b + 7, 3, 1, '#e0f4ff');
-    { // aile qui bat : rangées de plumes au-dessus du dos (le battement les lève ou les baisse)
+    for (const sd of vol ? [-1, 1] : [1]) { zp = sd * 6; zd = 3; // aile qui bat (une de chaque côté) : rangées de plumes au-dessus du dos (le battement les lève ou les baisse)
       const up = fl; // de -3 à 3
       for (let i = 0; i < 4; i++) {
         const y = b - 8 - i * (3 + up * 0.6), x = -6 - i * 3;
         r(x, y, 14 - i, 3, i % 2 ? H : HD); r(x, y, 14 - i, 1, HL); r(x - 2, y + 1, 3, 2, i === 3 ? '#ffffff' : HL);
       }
-      if (el) r(-16, b - 22 - up * 2, 5, 1, GOLD);
+      if (el) r(-16, b - 22 - up * 2, 5, 1, GOLD); zp = 0; zd = 99;
     }
     r(-10, b - 6, 20, 12, H); r(-10, b - 6, 20, 2, HL); r(-10, b + 4, 20, 2, HD); r(-11, b - 4, 1, 8, HL); // corps
     r(-6, b - 1, 12, 2, el ? GOLD2 : '#2a4a6a');                                                 // bande
@@ -11479,16 +11520,16 @@ function monPaint(e, white, back, thick) {
     const A = '#c8662a', AL = '#ffb468', AD = '#6e3414', K = '#1e1410', G = '#c22f3c', GL = '#ff8a80', GD = '#6a121c', ls = Math.round(Math.sin(e.step) * 3), L = wind && !(e.combo % 2), R = wind && e.combo % 2, y = wind ? 2 : Math.round(Math.abs(Math.sin(time * 7 + e.x)) * 2);
     for (const [x, l] of [[-11, Math.max(0, ls)], [3, Math.max(0, -ls)]]) { r(x, -14 - l, 8, 9, AD); r(x - 1, -5 - l, 11, 5, K); r(x - 1, -5 - l, 11, 1, '#f4f4f4'); }                    // bottes
     r(-13, -22 + y, 25, 9, '#22324e'); r(-13, -22 + y, 25, 2, '#ffd34d'); r(-3, -20 + y, 3, 7, '#f4f4f4');                                                                          // short
-    r(-15, -41 + y, 29, 20, A); r(-15, -41 + y, 29, 3, AL); r(-15, -41 + y, 2, 18, AL); r(11, -38 + y, 3, 17, AD); r(-8, -35 + y, 17, 2, AD); r(0, -35 + y, 1, 12, AD); r(-2, -32 + y, 5, 5, wind ? '#ffffff' : AL); // torse
+    r(-15, -41 + y, 29, 20, A); r(-15, -41 + y, 29, 3, AL); r(-15, -41 + y, 2, 18, AL); r(11, -38 + y, 3, 17, AD); r(-8, -35 + y, 17, 2, AD); r(0, -35 + y, 1, 12, AD); if (!back) r(-2, -32 + y, 5, 5, wind ? '#ffffff' : AL); // torse
     r(-19, -43 + y, 9, 9, AD); r(-19, -43 + y, 9, 2, A); r(10, -43 + y, 9, 9, AD); r(10, -43 + y, 9, 2, A);                                                                        // épaules
     r(-8, -54 + y, 16, 14, A); r(-8, -54 + y, 16, 2, AL); r(-9, -51 + y, 18, 4, el ? GOLD : '#f4f4f4'); r(-14, -50 + y + (ls >> 1), 6, 2, '#f4f4f4'); r(-17, -48 + y - (ls >> 1), 6, 2, '#f4f4f4');          // tête et bandeau
     if (!back) { r(0, -46 + y, 3, 3, wind ? '#ffffff' : '#ffe14a'); r(5, -46 + y, 3, 3, wind ? '#ffffff' : '#ffe14a'); r(0, -42 + y, 8, 1, K); }
-    const glove = (x, yy) => { r(x, yy, 16, 15, G); r(x, yy, 16, 3, GL); r(x, yy + 12, 16, 3, GD); r(x + 2, yy + 3, 2, 7, GL); r(x - 3, yy + 4, 4, 8, '#f4f4f4'); r(x + 5, yy + 8, 8, 1, GD); };
+    const glove = (x, yy) => { zp = back ? -9 : 8; r(x, yy, 16, 15, G); zp = 0; if (back && x < 2) return; r(x, yy, 16, 3, GL); r(x, yy + 12, 16, 3, GD); r(x + 2, yy + 3, 2, 7, GL); r(x - 3, yy + 4, 4, 8, '#f4f4f4'); r(x + 5, yy + 8, 8, 1, GD); };
     r(-14, -35 + y, 8, 6, AD); r(10, -35 + y, R ? 14 : 6, 6, AD); glove(L ? 16 : -12, (L ? -38 : -33) + y); glove(R ? 20 : 9, (R ? -36 : -40) + y);
     if (el) { for (const x of [-7, -1, 5]) r(x, -59 + y, 3, 5, GOLD); r(-13, -22 + y, 25, 4, GOLD); r(-4, -23 + y, 8, 6, GOLD2); }
     // détails : coutures des gants, abdominaux de métal, piston, vapeur, ceinture qui brille
     for (const [x, yy] of [[L ? 16 : -12, (L ? -38 : -33) + y], [R ? 20 : 9, (R ? -36 : -40) + y]]) { for (let k = 0; k < 4; k++) r(x + 4 + k * 2.8, yy + 6.5, 1.4, 0.6, '#ffd0c8'); r(x + 3.5, yy + 1, 5, 1, '#ffd8d4'); r(x + 13.6, yy + 3, 0.8, 8, GD); }
-    for (let k = 0; k < 3; k++) { r(-7, -32.5 + y + k * 3, 4, 0.6, AD); r(4, -32.5 + y + k * 3, 5, 0.6, AD); } r(-1.2, -31 + y, 3.4, 3.4, Math.sin(vt * 5) > 0 ? '#ffffff' : '#ffd34d');
+    for (let k = 0; k < 3; k++) { r(-7, -32.5 + y + k * 3, 4, 0.6, AD); r(4, -32.5 + y + k * 3, 5, 0.6, AD); } if (!back) r(-1.2, -31 + y, 3.4, 3.4, Math.sin(vt * 5) > 0 ? '#ffffff' : '#ffd34d');
     bolt(-13, -37 + y); bolt(8, -37 + y); bolt(-17, -40 + y); bolt(13, -40 + y); r(-12, -21.6 + y, 23, 0.5, '#fff4c0'); r(-2.4, -22 + y, 4, 2.4, '#fff0a0');
     for (const [x, l] of [[-11, Math.max(0, ls)], [3, Math.max(0, -ls)]]) for (let k = 0; k < 3; k++) r(x + 2, -13 - l + k * 2.4, 4, 0.7, '#f4f4f4');
     if (!back) { r(-1, -47.5 + y, 10, 1, AD); r(7, -45 + y, 1, 4, AD); if (lid && !wind) { r(0, -46 + y, 3, 3, AD); r(5, -46 + y, 3, 3, AD); } else { r(1.2, -45 + y, 1.2, 1.4, '#c22f3c'); r(6.2, -45 + y, 1.2, 1.4, '#c22f3c'); } for (let k = 0; k < 3; k++) r(1 + k * 2.4, -42 + y, 1.2, 1, '#ffffff'); }
@@ -11529,14 +11570,14 @@ function monPaint(e, white, back, thick) {
       r(-21, -32 + hv + w(2), 8, 7, AD); r(11, -31 + hv - w(2), 12, 6, A); r(11, -31 + hv - w(2), 12, 2, AL); for (let i = 0; i < 3; i++) { r(22 + i * 2, -33 + hv - w(2) + i * 4, 6, 2, C2); r(-24, -28 + hv + w(2) + i * 3, 5, 2, C2); } // bras et griffes
       // détails : coutures et lueurs du manteau, chaînes, amulette, âme dans la capuche
       for (let i = 0; i < 4; i++) r(-12 + i * 6, -26 + hv, 0.7, 11, i % 2 ? AL : K); r(-15, -13.5 + hv, 30, 0.7, AL); for (let i = 0; i < 6; i++) r(-13 + i * 4.8, -16.5 + hv, 1.6, 1.6, run(6) === i ? '#e8c8ff' : AL);
-      for (let k = 0; k < 6; k++) r(-8 + k * 3, -33 + hv + Math.sin(k / 5 * Math.PI) * 4, 1.8, 1.2, k % 2 ? '#c8d0dc' : '#7d879c'); r(-1.4, -29 + hv, 4.4, 4.4, K); r(-0.4, -28 + hv, 2.4, 2.4, Math.sin(vt * 4) > 0 ? '#ffffff' : R2);
+      if (!back) for (let k = 0; k < 6; k++) r(-8 + k * 3, -33 + hv + Math.sin(k / 5 * Math.PI) * 4, 1.8, 1.2, k % 2 ? '#c8d0dc' : '#7d879c'); if (!back) r(-1.4, -29 + hv, 4.4, 4.4, K); if (!back) r(-0.4, -28 + hv, 2.4, 2.4, Math.sin(vt * 4) > 0 ? '#ffffff' : R2);
       r(-11, -52 + hv, 0.7, 14, AL); r(-6, -49 + hv, 18, 0.7, AL); if (!back) { if (lid) { r(0, -44 + hv, 4, 3, K); r(7, -44 + hv, 4, 3, K); } for (let k = 0; k < 4; k++) r(1.5 + k * 2, -36.5 + hv, 1, 1.4, C2); }
       if (el) { r(-9, -56 + hv, 17, 3, GOLD); for (const x of [-9, -2, 5]) r(x, -61 + hv, 3, 6, GOLD); r(-3, -32 + hv, 5, 5, GOLD); }
     }
   } else if (e.kind === 'loup') {
     // loup givre (Glace) : bête de glace à quatre pattes, crinière de pics, yeux qui brillent
     const H = '#8fc4e8', HL = '#f2fbff', HD = '#3f74a4', K = '#12243a', air = e.combo && wind, s = Math.round(Math.sin(e.step * 1.6) * 3), b = wind && !air ? 4 : 0;
-    for (const [x, k, c] of [[-13, s, HD], [8, -s, HD], [-10, -s, H], [11, s, H]]) { const q = air ? (x < 0 ? -6 : 6) : k; r(x + q / 2, -14 + b, 4, 8 - b, c); r(x + q, -7, 4, 7, c); r(x + q, -2, 5, 2, K); } // pattes
+    for (const [x, k, c] of [[-13, s, HD], [8, -s, HD], [-10, -s, H], [11, s, H]]) { zp = c === HD ? -3.5 : 3.5; const q = air ? (x < 0 ? -6 : 6) : k; r(x + q / 2, -14 + b, 4, 8 - b, c); r(x + q, -7, 4, 7, c); r(x + q, -2, 5, 2, K); zp = 0; } // pattes
     r(-15, -25 + b, 28, 12, H); r(-15, -25 + b, 28, 3, HL); r(-15, -15 + b, 28, 2, HD); r(6, -28 + b, 9, 14, H); r(7, -14 + b, 6, 3, HL); // corps et poitrail
     for (let i = 0; i < 5; i++) { r(-12 + i * 5, -29 + b - (i % 2) * 3, 4, 5 + (i % 2) * 3, i % 2 ? HL : '#7cc4f2'); r(-11 + i * 5, -32 + b - (i % 2) * 3, 2, 4, '#ffffff'); }   // pics de glace
     r(-21, -29 + b + (s >> 1), 7, 5, H); r(-25, -33 + b + (s >> 1), 6, 5, HL); r(-27, -36 + b + (s >> 1), 4, 4, '#ffffff');                                             // queue
@@ -11574,7 +11615,7 @@ function monPaint(e, white, back, thick) {
     // sentinelle d'acier (Acier) : garde blindé derrière un grand bouclier ; elle le baisse pour attaquer
     const A = '#8e9db8', AL = '#eef3fb', AD = '#4a566c', K = '#141a26', O = '#ffb35a', ls = Math.round(Math.sin(e.step) * 2), low = wind || e.state === 'rest';
     for (const [x, l] of [[-11, Math.max(0, ls)], [2, Math.max(0, -ls)]]) { r(x, -16 - l, 8, 12, AD); r(x, -12 - l, 8, 3, A); r(x - 1, -5 - l, 11, 5, K); r(x - 1, -5 - l, 11, 1, A); }
-    r(-14, -38, 26, 24, A); r(-14, -38, 26, 3, AL); r(-14, -38, 2, 22, AL); r(9, -36, 3, 22, AD); r(-14, -19, 26, 4, K); r(-4, -19, 6, 4, O); r(-7, -33, 12, 9, AD); r(-5, -31, 8, 5, wind ? '#ffffff' : O); // torse
+    r(-14, -38, 26, 24, A); r(-14, -38, 26, 3, AL); r(-14, -38, 2, 22, AL); r(9, -36, 3, 22, AD); r(-14, -19, 26, 4, K); r(-4, -19, 6, 4, O); if (!back) { r(-7, -33, 12, 9, AD); r(-5, -31, 8, 5, wind ? '#ffffff' : O); } // torse
     r(-20, -42, 11, 11, A); r(-20, -42, 11, 2, AL); r(-20, -33, 11, 2, AD); r(-17, -46, 3, 5, O); r(9, -42, 10, 11, A); r(9, -42, 10, 2, AL);                                      // épaules
     r(-8, -51, 15, 13, A); r(-8, -51, 15, 2, AL); r(-8, -51, 2, 12, AL); r(-2, -56, 4, 6, O); r(-5, -55, 3, 4, '#c8762a');                                                         // tête
     if (!back) { r(-3, -47, 11, 4, K); r(0, -46, 5, 2, wind ? '#ffffff' : '#ff5a3c'); } r(-3, -41, 9, 1, AD);
@@ -11584,7 +11625,7 @@ function monPaint(e, white, back, thick) {
     if (el) { r(sx + 1, sy - 2, 12, 2, GOLD); r(sx + 1, sy + 32, 12, 2, GOLD); r(-8, -53, 15, 2, GOLD); for (const x of [-7, 4]) r(x, -57, 2, 4, GOLD); }
     // détails : boulons, emblème qui pulse, visière qui balaie, dents de scie, vapeur
     for (const [x, y] of [[-12.5, -36], [7.5, -36], [-12.5, -22], [6.5, -22], [-18.5, -40], [-11.5, -40], [10.5, -40], [16, -40]]) bolt(x, y); r(-13, -24, 21, 0.6, AD); r(-1, -37.5, 0.6, 4, AD); for (let k = 0; k < 3; k++) r(3.5 + k * 1.6, -23, 1, 2.5, K);
-    r(-3.4, -30, 4.8, 3, Math.sin(vt * 4) > 0 ? '#ffffff' : '#ffd8a0'); for (const [x, l] of [[-11, Math.max(0, ls)], [2, Math.max(0, -ls)]]) { r(x + 1.5, -8.6 - l, 5, 0.7, '#a8b6d0'); r(x + 3, -15 - l, 0.7, 3, '#a8b6d0'); bolt(x + 5.5, -12 - l); }
+    if (!back) r(-3.4, -30, 4.8, 3, Math.sin(vt * 4) > 0 ? '#ffffff' : '#ffd8a0'); for (const [x, l] of [[-11, Math.max(0, ls)], [2, Math.max(0, -ls)]]) { r(x + 1.5, -8.6 - l, 5, 0.7, '#a8b6d0'); r(x + 3, -15 - l, 0.7, 3, '#a8b6d0'); bolt(x + 5.5, -12 - l); }
     for (let k = 0; k < 6; k++) { const a = k * 1.047 + time * 9; r(-20 + Math.cos(a) * 7 - 0.6, -17 + Math.sin(a) * 7 - 0.6, 1.4, 1.4, AL); }
     r(sx + 2.5, sy + 1, 9, 0.6, AD); r(sx + 2.5, sy + 28, 9, 0.6, AD); for (const [x, y] of [[2.2, 2], [9.6, 2], [2.2, 29], [9.6, 29]]) bolt(sx + x, sy + y); r(sx + 5.8, sy + 9 + (vt * 9 % 13), 2.4, 1.6, '#ffffff'); r(sx + 2.4, sy + 11, 1.4, 5, 'rgba(6,2,20,.35)');
     if (!back) { if (!wind) r(0 + (Math.sin(vt * 2.4) + 1) * 1.8, -46, 1.4, 2, '#ffe0d0'); for (let k = 0; k < 3; k++) r(-2 + k * 2.6, -42.6, 1.4, 1.2, K); } r(-2, -58, 1.5, 3, '#ff8a3a'); r(1, -58.5, 1.5, 3, '#ffd08a');
@@ -11655,13 +11696,13 @@ function monPaint(e, white, back, thick) {
     const open = wind ? 3 : Math.round(Math.abs(Math.sin(time * 3 + e.step)));                   // fleur carnivore
     r(-12, -36, 6, 5, FL); r(6, -36, 6, 5, FL); r(-4, -40, 8, 4, FL); r(-12, -36, 6, 1, FD);   // pétales
     r(-7, -35 - open, 14, 3, PD); r(-6, -36 - open, 12, 1, P);                                  // mâchoire du haut
-    r(-6, -32, 12, 3 + open, '#5a0c1a'); r(-5, -32, 1, 2, '#ffffff'); r(-1, -32, 1, 2, '#ffffff'); r(3, -32, 1, 2, '#ffffff'); // gueule et dents
+    if (!back) r(-6, -32, 12, 3 + open, '#5a0c1a'); if (!back) for (const x of [-5, -1, 3]) r(x, -32, 1, 2, '#ffffff'); // r(-5, -32, 1, 2, '#ffffff'); r(-1, -32, 1, 2, '#ffffff'); r(3, -32, 1, 2, '#ffffff'); // gueule et dents
     r(-7, -29 + open, 14, 2, PD);
     // détails : nervures, veines de sève qui montent, langue, taches des pétales, boulons, jeunes feuilles
     for (const [x, h] of [[-6, 6], [-2, 5], [6, 6]]) { r(x, -18, 0.7, h, PD); r(x, -28, 0.7, 6, PD); r(x + 0.7, -28, 0.5, 5, PL); }
     { const u = (vt * 0.9) % 1; r(-6.4, -12 - u * 15, 1.6, 1.8, '#eaff9a'); r(5.6, -12 - ((u + 0.5) % 1) * 15, 1.6, 1.8, '#eaff9a'); } bolt(-9, -8); bolt(5.6, -8.5); r(-8, -3.4, 14, 0.6, '#1a2222');
     r(-11, -34.5, 1.5, 1.5, '#ffd0e0'); r(-8.4, -33.4, 1, 1, '#ffffff'); r(8, -34.5, 1.5, 1.5, '#ffd0e0'); r(10, -33, 1, 1, '#ffffff'); r(-1.5, -39.4, 3, 0.7, '#ffd0e0');
-    r(-3, -30.6 + open * 0.6, 5, 1.6, '#ff6a8a'); for (let k = 0; k < 4; k++) r(-4.6 + k * 2.6, -29.6 + open, 1, 1, '#ffffff'); r(-13, -24, 4, 2, P); r(-15, -26, 3, 2, PL); r(-12, -14, 3, 1.6, P);
+    if (!back) r(-3, -30.6 + open * 0.6, 5, 1.6, '#ff6a8a'); if (!back) for (let k = 0; k < 4; k++) r(-4.6 + k * 2.6, -29.6 + open, 1, 1, '#ffffff'); r(-13, -24, 4, 2, P); r(-15, -26, 3, 2, PL); r(-12, -14, 3, 1.6, P);
     if (!back && lid && !wind) r(2, -26, 6, 5, P);
     if (el) { for (const x of [-9, -3, 3, 9]) r(x - 1, -45, 2, 4, GOLD); r(-10, -42, 20, 1, GOLD2); } // élite : couronne d'épines dorées
   } else {
@@ -11710,8 +11751,9 @@ function monPaint(e, white, back, thick) {
     }
     for (const [lx, l] of [[-14, Math.max(0, ls)], [4, Math.max(0, -ls)]]) { r(lx + 2, -11.4 - l, 6, 0.6, AD); bolt(lx + 0.4, -4 - l); bolt(lx + 8, -4 - l); } r(20.4, -17.6 + up, 5 * ((vt * 0.7) % 1), 1.4, '#ffffff');
   }
+  if (back) monBack(r, e, tc(e.type).c, vt); if (late) behind();
   if (hd) MON_HD(rh, e.kind, 'fr', e, hd, time, wind, back);
-  if (!white && !thick) { // lumière en haut, ombre vers les pieds
+  if (!white && !vol) { // lumière en haut, ombre vers les pieds
     g.globalCompositeOperation = 'source-atop'; const gr = g.createLinearGradient(0, 4, 0, Y); gr.addColorStop(0, 'rgba(255,255,255,.16)'); gr.addColorStop(0.5, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(10,0,30,.3)'); g.fillStyle = gr; g.fillRect(0, 0, 80, 68); g.globalCompositeOperation = 'source-over';
   }
 }
@@ -11743,7 +11785,7 @@ function drawEnemy(e) {
   drawMonster34(e, white);
   ctx.restore();
   // barre de vie
-  const bw = e.beh === 'blinde' ? 64 : e.beh === 'liane' ? 50 : 40, bx = e.x - bw / 2, by = e.y - (MON34[e.kind] || MON34.blinde).h * MON34.S * (e.elite ? ELITE.size : 1) * MON_SZ[e.hd || 0] - 12; // au-dessus de la tête
+  const bw = e.beh === 'blinde' ? 64 : e.beh === 'liane' ? 50 : 40, bx = e.x - bw / 2, by = e.y - (MON34[e.kind] || MON34.blinde).h * MON34.S * (e.elite ? ELITE.size : 1) * MON_SZ[e.hd || 0] * (ISO && MON3.size[e.kind] || 1) - 12 - (ISO ? (MON3.depth[e.kind] || 12) * 0.8 : 0); // au-dessus de la tête, dessus du crâne compris
   ctx.fillStyle = 'rgba(0,0,0,.6)'; ctx.fillRect(bx - 1, by - 1, bw + 2, 7);
   ctx.fillStyle = tc(e.type).bar;
   ctx.fillRect(bx, by, bw * Math.max(0, e.hp) / e.max, 5);
