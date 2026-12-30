@@ -23,7 +23,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="1886910631">
+<meta name="olin-build" content="920480715">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -10548,6 +10548,11 @@ const BPL = [-0.5, -0.62, 0.6]; // direction de la lumière
 const BP_P = 0.5;
 let BV = null, BPZ = null, BPT = new Float32Array(4096), BPS = new Float32Array(4096);
 let h3t = 0, h3s = 0; // résultat d'un rayon : profondeur et lumière
+let h3d = null; // avance (BV.dz) de la forme trouvée par bp3Front
+// formes déjà posées : f(x, y, 1) = face avant, f(x, y, -1) = face arrière
+const bp3Add = f => { f.dz = BV.dz; BV.L.push(f); };
+// avance à ajouter : aucune si on se pose sur une forme du même groupe (sinon l'avance se cumulait et les morceaux s'envolaient)
+const bp3Dz = () => h3d === BV.dz ? 0 : BV.dz;
 function bp3On(th) {
   const n = BP.W * BP.H; if (!BPZ || BPZ.length < n) BPZ = new Float32Array(n);
   BPZ.fill(-1e9); BV = { c: Math.cos(th), s: Math.sin(th), L: [], dz: 0 };
@@ -10555,8 +10560,8 @@ function bp3On(th) {
 function bp3Off() { BV = null; }
 // profondeur de ce qui est déjà dessiné en (x, y), vu de face ; null s'il n'y a rien
 function bp3Front(x, y) {
-  let best = null;
-  for (const f of BV.L) { const z = f(x, y); if (z !== null && (best === null || z > best)) best = z; }
+  let best = null; h3d = null;
+  for (const f of BV.L) { const z = f(x, y, 1); if (z !== null && (best === null || z > best)) { best = z; h3d = f.dz; } }
   return best;
 }
 const bp3Light = (nx, ny, nz) => { const a = nx * BV.c + nz * BV.s, b = nz * BV.c - nx * BV.s; return a * BPL[0] + ny * BPL[1] + b * BPL[2]; };
@@ -10581,8 +10586,8 @@ function bp3Raster(x0, y0, x1, y1, hit, pal, line) {
 // boule ; cut : seulement la moitié du haut (chapeau, cloche)
 function bp3Blob(cx, cy, rx, ry, pal, line, rz, cut) {
   rz = rz || (rx >= 2 * ry ? rx * 0.8 : Math.min(rx, ry));
-  const f = bp3Front(cx, cut ? cy - ry * 0.3 : cy), cz = (f === null ? 0 : Math.max(-rz * 0.5, f + Math.min(rz * 0.5, 4) - rz)) + BV.dz, { c, s } = BV;
-  BV.L.push((x, y) => { const u = (x - cx) / rx, v = (y - cy) / ry, d = u * u + v * v; return d > 1 || (cut && y > cy) ? null : cz + rz * Math.sqrt(1 - d); });
+  const f = bp3Front(cx, cut ? cy - ry * 0.3 : cy), cz = (f === null ? 0 : Math.max(-rz * 0.5, f + Math.min(rz * 0.5, 4) - rz)) + bp3Dz(), { c, s } = BV;
+  bp3Add((x, y, k) => { const u = (x - cx) / rx, v = (y - cy) / ry, d = u * u + v * v; return d > 1 || (cut && y > cy) ? null : cz + k * rz * Math.sqrt(1 - d); });
   const X = cx * c + cz * s, Y = cy + BP_P * (cz * c - cx * s), ex = Math.hypot(rx * c, rz * s), ey = ry + BP_P * Math.hypot(rz * c, rx * s);
   const ix = 1 / (rx * rx), iy = 1 / (ry * ry), iz = 1 / (rz * rz), A = s * s * ix + BP_P * BP_P * iy + c * c * iz;
   bp3Raster(X - ex, Y - ey, X + ex, Y + ey, (sx, sy) => {
@@ -10594,12 +10599,13 @@ function bp3Blob(cx, cy, rx, ry, pal, line, rz, cut) {
   }, pal, line !== false);
 }
 function bp3Limb(xa, ya, xb, yb, ra, rb, pal, line) {
-  const p = line === false ? 1.5 : 0.5, fa = bp3Front(xa, ya), fb = bp3Front(xb, yb), { c, s } = BV;
+  const p = line === false ? 1.5 : 0.5, fa = bp3Front(xa, ya); let da = bp3Dz(); const fb = bp3Front(xb, yb), { c, s } = BV; let db = bp3Dz();
+  if (fa === null) da = db; else if (fb === null) db = da;
   let za = fa === null ? null : Math.max(-ra * 0.5, fa + p - ra), zb = fb === null ? null : Math.max(-rb * 0.5, fb + p - rb);
   if (za === null) za = zb === null ? 0 : zb; if (zb === null) zb = za; // un bout dans le vide reste à la profondeur de l'autre
-  za += BV.dz; zb += BV.dz;
+  za += da; zb += db;
   { const dx = xb - xa, dy = yb - ya, L2 = dx * dx + dy * dy || 1;
-    BV.L.push((x, y) => { const k = Math.max(0, Math.min(1, ((x - xa) * dx + (y - ya) * dy) / L2)), r = ra + (rb - ra) * k, d = (x - xa - dx * k) ** 2 + (y - ya - dy * k) ** 2; return d > r * r ? null : za + (zb - za) * k + Math.sqrt(r * r - d); }); }
+    bp3Add((x, y, q) => { const k = Math.max(0, Math.min(1, ((x - xa) * dx + (y - ya) * dy) / L2)), r = ra + (rb - ra) * k, d = (x - xa - dx * k) ** 2 + (y - ya - dy * k) ** 2; return d > r * r ? null : za + (zb - za) * k + q * Math.sqrt(r * r - d); }); }
   const ta = za * c - xa * s, tb = zb * c - xb * s, ax = xa * c + za * s, ay = ya + BP_P * ta, bx = xb * c + zb * s, by = yb + BP_P * tb;
   const dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1, m = Math.max(ra, rb);
   bp3Raster(Math.min(ax, bx) - m, Math.min(ay, by) - m, Math.max(ax, bx) + m, Math.max(ay, by) + m, (sx, sy) => {
@@ -10610,8 +10616,8 @@ function bp3Limb(xa, ya, xb, yb, ra, rb, pal, line) {
 }
 function bp3Box(x, y, w, h, pal, line) {
   const a = w / 2, b = h / 2, e = 0.42 * Math.min(w, Math.max(h * 1.3, w > 2 * h ? w : 0)), cx = x + a, cy = y + b, { c, s } = BV;
-  const f = bp3Front(cx, cy), cz = (f === null ? 0 : f + Math.min(e * 0.5, 1.5) - e) + BV.dz;
-  BV.L.push((px, py) => Math.abs(px - cx) > a || Math.abs(py - cy) > b ? null : cz + e);
+  const f = bp3Front(cx, cy), cz = (f === null ? 0 : f + Math.min(e * 0.5, 1.5) - e) + (f === null ? BV.dz : bp3Dz());
+  bp3Add((px, py, k) => Math.abs(px - cx) > a || Math.abs(py - cy) > b ? null : cz + k * e);
   const X = cx * c + cz * s, Y = cy + BP_P * (cz * c - cx * s), ex = Math.abs(a * c) + Math.abs(e * s), ey = b + BP_P * (Math.abs(e * c) + Math.abs(a * s));
   const D = [-s, -BP_P, c], E = [a, b, e], O = [0, 0, 0], N = [bp3Light(-Math.sign(s) || 1, 0, 0), bp3Light(0, -1, 0), bp3Light(0, 0, Math.sign(c) || 1)];
   bp3Raster(X - ex, Y - ey, X + ex, Y + ey, (sx, sy) => {
@@ -10628,11 +10634,11 @@ function bp3Box(x, y, w, h, pal, line) {
 }
 // tronc : cylindre debout, avec un dessus
 function bp3Trunk(x, y, w, h, pal, line) {
-  const r = w / 2, rz = r * 0.85, cx = x + r, y1 = y + h, { c, s } = BV, ix = 1 / (r * r), iz = 1 / (rz * rz), A = s * s * ix + c * c * iz;
-  BV.L.push((px, py) => { const u = (px - cx) / r; return u * u > 1 || py < y || py > y1 ? null : rz * Math.sqrt(1 - u * u); });
-  const X = cx * c, Y = -BP_P * cx * s;
+  const r = w / 2, rz = r * 0.85, cx = x + r, cz = BV.dz, y1 = y + h, { c, s } = BV, ix = 1 / (r * r), iz = 1 / (rz * rz), A = s * s * ix + c * c * iz;
+  bp3Add((px, py, k) => { const u = (px - cx) / r; return u * u > 1 || py < y || py > y1 ? null : cz + k * rz * Math.sqrt(1 - u * u); });
+  const X = cx * c + cz * s, Y = BP_P * (cz * c - cx * s);
   bp3Raster(X - r, Y + y - r * BP_P, X + r, Y + y1 + r * BP_P, (sx, sy) => {
-    const ox = sx * c - cx, oz = sx * s, b = -s * ox * ix + c * oz * iz, q = b * b - A * (ox * ox * ix + oz * oz * iz - 1); if (q < 0) return false;
+    const ox = sx * c - cx, oz = sx * s - cz, b = -s * ox * ix + c * oz * iz, q = b * b - A * (ox * ox * ix + oz * oz * iz - 1); if (q < 0) return false;
     let t = (Math.sqrt(q) - b) / A; const t2 = (-Math.sqrt(q) - b) / A, py = sy - BP_P * t;
     if (py > y1) return false;
     if (py < y) { t = (sy - y) / BP_P; if (t < t2 || t > (Math.sqrt(q) - b) / A) return false; h3t = t; h3s = bp3Light(0, -1, 0); return true; }
@@ -10643,20 +10649,20 @@ function bp3Trunk(x, y, w, h, pal, line) {
 function bpRear(f) {
   if (!BV || BV.c > 0) return;
   const o = BV, L = o.L.slice();
-  BV = { c: -o.c, s: -o.s, dz: 0, L: [(x, y) => { let b = null; for (const g of L) { const z = g(-x, y); if (z !== null && (b === null || z > b)) b = z; } return b; }] };
+  BV = { c: -o.c, s: -o.s, dz: 0, L: [(x, y) => { let b = null; for (const g of L) { const z = g(-x, y, -1); if (z !== null && (b === null || -z > b)) b = -z; } return b; }] };
   f(); BV = o;
 }
 // forme plate quelconque (aile) : debout dans le plan du corps
 function bp3Flat(x0, y0, x1, y1, inside, pal, line) {
-  const { c, s } = BV, k = Math.abs(c) < 0.2 ? 0.2 * (Math.sign(c) || 1) : c, dy = BP_P * Math.max(Math.abs(x0), Math.abs(x1)) * Math.abs(s);
-  BV.L.push((x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1 && inside(x, y) ? 0 : null);
-  const xa = Math.min(x0 * c, x1 * c), xb = Math.max(x0 * c, x1 * c);
-  bp3Raster(xa, y0 - dy, xb, y1 + dy, (sx, sy) => { const t = -sx * s / k, n = inside(sx / k, sy - BP_P * t); if (!n) return false; h3t = t; h3s = n[0] * BPL[0] + n[1] * BPL[1] + n[2] * BPL[2]; return true; }, pal, line);
+  const { c, s } = BV, z0 = BV.dz, k = Math.abs(c) < 0.2 ? 0.2 * (Math.sign(c) || 1) : c, dy = BP_P * Math.max(Math.abs(x0), Math.abs(x1)) * Math.abs(s);
+  bp3Add((x, y) => x >= x0 && x <= x1 && y >= y0 && y <= y1 && inside(x, y) ? z0 : null);
+  const xa = Math.min(x0 * c, x1 * c) + z0 * s, xb = Math.max(x0 * c, x1 * c) + z0 * s, dz = BP_P * Math.abs(z0);
+  bp3Raster(xa, y0 - dy - dz, xb, y1 + dy + dz, (sx, sy) => { const px = (sx - z0 * s) / k, t = z0 * c - px * s, n = inside(px, sy - BP_P * t); if (!n) return false; h3t = t; h3s = n[0] * BPL[0] + n[1] * BPL[1] + n[2] * BPL[2]; return true; }, pal, line);
 }
 function bp3Px(x, y, w, h, col) { // petits détails peints sur la surface
   const v = bpc(col), { c, s } = BV;
   for (let py = Math.round(y); py < Math.round(y + h); py++) for (let px = Math.round(x); px < Math.round(x + w); px++) {
-    const u = px + 0.5, z = bp3Front(u, py + 0.5) || 0, t = z * c - u * s, X = Math.round(BP.X + u * c + z * s - 0.5), Y = Math.round(BP.Y + py + BP_P * t);
+    const u = px + 0.5, zf = bp3Front(u, py + 0.5), z = zf === null ? BV.dz : zf, t = z * c - u * s, X = Math.round(BP.X + u * c + z * s - 0.5), Y = Math.round(BP.Y + py + BP_P * t);
     if (X < 0 || Y < 0 || X >= BP.W || Y >= BP.H) continue;
     const i = Y * BP.W + X; if (t + 2 > BPZ[i]) BP.buf[i] = v;
   }
@@ -10778,14 +10784,14 @@ const bossDraw = {
       for (let s = 0.2; s < 0.95; s += 0.25) { const u = 1 - s, x = u * u * i * 12 + 2 * u * s * cx + s * s * hx, y = u * u * -34 + 2 * u * s * cy + s * s * hy; bpSpike(x, y - 5, x - d * 4, y - 12, 2.5, A); }
       bpBlob(hx, hy, 11, 8, TEAL); bpLimb(hx, hy + 1, hx + d * 14, hy + 2, 6, 4, TEAL); // tête et museau
       bpSpike(hx - d * 6, hy - 5, hx - d * 15, hy - 13, 3, A); bpSpike(hx - d * 2, hy - 7, hx - d * 6, hy - 17, 3, A); // nageoires
-      if (cast) { bpPx(hx + d * (d > 0 ? 3 : -15), hy + 3, 12, 4, '#0c0610'); for (let k = 0; k < 4; k++) bpPx(hx + d * (5 + k * 3) - (d < 0 ? 1 : 0), hy + 3, 1, 2, '#ffffff'); }
+      if (cast) { bpPx(hx + (d > 0 ? 3 : -15), hy + 3, 12, 4, '#0c0610'); for (let k = 0; k < 4; k++) bpPx(hx + d * (5 + k * 3) - (d < 0 ? 1 : 0), hy + 3, 1, 2, '#ffffff'); }
       bpEye(hx + d * 3, hy - 2, 3.2, A[2], 1, cast);
     }
   },
   // Colosse Écorce : arbre-géant, visage creusé dans l'écorce, couronne de feuilles (ou de flammes)
   colosse(e, A, t, cast, d, f) {
     const fire = e.type === 'feu', sway = Math.round(Math.sin(f * 0.5) * 3);
-    for (const s of [-1, 1]) for (const k of [0, 1]) bpLimb(s * 10, -16, s * (30 + k * 14), -2 + k * 2, 7 - k * 2, 2, BARK);
+    for (const s of [-1, 1]) for (const k of [0, 1]) bpAt(k ? -13 : 13, () => bpLimb(s * 10, -16, s * (30 + k * 14), -2 + k * 2, 7 - k * 2, 2, BARK));
     for (const s of [-1, 1]) { // bras-branches
       const hx = s * 50, hy = (cast ? -100 : -64) + (s === d ? sway : -sway);
       bpLimb(s * 22, -66, s * 40, (cast ? -88 : -70), 8, 6, BARK); bpLimb(s * 40, (cast ? -88 : -70), hx, hy, 6, 4, BARK);
@@ -10799,17 +10805,19 @@ const bossDraw = {
     bpBlob(-16, -30, 9, 6, MOSS); bpBlob(17, -76, 8, 5, MOSS);
     bpRear(() => { for (const x of [-15, -5, 6, 16]) for (let y = -78; y < -16; y += 3) bpPx(x + Math.round(Math.sin(y * 0.25 + x) * 1.5), y, 1, 2, BARK[0]); bpBlob(-8, -50, 8, 5, MOSS); bpBlob(11, -32, 9, 6, MOSS); bpBlob(6, -66, 5, 6, ['#0c0610', '#160c10', '#24160f', '#432a1b'], false); });
     for (let i = 0; i < 11; i++) { // couronne
-      const a = i / 11 * Math.PI * 2 + f * (e.stage === 3 ? 0.25 : 0.06), cx = Math.cos(a) * 30, cy = -92 + Math.sin(a) * 9;
-      if (fire) { const fl = 12 + ((i * 7 + f) % 5) * 2; bpSpike(cx, cy + 4, cx + Math.sin(f + i) * 3, cy - fl, 6, A); bpSpike(cx, cy + 2, cx, cy - fl * 0.5, 3, bpPal('#ffe14a'), false); }
-      else bpBlob(cx, cy, 11, 8, i % 3 ? LEAF : bpPal(A[2]));
+      const a = i / 11 * Math.PI * 2 + f * (e.stage === 3 ? 0.25 : 0.06), cx = Math.cos(a) * (BV ? 26 : 30), cy = BV ? -88 : -92 + Math.sin(a) * 9; // en 3D : un vrai cercle autour du tronc
+      bpAt(Math.sin(a) * 23, () => {
+        if (fire) { const fl = 12 + ((i * 7 + f) % 5) * 2; bpSpike(cx, cy + 4, cx + Math.sin(f + i) * 3, cy - fl, 6, A); bpSpike(cx, cy + 2, cx, cy - fl * 0.5, 3, bpPal('#ffe14a'), false); if (BV && BV.c < 0) bpRear(() => bpSpike(-cx, cy + 2, -cx, cy - fl * 0.5, 3, bpPal('#ffe14a'), false)); }
+        else bpBlob(cx, cy, 11, 8, i % 3 ? LEAF : bpPal(A[2]));
+      });
     }
-    if (!fire) bpBlob(0, -100, 14, 9, LEAF);
+    if (!fire) bpAt(0, () => bpBlob(0, -100, BV ? 23 : 14, BV ? 13 : 9, LEAF));
   },
   // Léviathan Vapeur : serpent cuirassé qui sort du sol en anneaux, crête de nageoires, mâchoires à crocs
   leviathan(e, A, t, cast, d, f) {
     for (const [hx, w] of [[-36, 11], [-9, 13]]) { // anneaux qui sortent du sol
       bpBlob(hx, -2, w + 6, 5, ['#0c0610', '#140c18', '#1c1424', '#241a2e'], false);
-      for (let a = 0; a <= Math.PI; a += 0.22) { const x = hx + Math.cos(Math.PI - a) * w, y = -2 - Math.sin(a) * (w * 1.6); bpBlob(x, y, 7, 7, SCALE); if (a > 0.6 && a < 2.6) bpSpike(x, y - 5, x - 2, y - 12, 2.5, A); }
+      for (let a = 0; a <= Math.PI; a += 0.22) { const x = hx + Math.cos(Math.PI - a) * w, y = -2 - Math.sin(a) * (w * 1.6); bpAt(0, () => bpBlob(x, y, 7, 7, SCALE)); if (a > 0.6 && a < 2.6) bpAt(0, () => bpSpike(x, y - 5, x - 2, y - 12, 2.5, A)); }
     }
     bpBlob(26, -2, 20, 6, ['#0c0610', '#140c18', '#1c1424', '#241a2e'], false);
     const sw = Math.round(Math.sin(f * 0.6) * 4);
@@ -10831,13 +10839,13 @@ const bossDraw = {
   // Mère Spore : énorme champignon vivant, chapeau constellé de taches qui brillent, rangée d'yeux, bouche à crocs
   spore(e, A, t, cast, d, f) {
     const br = Math.round(Math.sin(f * 0.6) * 2), cap = bpPal(bpMix(A[2], -0.25));
-    for (const s of [-1, 1]) for (const k of [0, 1]) bpLimb(s * (8 + k * 10), -10, s * (20 + k * 16), 0, 6 - k, 3, FLESH);
+    for (const s of [-1, 1]) for (const k of [0, 1]) bpAt(k ? -12 : 14, () => bpLimb(s * (8 + k * 10), -10, s * (20 + k * 16), 0, 6 - k, 3, FLESH));
     bpBlob(0, -30, 31, 27 + br, FLESH); bpBlob(0, -22, 18, 12, PALE);
     for (const [x, y, r] of [[-20, -44, 3], [-10, -48, 3.4], [0, -50, 3.8], [10, -48, 3.4], [20, -44, 3]]) bpEye(x + d, y - br * 0.5, r, A[2], (f + x) % 23 < 2 ? 0.2 : 1, cast); // yeux qui clignent
     bpBox(-14, -30 + br, 28, cast ? 12 : 6, 3, ['#0c0610', '#0c0610', '#160c10', '#1a1014'], false);
     for (let k = -11; k < 12; k += 4) { bpSpike(k, -30 + br, k + 1, -25 + br, 1.6, BONE, false); if (cast) bpSpike(k + 2, -18 + br, k + 2, -23 + br, 1.4, BONE, false); }
-    if (BV) bp3Blob(0, -58, 56, 36, cap, true, 15, true); else bpShape(-58, -96, 58, -54, (px, py) => { const nx = px / 56, ny = (py + 58) / 36; if (py > -58 || nx * nx + ny * ny > 1) return null; return [nx, ny, Math.sqrt(1 - nx * nx - ny * ny)]; }, cap); // chapeau
-    for (let x = -52; x < 52; x += 3) bpPx(x, -58, 2, 3, '#1a0e1e'); // lamelles
+    if (BV) bpAt(-9, () => bp3Blob(0, -62, 50, 33, cap, true, 35, true)); else bpShape(-58, -96, 58, -54, (px, py) => { const nx = px / 56, ny = (py + 58) / 36; if (py > -58 || nx * nx + ny * ny > 1) return null; return [nx, ny, Math.sqrt(1 - nx * nx - ny * ny)]; }, cap); // chapeau
+    if (!BV) for (let x = -52; x < 52; x += 3) bpPx(x, -58, 2, 3, '#1a0e1e'); // lamelles
     for (const [x, y, r] of [[-30, -70, 6], [-8, -84, 7], [18, -76, 5], [36, -66, 4], [-44, -62, 3], [4, -66, 4], [-22, -86, 3]]) bpBlob(x, y, r, r * 0.8, [A[2], A[3], '#ffffff', '#ffffff'], false);
     bpRear(() => { for (const [x, y, r] of [[-28, -68, 6], [-4, -80, 7], [20, -72, 5], [38, -64, 4], [4, -64, 4]]) bpBlob(x, y, r, r * 0.8, [A[2], A[3], '#ffffff', '#ffffff'], false); for (const x of [-12, 0, 12]) for (let y = -40; y < -16; y += 3) bpPx(x, y, 1, 2, FLESH[0]); });
     for (let i = 0; i < 6; i++) { const a = f * 0.15 + i; bpPx(Math.cos(a) * 56, -40 + Math.sin(a * 1.3) * 26, 2, 2, i % 2 ? A[3] : A[2]); } // spores
@@ -10863,7 +10871,7 @@ const bossDraw = {
   // Golem Faille : bloc de pierre géant, faille qui brille du haut en bas, mains-blocs, rochers qui flottent autour
   golem(e, A, t, cast, d, f) {
     const br = Math.round(Math.sin(f * 0.7) * 1.5);
-    for (let i = 0; i < 5; i++) { const a = f * 0.12 + i * 1.26; if (Math.sin(a) < 0) bpBlob(Math.cos(a) * 54, -66 + Math.sin(a) * 10, 5, 4, SLATE); } // rochers derrière
+    for (let i = 0; i < 5; i++) { const a = f * 0.12 + i * 1.26; if (Math.sin(a) < 0) bpAt(Math.sin(a) * 44, () => bpBlob(Math.cos(a) * 54, -66 + Math.sin(a) * 10, 5, 4, SLATE)); } // rochers derrière
     for (const s of [-1, 1]) { bpBox(s * 18 - 9, -32, 18, 26, 5, SLATE); bpBox(s * 18 - 12, -9, 24, 9, 3, SLATE); }
     bpBox(-34, -92 + br, 68, 64, 12, SLATE); bpBox(-30, -100 + br, 60, 14, 6, SLATE);
     for (const [x, y] of [[-24, -80], [22, -72], [-21, -50], [23, -46]]) bpBox(x - 5, y + br, 10, 8, 2, SLATE);
@@ -10871,13 +10879,13 @@ const bossDraw = {
     bpRear(() => { for (let y = -90; y < -34; y += 2) { const x = Math.round(Math.sin(y * 0.22) * 6); bpPx(x - 1, y + br, 2, 2, A[2]); } bpSpike(-16, -74 + br, -20, -92 + br, 5, A); bpSpike(15, -60 + br, 20, -78 + br, 4, A); bpBox(-28, -54 + br, 14, 12, 3, SLATE); });
     for (const s of [-1, 1]) {
       const hy = cast ? -100 : -42 + Math.round(Math.sin(f * 0.7 + s) * 2);
-      bpLimb(s * 34, -86 + br, s * 46, (hy - 86) / 2, 10, 9, SLATE);
-      bpBox(s * 46 - 14, hy - 12, 28, 24, 6, SLATE); for (const k of [-8, 0, 8]) bpBox(s * 46 + k - 3, hy + 8, 6, 6, 2, SLATE);
+      bpAt(0, () => { bpLimb(s * 34, -86 + br, s * 46, (hy - 86) / 2, 10, 9, SLATE); if (BV) bpLimb(s * 46, (hy - 86) / 2, s * 46, hy - 6, 9, 9, SLATE); });
+      bpAt(0, () => bpBox(s * 46 - 14, hy - 12, 28, 24, 6, SLATE)); for (const k of [-8, 0, 8]) bpBox(s * 46 + k - 3, hy + 8, 6, 6, 2, SLATE);
       bpSpike(s * 46, hy - 10, s * 50, hy - 22, 4, A);
     }
     bpBox(d * 2 - 13, -114 + br, 26, 18, 5, SLATE); bpPx(d * 2 - 9, -107 + br, 18, 4, '#0c0610');
     bpPx(d * 2 - 8, -106 + br, 6, 2, cast ? '#ffffff' : A[3]); bpPx(d * 2 + 2, -106 + br, 6, 2, cast ? '#ffffff' : A[3]);
-    for (let i = 0; i < 5; i++) { const a = f * 0.12 + i * 1.26; if (Math.sin(a) >= 0) bpBlob(Math.cos(a) * 54, -66 + Math.sin(a) * 10, 5, 4, SLATE); } // rochers devant
+    for (let i = 0; i < 5; i++) { const a = f * 0.12 + i * 1.26; if (Math.sin(a) >= 0) bpAt(Math.sin(a) * 44, () => bpBlob(Math.cos(a) * 54, -66 + Math.sin(a) * 10, 5, 4, SLATE)); } // rochers devant
   },
   // Harpie Orage : grand oiseau de tempête, ailes déployées, serres de fer, crête d'éclairs
   harpie(e, A, t, cast, d, f) {
@@ -10920,18 +10928,18 @@ const bossDraw = {
   wyverne(e, A, t, cast, d, f) {
     const br = Math.round(Math.sin(f * 0.6) * 2), MEM = bpPal(bpMix(A[2], -0.35));
     let lx = -d * 18, ly = -26;
-    for (let s = 0.15; s <= 1.001; s += 0.15) { const x = -d * (18 + s * 42), y = -26 + s * 18 + Math.sin(f * 0.5 + s * 3) * 4; bpLimb(lx, ly, x, y, 9 - s * 6, 9 - s * 7, SLATE); if (s > 0.3) bpSpike(x, y - 4, x - d * 2, y - 12, 2.5, A); lx = x; ly = y; }
-    { // aile repliée : membrane en triangles entre l'épaule et trois doigts, bord en festons
-      const sx = -d * 2, sy = -60 + br, tips = [[-d * 22, -104 + br], [-d * 40, -92 + br], [-d * 48, -70 + br], [-d * 30, -56 + br]];
+    for (let s = 0.15; s <= 1.001; s += 0.15) { const x = -d * (18 + s * 42), y = -26 + s * 18 + Math.sin(f * 0.5 + s * 3) * 4, X = lx, Y = ly; bpAt(0, () => bpLimb(X, Y, x, y, 9 - s * 6, 9 - s * 7, SLATE)); if (s > 0.3) bpAt(0, () => bpSpike(x, y - 4, x - d * 2, y - 12, 2.5, A)); lx = x; ly = y; }
+    for (const z of BV ? [-11, 11] : [0]) { // ailes repliées : membrane en triangles entre l'épaule et trois doigts, bord en festons
+      const v = z < 0 ? d * 7 : 0, sx = -d * 2 + v, sy = -60 + br, tips = [[-d * 22 + v, -104 + br], [-d * 40 + v, -92 + br], [-d * 48 + v, -70 + br], [-d * 30 + v, -56 + br]];
       const inTri = (px, py, a, b, c) => { const s = (p, q, r) => (p[0] - r[0]) * (q[1] - r[1]) - (q[0] - r[0]) * (p[1] - r[1]); const P = [px, py], d1 = s(P, a, b), d2 = s(P, b, c), d3 = s(P, c, a); return !((d1 < 0 || d2 < 0 || d3 < 0) && (d1 > 0 || d2 > 0 || d3 > 0)); };
-      bpShape(-50, -106, 50, -52, (px, py) => { for (let i = 0; i < 3; i++) if (inTri(px, py, [sx, sy], tips[i], tips[i + 1])) return [-0.3 * d, -0.4 + i * 0.25, 0.85]; return null; }, MEM);
-      for (const [x, y] of tips.slice(0, 3)) { bpLimb(sx, sy, x, y, 3, 1.6, SLATE); bpSpike(x, y, x - d * 3, y - 5, 1.6, A, false); }
+      bpAt(z, () => bpShape(-52, -106, 52, -52, (px, py) => { for (let i = 0; i < 3; i++) if (inTri(px, py, [sx, sy], tips[i], tips[i + 1])) return [-0.3 * d, -0.4 + i * 0.25, 0.85]; return null; }, MEM));
+      for (const [x, y] of tips.slice(0, 3)) bpAt(z, () => { bpLimb(sx, sy, x, y, 3, 1.6, SLATE); bpSpike(x, y, x - d * 3, y - 5, 1.6, A, false); });
     }
-    for (const x of [-16, 12]) { bpLimb(x, -38, x + 2, -7, 7, 5, SLATE); bpBlob(x + 3, -5, 8, 4, SLATE); for (const k of [-4, 0, 4]) bpSpike(x + 3 + k, -3, x + 4 + k, 2, 1.5, BONE); }
+    for (const [x, z] of BV ? [[-20, -11], [15, -11], [-15, 11], [11, 11]] : [[-16, 0], [12, 0]]) bpAt(z, () => { bpLimb(x, -38, x + 2, -7, 7, 5, SLATE); bpBlob(x + 3, -5, 8, 4, SLATE); for (const k of [-4, 0, 4]) bpSpike(x + 3 + k, -3, x + 4 + k, 2, 1.5, BONE); });
     bpBlob(-2, -48 + br, 30, 20, SLATE); bpBlob(d * 4, -38 + br, 18, 9, BONE);
     for (const [x, h] of [[-20, 14], [-8, 22], [4, 26], [16, 18]]) bpSpike(x * -d, -64 + br, x * -d + d * 2, -64 - h + br, 4.5, A); // cristaux du dos
     let nx = d * 18, ny = -58 + br;
-    for (let s = 0.2; s <= 1.001; s += 0.2) { const x = d * (18 + s * 16), y = -58 + br - s * 28; bpLimb(nx, ny, x, y, 9 - s * 2, 9 - s * 2.4, SLATE); nx = x; ny = y; }
+    for (let s = 0.2; s <= 1.001; s += 0.2) { const x = d * (18 + s * 16), y = -58 + br - s * 28, X = nx, Y = ny; bpAt(0, () => bpLimb(X, Y, x, y, 9 - s * 2, 9 - s * 2.4, SLATE)); nx = x; ny = y; }
     const hx = nx + d * 4, hy = ny - 4, jaw = cast ? 8 : 2;
     bpBlob(hx, hy, 11, 9, SLATE); bpLimb(hx, hy + 1, hx + d * 20, hy + 3, 7, 4, SLATE); bpLimb(hx + d * 2, hy + 7 + jaw, hx + d * 18, hy + 7 + jaw, 4, 3, SLATE);
     for (let k = 0; k < 4; k++) bpSpike(hx + d * (6 + k * 4), hy + 7, hx + d * (7 + k * 4), hy + 10, 1.3, BONE, false);
@@ -10942,13 +10950,15 @@ const bossDraw = {
   meduse(e, A, t, cast, d, f) {
     const hv = Math.round(Math.sin(f * 0.5) * 3), bell = bpPal(bpMix(A[2], -0.15));
     for (let i = 0; i < 7; i++) {
-      const x0 = -30 + i * 10; let lx = x0, ly = -50 + hv;
-      for (let s = 1; s <= 6; s++) { const x = x0 + Math.sin(f * 0.6 + i + s * 0.8) * (3 + s), y = -50 + hv + s * 8; bpLimb(lx, ly, x, y, 3 - s * 0.3, 2.6 - s * 0.3, GEL); lx = x; ly = y; }
-      if (cast || f % 4 === i % 4) bpPx(lx - 1, ly, 2, 2, A[3]);
+      const q = i / 7 * Math.PI * 2 + 0.4, x0 = BV ? Math.cos(q) * 31 : -30 + i * 10, z0 = Math.sin(q) * 25; let lx = x0, ly = -50 + hv; // en 3D : en cercle sous la cloche
+      for (let s = 1; s <= 6; s++) { const x = x0 + Math.sin(f * 0.6 + i + s * 0.8) * (3 + s), y = -50 + hv + s * 8, X = lx, Y = ly; bpAt(z0, () => bpLimb(X, Y, x, y, 3 - s * 0.3, 2.6 - s * 0.3, GEL)); lx = x; ly = y; }
+      if (cast || f % 4 === i % 4) bpAt(z0 + 3, () => bpPx(lx - 1, ly, 2, 2, A[3]));
     }
-    for (const s of [-1, 1]) { let lx = s * 7, ly = -52 + hv; for (let k = 1; k <= 5; k++) { const x = s * 7 + Math.sin(f * 0.4 + k + s) * 6, y = -52 + hv + k * 9; bpLimb(lx, ly, x, y, 5 - k * 0.6, 4.5 - k * 0.6, bell); lx = x; ly = y; } }
-    if (BV) bp3Blob(0, -50 + hv, 45, 58, bell, true, 20, true); else bpShape(-46, -110 + hv, 46, -48 + hv, (px, py) => { const nx = px / 45, ny = (py + 50 - hv) / 58; if (py > -50 + hv || nx * nx + ny * ny > 1) return null; return [nx, ny, Math.sqrt(1 - nx * nx - ny * ny)]; }, bell);
-    for (let x = -42; x <= 42; x += 7) bpBlob(x, -49 + hv, 4, 2.6, bell, false);
+    for (const s of [-1, 1]) { let lx = s * 7, ly = -52 + hv; for (let k = 1; k <= 5; k++) { const x = s * 7 + Math.sin(f * 0.4 + k + s) * 6, y = -52 + hv + k * 9, X = lx, Y = ly; bpAt(s * 4, () => bpLimb(X, Y, x, y, 5 - k * 0.6, 4.5 - k * 0.6, bell)); lx = x; ly = y; } }
+    if (BV) bpAt(0, () => bp3Blob(0, -54 + hv, 44, 54, bell, true, 36, true)); else bpShape(-46, -110 + hv, 46, -48 + hv, (px, py) => { const nx = px / 45, ny = (py + 50 - hv) / 58; if (py > -50 + hv || nx * nx + ny * ny > 1) return null; return [nx, ny, Math.sqrt(1 - nx * nx - ny * ny)]; }, bell);
+    if (BV) for (let i = 0; i < 20; i++) { const a = i / 20 * Math.PI * 2; bpAt(Math.sin(a) * 34, () => bpBlob(Math.cos(a) * 42, -53 + hv, 4, 2.6, bell, false)); } // bord en perles, tout autour
+    else for (let x = -42; x <= 42; x += 7) bpBlob(x, -49 + hv, 4, 2.6, bell, false);
+    bpRear(() => { bpBlob(0, -86 + hv, 15, 11, bpPal(bpMix(A[2], 0.25)), false); for (const [x, y, r] of [[-20, -72, 4], [18, -70, 4.6], [0, -66, 3.4]]) bpBlob(x, y + hv, r, r * 0.8, [A[2], A[3], '#ffffff', '#ffffff'], false); });
     bpBlob(0, -84 + hv, 16, 11, bpPal(bpMix(A[2], 0.25)), false);
     for (const [x, y] of [[-14, -70], [0, -66], [14, -70]]) bpEye(x + d * 2, y + hv, 3.6, A[2], (f + x) % 19 < 2 ? 0.2 : 1, cast);
     if (f % 2 === 0 || cast) for (let k = 0; k < 5; k++) { const a = f * 0.4 + k * 1.25; bpPx(Math.cos(a) * 50, -70 + Math.sin(a) * 30 + hv, 2, 2, A[3]); }
@@ -10958,7 +10968,8 @@ const bossDraw = {
     const hv = Math.round(Math.sin(f * 0.6) * 3), CL = ['#3a4656', '#6a7a8e', '#a8b8ca', '#e6eef6'];
     for (let i = 0; i < 8; i++) { const y = -4 - i * 6, w = 6 + i * 3.5, sh = Math.sin(f * 0.8 + i) * 4; bpBlob(sh, y, w, 3.5, i % 2 ? PLUME : CL, false); } // tornade
     for (const [x, y, r] of [[-30, -56, 14], [30, -56, 14], [-40, -76, 11], [40, -76, 11], [0, -48, 18]]) bpBlob(x, y + hv, r, r * 0.8, CL); // cape de nuages
-    bpBox(-24, -96 + hv, 48, 46, 10, SLATE); for (let y = -90; y < -54; y += 2) bpPx(Math.round(Math.sin(y * 0.35) * 3) - 1, y + hv, 2, 2, A[2]); // faille
+    bpBox(-24, -96 + hv, 48, 46, 10, SLATE); if (BV) for (const [x, y, r] of [[-17, -84, 11], [0, -87, 12], [17, -84, 11], [-10, -68, 11], [11, -67, 11], [0, -54, 11]]) bpAt(-21, () => bpBlob(x + Math.sin(f * 0.3 + y) * 1.5, y + hv, r, r * 0.85, CL)); // la cape tombe dans le dos
+    for (let y = -90; y < -54; y += 2) bpPx(Math.round(Math.sin(y * 0.35) * 3) - 1, y + hv, 2, 2, A[2]); // faille
     for (const s of [-1, 1]) {
       const hy = cast ? -104 : -60 + Math.round(Math.sin(f * 0.6 + s) * 2);
       bpBlob(s * 26, -90 + hv, 12, 10, SLATE);
@@ -11061,7 +11072,7 @@ const bossDraw = {
   empereur(e, A, t, cast, d, f) {
     const hv = Math.round(Math.sin(f * 0.4) * 2.5), N = ['#06040e', '#120c24', '#22183e', '#463470'], N2 = ['#0a0618', '#1c1238', '#36225e', '#6a4aa8'], GD = ['#4a2c08', '#94661a', '#dca63a', '#ffe9a0'], LU = ['#c8902a', '#ffd34d', '#fff0a8', '#ffffff'];
     for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2 + f * 0.04, q = i % 2 ? 31 : 27; bpAt(-13, () => bpSpike(Math.cos(a) * 18, -85 + hv + Math.sin(a) * 18, Math.cos(a) * q, -85 + hv + Math.sin(a) * q, 4, i % 2 ? LU : A)); }  // couronne de lumière
-    bpAt(-11, () => bpDisk(0, -85 + hv, 21.5, 21.5, 4, LU)); bpAt(-8, () => bpDisk(0, -85 + hv, 19.5, 19.5, 4, N));                                                                     // soleil noir
+    if (BV) bpAt(-13, () => bpDisk(0, -85 + hv, 18.5, 18.5, 4, N2)); bpAt(-11, () => bpDisk(0, -85 + hv, 21.5, 21.5, 4, LU)); bpAt(-8, () => bpDisk(0, -85 + hv, 19.5, 19.5, 4, N));                                                                     // soleil noir
     for (let k = 0; k < 11; k++) { const a = k / 11 * Math.PI * 2, x = Math.cos(a) * 21, z = Math.sin(a) * 15; bpAt(z, () => bpSpike(x * 0.8, -26 + hv, x * 1.25 + Math.sin(f * 0.6 + k * 2) * 3, -1 + hv * 0.5, 7.4, k % 2 ? N2 : N)); }                                           // bas de la robe
     bpAt(0, () => bpLimb(0, -60 + hv, 0, -28 + hv, 12, 21, N)); bpAt(0, () => bpBlob(0, -66 + hv, 19, 14, N2));                                                                        // robe et buste
     bpAt(17, () => bpLimb(0, -56 + hv, 0, -20 + hv, 4, 6, GD)); for (let k = 0; k < 4; k++) bpAt(24, () => bpBlob(0, -50 + k * 9 + hv, 2.6, 2.6, A, false));                              // étole dorée
@@ -11145,10 +11156,10 @@ const bossDraw = {
     const gear = (x, y, r, a, z, P, n = 9) => { for (let i = 0; i < n; i++) { const q = a + i / n * 6.283; bpAt(z - 1, () => bpLimb(x + Math.cos(q) * r * 0.8, y + Math.sin(q) * r * 0.8, x + Math.cos(q) * (r + 4), y + Math.sin(q) * (r + 4), r * 0.15 + 1.4, r * 0.11 + 1, P)); } bpAt(z, () => bpBlob(x, y, r, r, P)); bpAt(z + r * 0.7, () => bpBlob(x, y, r * 0.55, r * 0.55, N)); bpAt(z + r * 0.9, () => bpBlob(x, y, r * 0.26, r * 0.26, A, false)); };
     gear(-22, -92 + hv, 17, f * sp * 0.5, -22, G2, 10); gear(24, -88 + hv, 14, -f * sp * 0.6 + 0.2, -22, G, 8); gear(0, -108 + hv, 10, f * sp * 0.8, -24, G2, 7); // engrenages du dos
     bpAt(0, () => bpBox(-21, -46, 42, 40, 4, G2)); bpAt(-1, () => bpBox(-26, -9, 52, 9, 3, G)); for (const s of [-1, 1]) { bpAt(9, () => bpBox(s * 20 - 3, -46, 6, 40, 2, G)); bpAt(4, () => bpBlob(s * 22, -4, 6, 5, G)); } // caisse d'horloge
-    bpAt(16, () => bpBox(-13, -41, 26, 31, 3, ['#0a0612', '#140e20', '#1e1630', '#2c2244'])); bpAt(22, () => { bpLimb(0, -40, sw * 8, -19, 1.2, 1.2, G); bpBlob(sw * 8, -18, 6, 6, cast ? W : G); bpBlob(sw * 8, -18, 2.6, 2.6, A, false); }); // balancier
-    bpAt(0, () => { bpBlob(0, -66 + hv, 29, 26, G2); }); bpAt(6, () => bpBlob(0, -66 + hv, 27, 25, G)); bpAt(17, () => bpBlob(0, -66 + hv, 21, 20, IV)); // cadran
-    for (let i = 0; i < 12; i++) { const q = i / 12 * 6.283; bpAt(36, () => bpPx(Math.cos(q) * 17 - 1, -66 + hv + Math.sin(q) * 16 - 1, i % 3 ? 2 : 3, i % 3 ? 2 : 3, i % 3 ? '#6a5838' : '#1a1020')); }
-    const h1 = f * (cast ? 0.6 : 0.16), h2 = f * (cast ? -0.35 : 0.03); bpAt(37, () => { bpLimb(0, -66 + hv, Math.cos(h1) * 15, -66 + hv + Math.sin(h1) * 14, 1.7, 0.8, N, false); bpLimb(0, -66 + hv, Math.cos(h2) * 9, -66 + hv + Math.sin(h2) * 9, 2.4, 1.2, bpPal(bpMix(A[2], -0.3)), false); bpBlob(0, -66 + hv, 3.4, 3.4, cast ? W : A, false); });
+    bpAt(16, () => bpBox(-13, -41, 26, 31, 3, ['#0a0612', '#140e20', '#1e1630', '#2c2244'])); bpAt(30, () => { bpLimb(0, -40, sw * 8, -19, 1.2, 1.2, G); bpBlob(sw * 8, -18, 6, 6, cast ? W : G); bpBlob(sw * 8, -18, 2.6, 2.6, A, false); }); // balancier
+    bpAt(0, () => { bpBlob(0, -66 + hv, 29, 26, G2); }); bpAt(6, () => bpBlob(0, -66 + hv, 27, 25, G)); bpAt(28, () => bpDisk(0, -66 + hv, 21, 20, 5, IV)); // cadran
+    for (let i = 0; i < 12; i++) { const q = i / 12 * 6.283; bpAt(33, () => bpPx(Math.cos(q) * 17 - 1, -66 + hv + Math.sin(q) * 16 - 1, i % 3 ? 2 : 3, i % 3 ? 2 : 3, i % 3 ? '#6a5838' : '#1a1020')); }
+    const h1 = f * (cast ? 0.6 : 0.16), h2 = f * (cast ? -0.35 : 0.03); bpAt(34, () => { bpLimb(0, -66 + hv, Math.cos(h1) * 15, -66 + hv + Math.sin(h1) * 14, 1.7, 0.8, N, false); bpLimb(0, -66 + hv, Math.cos(h2) * 9, -66 + hv + Math.sin(h2) * 9, 2.4, 1.2, bpPal(bpMix(A[2], -0.3)), false); bpBlob(0, -66 + hv, 3.4, 3.4, cast ? W : A, false); });
     for (const s of [-1, 1]) { // épaules, bras et lances en forme d'aiguilles
       bpAt(2, () => bpBlob(s * 31, -82 + hv, 12, 10, G)); bpAt(10, () => bpBlob(s * 31, -82 + hv, 5, 5, N)); for (let k = 0; k < 2; k++) bpAt(-2, () => bpSpike(s * (29 + k * 7), -89 + hv, s * (32 + k * 11), -105 + k * 6 + hv, 4, k ? A : G2));
       const ex = s * 43, ey = -64 + hv, hx = s * (cast ? 46 : 49), hy = (cast ? -84 : -46 + s * d * 4) + hv; bpAt(4, () => bpLimb(s * 32, -78 + hv, ex, ey, 6, 5, N)); bpAt(6, () => bpBlob(ex, ey, 5.6, 5.6, G)); bpAt(8, () => bpLimb(ex, ey, hx, hy, 5.4, 6, G2)); bpAt(12, () => bpBlob(hx, hy, 6.6, 6.4, G));
@@ -11192,9 +11203,9 @@ const bossDraw = {
     for (const [x, y, r] of [[27, -36, 2.6], [34, -37, 3], [40, -33, 2.4]]) bpEye(x * d, y + br, r, A[2], 1, cast);
     for (const s of [-1, 1]) bpSpike(d * 40 + s * 2, -22 + br, d * 47, -17 + br + s * 3, 2.4, BONE);
     for (const z of [-15, 15]) { // pinces
-      const o = cast ? 11 : 4, px = d * 48, py = -46 + br + (z > 0 ? 8 : 0); bpDz(z); bpLimb(d * 26, -28 + br, d * 40, -38 + br, 5, 5, RUST); bpBlob(px, py, 10, 9, STEEL);
-      bpLimb(px + d * 4, py - 4, px + d * 13, py - 7 - o * 0.7, 5, 3.4, RUST); bpSpike(px + d * 13, py - 7 - o * 0.7, px + d * 21, py - 1 - o * 0.4, 3.4, RUST); bpLimb(px + d * 4, py + 4, px + d * 12, py + 5 + o * 0.4, 4, 3, RUST); bpSpike(px + d * 12, py + 5 + o * 0.4, px + d * 19, py + 2, 3, RUST);
-    } bpDz(0);
+      const o = cast ? 11 : 4, px = d * 48, py = -46 + br + (z > 0 ? 8 : 0); bpAt(z, () => { bpLimb(d * 26, -28 + br, d * 40, -38 + br, 5, 5, RUST); bpBlob(px, py, 10, 9, STEEL);
+      bpLimb(px + d * 4, py - 4, px + d * 13, py - 7 - o * 0.7, 5, 3.4, RUST); bpSpike(px + d * 13, py - 7 - o * 0.7, px + d * 21, py - 1 - o * 0.4, 3.4, RUST); bpLimb(px + d * 4, py + 4, px + d * 12, py + 5 + o * 0.4, 4, 3, RUST); bpSpike(px + d * 12, py + 5 + o * 0.4, px + d * 19, py + 2, 3, RUST); });
+    }
   },
   // Veuve Venin : araignée géante, gros abdomen transparent plein de venin, huit pattes, plein d'yeux
   veuve(e, A, t, cast, d, f) {
@@ -11214,7 +11225,7 @@ const bossDraw = {
   // Reine Givre : souveraine de glace, robe bordée de neige, cape, col d'éclats, couronne, sceptre à flocon
   reinegivre(e, A, t, cast, d, f) {
     const hv = Math.round(Math.sin(f * 0.5) * 2), DR = ['#12305c', '#2058a0', '#3e8edc', '#a8e0ff'], CA = ['#2a1c5a', '#4a3490', '#7258c8', '#b4a0f4'], SK = ['#5a86b0', '#a0cce8', '#dcf4ff', '#ffffff'];
-    bpAt(-13, () => { bpDisk(0, -46 + hv, 25, 42, 7, CA); for (let k = -2; k <= 2; k++) bpSpike(k * 9, -20 + hv, k * 12 + Math.sin(f * 0.5 + k) * 2, 0, 7, CA); });  // cape
+    bpAt(-19, () => { bpDisk(0, -46 + hv, 25, 42, 7, CA); }); for (let k = -2; k <= 2; k++) bpAt(-23, () => bpSpike(k * 9, -20 + hv, k * 12 + Math.sin(f * 0.5 + k) * 2, 0, 7, CA));  // cape
     for (let k = -3; k <= 3; k++) bpAt(-9, () => bpSpike(k * 5, -82 + hv, k * 13, -104 + Math.abs(k) * 9 + hv, 4, A));                                               // col d'éclats
     bpAt(0, () => bpLimb(0, -58 + hv, 0, -22 + hv, 8, 22, DR));                                                                                                // robe
     for (let k = 0; k < 11; k++) { const a = k / 11 * Math.PI * 2; bpAt(Math.sin(a) * 21, () => bpBlob(Math.cos(a) * 23, -8 + hv, 7, 6, SNOW)); }                // bord de neige
@@ -11236,7 +11247,7 @@ const bossDraw = {
   // Chevalier Zéro : armure immense, heaume à fente, panache, cape de glace, épée géante et bouclier à flocon
   chevalier(e, A, t, cast, d, f) {
     const br = Math.round(Math.sin(f * 0.6) * 1.3), S = STEEL, CP = ['#101c3c', '#1c3a72', '#2e62b0', '#78b4ec'], DK = ['#12161e', '#262e3c', '#3e4a5e', '#6a7a94'];
-    bpAt(-15, () => { bpDisk(0, -50 + br, 25, 38, 6, CP); for (let k = -2; k <= 2; k++) bpSpike(k * 10, -24, k * 12 + Math.sin(f * 0.4 + k) * 2, -3, 7, CP); });       // cape
+    bpAt(-22, () => { bpDisk(0, -50 + br, 25, 38, 6, CP); }); for (let k = -2; k <= 2; k++) bpAt(-25, () => bpSpike(k * 10, -24, k * 12 + Math.sin(f * 0.4 + k) * 2, -3, 7, CP));       // cape
     for (const s of [-1, 1]) { bpAt(0, () => bpLimb(s * 11, -40, s * 13, -12, 9, 7.5, DK)); bpAt(5, () => bpBlob(s * 12, -25, 7, 6, S)); bpAt(2, () => bpBox(s * 13 - 9, -9, 18, 9, 3, S)); }
     bpAt(0, () => { bpBlob(0, -64 + br, 24, 22, S); bpBox(-19, -50 + br, 38, 12, 3, DK); bpBlob(0, -66 + br, 8, 8, A); }); bpPx(-2, -69 + br, 4, 6, '#ffffff');    // plastron et cœur de glace
     bpAt(16, () => bpSpike(0, -42 + br, 0, -20, 8, CP));
@@ -11245,7 +11256,8 @@ const bossDraw = {
       bpAt(2, () => bpLimb(s * 29, -74 + br, hx, hy, 7, 6, DK)); bpAt(12, () => { bpBox(hx - 5, (q < 0 ? hy - 28 : hy + 8), 10, 20, 1, ICEB); }); bpAt(12, () => bpSpike(hx, hy + q * 27, hx, q < 0 ? -118 : 0, 5, ICEB)); bpAt(13, () => bpBox(hx - 12, hy + (q < 0 ? -10 : 5), 24, 5, 2, BRASS)); bpAt(8, () => bpBlob(hx, hy, 6, 6, S)); bpAt(10, () => bpBlob(hx, hy - q * 9, 3, 3, BRASS)); }
     { const s = -d, x = s * 38, y = -50 + br;                                                                                                              // bouclier à flocon
       bpAt(0, () => bpLimb(s * 28, -74 + br, x, y, 7, 6, DK)); bpAt(16, () => { bpDisk(x, y, 17, 25, 4, BRASS); }); bpAt(18, () => bpDisk(x, y, 14.5, 22, 4, CP)); for (let i = 0; i < 6; i++) { const a = i * Math.PI / 3 + Math.PI / 6; bpAt(22, () => bpSpike(x, y, x + Math.cos(a) * 11, y + Math.sin(a) * 12, 2, SNOW, false)); } }
-    for (let k = 0; k < 4; k++) bpAt(-3 - k * 3, () => bpSpike(0, -106 + br, -d * (4 + k * 5), -118 + k * 5 + br + Math.sin(f * 0.6 + k) * 1.5, 4, CP));       // panache
+    if (BV) for (let k = 0; k < 5; k++) bpAt(6 - k * 5, () => bpSpike(0, -106 + br + Math.max(0, k - 2) * 3, -d * 2, -121 + k * 3 + br + Math.sin(f * 0.6 + k) * 1.5, 4.4, CP)); // en 3D : crête de l'avant vers l'arrière
+    else for (let k = 0; k < 4; k++) bpAt(-3 - k * 3, () => bpSpike(0, -106 + br, -d * (4 + k * 5), -118 + k * 5 + br + Math.sin(f * 0.6 + k) * 1.5, 4, CP));       // panache
     bpAt(3, () => { bpBox(-11, -108 + br, 22, 24, 5, S); }); bpPx(-9, -99 + br, 18, 5, '#06080e'); for (const x of [-7, 2]) bpPx(x, -98 + br, 5, 3, cast ? '#ffffff' : '#7af0ff'); // heaume
     bpPx(-1, -107 + br, 2, 7, S[3]); for (const y of [-92, -89]) bpPx(-5, y + br, 10, 1, S[0]);
   },
@@ -11259,11 +11271,11 @@ const bossDraw = {
     for (const [x, y, r] of [[-10, -54, 4], [8, -40, 5], [14, -56, 3], [-4, -34, 3.4], [-24, -66, 4], [26, -68, 4]]) bpBlob(x + d * 2, y + br, r * (1 + Math.sin(f * 0.9 + x) * 0.15), r, [A[1], A[2], A[3], '#ffffff'], false); // pustules
     for (let k = -4; k <= 4; k++) bpBlob(k * 6.4, -62 - k * k * 0.9 + br, 4.2, 4, k ? G : BRASS); bpBlob(0, -55 + br, 5, 5, ['#4a0c18', '#a81c38', '#ff3b5c', '#ffb0c0']);                                    // chaîne royale
     for (const s of [-1, 1]) {
-      const hy = cast ? -98 : s === d ? -62 : -44, hx = s * 47; bpBlob(s * 32, -78 + br, 12, 10, R2); bpSpike(s * 34, -84 + br, s * 42, -98 + br, 4, RUST); bpLimb(s * 34, -76 + br, hx, hy + br, 8, 6, R2); bpBlob(hx, hy + br, 6.4, 6.4, BONE);
+      const hy = cast ? (s === d ? -98 : -86) : s === d ? -62 : -44, hx = s * 47; bpBlob(s * 32, -78 + br, 12, 10, R2); bpSpike(s * 34, -84 + br, s * 42, -98 + br, 4, RUST); bpLimb(s * 34, -76 + br, hx, hy + br, 8, 6, R2); bpBlob(hx, hy + br, 6.4, 6.4, BONE);
       if (s === d) { const sw = Math.sin(f * 0.5) * 5; bpLimb(hx, hy + br, hx + sw * 0.6, hy + 16 + br, 1.2, 1.2, STEEL); bpBlob(hx + sw, hy + 23 + br, 7, 7, G); bpPx(hx + sw - 3, hy + 21 + br, 6, 3, A[3]); for (let k = 0; k < 3; k++) bpBlob(hx + sw + Math.sin(f * 0.4 + k) * 4, hy + 14 - k * 8 - (f % 4) + br, 4 - k, 3.4 - k, A, false); }
       else { bpLimb(hx, hy - 24 + br, hx, hy + 40 + br, 2.2, 2.2, BARK); bpBlob(hx, hy - 30 + br, 8, 8, BONE); bpPx(hx - 5, hy - 32 + br, 3, 4, '#0c0610'); bpPx(hx + 2, hy - 32 + br, 3, 4, '#0c0610'); bpPx(hx - 3, hy - 25 + br, 6, 2, '#0c0610'); }
     }
-    bpBlob(0, -92 + br, 15, 14, R2); bpDz(6); bpBlob(d * 2, -91 + br, 10, 10, BONE); bpDz(8); bpLimb(d * 5, -88 + br, d * 16, -83 + br, 6, 4, BONE); bpSpike(d * 16, -83 + br, d * 27, -74 + br, 4, BONE); bpDz(0); // capuche et masque à bec
+    bpBlob(0, -92 + br, 15, 14, R2); bpDz(6); bpBlob(d * 2, -91 + br, 10, 10, BONE); bpDz(0); if (BV) for (let k = 0; k < 7; k++) bpAt(17 + k * 4, () => bpBlob(d * (3 + k * 1.6), -89 + k * k * 0.35 + br, 5.6 - k * 0.65, 4.8 - k * 0.5, BONE, k > 5)); else { bpLimb(d * 5, -88 + br, d * 16, -83 + br, 6, 4, BONE); bpSpike(d * 16, -83 + br, d * 27, -74 + br, 4, BONE); } // capuche et masque à bec
     for (const s of [-1, 1]) { bpBlob(d * 2 + s * 5, -95 + br, 3.8, 3.8, COPPER); bpBlob(d * 2 + s * 5, -95 + br, 2.5, 2.5, cast ? ['#ffffff', '#ffffff', '#ffffff', '#ffffff'] : [A[2], A[3], A[3], '#ffffff'], false); }
     bpBox(-13, -107 + br, 26, 5, 2, G); for (let k = -2; k <= 2; k++) bpSpike(k * 5.5, -106 + br, k * 6.5, -117 + br + (k % 2 ? 3 : 0), 2.8, G); bpPx(-1, -106 + br, 3, 3, '#ff3b5c'); // couronne
   },
