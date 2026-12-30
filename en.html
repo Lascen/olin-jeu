@@ -23,7 +23,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="452675343">
+<meta name="olin-build" content="1886910631">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -5251,14 +5251,15 @@ const AIRS = {
   poussiere: { vy: -8, vr: 14, dx: 14, s: 2, sr: 3, al: 0.4, c: ['#b8c8e8', '#ffffff'] },
   neige: { vy: 110, vr: 90, dx: 50, s: 4, sr: 5, al: 0.8, c: ['#ffffff', '#ffffff'] }, spore: { vy: -40, vr: -70, dx: 12, s: 4, sr: 6, c: ['#a6e022', '#e8ff8a'] }, feu: { vy: -40, vr: -70, dx: 12, s: 3, sr: 4, c: ['#ff8a2a', '#ffe14a'] },
   sable: { vy: 30, vr: 30, dx: 230, s: 3, sr: 3, al: 0.5, c: ['#e2c08a', '#fff0cc'] }, psy: { vy: -25, vr: -50, dx: 20, s: 4, sr: 5, c: ['#ff4fa8', '#ffe0f2'] }, cendre: { vy: 35, vr: 40, dx: -40, s: 3, sr: 4, al: 0.6, c: ['#8a7aa8', '#cfb0ff'] },
+  braise: { vy: -70, vr: -130, dx: 40, s: 3, sr: 5, c: ['#ff7a22', '#ffd27a'] }, maudit: { vy: -22, vr: -60, dx: -26, s: 4, sr: 6, al: 0.75, c: ['#7a1438', '#ff3b5c'] }, // Difficile et Cauchemar
   petale: { vy: 70, vr: 60, dx: 70, s: 5, sr: 4, al: 0.9, c: ['#ff9ac0', '#ffe4ee'] }, etoile: { vy: -60, vr: -120, dx: 0, s: 2, sr: 5, c: ['#cfb0ff', '#ffffff'] },
 };
 function drawAir() {
   const RL = RAIN_LOOK[deco().storm]; // la goutte qui tombe vers son cercle
   if (RL) for (const s of strikes) { const k = s.t / WEATHER.boltWarn; if (k < 0.65) continue; stand(s.x, s.y, () => { const h = -(1 - k) / 0.35 * 560; shape([[0, h - 58], [-13, h - 8], [13, h - 8]], RL.c2); disc(0, h - 6, 14, 15, RL.c2); disc(-1, h - 5, 9, 10, RL.c); disc(-4, h - 9, 3, 4, '#ffffff'); }); }
-  const A = AIRS[deco().air]; if (!A) return; const n = 56, sx = 1500, sy = 1300, md = (a, b) => ((a % b) + b) % b, G = weather.gust, gx = G && G.t > 0 ? Math.cos(G.a) * 500 : 0;
+  const Z = dg && !(dg.at && dg.at.k === 'boss') ? dgSty() : deco(), A1 = AIRS[Z.air], A2 = AIRS[Z.air2]; if (!A1) return; const n = 56, sx = 1500, sy = 1300, md = (a, b) => ((a % b) + b) % b, G = weather.gust, gx = G && G.t > 0 ? Math.cos(G.a) * 500 : 0;
   for (let i = 0; i < n; i++) {
-    const h1 = (i * 0.618) % 1, h2 = (i * 0.377 + 0.13) % 1, s = A.s + h2 * A.sr, vy = A.vy + h1 * A.vr;
+    const h1 = (i * 0.618) % 1, h2 = (i * 0.377 + 0.13) % 1, A = A2 && i % 2 ? A2 : A1, s = A.s + h2 * A.sr, vy = A.vy + h1 * A.vr;
     const x = cam.x + md(h1 * sx + time * A.dx + Math.sin(time * 1.4 + i) * 26 + (gx ? time * gx : 0) - cam.x, sx) - sx / 2, y = cam.y + md(h2 * sy + time * vy - cam.y, sy) - sy / 2;
     ctx.globalAlpha = A.al || 0.5 + Math.sin(time * 3 + i) * 0.3; ctx.fillStyle = A.c[i % 3 ? 0 : 1]; ctx.fillRect(x, y, s, s / K34);
   } ctx.globalAlpha = 1;
@@ -9272,7 +9273,72 @@ const ARENA_DECO = {
     wet: 'ombre', liq: SHADELIQ, water: { rivers: 2, w: 8, pools: 4 }, lava: { rivers: 0, pools: 0 }, grassAmt: 0.12, slabs: 16, fires: 0, glow: '#a679f0', storm: 'ombre', air: 'etoile',
     obst: ['eclat', 'porte', 'eclat', 'obelisk', 'porte', 'eclat', 'miroir', 'eclat'] },
 };
-const deco = () => ARENA_DECO[CUR.key] || ARENA_DECO.a1;
+// ---------- Arènes en Difficile (planète en feu) et en Cauchemar (corruption) : 30 décembre 2026 ----------
+// Seulement l'apparence : couleurs, ciel, fissures, murs. Mêmes obstacles, mêmes rivières, mêmes zones dangereuses qu'en Normal (la lave, l'acide et la glace gardent leur couleur).
+// k : part de la nouvelle couleur ; crack : [cœur, bord] des fissures ; sk : ciel et astres
+var HD_SK = [null,
+  { k: 0.4, tone: ['#190b07', '#31180f', '#52291a', '#7a4128'], glow: '#ff7a22', gk: 0.7, crack: ['#ffc862', '#c8440e'], sky: ['#120505', '#6e2008', '#ff7a1e'], body: ['#1c0a06', '#6a2210', '#c8561c', '#ffc878'], air: 'braise' },
+  { k: 0.62, tone: ['#0a0512', '#1a0c26', '#2e1840', '#4c2a62'], glow: '#ff2f55', gk: 0.85, crack: ['#e070d8', '#6a1a78'], sky: ['#07020c', '#3c0a40', '#d01a44'], body: ['#1a0412', '#5c0c2e', '#c0224c', '#ff9aa8'], air: 'maudit' },
+];
+var hdHex = c => '#' + c.map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+var hdMix = (a, b, k) => hdHex(mixRgb(cosRgb(a), cosRgb(b), k));
+var hdPal = (P, hd, k) => P.map((c, i) => hdMix(c, HD_SK[hd].tone[i], k == null ? HD_SK[hd].k : k));
+var hdLook = () => LV && LV.hd && !LV.dg && !LV.gq && !LV.tw && !LV.bd && !LV.pi ? LV.hd : 0; // histoire seulement
+var hdDecos = {};
+function hdDeco(key, hd) {
+  const id = key + hd; if (hdDecos[id]) return hdDecos[id];
+  const D = ARENA_DECO[key] || ARENA_DECO.a1, Q = HD_SK[hd], S = D.sp || COSMOS.a1, n = +key.slice(1) || 1, R = D.rock || D.cliff;
+  // l'astre : éclaté et en feu, ou bien un œil, un trou noir ou une planète morte
+  const kind = hd === 1 ? (S.a[0] === 'soleil' || S.a[0] === 'trou' ? S.a[0] : 'eclate') : ['oeil', 'eclate', 'trou'][n % 3];
+  const a = [kind, S.a[1].map((c, i) => hdMix(c, Q.body[i], hd === 1 ? 0.55 : 0.85)), S.a[2], S.a[3], S.a[4] * (hd === 2 ? 1.12 : 1)]; if (S.a[5] && kind !== 'trou') a.push(S.a[5]);
+  return hdDecos[id] = { ...D, hd, ground: hdPal(D.ground, hd), grass: hdPal(D.grass, hd, hd === 1 ? 0.55 : 0.7), cliff: hdPal(D.cliff, hd), rock: D.rock && hdPal(R, hd), glow: hdMix(D.glow, Q.glow, Q.gk), fires: D.fires + (hd === 1 ? 6 : 0), air2: Q.air,
+    sp: { ...S, sky: S.sky.map((c, i) => hdMix(c, Q.sky[i], hd === 1 ? 0.62 : 0.8)), a, b: S.b && [S.b[0], S.b[1].map((c, i) => hdMix(c, Q.body[i], 0.6)), ...S.b.slice(2)] } };
+}
+// fissures qui luisent et corruption, peintes sur une image déjà dessinée. o : f taille des fissures, on(x, y) : permis ici ?, C : couleurs, mask : part épargnée, rot : taches de corruption
+function hdScar(px, w, h, hd, seed, o) {
+  const R = rng(seed), na = makeNoise(R), nb = makeNoise(R), Q = HD_SK[hd], [C0, C1] = (o.C || Q.crack).map(cosRgb), f = o.f || 0.03, mk0 = o.mask == null ? 0.5 : o.mask, W2 = o.w || 1, ROT = ['#10040f', '#260a26', '#3e123c', '#a03090'].map(cosRgb), hot = [];
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const i = (y * w + x) * 4; if (px[i + 3] !== 255 || (o.on && !o.on(x, y))) continue;
+    const fade = o.seam ? Math.min(1, Math.min(x, w - 1 - x) / 12) : 1; if (!fade) continue;
+    const v = Math.abs(na(x * f, y * f) - 0.5), m = nb(x * f * 0.55 + 40, y * f * 0.55 + 20) * fade; let c = null, k = 1;
+    if (hd === 2 && o.rot !== false && m > 0.6) { // chair sombre et bulleuse, avec un bord rouge
+      const cel = na(x * 0.16 + 9, y * 0.16 + 31), e = m - 0.6; if (e < 0.008) { c = ROT[3]; k = 0.75; } else { c = ROT[cel > 0.62 ? 2 : cel > 0.44 ? 1 : 0]; k = Math.min(0.92, 0.55 + e * 5); if (cel > 0.735) { c = ROT[3]; k = 0.8; } }
+    } else if (hd === 1 && o.rot !== false && m > 0.63) { px[i] *= 0.5; px[i + 1] *= 0.46; px[i + 2] *= 0.46; } // terre brûlée
+    if (m > mk0 && !(hd === 2 && c)) {
+      if (v < 0.0055 * W2) { c = C0; k = 1; if (((x * 7 + y * 13) & 63) === 0) hot.push([x, y]); } else if (v < 0.013 * W2) { c = C1; k = 0.9; } else if (v < 0.034 * W2) { c = C1; k = 0.34 * (1 - (v / W2 - 0.013) / 0.021); }
+    }
+    if (c) for (let j = 0; j < 3; j++) px[i + j] += (c[j] - px[i + j]) * k;
+  }
+  return hot;
+}
+// une épine courbe et noire, avec un bout rouge
+function hdThorn(px, w, h, x, y, H, W2, lean, P, tip) {
+  for (let j = 0; j < H; j++) { const k = j / H, cx = x + lean * k * k * H, r = W2 * (1 - k) ** 0.8, Y = Math.round(y - j); if (Y < 0 || Y >= h) continue;
+    for (let X = Math.ceil(cx - r); X <= cx + r; X++) { if (X < 0 || X >= w) continue; const u = (X - cx) / Math.max(1, r), c = k > 0.86 ? tip : P[u < -0.55 ? 3 : u < 0.1 ? 2 : u < 0.62 ? 1 : 0], i = (Y * w + X) * 4, e = (j + Math.floor(X / 3)) % 9 === 0 ? 0.7 : 1; px[i] = c[0] * e; px[i + 1] = c[1] * e; px[i + 2] = c[2] * e; px[i + 3] = 255; } }
+}
+// un œil incrusté dans un mur
+function hdEye(px, w, h, cx, cy, r) {
+  const L = ['#14040e', '#3a0c26', '#8e1a3c', '#ff4a66', '#ffd0b8'].map(cosRgb);
+  for (let y = -r - 2; y <= r + 2; y++) for (let x = -r * 2; x <= r * 2; x++) { const X = Math.round(cx + x), Y = Math.round(cy + y); if (X < 0 || Y < 0 || X >= w || Y >= h) continue; const lid = r * (1 - (x / (r * 1.75)) ** 2), d = Math.hypot(x, y * 1.05) / r; if (Math.abs(y) > lid + 2) continue;
+    const c = Math.abs(y) > lid ? L[1] : Math.abs(y) > lid - 1.2 ? L[0] : d < 0.62 ? (Math.abs(x) < r * 0.13 ? L[0] : d < 0.36 ? L[4] : L[3]) : d < 0.74 ? L[0] : L[2], i = (Y * w + X) * 4; px[i] = c[0]; px[i + 1] = c[1]; px[i + 2] = c[2]; px[i + 3] = 255; }
+}
+// mur du fond : coulées de métal fondu (Difficile), épines et yeux (Cauchemar). z : hauteur de l'image en fonction de la taille voulue des épines
+function hdWall(px, w, h, hd, seed, o = {}) {
+  hdScar(px, w, h, hd, seed + 5, { f: 0.045, mask: 0.47, w: 1.2, ...o }); const R = rng(seed + 9), T = HD_SK[2].tone.map(cosRgb), n = w / 64, dr = (o.C ? [hdMix(o.C[1], '#000000', 0.45), o.C[0], hdMix(o.C[1], o.C[0], 0.35)] : ['#5c1808', '#ffd66e', '#ff7820']).map(cosRgb);
+  if (hd === 1) { for (let k = 0; k < n * 1.6; k++) { const x0 = 8 + Math.floor(R() * (w - 16)), top = Math.floor(h * (0.08 + R() * 0.4)), L = h * (0.25 + R() * 0.5), r = 1 + Math.floor(R() * 2.4);
+    for (let y = top; y < Math.min(h, top + L); y++) for (let x = -r - 1; x <= r + 1; x++) { const i = (y * w + x0 + x + Math.round(Math.sin(y * 0.16 + k) * 1)) * 4, q = (y - top) / L; if (px[i + 3] !== 255 || Math.abs(x) > r * (1.2 - q * 0.6) + 1) continue; const e = Math.abs(x) > r * (1.2 - q * 0.6), c = dr[e ? 0 : x === 0 && q < 0.85 ? 1 : 2]; px[i] = c[0]; px[i + 1] = c[1]; px[i + 2] = c[2]; } } return; }
+  for (let k = 0; k < n * 0.6; k++) hdEye(px, w, h, 22 + R() * (w - 44), h * (0.34 + R() * 0.3), 5 + Math.floor(R() * 4));
+  for (let k = 0; k < n * 3; k++) { const x = 14 + R() * (w - 28), H = h * (0.28 + R() * R() * 0.72); hdThorn(px, w, h, x, h - 1, H, 3 + H * 0.05, (R() - 0.5) * 0.5, T, cosRgb('#ff3b5c')); }
+}
+var hdGlowC = {};
+function hdGlow(c) { if (hdGlowC[c]) return hdGlowC[c]; const k = mk('canvas'); k.width = k.height = 64; const g = k.getContext('2d'), G = g.createRadialGradient(32, 32, 0, 32, 32, 32); G.addColorStop(0, c + '77'); G.addColorStop(0.5, c + '2a'); G.addColorStop(1, c + '00'); g.fillStyle = G; g.fillRect(0, 0, 64, 64); return hdGlowC[c] = k; }
+function hdPulse(L, hd, t) { // lueurs qui battent sur les fissures (repère de l'arène). Cauchemar : battement de cœur
+  if (!L || !L.length) return; const G = hdGlow(hd === 2 ? '#a030a0' : HD_SK[1].glow), o = ctx.globalAlpha; ctx.globalCompositeOperation = 'lighter';
+  for (const [u, v, r, p] of L) { const [x, y] = a2w(u, v); if (Math.abs(x - cam.x) > W / 2 / zoom + r || Math.abs(y - cam.y) > H / 2 / zoom / K34 + r) continue; const b = hd === 2 ? Math.max(0, Math.sin(t * 3.4)) ** 6 * 0.6 + Math.max(0, Math.sin(t * 3.4 - 0.7)) ** 6 * 0.4 : 0.5 + 0.5 * Math.sin(t * 2.2 + p); ctx.globalAlpha = o * (0.35 + 0.55 * b); ctx.drawImage(G, u - r, v - r, r * 2, r * 2); }
+  ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = o;
+}
+var hdPick = (hot, n, seed, u0, v0) => { const R = rng(seed), out = []; for (let t = 0; t < 90 && out.length < n && hot.length; t++) { const q = hot[Math.floor(R() * hot.length)], u = q[0] * FLOOR_U + u0, v = q[1] * FLOOR_U + v0; if (out.every(o => Math.hypot(o[0] - u, o[1] - v) > 230)) out.push([u, v, 90 + R() * 70, R() * 6]); } return out; };
+const deco = () => { const h = hdLook(); return h ? hdDeco(CUR.key, h) : ARENA_DECO[CUR.key] || ARENA_DECO.a1; };
 // bruit doux (valeurs au hasard sur une grille, lissées) pour des sols naturels
 function makeNoise(R) {
   const P = new Float32Array(4096); for (let i = 0; i < 4096; i++) P[i] = R();
@@ -9387,10 +9453,10 @@ function skyPixels(S, R, dim, SKY_W, SKY_H) {
   g.putImageData(im, 0, 0); return c;
 }
 function skyImage() {
-  if (skyKeep && skyKeep.k === CUR.key) return skyKeep;
+  const kk = CUR.key + hdLook(); if (skyKeep && skyKeep.k === kk) return skyKeep;
   const S = deco().sp || COSMOS.a1, R = rng(4001 + arenaIdx * 97), c = skyPixels(S, R, SKY_DIM, SKY_W, SKY_H);
   const tw = []; for (let k = 0; k < 18; k++) tw.push([R() * SKY_W, R() * SKY_H, R() * 6, 1 + R() * 2]);
-  return skyKeep = { k: CUR.key, c, tw, deb: spaceDebris(R) };
+  return skyKeep = { k: kk, c, tw, deb: spaceDebris(R) };
 }
 // épaves et rochers qui dérivent autour de l'arène
 function debrisImg(kind, r, R, D = deco()) {
@@ -9469,8 +9535,9 @@ const hexEdge = (x, y, s) => { const h = s * 0.866, q = Math.round(y / (s * 0.75
 const HULL = ['#141926', '#222a3a', '#33405a', '#56678a'].map(cosRgb);
 const floorCache = {};
 function floorImage() {
-  const key = arenaIdx;
-  if (floorCache[key]) return floorCache[key];
+  const key = arenaIdx, hd = hdLook(), ck = key + hd * 1000;
+  if (floorCache[ck]) return floorCache[ck];
+  const kept = Object.keys(floorCache); if (kept.length > 7) delete floorCache[kept[0]]; // mémoire du téléphone : 8 sols gardés au plus
   const D = deco(), Wd = Math.ceil(ARENA.w / FLOOR_U), Hd = Math.ceil(ARENA.h / FLOOR_U), N = Wd * Hd;
   const R = rng(77 + key * 13), nz = makeNoise(R), nz2 = makeNoise(R), hw = ARENA.w / 2, hh = ARENA.h / 2;
   const U = (fx, fy) => [fx * FLOOR_U - hw, fy * FLOOR_U - hh]; // pixel du sol → unités de l'arène
@@ -9569,6 +9636,7 @@ function floorImage() {
   for (let k = 0; k < 160; k++) { const x = Math.floor(R() * Wd), y = Math.floor(R() * Hd), s = R() < 0.2 ? 2 : 1; if (!dry(x, y)) continue;
     for (let a = 0; a < s + 1; a++) for (let bb = 0; bb < s; bb++) { const i = ((y + bb) * Wd + x + a) * 4; if (x + a < Wd && y + bb < Hd) { px[i] = G[3][0] * 1.15; px[i + 1] = G[3][1] * 1.15; px[i + 2] = G[3][2] * 1.15; } }
     dot(x, y + s, 0.5); dot(x + 1, y + s, 0.5); }
+  const hot = hd ? hdPick(hdScar(px, Wd, Hd, hd, 900 + key * 7, { f: 0.024, on: dry, mask: 0.48 }), 14, key + 5, -hw, -hh) : null;
   g.putImageData(img, 0, 0);
   if (D.deck) pontFloor(g, Wd, Hd, R); if (D.den) denFloor(g, Wd, Hd, R, glE);
   // foyers d'incendie : près de la lave et des arbres brûlés en priorité
@@ -9580,7 +9648,7 @@ function floorImage() {
     fires.push({ x: fx, y: fy });
   }
   const sparkPools = pools.map(p => ({ lava: p.lava, x: p.x * FLOOR_U - hw, y: p.y * FLOOR_U - hh, r: p.r * FLOOR_U }));
-  return floorCache[key] = { c, fires, smoke: [], rivers, pools: sparkPools, wall: backWallImage(D, R), lavaE, watE, Wd, Hd };
+  return floorCache[ck] = { c, hot, hd, fires, smoke: [], rivers, pools: sparkPools, wall: backWallImage(D, R), lavaE, watE, Wd, Hd };
 }
 // sol sous un point de l'arène : 'lava', 'water' ou null
 function groundAt(x, y) {
@@ -9701,6 +9769,7 @@ function backWallImage(D, R) {
       const sh = al === 255 ? 0.62 + 0.38 * Math.min(1, v / Hs * 1.6) : 1, i = (y * Wd + x) * 4; px[i] = col[0] * sh; px[i + 1] = col[1] * sh; px[i + 2] = col[2] * sh; px[i + 3] = al;
     }
   }
+  if (D.hd) hdWall(px, Wd, Hs, D.hd, arenaIdx * 11);
   g.putImageData(img, 0, 0); if (D.deck) pontWall(g, Wd, Hs); if (D.den) denWall(g, Wd, Hs); return c;
 }
 // dessous de l'arène, devant : la croûte arrachée (ou la coque et ses tuyaux) qui pend dans le vide ; deep = 1 côté coin du bas
@@ -9716,6 +9785,7 @@ function underImage(len, dark, flip) {
       const s = lit ? 0.9 : (dark ? 0.62 : 1) * (1 - y / h * 0.45), i = (y * w + (flip ? w - 1 - x : x)) * 4; px[i] = col[0] * s; px[i + 1] = col[1] * s; px[i + 2] = col[2] * s; px[i + 3] = 255;
     }
   }
+  if (D.hd) hdScar(px, w, h, D.hd, arenaIdx * 3 + 29, { f: 0.04, w: 1.3 });
   g.putImageData(im, 0, 0); return c;
 }
 // lave et eau qui coulent, bulles, reflets (dessinés chaque image par-dessus le sol)
@@ -9777,12 +9847,12 @@ function drawArena(t) {
   const sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
   ctx.drawImage(FI.c, -hw, -hh, FI.c.width * FLOOR_U, FI.c.height * FLOOR_U);
   ctx.imageSmoothingEnabled = sm;
-  drawLiquids(t);
+  drawLiquids(t); if (FI.hd) hdPulse(FI.hot, FI.hd, t);
   // bords de l'arène : rebord de coque ou de roche, avec de petites lampes
-  const hl = (deco().sp || COSMOS.a1).st === 'coque'; ctx.fillStyle = hl ? '#232b3b' : C[1];
+  const hl = (deco().sp || COSMOS.a1).st === 'coque'; ctx.fillStyle = hl && !FI.hd ? '#232b3b' : C[1];
   ctx.fillRect(-hw - 40, -hh - 40, ARENA.w + 80, 40); ctx.fillRect(-hw - 40, hh, ARENA.w + 80, 40);
   ctx.fillRect(-hw - 40, -hh, 40, ARENA.h); ctx.fillRect(hw, -hh, 40, ARENA.h);
-  if (hl) { ctx.fillStyle = '#3c4860'; ctx.fillRect(-hw - 40, hh + 28, ARENA.w + 80, 8); ctx.fillRect(hw + 28, -hh - 40, 8, ARENA.h + 80); }
+  if (hl) { ctx.fillStyle = FI.hd ? C[2] : '#3c4860'; ctx.fillRect(-hw - 40, hh + 28, ARENA.w + 80, 8); ctx.fillRect(hw + 28, -hh - 40, 8, ARENA.h + 80); }
   ctx.fillStyle = deco().glow; for (let x = -hw + 96; x < hw; x += 256) { ctx.globalAlpha = 0.55 + 0.45 * Math.sin(t * 2.5 + x * 0.01); ctx.fillRect(x, hh + 14, 20, 8); } for (let y = -hh + 96; y < hh; y += 256) { ctx.globalAlpha = 0.55 + 0.45 * Math.sin(t * 2.5 + y * 0.01); ctx.fillRect(hw + 14, y, 8, 20); } ctx.globalAlpha = 1;
   ctx.fillStyle = C[0];
   for (let x = -hw; x < hw; x += 64) { const n = Math.abs((x * 7919) % 5); ctx.fillRect(x, hh, 32 + n * 8, 8 + n * 4); }
@@ -9852,7 +9922,7 @@ const TOXB = ['#2c420a', '#5c8812', '#a6e022', '#f0ffa0'], PINE = ['#0e2a2a', '#
 const SOLAR = ['#0e1c48', '#1e3c8c', '#3c70d0', '#a0d0ff'];
 const OB_U = 2.6; // unités de l'arène par pixel du dessin
 function obstacleSprite(p) {
-  const D = deco(), st = p.temp ? 'boulder' : (D.obst[(p.oi != null ? p.oi : CUR.pillars.indexOf(p)) % D.obst.length] || 'boulder'), ck = CUR.key + st + p.r + ISO;
+  const DS = p.dg && dg ? dgSty() : null, D = DS ? DS.D : deco(), hd = D.hd || 0, st = p.temp ? 'boulder' : (D.obst[(p.oi != null ? p.oi : CUR.pillars.indexOf(p)) % D.obst.length] || 'boulder'), ck = (DS ? DS.key : CUR.key + hd) + st + p.r + ISO;
   if (p._sp && p._sp.k === ck) return p._sp;
   const Rr = p.r / OB_U, W = Math.ceil(Rr * 3.4) + 6, H = Math.ceil(Rr * (ISO ? 4.4 : 3.4)) + 6, X = Math.floor(W / 2), Y = H - Math.ceil(Rr * (ISO ? 1.1 : 0.6)) - 3;
   const save = { W: BP.W, H: BP.H, X: BP.X, Y: BP.Y, buf: BP.buf };
@@ -10108,11 +10178,17 @@ function obstacleSprite(p) {
       else bpBlob(-Rr * 0.3, -Rr * 1.2, Rr * 0.6, Rr * 0.25, MOSS);
     }
   }
-  bp3Off(); bpFinish(false);
+  bp3Off();
+  if (hd === 2) { const T = HD_SK[2].tone; for (let k = 0; k < 7; k++) { const a = -Rr * 1.05 + k * Rr * 0.35, L = Rr * (0.35 + R() * 0.75); bpSpike(a, Rr * 0.12, a + (R() - 0.5) * Rr * 0.5, -L, Rr * 0.13, T); bpPx(a, Rr * 0.05 - L * 0.5, 1, 2, '#ff3b5c'); } } // épines au pied
+  bpFinish(false);
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
-  const im = cv.getContext('2d').createImageData(W, H); new Uint32Array(im.data.buffer).set(BP.buf); cv.getContext('2d').putImageData(im, 0, 0);
+  const im = cv.getContext('2d').createImageData(W, H); new Uint32Array(im.data.buffer).set(BP.buf); if (hd) hdOb(im.data, W, H, hd, D.crack, Math.round(p.x + p.y * 3)); cv.getContext('2d').putImageData(im, 0, 0);
   Object.assign(BP, save);
   return p._sp = { k: ck, cv, X, Y };
+}
+function hdOb(px, w, h, hd, C, seed) { // obstacle noirci ou corrompu, avec des fissures qui luisent
+  const T = HD_SK[hd].tone.map(cosRgb), k = hd === 1 ? 0.22 : 0.4; for (let i = 0; i < px.length; i += 4) { if (px[i + 3] < 200) continue; const l = (px[i] + px[i + 1] + px[i + 2]) / 3, c = T[Math.min(3, Math.floor(l / 48))], q = l > 190 ? k * 0.4 : k; for (let j = 0; j < 3; j++) px[i + j] += (c[j] * 1.25 - px[i + j]) * q; }
+  hdScar(px, w, h, hd, seed, { f: 0.07, C, mask: 0.42, w: 1.5, rot: false, on: (x, y) => { const i = (y * w + x) * 4; return px[i] + px[i + 1] + px[i + 2] > 70; } });
 }
 function drawPillar34(p, t) {
   const S = obstacleSprite(p), x = p.x, y = p.y * K34;
@@ -20522,6 +20598,9 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 41, d: '30 December · New scenery', L: [
+    { ic: () => iconCv('energy'), t: 'Burning and corrupted arenas', x: 'In the story, arenas look different in Hard and Nightmare.' },
+    { ic: () => iconCv('xp'), t: 'Redesigned dungeons', x: 'Each dungeon has its own scenery, which changes with the difficulty. Rooms are slightly bigger.' }] },
   { id: 40, d: '30 December · Guild war', L: [
     { ic: () => iconCv('energy'), t: 'Guild war', x: 'Adventures, Guild war: 24 h to place your robots on defense, then 24 h to attack another guild with 3 robots.' },
     { ic: () => iconCv('xp'), t: 'Two new guild bosses', x: 'Abyssor Kraken and Grand Clockmaker join the Omega Devourer. Never the same one twice in a row.' },
@@ -21180,7 +21259,7 @@ var dgOpen = a => !!ACTS[a] && actOpen(ACTS[a]) && ACTS[a].chapters[1].levels.ev
 function dgMake(ai, lv, arena, pat) {
   const L = DG.lv[lv], A = ARENAS[arena], rr = (a, b) => a + Math.random() * (b - a), W = DG.door;
   const near2 = (p, q, g) => Math.abs(p.u - q.u) < (p.w + q.w) / 2 + g && Math.abs(p.v - q.v) < (p.h + q.h) / 2 + g;
-  const size = { calme: () => [560, 560], start: () => [620, 620], hub: () => [1240, 1240], chest: () => [720, 720], big: () => [rr(1000, 1280), rr(940, 1200)], small: () => [rr(720, 860), rr(720, 860)], hall: () => Math.random() < 0.5 ? [rr(1300, 1500), 800] : [800, rr(1300, 1500)], giant: () => [1750, 1500] };
+  const size = { calme: () => [630, 630], start: () => [700, 700], hub: () => [1390, 1390], chest: () => [820, 820], big: () => [rr(1120, 1430), rr(1050, 1340)], small: () => [rr(820, 970), rr(820, 970)], hall: () => Math.random() < 0.5 ? [rr(1460, 1680), 900] : [900, rr(1460, 1680)], giant: () => [1950, 1680] }; // agrandies d'environ 12 % le 30 décembre 2026 (pas la salle du boss)
   for (let tries = 0; tries < 260; tries++) {
     const rooms = [{ k: 'boss', u: 0, v: 0, w: A.w, h: A.h }], cors = []; let ok = true, gate = null;
     // accroche une salle à une autre ; k : sorte de salle, z : taille, o : réglages (wv vagues, mn monstres en plus, seal sceau, t rareté de coffre en plus, el gardien d'élite)
@@ -21496,32 +21575,96 @@ function coEnemy(e, dt) {
 }
 // ---- dessin ----
 function dgPal() { const D = deco(), hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16)); return { G: D.ground.map(hex), C: D.cliff.map(hex), GR: D.grass.map(hex), A: hex(dg.col) }; }
-function dgFloorTex(q) { // dallage usé, bordure, tapis dans les couloirs, grand cercle au milieu des salles
-  const w = Math.ceil(q.w / FLOOR_U), h = Math.ceil(q.h / FLOOR_U), c = mk('canvas'), g = c.getContext('2d'), P = dgPal(); c.width = w; c.height = h;
-  const im = g.createImageData(w, h), px = im.data, nz = makeNoise(rng(q.i * 31 + arenaIdx * 7 + 5)), hs = (x, y) => { let k = (x * 374761393 + y * 668265263 + q.i * 9157) | 0; k = (k ^ (k >>> 13)) * 1274126177; return ((k ^ (k >>> 16)) >>> 0) / 4294967296; };
-  const M = dg.a, T = [15, 22, 18, 20][M], R0 = Math.min(w, h) * 0.27, dome = !q.cor && q.i % 3 !== 1; P.G = P.G.map((g0, j) => g0.map((v, i) => v + (HULL[j][i] - v) * (M === 3 ? 0.3 : 0.6)));
+// ---- apparence des salles : une par acte, abîmée en Difficile, corrompue en Cauchemar. La salle du boss garde l'apparence de son arène (dgFloorTex n'est pas utilisé, dgWallTex(true)) ----
+// G sol, C murs, S taches (suie, mousse, neige, poussière), A lumière, T taille des dalles, ob obstacles, air
+var DGS = [
+  { G: ['#140d0b', '#2b1c16', '#47311f', '#74522f'], C: ['#130b09', '#35201a', '#613a28', '#a06a42'], S: ['#0c0808', '#1a1210'], A: '#ff7a22', T: 28, ob: ['ladle', 'engine', 'press', 'cargo', 'pipes', 'ladle'], air: 'feu' },
+  { G: ['#0d1220', '#1b2540', '#2f4066', '#5670a0'], C: ['#0d1222', '#243152', '#435a8c', '#86a2d4'], S: ['#16203a', '#24355a'], A: '#ffd84a', T: 24, ob: ['pylon', 'crystal', 'spire', 'pylon', 'dish', 'crystal'], air: 'poussiere' },
+  { G: ['#123450', '#1f547a', '#3a80aa', '#80c0e0'], C: ['#123048', '#2a608c', '#58a0d0', '#d0f2ff'], S: ['#a8d4ec', '#eafaff'], A: '#7ff0ff', T: 26, ob: ['icespike', 'icewall', 'tomb', 'icespike', 'coffin', 'icewall'], air: 'neige' },
+  { G: ['#160d26', '#2a1946', '#472e70', '#7650a4'], C: ['#130a22', '#321c54', '#5c3890', '#a880dc'], S: ['#1e1232', '#3c2860'], A: '#c987ff', T: 20, ob: ['obelisk', 'statue', 'miroir', 'porte', 'orb', 'eclat'], air: 'etoile' },
+];
+var dgStyC = {};
+function dgSty() {
+  const a = dg.a, hd = LV.dg.lv, id = a + '_' + hd; if (dgStyC[id]) return dgStyC[id];
+  const Q = DGS[a], m = (P, k) => hd ? hdPal(P, hd, k) : P, k = hd === 1 ? 0.26 : 0.5, A = hd === 2 ? hdMix(Q.A, '#ff2f55', 0.6) : Q.A;
+  const crack = hd === 1 ? [hdMix(Q.A, '#ffffff', 0.4), hdMix(Q.A, '#40100a', 0.4)] : HD_SK[2].crack; // Difficile : la lumière de l'acte sort des fissures
+  return dgStyC[id] = { id, a, hd, G: m(Q.G, k), C: m(Q.C, k), S: Q.S, A, T: Q.T, crack, air: Q.air, air2: hd ? HD_SK[hd].air : '', D: { ground: m(Q.G, k), cliff: m(Q.C, k), rock: m(Q.C, k), glow: A, obst: Q.ob, hd, crack }, key: 'dj' + id };
+}
+function dgFloorTex(q) { // salles et couloirs : 1 pixel = 4 unités
+  const w = Math.ceil(q.w / FLOOR_U), h = Math.ceil(q.h / FLOOR_U), c = mk('canvas'), g = c.getContext('2d'), Y = dgSty(), M = Y.a, T = Y.T, hd = Y.hd; c.width = w; c.height = h;
+  const G = Y.G.map(cosRgb), C = Y.C.map(cosRgb), SP = Y.S.map(cosRgb), A = cosRgb(Y.A), AW = A.map(v => (v + 220) / 2), seed = q.i * 31 + M * 977 + hd * 17 + 5, im = g.createImageData(w, h), px = im.data, nz = makeNoise(rng(seed)), hs = (x, y) => { let k = (x * 374761393 + y * 668265263 + q.i * 9157) | 0; k = (k ^ (k >>> 13)) * 1274126177; return ((k ^ (k >>> 16)) >>> 0) / 4294967296; };
+  const R0 = Math.min(w, h) * 0.27, dome = q.i % 3 !== 1, al1 = q.ax === 'u', cxx = w / 2, cyy = h / 2, tone = k => { k = Math.max(0, Math.min(2.99, k)); const i = Math.floor(k), f = k - i; return [0, 1, 2].map(j => G[i][j] + (G[i + 1][j] - G[i][j]) * f); };
+  const missing = [0.03, 0.1, 0.07][hd];
   for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
-    const row = Math.floor(y / T), ox = x + (M === 1 || M === 3 ? 0 : (row % 2) * (T >> 1)), cx = Math.floor(ox / T), tx = ox % T, ty = y % T, n = nz(x * 0.05, y * 0.05), e = Math.min(x, y, w - 1 - x, h - 1 - y);
-    let k = 1.35 + hs(cx, row) * 0.8 + (n - 0.5) * 0.9; const gone = hs(cx + 91, row) > 0.93;
-    if (!tx || !ty) k = 0.55; else if (tx === 1 || ty === 1) k += 0.5; else if (tx === T - 1 || ty === T - 1) k -= 0.4;
-    if (M === 1 && (tx === 4 || tx === T - 4) && (ty === 4 || ty === T - 4)) k += 1; if (M === 3) k += (cx + row) % 2 ? 0.45 : -0.35; if (M === 2 && Math.abs(tx - ty) < 1 && hs(cx, row + 7) > 0.6) k += 0.7; // rivets, damier, givre
-    if (gone && tx && ty) k = 0.75 + hs(x, y) * 0.5; if (hs(x, y) > 0.985) k -= 0.5;
-    const i0 = Math.max(0, Math.min(2.99, k)), a = P.G[Math.floor(i0)], b = P.G[Math.floor(i0) + 1], f = i0 % 1; let col = [0, 1, 2].map(j => (a[j] + (b[j] - a[j]) * f) * 1.18);
-    if (n > 0.72 && hs(x, y) < (n - 0.72) * 6) col = P.GR[1 + (hs(y, x) > 0.6 ? 1 : 0)].slice();
-    let al = 255; const mix = (K, m) => { for (let j = 0; j < 3; j++) col[j] = col[j] * (1 - m) + K[j] * m; };
-    if (q.cor) { const d = q.ax === 'u' ? Math.abs(y - h / 2) : Math.abs(x - w / 2); const L = q.ax === 'u' ? x : y, side = (q.ax === 'u' ? h : w) / 2; // passerelle au milieu, tube de verre des deux côtés
-      if (d < 15) { k = L % 6 === 0 ? 0.4 : L % 6 === 1 ? 2.2 : 1.5; if (d > 12) k = 2.6; const a0 = P.G[Math.floor(k)], b0 = P.G[Math.min(3, Math.floor(k) + 1)]; col = a0.map((v, j) => (v + (b0[j] - v) * (k % 1)) * 1.1); } else if (d < 17) col = L % 24 < 10 ? P.A.slice() : P.G[0].slice(); else if (side - d > 4) { const bar = L % 28; if (bar < 3) col = P.G[bar === 1 ? 3 : 1].slice(); else { al = (L + d) % 40 < 5 ? 58 : 24; col = P.A.map(v => (v + 220) / 2); } } else col = P.G[side - d > 3 ? 3 : 1].slice(); }
-    else {
-      if (e < 9) { col = col.map(v => v * 0.72); if (e === 8) mix(P.A, 0.3); }
-      const d = Math.hypot(x - w / 2, y - h / 2); if (Math.abs(d - R0) < 1.3 || Math.abs(d - R0 * 0.86) < 0.7) mix(P.A, 0.42); else if (d < R0 * 0.86) { mix(P.A, 0.07); const an = Math.atan2(y - h / 2, x - w / 2), st = Math.abs(((an / Math.PI * [4, 3, 6, 2][M] + 12) % 2) - 1); if (M === 2 ? st > 0.88 || (st > 0.6 && Math.abs(d - R0 * 0.5) < 1.5) : M === 3 ? Math.abs(Math.abs(x - w / 2) + Math.abs(y - h / 2) - R0 * 0.8) < 2 || Math.abs(Math.max(Math.abs(x - w / 2), Math.abs(y - h / 2)) - R0 * 0.42) < 1.5 : d < R0 * (0.3 + st * 0.5) && d > R0 * (0.24 + st * 0.44)) mix(P.A, 0.32); 
-        if (dome) { const e2 = d - R0; if (e2 >= 0 && e2 < 5) col = e2 < 1 ? P.G[0].slice() : e2 < 3 ? (Math.floor((Math.atan2(y - h / 2, x - w / 2) + 4) * 6) % 5 === 0 ? P.A.slice() : HULL[3].slice()) : HULL[1].slice();
-          else if (d < R0) { const rib = Math.abs(d - R0 * 0.5) < 1 || Math.abs(((Math.atan2(y - h / 2, x - w / 2) / Math.PI * 4 + 8) % 1) - 0.5) * d < 0.9 * 1.3, line = Math.abs(d - R0 * 0.86) < 0.7; if (rib && d > 5) { col = HULL[2].slice(); al = 225; } else if (line) { col = P.A.slice(); al = 120; } else { const s = (x + y) % 60; al = s < 8 || (s > 12 && s < 15) ? 52 : 22; col = P.A.map(v => (v + 215) / 2); } } } }
+    const n = nz(x * 0.05, y * 0.05), hz = hs(x, y); let col = null, al = 255, k = 1.35 + (n - 0.5) * 0.9;
+    const mix = (K, m) => { for (let j = 0; j < 3; j++) col[j] += (K[j] - col[j]) * m; };
+    if (q.cor) { // passerelle au milieu, tube de verre des deux côtés
+      const d = al1 ? Math.abs(y - cyy) : Math.abs(x - cxx), L = al1 ? x : y, side = (al1 ? h : w) / 2;
+      if (d < 15) {
+        if (M === 0) { const gr = L % 24; k = gr < 2 ? 2.5 : (L % 4 < 1 || Math.floor(d) % 5 === 0) ? 1.7 : 0.1; col = tone(k); if (k < 1 && n > 0.46) col = A.map(v => v * (0.35 + n * 0.5)); } // caillebotis au-dessus du feu
+        else if (M === 1) { k = L % 14 < 1 ? 0.2 : L % 14 === 1 ? 2.4 : 1.55 + (hs(Math.floor(L / 14), 3) - 0.5) * 0.6; col = tone(k); if (Math.abs(d - 6) < 0.6) col = A.map(v => v * 0.6); }
+        else if (M === 2) { k = 1.7 + (n - 0.5) * 2.4; col = tone(k); if ((L + Math.round(d * 0.7)) % 37 < 1) col = G[3].map(v => v * 1.1); if (hz > 0.97) col = SP[1].slice(); }
+        else { k = L % 20 < 1 ? 0.2 : (Math.floor(L / 20) % 2 ? 1.9 : 1.1); col = tone(k); if (Math.abs(d + Math.abs(L % 20 - 10) - 9) < 1) col = A.map(v => v * 0.8); }
+        if (d > 12.5) col = C[3].slice();
+      } else if (d < 17) col = A.map(v => v * (L % 28 < 3 ? 1 : 0.5)); else if (side - d > 4) { const bar = L % 28; if (bar < 3) col = C[bar === 1 ? 3 : 1].slice(); else { al = (L + d) % 40 < 5 ? 58 : 24; col = AW.slice(); } } else col = C[side - d > 3 ? 3 : 1].slice();
+    } else {
+      const e = Math.min(x, y, w - 1 - x, h - 1 - y), row = Math.floor(y / T);
+      if (M === 0) { // plaques d'acier rivetées ; certaines sont des grilles au-dessus du métal en fusion
+        const cx = Math.floor(x / T), tx = x % T, ty = y % T, id = hs(cx, row), grid = hs(cx + 40, row) > 0.86; k = 1.2 + id * 0.75 + (n - 0.5); if (!tx || !ty) k = 0.1; else if (tx === 1 || ty === 1) k += 0.6; else if (tx === T - 1 || ty === T - 1) k -= 0.6;
+        const cr = (tx === 4 || tx === T - 4) && (ty === 4 || ty === T - 4); if (cr) k += 1.2; col = tone(k);
+        if (grid && tx > 5 && tx < T - 5 && ty > 5 && ty < T - 5) col = tx % 5 < 3 || ty % 5 < 3 ? tone(tx % 5 === 0 || ty % 5 === 0 ? 1.5 : 0.8) : A.map(v => v * (0.55 + n * 0.55)); else if (id > 0.8 && tx > 3 && ty > 3) { if ((tx + ty) % 6 === 0) mix(G[3], 0.35); }
+      } else if (M === 1) { // grandes dalles de citadelle, conduits dorés
+        const TW = T * 2, ox = x + (row % 2) * T, cx = Math.floor(ox / TW), tx = ox % TW, ty = y % T, id = hs(cx, row); k = 1.15 + id * 0.8 + (n - 0.5) * 0.9; if (!tx || !ty) k = 0.1; else if (tx === 1 || ty === 1) k += 0.75; else if (tx === TW - 1 || ty === T - 1) k -= 0.5; const b = Math.min(tx, TW - tx, ty, T - ty); if (b === 4) k -= 0.55; col = tone(k);
+        const gu = Math.abs(((x - cxx) % 96 + 96) % 96), gv = Math.abs(((y - cyy) % 96 + 96) % 96), nod = Math.hypot(Math.min(gu, 96 - gu), Math.min(gv, 96 - gv)); if (nod < 6) col = nod < 2.5 ? A.slice() : nod < 4 ? G[0].slice() : A.map(v => v * 0.6); else if (gu < 2 || gv < 2) col = A.map(v => v * (gu < 1 || gv < 1 ? 0.55 : 0.3));
+      } else if (M === 2) { // dalles de glace irrégulières, neige au bord
+        let d1 = 1e9, d2 = 1e9, id = 0; const gx = Math.floor(x / T), gy = Math.floor(y / T); for (let a = -1; a < 2; a++) for (let b = -1; b < 2; b++) { const X = gx + a, Z = gy + b, dd = Math.hypot((X + 0.15 + hs(X, Z) * 0.7) * T - x, (Z + 0.15 + hs(X + 77, Z) * 0.7) * T - y); if (dd < d1) { d2 = d1; d1 = dd; id = hs(X + 5, Z + 9); } else if (dd < d2) d2 = dd; }
+        k = 1.05 + id * 0.95 + (n - 0.5) * 0.9 - d1 * 0.012; const s = d2 - d1; if (s < 1.4) k = 0.15; else if (s < 2.8) k += 0.8; if ((x + y * 2 + Math.floor(id * 40)) % 53 < 2 && s > 5) k += 0.7; col = tone(k);
+        const sn = (n - 0.5) * 34 + 17 - e; if (sn > 0 || n > 0.74) { const kk = sn > 6 || n > 0.78 ? 1 : 0; col = SP[kk].slice(); if (hs(x, y + 3) > 0.9) col = SP[1 - kk].slice(); }
+      } else { // damier de marbre, dalles gravées de runes
+        const cx = Math.floor(x / T), tx = x % T, ty = y % T, odd = (cx + row) % 2, id = hs(cx, row); k = (odd ? 1.85 : 0.95) + (id - 0.5) * 0.4 + (n - 0.5) * 0.7; if (Math.abs(nz(x * 0.09 + 30, y * 0.09) - 0.5) < 0.012) k += 0.6; if (!tx || !ty) k = 0.2; else if (tx === 1 || ty === 1) k += 0.45; col = tone(k);
+        if (id > 0.9 && tx > 4 && tx < T - 4 && ty > 4 && ty < T - 4) { const gx = Math.floor((tx - 5) / 2), gy = Math.floor((ty - 5) / 2), mir = gx > 2 ? 5 - gx : gx; if (hs(mir + cx * 9, gy + row * 11) > 0.52) mix(A, 0.75); }
+      }
+      if (M !== 2) { const tx = Math.floor((x + (M === 1 ? (row % 2) * T : 0)) / (M === 1 ? T * 2 : T)); if (hs(tx + 91, row) < missing) { col = hz > 0.8 ? tone(1.4) : tone(0.3 + hz * 0.6); } if (n > 0.72 && hz < (n - 0.72) * 6) col = SP[hs(y, x) > 0.6 ? 1 : 0].slice(); }
+      // bordure de la salle
+      if (e < 10) { if (e < 1) col = G[0].slice(); else if (e < 8) { const L = x < 10 || w - x <= 10 ? y : x; if (M === 0) col = e === 4 || e === 5 ? (L % 40 < 3 ? tone(2.4) : A.map(v => v * (0.4 + 0.55 * n))) : tone(e === 3 || e === 6 ? 0.2 : L % 40 === 0 ? 0.3 : 2); else if (M === 1) col = e === 4 ? A.map(v => v * 0.75) : tone(e === 3 || e === 5 ? 0.3 : 2.1); else if (M === 2) mix(C[3], 0.35); else col = e > 1 && e < 7 && (L % 14 + e) % 7 < 3 ? A.map(v => v * 0.6) : tone(0.6); } else if (M !== 2) col = tone(e < 9 ? 0.2 : 2.6); }
+      // motif du milieu : engrenage, étoile d'orage, flocon, œil du temple
+      const dx = x - cxx, dy = y - cyy, d = Math.hypot(dx, dy), an = Math.atan2(dy, dx), wave = m => Math.abs(((an / Math.PI * m + 12) % 2) - 1);
+      const out = M === 0 ? R0 + (wave(12) > 0.5 ? 7 : 0) : M === 1 ? R0 + Math.max(0, wave(8) - 0.6) * 34 : M === 2 ? R0 + Math.max(0, wave(6) - 0.75) * 50 : R0 + 3;
+      if (d < out + 5) {
+        if (d >= out) col = G[0].slice(); else if (d >= out - 2) col = A.map(v => v * 0.85); else if (d >= R0 - 6) { col = C[2].slice(); if (d < R0 - 4) col = C[3].slice(); if (M === 3 && Math.floor((an + 4) * 9) % 3 === 0 && d < R0 - 1) col = A.slice(); }
+        else if (dome) { // vitre sur l'espace
+          const rib = M === 0 ? Math.abs(d - R0 * 0.55) < 1.6 || Math.abs(dx) < 1.6 || Math.abs(dy) < 1.6 : M === 1 ? Math.abs(d - R0 * 0.5) < 1.4 || wave(8) * d < 1.4 * 5 : M === 2 ? hexEdge(x, y, 13) < 1.1 : Math.abs(Math.abs(dy) - R0 * 0.5 * (1 - (dx / R0) ** 2)) < 1.4 || Math.abs(d - R0 * 0.24) < 1.4;
+          if (rib) { col = M === 2 ? SP[0].slice() : C[2].slice(); al = M === 2 ? 130 : 230; } else { const s = (x + y) % 60; al = s < 8 || (s > 12 && s < 15) ? 56 : 24; col = AW.slice(); }
+        } else { const st = wave([4, 4, 6, 2][M]); mix(G[0], 0.35); if (M === 3 ? Math.abs(Math.abs(dy) - R0 * 0.55 * (1 - (dx / R0) ** 2)) < 1.8 || d < R0 * 0.24 : M === 2 ? st > 0.9 || (st > 0.6 && Math.abs(d - R0 * 0.55) < 1.6) : d < R0 * (0.3 + st * 0.55) && d > R0 * (0.24 + st * 0.44)) mix(A, 0.7); }
+      }
+      if (al === 255 && e >= 10) { const sh = Math.max(0, 1 - e / 34) * 0.3; for (let j = 0; j < 3; j++) col[j] *= 1 - sh; }
     }
     const i = (y * w + x) * 4; px[i] = col[0]; px[i + 1] = col[1]; px[i + 2] = col[2]; px[i + 3] = al;
   }
+  if (hd) { const hot = hdScar(px, w, h, hd, seed + 3, { f: 0.026, C: Y.crack, mask: q.cor ? 0.52 : 0.47 }); q.hot = hdPick(hot, q.cor ? 2 : 5, seed, q.u - q.w / 2, q.v - q.h / 2); }
   g.putImageData(im, 0, 0); return c;
 }
-function dgWallTex() { // coque de station : baies vitrées, panneaux, câbles ; devant, la structure arrachée qui pend dans le vide
+function dgWallSty() { // murs : fourneaux et tuyaux, remparts à bobines, glace et stalactites, colonnes et arches
+  const w = 192, h = 64, Y = dgSty(), M = Y.a, hd = Y.hd, C = Y.C.map(cosRgb), A = cosRgb(Y.A), nz = makeNoise(rng(M * 71 + 3)), HOTC = cosRgb('#ffe9a0'), hs = (x, y) => Math.abs(Math.sin(x * 127.1 + y * 311.7) * 43758.5) % 1;
+  const make = (kk, under) => {
+    const c = mk('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h), px = im.data, tone = q => { q = Math.max(0, Math.min(2.99, q)); const i = Math.floor(q); return [0, 1, 2].map(j => C[i][j] + (C[i + 1][j] - C[i][j]) * (q % 1)); };
+    for (let x = 0; x < w; x++) { const bx = x % 48, bay = Math.floor(x / 48), dep = 24 + Math.abs(nz(x * 0.07, 3) - 0.5) * 90 + (x % 7 < 2 ? 5 : 0), ice = 5 + Math.max(0, 1 - Math.abs((x % 13) - 6) / 5) * (8 + hs(Math.floor(x / 13), 2) * 22);
+      for (let y = 0; y < h; y++) { let col, al = 255, lit = 0; const n = (nz(x * 0.12, y * 0.12) - 0.5) * 1.1; let q = 1.5 + n;
+        if (under) { if (y > dep) continue; q = 1.6 + n - y / h * 1.2; if (y < 2) q = 2.9; else if (y === 2 || y === 15 || (y < 15 && bx === 0)) q = 0; else if (y > 15 && M !== 2 && (x % 12 < 2 || (y + x) % 17 === 0)) q += 1; col = tone(q).map(v => v * (1 - y / h * 0.5)); if (y > 6 && y < 10 && bx > 14 && bx < 32) { col = A; lit = 1; } }
+        else if (M === 0) { const dx = Math.abs(bx - 25), rib = bx < 5, mouth = bay % 2 === 0 && dx < 14 && y > 20 + (dx * dx) / 16 && y < 50, fr = bay % 2 === 0 && dx < 17 && y > 16 + (dx * dx) / 18 && y < 52; // four, puis tuyaux
+          if (rib) q += bx === 1 ? 1.2 : bx === 4 ? -1.3 : 0.4; else if (mouth) { const f = nz(x * 0.14, y * 0.1 + 30) + (y - 20) / 60; if (bx % 6 < 2) q = 0.1; else { col = f > 0.95 ? HOTC : f > 0.62 ? A : A.map(v => v * 0.5); lit = 1; } } else if (fr) q = 2.4 + n * 0.4; else if (bay % 2 && y > 9 && y < 44) { const p = y % 12; q = p === 0 ? 0 : p < 4 ? 2.8 : p < 8 ? 1.8 : 0.7; if (bx === 14 || bx === 34) q = 2.9; if (bx === 15 || bx === 35) q = 0; } if (y < 3 || y === 54) q += 1; if (y === 3 || y === 55) q = 0.1; if (!rib && !fr && y > 45 && y < 53 && bx % 8 === 4 && y === 49) q = 2.9; }
+        else if (M === 1) { const cren = bx % 16 < 9 || y > 8; if (!cren) continue; const coil = bay % 2 && Math.abs(bx - 24) < 7, slit = !(bay % 2) && (Math.abs(bx - 16) < 4 || Math.abs(bx - 33) < 4) && y > 17 && y < 45; // créneaux, meurtrières, bobines
+          const br = Math.floor(y / 8), ox = x + (br % 2) * 8; q += (hs(Math.floor(ox / 16), br) - 0.5) * 0.7; if (y % 8 === 0 || ox % 16 === 0) q = 0.4; else if (y % 8 === 1) q += 0.6; if (slit) { al = (bx + y) % 20 < 4 ? 70 : 28; col = A.map(v => (v + 220) / 2); } else if (coil) { const u = Math.abs(bx - 24); if (y < 12) { q = Math.hypot(bx - 24, y - 7) < 5.5 ? 9 : 1; if (q > 5) { col = bx < 24 ? HOTC : A; lit = 1; } } else if (y < 50) { if (y % 6 < 3) q = 2.8 - u * 0.22; else { q = u < 4 ? 0.9 : 1.2; } } else q = 2.4; } else if ((Math.abs(bx - 16) < 6 || Math.abs(bx - 33) < 6) && !(bay % 2) && y > 14 && y < 48) q = 2.5; if (y === 8 && cren) q = Math.max(q, 2.2); }
+        else if (M === 2) { q = 1.1 + (nz(x * 0.05, y * 0.03 + 9) - 0.4) * 3.2 + (hs(Math.floor(x / 24 + Math.floor(y / 21) * 0.5), Math.floor(y / 21)) - 0.5) * 0.5; if ((x + (Math.floor(y / 21) % 2) * 12) % 24 === 0 || y % 21 === 0) q -= 0.8; if ((x * 2 + y) % 61 < 2) q += 0.8; // blocs de glace, stalactites, une silhouette prise dans la glace
+          const dx = Math.abs(bx - 24); if (bay === 1 || bay === 3) { const b = Math.hypot(dx, (y - 24) * 1.1) < 5 || (dx < 8 - Math.abs(y - 38) * 0.12 && y > 29 && y < 54), ha = Math.hypot(dx / 13, (y - 38) / 24) < 1; if (ha) q = b ? 0.2 : 2.1 + (nz(x * 0.2, y * 0.2) - 0.5); if (b && y > 22 && y < 25 && (dx === 2 || dx === 3)) { col = A; lit = 1; } } if (y < ice) q = y > ice - 3 ? 2.95 : 2.2 + (x % 13 < 5 ? 0.6 : -0.3); if (y < 4) q = 2.95; if (y > 57 - nz(x * 0.1, 5) * 6) q = 2.95; }
+        else { const dx = Math.abs(bx - 24), colm = bx < 9 || bx > 45, arch = !colm && dx < 15 && y > 14 + (dx * dx) / 15 && y < 54, fr = !colm && dx < 18 && y > 10 + (dx * dx) / 17 && y < 54; // colonnes cannelées, arches ouvertes, glyphe au milieu
+          if (colm) { const u = (bx + 3) % 48; q = 2.7 - u * 0.2 + (u % 3 === 0 ? -0.5 : 0); if (y < 6 || (y > 9 && y < 12) || y > 56) q += 0.7; } else if (arch) { if (bay % 2) { const r = Math.hypot(dx, (y - 34) * 0.9); if (Math.abs(r - 9) < 1.2 || (Math.abs(y - 34) < 5 * (1 - (dx / 9) ** 2) && r < 9 && dx > 1) || (dx < 1 && y > 42 && y < 50)) { col = A; lit = 1; } else q = 0.15 + n * 0.3; } else { al = (bx + y) % 26 < 4 ? 66 : 24; col = A.map(v => (v + 215) / 2); } } else if (fr) q = 2.6; if (y < 4 || y === 58) q = 2.7; if (y === 4 || y === 59) q = 0.2; if (y > 5 && y < 9 && !colm && x % 6 < 3) { col = A.map(v => v * 0.7); lit = 1; } }
+        if (!col) col = tone(q); const s = al < 255 ? 1 : lit ? 1 : kk * (under ? 1 : 0.82 + 0.18 * (1 - y / h)), i = (y * w + x) * 4; px[i] = col[0] * s; px[i + 1] = col[1] * s; px[i + 2] = col[2] * s; px[i + 3] = al; } }
+    if (hd) { if (under) hdScar(px, w, h, hd, M * 13 + 41, { f: 0.05, C: Y.crack, seam: 1, w: 1.3 }); else hdWall(px, w, h, hd, M * 13 + 43, { C: Y.crack, seam: 1 }); }
+    g.putImageData(im, 0, 0); return c; };
+  return { light: make(1.15), dark: make(0.76), fl: make(0.95, 1), fr: make(0.62, 1) };
+}
+function dgWallTex() { // salle du boss : coque de station : baies vitrées, panneaux, câbles ; devant, la structure arrachée qui pend dans le vide
   const w = 192, h = 64, P = dgPal(), nz = makeNoise(rng(arenaIdx + 3)), mixC = (a, b, k) => a.map((v, j) => v + (b[j] - v) * k), M = P.C.map((c, j) => mixC(c, HULL[j], dg.a === 3 ? 0.35 : 0.68)), make = (k, under) => {
     const c = mk('canvas'); c.width = w; c.height = h; const g = c.getContext('2d'), im = g.createImageData(w, h), px = im.data, tone = (q, m = 1) => { q = Math.max(0, Math.min(2.99, q)); return mixC(M[Math.floor(q)], M[Math.floor(q) + 1], q % 1).map(v => v * k * m); };
     for (let x = 0; x < w; x++) { const bx = x % 48, bay = Math.floor(x / 48), dep = 24 + Math.abs(nz(x * 0.07, 3) - 0.5) * 90 + (x % 7 < 2 ? 5 : 0);
@@ -21542,13 +21685,13 @@ function dgOn(u, v, w, h) { const [x, y] = a2w(u, v), r = (w + h) / 2 * C45; ret
 var dgSegOn = s => { const al = s.ax === 'u'; return dgOn(s.u + (al ? s.len / 2 : 0), s.v + (al ? 0 : s.len / 2), al ? s.len : 0, al ? 0 : s.len); };
 var dgAl = q => 0.2 + 0.8 * q.lit;
 function dgDrawFloor(t) {
-  const T = dg.wall || (dg.wall = dgWallTex()), sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
+  const T = dg.wall || (dg.wall = dgWallSty()), T0 = dg.wall0 || (dg.wall0 = dgWallTex()), sm = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
   for (const q of dg.pieces) q.lit += ((q.vis || (q.cor && q.seen) ? 1 : 0) - q.lit) * 0.06;
-  for (const s of dg.cliffs) if (dgSegOn(s)) { ctx.globalAlpha = dgAl(s.q); dgFace(s.ax === 'u' ? T.fl : T.fr, s, 150, true); }
+  for (const s of dg.cliffs) if (dgSegOn(s)) { ctx.globalAlpha = dgAl(s.q); const K = s.q.k === 'boss' ? T0 : T; dgFace(s.ax === 'u' ? K.fl : K.fr, s, 150, true); }
   const miss = dg.pieces.find(q => q.k !== 'boss' && !dg.tex[q.i]); if (miss) dg.tex[miss.i] = dgFloorTex(miss); // un sol par image, pendant l'entrée : pas d'à-coup ensuite
   ctx.globalAlpha = 1; ctx.save(); ctx.rotate(Math.PI / 4);
   for (const q of dg.pieces) { if (!dgOn(q.u, q.v, q.w, q.h)) continue; ctx.globalAlpha = dgAl(q);
-    const c = q.k === 'boss' ? floorImage().c : dg.tex[q.i] || (dg.tex[q.i] = dgFloorTex(q)); ctx.drawImage(c, q.u - q.w / 2, q.v - q.h / 2, q.w, q.h); if (q.k === 'boss') { ctx.globalAlpha = 1; if (q.lit > 0.5) drawLiquids(t); } }
+    const c = q.k === 'boss' ? floorImage().c : dg.tex[q.i] || (dg.tex[q.i] = dgFloorTex(q)); ctx.drawImage(c, q.u - q.w / 2, q.v - q.h / 2, q.w, q.h); if (q.k === 'boss') { ctx.globalAlpha = 1; if (q.lit > 0.5) drawLiquids(t); } else if (q.hot && q.lit > 0.3) hdPulse(q.hot, dgSty().hd, t); }
   ctx.restore(); ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = sm;
 }
 function dgGlow(c = '#ff9a40') { const M = dg.glows || (dg.glows = {}); if (M[c]) return M[c]; const k = mk('canvas'); k.width = k.height = 64; const g = k.getContext('2d'), G = g.createRadialGradient(32, 32, 0, 32, 32, 32); G.addColorStop(0, c + '88'); G.addColorStop(0.5, c + '3a'); G.addColorStop(1, c + '00'); g.fillStyle = G; g.fillRect(0, 0, 64, 64); return M[c] = k; }
@@ -21558,13 +21701,13 @@ function dgAura(h, t) { // aura au sol, de la couleur de la rareté
   ctx.strokeStyle = c; ctx.lineWidth = 5; for (let i = 0; i <= Math.min(2, Math.ceil(h.t / 2)); i++) { const R = (74 + i * 20) * k, n = 6 + i * 2; ctx.globalAlpha = a * (0.95 - i * 0.22); for (let j = 0; j < n; j++) { const q = t * (i % 2 ? -0.7 : 0.7) + j / n * 6.283; ctx.beginPath(); ctx.arc(h.x, h.y, R, q, q + 3.6 / n); ctx.stroke(); } } ctx.globalAlpha = 1;
 }
 function dgDrawWalls(t) {
-  const T = dg.wall, sm = ctx.imageSmoothingEnabled, WH = 120; ctx.imageSmoothingEnabled = false;
-  for (const s of dg.walls) { if (!dgSegOn(s)) continue; const al = s.ax === 'u'; ctx.globalAlpha = dgAl(s.q); dgFace(al ? T.light : T.dark, s, WH, false);
+  const T = dg.wall, T0 = dg.wall0, AC = dgSty().A, sm = ctx.imageSmoothingEnabled, WH = 120; ctx.imageSmoothingEnabled = false;
+  for (const s of dg.walls) { if (!dgSegOn(s)) continue; const al = s.ax === 'u'; ctx.globalAlpha = dgAl(s.q); const bs = s.q.k === 'boss', K = bs ? T0 : T, lc = bs ? dg.col : AC; dgFace(al ? K.light : K.dark, s, WH, false);
     // lampes de la station
     const n = Math.floor(s.len / 330); for (let i = 0; i < n; i++) { const d = (i + 0.5) * s.len / n, [x, y0] = a2w(s.u + (al ? d : 0), s.v + (al ? 0 : d)), y = y0 - 62 / K34, k = 1 / K34;
-      const on = Math.sin(x * 3.7 + y0) > 0.75 ? (Math.sin(t * 23 + x) * Math.sin(t * 7.3) > -0.1 ? 1 : 0.25) : 1, w0 = ctx.globalAlpha; ctx.fillStyle = '#10141e'; ctx.fillRect(x - 9, y - 34 * k, 18, 62 * k); ctx.fillStyle = '#56678a'; ctx.fillRect(x - 9, y - 34 * k, 18, 5 * k); ctx.fillRect(x - 9, y + 23 * k, 18, 5 * k); ctx.globalAlpha = w0 * on; ctx.fillStyle = dg.col; ctx.fillRect(x - 5, y - 27 * k, 10, 48 * k); ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 2, y - 25 * k, 4, 44 * k); // tube de lumière, certains clignotent
+      const on = Math.sin(x * 3.7 + y0) > 0.75 ? (Math.sin(t * 23 + x) * Math.sin(t * 7.3) > -0.1 ? 1 : 0.25) : 1, w0 = ctx.globalAlpha; ctx.fillStyle = '#10141e'; ctx.fillRect(x - 9, y - 34 * k, 18, 62 * k); ctx.fillStyle = '#56678a'; ctx.fillRect(x - 9, y - 34 * k, 18, 5 * k); ctx.fillRect(x - 9, y + 23 * k, 18, 5 * k); ctx.globalAlpha = w0 * on; ctx.fillStyle = lc; ctx.fillRect(x - 5, y - 27 * k, 10, 48 * k); ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 2, y - 25 * k, 4, 44 * k); // tube de lumière, certains clignotent
 
-      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = dgAl(s.q) * 0.7 * on; const r = 150; ctx.drawImage(dgGlow(dg.col), x - r + (al ? -30 : 30), y0 - r * 0.7, r * 2, r * 1.7); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = dgAl(s.q); } }
+      ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = dgAl(s.q) * 0.7 * on; const r = 150; ctx.drawImage(dgGlow(lc), x - r + (al ? -30 : 30), y0 - r * 0.7, r * 2, r * 1.7); ctx.globalCompositeOperation = 'source-over'; ctx.globalAlpha = dgAl(s.q); } }
   ctx.globalAlpha = 1; ctx.imageSmoothingEnabled = sm;
   // portes d'énergie : fermées pendant un combat
   for (const h of dg.chests) dgAura(h, t);
@@ -21631,12 +21774,12 @@ function dgLid(t, op, q, go, poly) {
   { const w = [0.42, 0.56], f = (c, a, b, z0, z1) => poly(c, P(a, -D - 1, z0), P(b, -D - 1, z0), P(b, -D - 1, z1), P(a, -D - 1, z1)); if (see(-1, 0) > 0) f(go[2], w[0], w[1], -5, 6); } // attache de la serrure
 }
 function dgChestCv(t) { const c = mk('canvas'); c.width = 132; c.height = 132; const g = c.getContext('2d'), old = ctx; g.translate(66, 104); g.scale(1.25, 1.25); ctx = g; try { dgChestPaint(t, -1, false, 0.9); } finally { ctx = old; } c.title = 'Chest: ' + RARITY[t].name.toLowerCase(); return c; }
-function dgPost(x, y, c) { ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x, y, 26, 12, 0, 0, 7); ctx.fill(); // borne de pierre de chaque côté d'une porte
-  ctx.fillStyle = '#6c6474'; ctx.fillRect(x - 17, y - 70, 17, 72); ctx.fillStyle = '#403a4a'; ctx.fillRect(x, y - 70, 17, 72); ctx.fillStyle = '#9a92a2'; ctx.fillRect(x - 21, y - 80, 42, 12); ctx.fillStyle = '#24202a'; ctx.fillRect(x - 21, y - 68, 42, 3); ctx.fillStyle = c; ctx.fillRect(x - 7, y - 102, 14, 18); ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 4, y - 99, 4, 6); }
+function dgPost(x, y, c, P = ['#24202a', '#403a4a', '#6c6474', '#9a92a2']) { ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(x, y, 26, 12, 0, 0, 7); ctx.fill(); // borne de pierre de chaque côté d'une porte
+  ctx.fillStyle = P[2]; ctx.fillRect(x - 17, y - 70, 17, 72); ctx.fillStyle = P[1]; ctx.fillRect(x, y - 70, 17, 72); ctx.fillStyle = P[3]; ctx.fillRect(x - 21, y - 80, 42, 12); ctx.fillStyle = P[0]; ctx.fillRect(x - 21, y - 68, 42, 3); ctx.fillStyle = c; ctx.fillRect(x - 7, y - 102, 14, 18); ctx.fillStyle = '#ffffff'; ctx.fillRect(x - 4, y - 99, 4, 6); }
 function dgItems() { // objets debout, triés avec les robots
   if (!dg) return []; const out = [], see = (x, y) => Math.abs(x - cam.x) < W / 2 / zoom + 140 && Math.abs(y - cam.y) < H / 2 / zoom / K34 + 200;
   for (const h of dg.chests) if (h.room.vis && see(h.x, h.y)) out.push({ y: h.y, d: () => at34(h.y, () => dgChestDraw(h)) });
-  for (const q of dg.rooms) if (q.lit > 0.3) for (const d of q.doors) for (const k of [-14, DG.door * 2 + 14]) { const [x, y] = a2w(d.u + (d.ax === 'u' ? k : 0), d.v + (d.ax === 'u' ? 0 : k)); if (see(x, y)) out.push({ y, d: () => at34(y, () => dgPost(x, y, dg.cur === q || d.c.sealed ? '#ff3b5c' : dg.col)) }); }
+  for (const q of dg.rooms) if (q.lit > 0.3) for (const d of q.doors) for (const k of [-14, DG.door * 2 + 14]) { const [x, y] = a2w(d.u + (d.ax === 'u' ? k : 0), d.v + (d.ax === 'u' ? 0 : k)); if (see(x, y)) out.push({ y, d: () => at34(y, () => dgPost(x, y, dg.cur === q || d.c.sealed ? '#ff3b5c' : q.k === 'boss' ? dg.col : dgSty().A, q.k === 'boss' ? undefined : dgSty().C)) }); }
   return out;
 }
 function dgDrawTop(dt = 1 / 60) { // butin qui sort des coffres, au-dessus de tout
