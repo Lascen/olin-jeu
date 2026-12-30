@@ -23,7 +23,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2540486230">
+<meta name="olin-build" content="1640387618">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1196,6 +1196,18 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 #rosCards{touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
 #bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#shopGrid{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #actMap{touch-action:pan-x;overscroll-behavior:contain}
+/* ---------- École du pilote ---------- */
+#ecDlg{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:rgba(6,4,16,.88);padding:max(8px,var(--sat)) max(10px,var(--sar)) max(8px,var(--sab)) max(10px,var(--sal));font-family:var(--mono)} #ecDlg.on{display:flex}
+#ecCard{width:min(720px,100%);max-height:100%;display:flex;flex-direction:column;gap:8px;padding:10px 14px 12px;box-sizing:border-box} #ecBody{min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px}
+#ecBody>p{margin:0;font:700 11px/1.4 var(--mono);color:#b9c4e4} .ecG{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+.ecL{position:relative;display:flex;align-items:center;gap:8px;min-height:58px;padding:6px 9px;border:0;text-align:left;clip-path:var(--ch);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 30%,#100c20),#100c20);box-shadow:inset 3px 0 0 var(--c);color:#fff;font-family:var(--mono)}
+.ecL>canvas{width:32px;height:32px;flex:none;image-rendering:pixelated} .ecL div{min-width:0;display:flex;flex-direction:column;gap:2px} .ecL b{font:900 11px/1.2 var(--mono);text-transform:uppercase} .ecL small{font:700 9.5px/1.25 var(--mono);color:#a9b6da} .ecL em{font:900 10px var(--mono);font-style:normal;color:#ffe14a;display:flex;align-items:center;gap:3px} .ecL em canvas{width:13px;height:13px} .ecL.ok em{color:#3dff8a} .ecL.no{opacity:.55}
+.ecEnd{display:flex;align-items:center;gap:14px;padding:6px 2px} .ecEnd>canvas{width:64px;height:64px;flex:none;image-rendering:pixelated} .ecEnd p{margin:0 0 5px;font:700 12px/1.45 var(--mono);color:#dfe8ff} .ecEnd .g{color:#ffe14a;font-weight:900;margin:0} .ecR{display:flex;gap:8px;justify-content:flex-end;flex:none} .ecR .pxb{min-height:40px;padding:6px 14px}
+#ecRing{position:fixed;z-index:400;display:none;pointer-events:none;border:3px solid #ffe14a;box-shadow:0 0 0 2px #08071a,inset 0 0 0 2px #08071a,0 0 0 4000px rgba(5,4,15,.5);animation:ecP .9s ease-in-out infinite alternate} #ecRing.on{display:block} @keyframes ecP{from{border-color:#ffe14a}to{border-color:#fff}}
+#ecBul{position:fixed;z-index:401;display:none;flex-direction:column;gap:4px;width:max-content;max-width:min(330px,calc(56*var(--vw)));box-sizing:border-box;padding:8px 14px 8px;clip-path:var(--ch);background:rgba(10,6,22,.96);box-shadow:inset 0 3px 0 #ffe14a;font-family:var(--mono);pointer-events:none} #ecBul.on{display:flex}
+#ecBul b{font:900 13px/17px var(--mono);color:#fff} #ecBul small{font:700 11px/14px var(--mono);color:#b9c4e4} #ecBul div{display:flex;align-items:center;justify-content:space-between;gap:12px} #ecBul .q{pointer-events:auto;border:0;background:none;color:#8f9cc4;font:700 10px/12px var(--mono);text-decoration:underline;padding:8px 10px 6px 0} #ecBul .pxb{pointer-events:auto;min-height:34px;padding:4px 14px;font-size:11px}
+#title #hubEc{display:none;align-items:center;gap:6px;margin:0;padding:0 12px 0 8px!important;min-height:36px!important;background:#8a6410;font-size:12px} #title #hubEc.on{display:flex} #hubEc svg{width:24px;height:20px;display:block} #hubEc b{color:#ffe14a}
+@media (max-width:700px){.ecG{gap:5px} .ecL{min-height:52px;padding:4px 7px;gap:6px} .ecL>canvas{width:26px;height:26px} .ecL b{font-size:10px} .ecL small{font-size:9px}}
 /* ---------- Le lobby ---------- */
 #lobScr{position:fixed;inset:0;z-index:69;background:#05040f;overflow:hidden;color:#dfe8ff;font-family:var(--mono);--c:#29e7ff} #lobScr.off{display:none}
 #lobSt{position:absolute;left:calc(var(--sal) + 188px);right:var(--sar);top:0;bottom:0} #lobCv{position:absolute;inset:0;width:100%;height:100%} #lobPads{position:absolute;inset:0;pointer-events:none}
@@ -1498,6 +1510,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
   <div id="hubEvs">
   <button id="hubXm" class="pxb" type="button"><span></span><b></b></button>
   <button id="hubMk" class="pxb" type="button" aria-label="Aller voir le marchand"><svg viewBox="0 0 11 10" shape-rendering="crispEdges"><path fill="#f4e6cc" d="M1 0h9v3H1zM1 3h1v1H1zM5 3h1v1H5zM9 3h1v1H9z"/><path fill="#3fd0b4" d="M3 0h2v4H3zM7 0h2v4H7zM0 1h1v3H0zM10 1h1v3h-1z"/><path fill="#ffc83d" d="M1 6h9v2H1z"/><path fill="#a8700e" d="M1 8h9v2H1z"/></svg><b></b></button>
+  <button id="hubEc" class="pxb" type="button"><svg viewBox="0 0 12 10" shape-rendering="crispEdges"><path fill="#fff" d="M5 0h2v1h2v1h2v1h1v1h-1v1H9v1H7v1H5V6H3V5H1V4H0V3h1V2h2V1h2z"/><path fill="#ffe14a" d="M3 7h2v1h2V7h2v2H8v1H4V9H3zM11 5h1v4h-1z"/></svg><span>École</span><b></b></button>
   <button id="hubPi" class="pxb mg" type="button" aria-label="Pirates"><svg viewBox="0 0 12 11" shape-rendering="crispEdges"><path fill="#efe4d2" d="M2 0h8v1h1v5h-1v1H9v2H3V7H2V6H1V1h1z"/><path fill="#3a0a14" d="M3 3h2v2H3zM7 3h2v2H7zM5 6h2v1H5zM4 8h1v1H4zM7 8h1v1H7z"/></svg><b></b></button>
   </div>
   <div id="piCard"></div>
@@ -1577,6 +1590,9 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
 <div id="clDlg"><div id="clCard" class="pxp cy"><div class="dlgHd"><b id="clT"></b><button id="clX" class="pxb vi" type="button">✕</button></div><div id="clBody"></div></div></div>
 <!-- Données gardées par le jeu, et signaler un bug -->
 <div id="infDlg"><div id="infCard" class="pxp cy"><div class="dlgHd"><b id="infT"></b><button id="infX" class="pxb vi" type="button">✕</button></div><div id="infBody"></div><div id="infFoot"></div></div></div>
+<!-- École du pilote : les leçons -->
+<div id="ecDlg"><div id="ecCard" class="pxp ye"><div class="dlgHd"><b id="ecT"></b><button id="ecX" class="pxb vi" type="button">✕</button></div><div id="ecBody"></div></div></div>
+<div id="ecRing"></div><div id="ecBul"></div>
 <!-- Paramètres -->
 <div id="setDlg"><div id="setCard" class="pxp cy">
   <div id="setHead"><span id="setHeadT"></span><button id="setX" class="pxb vi" type="button">✕</button></div>
@@ -5304,6 +5320,7 @@ function starConds(l) {
 // Seulement sur la toute première mission, tant qu'elle n'est pas gagnée et que le tuto n'est pas fini (save.gifts.tuto).
 const TUTO_DMG = 0.2; // pendant le tuto, les coups reçus font 5 fois moins mal
 const tuto = { on: false, i: 0, t: 0, ok: 0, steps: [] };
+var EC = { on: null, i: 0, did: {}, hub: '', iv: 0, key: '', el: null, fight: false }; // École du pilote : la leçon en cours (voir EC_L)
 // vrai débutant : aucune mission gagnée et petit niveau de pilote
 const newbie = () => save.acct.lvl < 5 && !ALL_LEVELS.some(lvWon);
 function tutoSteps() {
@@ -5320,7 +5337,7 @@ function tutoSteps() {
   ].filter(s => s.id !== 'aim' || ['s1', 's2', 's3'].some(aimable));
 }
 function tutoStart() {
-  tuto.on = LV === ALL_LEVELS[0] && newbie() && !save.gifts.tuto;
+  tuto.on = LV === ALL_LEVELS[0] && (EC.fight || (newbie() && !save.gifts.tuto)); EC.fight = false;
   if (tuto.on) { Object.assign(tuto, { i: 0, t: 0, ok: 0, walk: 0, steps: tutoSteps() }); tutoShow(); }
 }
 function tutoShow() {
@@ -5904,7 +5921,7 @@ function showTitle() {
   toMenu(); hideScreens(); gqStop(); gwStop();
   $('title').classList.remove('off');
   $('hstars').textContent = currentText();
-  checkActRewards();
+  checkActRewards(); ecHome();
   const nc = capAll();
   $('hcapn').textContent = nc ? `À ouvrir · ${nc}` : 'Nouveaux robots';
   $('hcapdot').textContent = nc; $('hcapdot').classList.toggle('on', nc > 0);
@@ -6050,7 +6067,7 @@ function renderAdvTabs() {
   const tabs = $('advTabs'); tabs.innerHTML = '';
   if (advTab === 'xm' && !xmOn()) advTab = 'story';
   for (const [k, n] of [['story', 'Histoire'], ...(xmOn() ? [['xm', 'Noël']] : []), ['tower', 'Tour infinie'], ['boss', 'Boss du jour'], ['dungeon', 'Donjons'], ['quest', 'Quête de guilde'], ['war', 'Guerre de guilde']]) {
-    const b = el('button', k === advTab ? 'on' : '', n); b.type = 'button';
+    const b = el('button', k === advTab ? 'on' : '', n); b.type = 'button'; b.dataset.k = k;
     if (ADV_SOON[k]) b.appendChild(el('i', '', 'Bientôt')); if (k === 'xm') { b.classList.add('xmt'); b.prepend(xmIcon()); }
     onTap(b, () => { if (k === 'quest') { sfx('auto'); showGQ(); return; } if (k === 'war') { sfx('auto'); showGW(); return; } if (advTab !== k) { advTab = k; sfx('auto'); renderAdvTabs(); } }); tabs.appendChild(b);
   }
@@ -13021,7 +13038,7 @@ function renderGarageList() {
   for (const k of keys) { // même carte que dans « Choisis ton robot » ; le robot utilisé a le cadre blanc
     const card = robotCardBase(k); if (k === pickedRobot) card.classList.add('on');
     if (gearTodo(k) || runeTodo(k) || spMark(k) || save.robots[k].skN || awTodo(k)) { card.classList.add('can'); card.append(el('u', 'gdot', '1')); } // une pièce ou une rune à mettre sur ce robot, ou un nouveau skin
-    onTap(card, () => { gKey = k; showGarageDetail(); });
+    card.dataset.k = k; onTap(card, () => { gKey = k; showGarageDetail(); });
     cards[k] = card;
   }
   const show = () => {
@@ -13230,7 +13247,7 @@ function openSlot(slotKey, keep) {
   const can = all.filter(i => canWear(i, gKey)), items = fltList(F, can, fltItem), other = all.length - can.length;
   for (const it of items) card(it, 'Équiper', own => {
     if (own && own !== gKey) for (const s in save.robots[own].gear) if (save.robots[own].gear[s] === it.id) delete save.robots[own].gear[s];
-    r.gear[slotKey] = it.id; persist(); sfx('wave-start');
+    r.gear[slotKey] = it.id; ecDid('wear'); persist(); sfx('wave-start');
     renderGarage(); $('gpanel').classList.add('off');
   });
   if (can.length && !items.length) list.appendChild(fltEmpty('Aucune pièce'));
@@ -13381,7 +13398,7 @@ function renderBagInfo() {
     onTap(b, () => {
       if (own === k) return;
       if (own) for (const s in save.robots[own].gear) if (save.robots[own].gear[s] === it.id) delete save.robots[own].gear[s];
-      save.robots[k].gear[it.slot] = it.id; persist(); sfx('wave-start');
+      save.robots[k].gear[it.slot] = it.id; ecDid('wear'); persist(); sfx('wave-start');
       toast(`${itemName(it)} équipée sur ${ROBOTS[k].name}`); renderBag();
     });
     eq.appendChild(b);
@@ -13582,7 +13599,7 @@ const tierKey = (ci, t) => `ch${ACT.chapters[ci].n}_${t}` + (ACT.hd ? 'h' + ACT.
 const tierDone = (ci, t) => !!(save.gifts.tiers && save.gifts.tiers[tierKey(ci, t)]);
 const tierReady = (ci, t) => !tierDone(ci, t) && chapStars(ci) >= chapTier(ci, t).need;
 function claimTier(ci, t) {
-  if (!tierReady(ci, t)) return null;
+  if (!tierReady(ci, t)) return null; ecDid('tier');
   const T = chapTier(ci, t), got = {};
   for (let i = 0; i < T.pots; i++) { const k = POT_KEYS[Math.floor(Math.random() * 3)]; got[k] = (got[k] || 0) + 1; save.items[k] = itemN(k) + 1; }
   save.acct.scopes += T.scopes; if (T.cap) save.caps[T.cap] = (save.caps[T.cap] || 0) + 1;
@@ -15840,7 +15857,7 @@ function hubDrawLabel(S, t, g, k) {
 }
 
 const hubGate = fpsGate();
-const hubDlgOn = () => ['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'nameDlg', 'ppDlg', 'pbDlg', 'calDlg', 'qstDlg', 'nwDlg', 'clDlg', 'infDlg', 'netDlg'].some(d => $(d).classList.contains('on')) || !$('gqDlg').classList.contains('off'); // pas setDlg : on y voit le zoom changer
+const hubDlgOn = () => ['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'nameDlg', 'ppDlg', 'pbDlg', 'calDlg', 'ecDlg', 'qstDlg', 'nwDlg', 'clDlg', 'infDlg', 'netDlg'].some(d => $(d).classList.contains('on')) || !$('gqDlg').classList.contains('off'); // pas setDlg : on y voit le zoom changer
 function hubFrame(now) {
   if ($('title').classList.contains('off')) { hubLoopId = 0; return; }
   hubLoopId = requestAnimationFrame(hubFrame);
@@ -16016,7 +16033,7 @@ function hubRender(t) {
 }
 // nouveau joueur : une grosse flèche et une phrase vers le cristal, puis vers Aventures (jusqu'à la première victoire)
 function hubGuide(t, g, k) {
-  const step = !ownedKeys().length ? (capTotal() ? 'caps' : '') : newbie() ? 'story' : '', tip = $('hubTip'), S = HUB_SPOTS.find(s => s.key === step);
+  const step = EC.on ? '' : !ownedKeys().length ? (capTotal() ? 'caps' : '') : newbie() ? 'story' : '', tip = $('hubTip'), S = HUB_SPOTS.find(s => s.key === (EC.on ? EC.hub : step)); // pendant une leçon, la flèche montre le poste demandé
   const at = !!S && hubNear === S, key = step + at;
   if (tip.dataset.s !== key) { // la phrase ne change que quand l'étape change
     tip.dataset.s = key; tip.classList.toggle('on', !!step);
@@ -16094,7 +16111,7 @@ hubCv.addEventListener('pointercancel', hubPtrEnd);
 onTap($('hubAct'), () => hubOpen(hubNear));
 // le vaisseau est-il au premier plan ? (aucun menu ouvert par-dessus)
 function hubFree() {
-  if ($('title').classList.contains('off') || ['nameDlg', 'soDlg', 'chatDlg', 'netDlg', 'ppDlg', 'pbDlg', 'clDlg'].some(d => $(d).classList.contains('on'))) return false;
+  if ($('title').classList.contains('off') || ['nameDlg', 'soDlg', 'chatDlg', 'netDlg', 'ppDlg', 'pbDlg', 'clDlg', 'ecDlg'].some(d => $(d).classList.contains('on'))) return false;
   if (!$('garage').classList.contains('off') || !$('pickScr').classList.contains('off')) return false;
   return ['actList', 'acts', 'bag', 'roster', 'caps', 'shop', 'forge', 'rank', 'guild', 'gq'].every(id => $(id).classList.contains('off'));
 }
@@ -17054,6 +17071,7 @@ function renderSettings() {
   const B = $('setBody'); B.innerHTML = '';
   { B.appendChild(mk('div', 'setSec', 'Langue / Language')); const row = mk('div', 'setRow'), lab = mk('label', '', 'Langue du jeu'), sw = mk('div', 'setSw'); // écrits pareil dans les deux langues
     for (const [v, t] of [['fr', 'Fran\u00e7ais'], ['en', 'English']]) { const b = mk('button', LANG === v ? 'on' : '', t); b.type = 'button'; onTap(b, () => setLang(v)); sw.append(b); } lab.append(mk('small', '', PLAYING[game.state] ? 'le combat en cours sera perdu' : 'Language')); row.append(lab, sw); B.append(row); }
+  if (!PLAYING[game.state]) { const row = mk('div', 'setRow setReset'), lab = mk('label', '', 'École du pilote'), b = mk('button', 'pxb ye', 'Ouvrir'); b.type = 'button'; lab.append(mk('small', '', 'apprendre ou revoir chaque partie du jeu')); onTap(b, () => { closeSettings(); openEc(); }); row.append(lab, b); B.append(row); }
   for (const R of SET_ROWS) {
     if (R.sec) { B.appendChild(mk('div', 'setSec', R.sec)); continue; }
     if (R.trk) { // morceau en cours, et bouton pour passer au suivant
@@ -17487,7 +17505,7 @@ function fuseInfo() {
 function fuseItem() {
   const p = fuseOf(itemById(fgSel)); if (!p || !p.ok || fgAnim) return;
   unlockAudio(); const { A, B } = p, N = rollItem({ slot: A.slot, type: A.type, cls: A.cls, rarity: A.rarity + 1 });
-  A.rarity = N.rarity; A.stats = N.stats; A.up = Math.max(upOf(A), upOf(B)); save.inv = save.inv.filter(i => i !== B); // A garde son numéro : elle reste sur son robot
+  ecDid('fuse'); A.rarity = N.rarity; A.stats = N.stats; A.up = Math.max(upOf(A), upOf(B)); save.inv = save.inv.filter(i => i !== B); // A garde son numéro : elle reste sur son robot
   fgSel = A.id; wkAdd('fuse'); persist();
   fgAnim = { t0: performance.now(), from: A.up, ok: true, hit: 0 }; $('fgMsg').className = '';
   sfx('charge'); renderForgeInfo();
@@ -17541,7 +17559,7 @@ function forgeItem() {
   if (save.acct.scopes < FORGE.cost[n]) { sfx('deny'); toast('Pas assez de Scopes'); return; }
   unlockAudio();
   const ok = Math.random() * 100 < FORGE.ok[n];
-  save.acct.scopes -= FORGE.cost[n]; if (ok) it.up = n + 1; else cntAdd('fko'); wkAdd('forge');
+  save.acct.scopes -= FORGE.cost[n]; if (ok) it.up = n + 1; else cntAdd('fko'); wkAdd('forge'); ecDid('forge');
   persist(); // enregistré tout de suite : quitter pendant l'animation ne change rien
   fgAnim = { t0: performance.now(), from: n, ok, hit: 0 };
   $('fgMsg').className = '';
@@ -17657,6 +17675,160 @@ onTap($('fgBack'), showTitle);
 onTap($('fgGo'), () => fgMode === 'fuse' ? fuseItem() : forgeItem());
 onTap($('fgMUp'), () => setForgeMode('up')); onTap($('fgMFu'), () => setForgeMode('fuse'));
 
+// ---------- École du pilote : de petites leçons guidées sur les vrais boutons du jeu ----------
+// Une leçon = une fonction go() qui regarde ce qui est à l'écran et rend quoi montrer : { t: élément, a: titre, b: phrase, nx: bouton « Suivant » },
+// { hub: poste du vaisseau, a, b }, null (on attend) ou 'fin'. Le joueur peut se perdre dans les menus : la leçon le ramène toujours.
+// Leçons finies : save.gifts['ec_' + k]. EC.did : gestes faits pendant la leçon (ecDid est appelé par le vrai geste).
+var EC_PAY = 100;
+var ecDid = k => { if (EC.on) EC.did[k] = performance.now(); };
+var ecPiece = () => { if (!EC.on || EC.on.k !== 'boite') return {}; const G = save.robots[pickedRobot].gear, S = SLOTS.find(s => !G[s.key]); return { type: ROBOTS[pickedRobot].type, cls: roleOf(pickedRobot), ...(S ? { slot: S.key } : {}) }; }; // la boîte de la leçon va toujours au robot choisi
+var ecSee = id => !$(id).classList.contains('off'), ecQ = q => document.querySelector(q);
+var ecAt = (t, a, b, nx) => t ? { t, a, b, nx } : null;
+function ecNav(key, a, b) { // du menu où l'on est jusqu'au poste demandé
+  if (hubFree()) return { hub: key, a, b };
+  if (ecSee('gqDlg')) return ecAt(ecQ('#gqDlgIn .tw-x') || ecQ('#gqDlgIn button'), 'Ferme cette fenêtre', 'Puis on continue la leçon');
+  const s = ecSee('garage') ? 'gback' : { caps: 'capBack', shop: 'shopBack', rank: 'rankBack', guild: 'guildBack', bag: 'bagBack', forge: 'fgBack', roster: 'rosBack', acts: 'actsBack', actList: 'alBack', gq: 'gqBack' }[['caps', 'shop', 'rank', 'guild', 'bag', 'forge', 'roster', 'acts', 'actList', 'gq'].find(ecSee)];
+  return s ? { ...ecAt($(s), 'Reviens au vaisseau', 'La suite de la leçon est là-bas'), back: true } : null;
+}
+var ecSeq = L => EC.i < L.length ? ecAt(...L[EC.i], true) : 'fin'; // des explications, avec « Suivant »
+var ecTodo = () => [pickedRobot, ...ownedKeys()].find(k => owns(k) && gearTodo(k));
+var EC_L = [
+  { k: 'etoiles', n: 'Coffres de l\'histoire', s: 'Gagner et ouvrir les coffres', c: '#29e7ff', ic: () => itemCanvas(ITEM.gb_rare),
+    end: 'Chaque mission donne jusqu\'à 3 étoiles. Un chapitre a 3 coffres : quand l\'un d\'eux brille, touche-le vite !',
+    go() {
+      if (EC.did.tier || EC.did.vu) return ecSee('tierWin') ? ecAt(ecQ('#tierCard .tw-x'), EC.did.tier ? 'C\'est à toi !' : 'Voilà ce que tu peux gagner', EC.did.tier ? 'Tout est gagné. Touche Fermer' : 'Il faut encore des étoiles pour ce coffre. Touche Fermer') : 'fin';
+      if (ecSee('acts')) {
+        if (ecSee('tierWin')) { const g = ecQ('#tierCard .tw-go'); if (g) return ecAt(g, 'Touche Récupérer', 'Scopes, potions, coffre ou capsule'); EC.did.vu = 1; return null; }
+        if (ecSee('lvWin')) return ecAt($('lvClose'), 'Ferme la mission', 'Les coffres sont en bas de la carte');
+        if (!EC.i) return ecAt($('actGoals'), 'Les coffres du chapitre sont ici', 'Tes étoiles les remplissent : 3 au maximum par mission', true);
+        const r = ecQ('#tierGoals .goal.rdy'); if (r) return ecAt(r, 'Ce coffre est prêt : ouvre-le !', 'Tu as assez d\'étoiles');
+        const d = ecQ('.chDot.rdy'); if (d) return ecAt(d, 'Un coffre t\'attend dans ce chapitre', 'Touche son numéro');
+        return ecAt(ecQ('#tierGoals .goal:not(.ok)') || ecQ('#tierGoals .goal'), 'Touche un coffre', 'Tu verras ce qu\'il contient');
+      }
+      if (ecSee('actList')) return advTab !== 'story' ? ecAt(ecQ('#advTabs [data-k=story]'), 'Touche Histoire', '') : ecAt(ecQ('#galPlanets .planet:not(.lock)'), 'Choisis un acte', 'Chaque planète est un acte, avec 6 chapitres');
+      return ecNav('story', 'Va aux Aventures', 'Les missions et leurs coffres sont là');
+    } },
+  { k: 'boite', n: 'Boîte d\'équipement', s: 'Ouvrir une boîte : elle est offerte', c: '#ff8a2a', ic: () => itemCanvas(ITEM.gbox),
+    no: () => save.inv.length >= PROG.invMax ? 'Ton sac est plein : vends des pièces d\'abord' : '',
+    start() { if (!save.gifts.ecBox) { save.gifts.ecBox = 1; save.items.gbox = itemN('gbox') + 1; persist(); } },
+    end: 'Les boîtes et les coffres gagnés attendent dans le Sac. Tu peux aussi acheter des boîtes à la Boutique.',
+    go() {
+      if (EC.did.box) return ecSee('gqDlg') ? ecAt(ecQ('#gqDlgIn .tw-x'), 'Une nouvelle pièce !', 'Elle est dans ton Sac. Touche Fermer') : 'fin';
+      if (ecSee('gqDlg')) return ecNav();
+      if (!ITEMS.some(i => i.ic === 'gbox' && itemN(i.key))) { // plus rien à ouvrir : la boutique en vend
+        if (!ecSee('shop')) return ecNav('shop', 'Va à la Boutique', 'Une boîte coûte 300 Scopes');
+        return shopTab !== 'shop' ? ecAt(ecQ('#shopTabs button'), 'Touche Boutique', '') : ecAt([...document.querySelectorAll('#shopGrid .sitem')].find(d => d.dataset.k === 'gbox'), 'Achète une boîte', 'Elle s\'ouvre tout de suite');
+      }
+      if (ecSee('bag')) return bagSell ? ecAt($('bagSellB'), 'Touche Annuler', 'Pour quitter la vente') : ecAt(ecQ('#bagGrid .bbox'), 'Ouvre la boîte', 'Il y a une pièce au hasard dedans');
+      return ecNav('bag', 'Va au Sac', 'Tes boîtes à ouvrir sont dedans');
+    } },
+  { k: 'equiper', n: 'Équiper un robot', s: 'Mettre une pièce au Garage', c: '#ff2bd6', ic: () => slotIcon('casque', '#ff2bd6', 32),
+    no: () => ecTodo() ? '' : 'Rien de mieux à équiper pour l\'instant : ouvre d\'abord une boîte',
+    end: 'Un « 1 » rouge veut dire qu\'une meilleure pièce t\'attend. La pièce doit avoir la même classe et le même type que le robot.',
+    go() {
+      if (EC.did.wear) return performance.now() - EC.did.wear > 900 ? 'fin' : null;
+      if (!ecSee('garage')) return ecNav('garage', 'Va au Garage', 'C\'est là que tu équipes tes robots');
+      if (ecSee('gpanel')) return ecAt(ecQ('#gplist .gc-b:not(.off)') || $('gpclose'), 'Touche Équiper', 'Les pièces les plus puissantes sont en premier');
+      const k = ecTodo(); if (!k) return 'fin';
+      if (gView === 'list') return ecAt(ecQ(`#glist [data-k="${k}"]`) || ecQ('#glFlt button'), 'Choisis ce robot', 'Une pièce lui irait bien');
+      if (!gearTodo(gKey)) return ecAt($('gback'), 'Choisis un autre robot', 'Celui-ci a déjà ses meilleures pièces');
+      return gTab !== 'gear' ? ecAt($('gtG'), 'Reviens à l\'équipement', '') : ecAt(ecQ('#garage .gslot.can'), 'Touche cette case', 'Le « 1 » rouge : une meilleure pièce est prête');
+    } },
+  { k: 'forge', n: 'Améliorer à la Forge', s: 'Monter le niveau d\'une pièce', c: '#ff8a2a', ic: () => slotIcon('armeD', '#ff8a2a', 32),
+    no: () => { const m = Math.min(...save.inv.filter(i => upOf(i) < FORGE.max).map(i => FORGE.cost[upOf(i)])); return !save.inv.length ? 'Il te faut une pièce : ouvre d\'abord une boîte' : m === Infinity ? 'Toutes tes pièces sont au niveau max' : save.acct.scopes < m ? `Il te faut ${m} Scopes` : ''; },
+    end: 'Les niveaux 1 à 3 réussissent toujours. Après, ça peut rater : tu perds les Scopes, jamais la pièce ni son niveau.',
+    go() {
+      if (EC.did.forge) return fgAnim || performance.now() - EC.did.forge < 3200 ? null : 'fin';
+      if (!ecSee('forge')) return ecNav('forge', 'Va à la Forge', 'Elle rend tes pièces plus fortes');
+      if (fgMode !== 'up') return ecAt($('fgMUp'), 'Touche Améliorer', '');
+      const it = itemById(fgSel), ok = i => i && upOf(i) < FORGE.max && save.acct.scopes >= FORGE.cost[upOf(i)];
+      if (!ok(it)) return ecAt($('fgGrid'), 'Choisis une autre pièce', 'Prends-en une de petit niveau : elle coûte moins cher');
+      return !EC.i ? ecAt($('fgGrid'), 'Tes pièces sont ici', 'Touche celle que tu veux améliorer, puis Suivant', true) : EC.i === 1 ? ecAt($('fgInfo'), 'Ce que tu vas gagner', 'Les nouvelles stats, et les chances de réussite', true) : ecAt($('fgGo'), 'Touche Forger', 'Le prix en Scopes est écrit sur le bouton');
+    } },
+  { k: 'fusion', n: 'Fusionner', s: 'Deux pièces en font une plus rare', c: '#b23cff', ic: () => slotIcon('torse', '#b23cff', 32),
+    end: 'Garde tes pièces en double : la fusion est le meilleur moyen d\'avoir des pièces rares.',
+    go() {
+      if (EC.did.fuse) return fgAnim || performance.now() - EC.did.fuse < 3200 ? null : 'fin';
+      if (!ecSee('forge')) return ecNav('forge', 'Va à la Forge', 'La fusion se fait au même endroit');
+      if (fgMode !== 'fuse') return ecAt($('fgMFu'), 'Touche Fusionner', '');
+      if (!EC.i) return ecAt($('fgR'), 'Tes paires sont ici', 'Il faut 2 pièces avec le même emplacement, le même type, la même classe et la même rareté', true);
+      const p = fuseOf(itemById(fgSel)); if (p && p.ok && EC.i === 1) return ecAt($('fgInfo'), 'Tu peux fusionner cette paire', 'Touche Fusionner en bas si tu veux, ou Suivant pour finir', true);
+      return EC.i > 1 ? 'fin' : ecAt($('fgInfo'), 'Le résultat s\'affiche ici', 'La pièce monte d\'une rareté et garde le meilleur niveau de forge', true);
+    } },
+  { k: 'robot', n: 'Rendre un robot plus fort', s: 'Niveau, étoiles, sorts, runes, Éveil', c: '#3dff8a', ic: () => iconCv('frag'),
+    end: 'Joue surtout tes robots préférés : ils gagnent de l\'XP et des fragments à chaque combat.',
+    go() {
+      if (!ecSee('garage')) return ecNav('garage', 'Va au Garage', 'Tout ce qui améliore tes robots est là');
+      if (ecSee('gpanel')) return ecAt($('gpclose'), 'Ferme cette fenêtre', 'Puis on continue la leçon');
+      if (gView === 'list') return ecAt(ecQ(`#glist [data-k="${pickedRobot}"]`) || ecQ('#glist .pk'), 'Choisis un robot', '');
+      if (gTab !== 'gear') return ecAt($('gtG'), 'Reviens à l\'équipement', '');
+      return ecSeq([[$('gxp').parentNode, 'Son niveau', 'Il monte en gagnant des combats : plus de PV et d\'attaque'], [$('gpromo'), 'Ses étoiles', 'Les fragments servent à le promouvoir : plus fort, et un niveau maximum plus haut'], [$('gspells'), 'Ses sorts', 'Touche un sort pour lire son effet et l\'améliorer'], [$('gtR'), 'Ses runes', 'Des bonus à gagner contre les boss et dans la guilde'], [$('gtE'), 'Son Éveil', 'Pour plus tard : après 10 étoiles, un sort ultime et des talents']]);
+    } },
+  { k: 'cadeaux', n: 'Cadeaux et quêtes', s: 'Ce que tu gagnes en revenant jouer', c: '#ffe14a', ic: () => iconCv('xp'),
+    end: 'Une pastille sur un bouton veut dire qu\'il y a quelque chose à récupérer.',
+    go() { return hubFree() ? ecSeq([[$('hubCal'), 'Un cadeau par jour', 'Récupère-le ici. Il change chaque semaine'], [$('hubQst'), 'Les quêtes de la semaine', 'De petits défis, avec des coffres à la clé'], [$('tbProf'), 'Ton profil', 'Tes succès donnent des titres à montrer aux autres joueurs'], [$('tbNrj'), 'Ton énergie', 'Les missions en coûtent. Elle revient toute seule, ou avec une potion']]) : ecNav(); } },
+  { k: 'modes', n: 'Les autres modes', s: 'Tour, boss, donjons, guilde', c: '#9b5cff', ic: () => iconCv('energy'),
+    end: 'Le Boss du jour et les donjons se jouent aussi à plusieurs : crée un lobby et invite tes amis.',
+    go() {
+      if (ecSee('lvWin') && ecSee('acts')) return ecAt($('lvClose'), 'Ferme la mission', '');
+      if (!ecSee('actList')) return ecNav('story', 'Va aux Aventures', 'Tous les modes de jeu sont là');
+      const T = k => ecQ(`#advTabs [data-k=${k}]`);
+      return ecSeq([[T('tower'), 'La Tour infinie', 'Monte le plus haut possible. C\'est gratuit, et tout recommence le lundi'], [T('boss'), 'Le Boss du jour', 'Un boss différent chaque jour, seul ou à plusieurs'], [T('dungeon'), 'Les donjons', 'Des salles et des coffres. Attention : si tu meurs, tu perds le butin'], [T('quest'), 'La quête de guilde', 'Avec ta guilde, gagnez des étoiles puis battez le boss ensemble'], [T('war'), 'La guerre de guilde', 'Ta guilde contre une autre, à coups de robots']]);
+    } },
+];
+var ecDone = L => !!save.gifts['ec_' + L.k], ecLeft = () => EC_L.filter(L => !ecDone(L)).length;
+function ecHome() { // de retour au vaisseau : le bouton École pour les débutants, et la proposition après la première victoire
+  if (!EC_L) return; const b = $('hubEc'), n = ecLeft(), on = ownedKeys().length && !newbie() && save.acct.lvl < 15 && n > 0; b.classList.toggle('on', !!on); b.querySelector('b').textContent = `${EC_L.length - n}/${EC_L.length}`;
+  if (on && !save.gifts.ec && save.acct.lvl < 10) { clearTimeout(ecHome.t); ecHome.t = setTimeout(() => { if (hubFree() && !hubDlgOn() && !$('setDlg').classList.contains('on') && !EC.on && $('intro').style.display === 'none') { save.gifts.ec = 1; persist(); openEc(true); } }, 1500); }
+}
+function openEc(first) {
+  if (needRobot()) return; unlockAudio(); ecStop(); const G = el('div', 'ecG'), B = $('ecBody'); $('ecT').textContent = first ? 'Bien joué, pilote !' : 'École du pilote';
+  for (const L of EC_L) {
+    const ok = ecDone(L), why = L.no ? L.no() : '', b = el('button', 'ecL' + (ok ? ' ok' : '') + (why ? ' no' : '')), d = el('div'), e = el('em', '', ok ? '✓ Fait' : `+${EC_PAY}`); b.type = 'button'; b.style.setProperty('--c', L.c); if (!ok) e.append(iconCv('scope'));
+    d.append(el('b', '', L.n), el('small', '', L.s), e); b.append(L.ic(), d); onTap(b, () => { const w = L.no ? L.no() : ''; if (w) { sfx('deny'); toast(w, 2600); return; } ecStart(L); }); G.append(b);
+  }
+  const b = el('button', 'ecL'), d = el('div'); b.type = 'button'; b.style.setProperty('--c', '#ff4a5e'); d.append(el('b', '', 'Le combat'), el('small', '', 'Refaire le tuto de la première mission')); b.append(typeIcon('feu'), d); G.append(b);
+  onTap(b, () => { closeEc(); toMenu(); hideScreens(); save.sd = 0; setAct(0, 0); showActs(ALL_LEVELS[0]); openPick(ALL_LEVELS[0]); EC.fight = true; });
+  B.replaceChildren(el('p', '', first ? 'Choisis une leçon : je te montre où toucher, et chacune te rapporte des Scopes.' : `Touche une leçon : je te montre où appuyer. Finis-les toutes pour gagner une capsule rare.`), G); B.scrollTop = 0; $('ecDlg').classList.add('on');
+}
+function closeEc() { $('ecDlg').classList.remove('on'); }
+function ecStart(L) {
+  closeEc(); Object.assign(EC, { on: L, i: 0, did: {}, hub: '', key: '', el: null }); if (L.start) L.start(); sfx('wave-start');
+  const P = L.go(); if (P && P.back) { if (ecSee('garage')) closeGarage(); showTitle(); } // on part du vaisseau, sauf si l'on est déjà au bon endroit
+  clearInterval(EC.iv); EC.iv = setInterval(ecTick, 120); ecTick();
+}
+function ecStop() { clearInterval(EC.iv); EC.on = null; EC.hub = EC.key = ''; EC.el = null; ecHide(); }
+function ecHide() { $('ecRing').classList.remove('on'); $('ecBul').classList.remove('on'); }
+function ecEnd() { // leçon finie : la récompense (une seule fois), ce qu'il faut retenir, et la suivante
+  const L = EC.on, neuf = !ecDone(L); ecStop(); let all = false;
+  if (neuf) { save.gifts['ec_' + L.k] = 1; save.acct.scopes += EC_PAY; if (!ecLeft() && !save.gifts.ecAll) { save.gifts.ecAll = 1; save.caps.rare = (save.caps.rare || 0) + 1; all = true; } persist(); renderTopbar(); if (!$('title').classList.contains('off')) ecHome(); }
+  const N = EC_L.find(q => !ecDone(q) && !(q.no && q.no())), D = el('div', 'ecEnd'), t = el('div'), R = el('div', 'ecR'); t.append(el('p', '', L.end)); if (neuf) t.append(el('p', 'g', `+${EC_PAY} Scopes` + (all ? ' et une capsule rare : toutes les leçons sont finies !' : ''))); D.append(L.ic(), t);
+  R.append(soBtn('Toutes les leçons', 'vi', () => openEc())); if (N) R.append(soBtn(`Suite : ${N.n}`, 'gr', () => ecStart(N))); else R.append(soBtn('Jouer', 'gr', closeEc));
+  $('ecT').textContent = 'Leçon réussie !'; $('ecBody').replaceChildren(D, R); $('ecDlg').classList.add('on'); sfx('win');
+}
+function ecTick() {
+  if (!EC.on) return; if (document.hidden) return; if (game.state !== 'title') { EC.hub = ''; ecHide(); return; } // en combat, la leçon attend
+  const P = EC.on.go(); if (P === 'fin') { ecEnd(); return; }
+  EC.hub = P && P.hub || ''; const near = P && P.hub && hubNear && hubNear.key === P.hub, ring = $('ecRing'), bul = $('ecBul');
+  if (!P || (P.hub && (hubDlgOn() || $('setDlg').classList.contains('on')))) { EC.key = ''; ecHide(); return; }
+  if (P.t && P.t !== EC.el) { EC.el = P.t; const r = boxOf(P.t); if (r.top < 0 || r.left < 0 || r.right > VPW() + 1 || r.bottom > VPH() + 1) P.t.scrollIntoView({ block: 'nearest', inline: 'center' }); }
+  if (P.t) { const r = P.t.getBoundingClientRect(), h = r.width && document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); if (!h || !(P.t === h || P.t.contains(h) || h.contains(P.t) && h.parentNode !== document.body && h !== document.body)) { EC.key = ''; ecHide(); return; } } // caché par une autre fenêtre
+  const sub = near ? 'Appuie sur OUVRIR' : P.b, key = P.a + sub + !!P.nx + EC.i;
+  if (key !== EC.key) {
+    EC.key = key; const R = el('div'), q = el('button', 'q', 'Arrêter la leçon'); q.type = 'button'; onTap(q, () => { ecStop(); sfx('auto'); }); R.append(q);
+    if (P.nx) R.append(soBtn('Suivant', 'ye', () => { EC.i++; sfx('auto'); ecTick(); })); else if (P.hub && !near) R.append(soBtn('M\'y emmener', 'ye', () => { const S = HUB_SPOTS.find(s => s.key === EC.hub); if (S) { hubGo(S.ix, S.iy); hubP.goTo = S; } }));
+    bul.replaceChildren(el('b', '', P.a), ...(sub ? [el('small', '', sub)] : []), R);
+  }
+  bul.classList.add('on'); ring.classList.toggle('on', !!P.t);
+  const W = VPW(), H = VPH(), w = bul.offsetWidth, h = bul.offsetHeight, put = (x, y) => { bul.style.left = Math.round(x) + 'px'; bul.style.top = Math.round(y) + 'px'; };
+  if (!P.t) { put(['forge', 'bag'].includes(P.hub) ? Math.max((W - w) / 2, Math.min(W * .4, W - w - 200)) : (W - w) / 2, H - h - 14); return; } // poste à gauche : la bulle se pousse
+  const r = boxOf(P.t), p = 5, x0 = Math.max(2, r.left - p), y0 = Math.max(2, r.top - p), x1 = Math.min(W - 2, r.right + p), y1 = Math.min(H - 2, r.bottom + p); Object.assign(ring.style, { left: x0 + 'px', top: y0 + 'px', width: x1 - x0 - 6 + 'px', height: y1 - y0 - 6 + 'px' });
+  const cx = Math.max(10, Math.min(W - w - 10, (x0 + x1 - w) / 2)), cy = Math.max(8, Math.min(H - h - 8, (y0 + y1 - h) / 2)); // sous la cible, au-dessus, à droite, à gauche, sinon en bas de la cible
+  if (y1 + h + 14 < H) put(cx, y1 + 8); else if (y0 - h - 10 > 0) put(cx, y0 - h - 8); else if (x1 + w + 16 < W) put(x1 + 8, cy); else if (x0 - w - 12 > 0) put(x0 - w - 8, cy); else put(cx, H - h - 10);
+}
+onTap($('ecX'), closeEc); onTap($('hubEc'), () => openEc()); $('ecDlg').addEventListener('pointerdown', e => { if (e.target === $('ecDlg')) closeEc(); });
+setTimeout(() => { if (!$('title').classList.contains('off')) ecHome(); }, 2600);
+
 // ---------- Écran boutique ----------
 var shopTab = 'shop';
 const goTypeCap = () => { capKind = 'type'; showCapsules(); }; // au menu Capsule, sur la capsule de type
@@ -17699,7 +17871,7 @@ function openBox(B, free, n = 1, M = null) { // M : boîte du marchand, déjà p
   if (!M && !openBoxOk(B, free)) { sfx('deny'); toast(free ? 'Tu n\'en as plus' : 'Pas assez de Scopes'); return; }
   if (save.inv.length >= PROG.invMax) { sfx('deny'); toast('Ton sac est plein'); return; }
   if (M); else if (free) save.items[B.key]--; else save.acct.scopes -= B.price;
-  const it = rollItem({ rarity: B.rar, ...M }); save.inv.push(it); persist(); renderTopbar();
+  const it = rollItem({ rarity: B.rar, ...ecPiece(), ...M }); save.inv.push(it); ecDid('box'); persist(); renderTopbar();
   if (!$('shop').classList.contains('off')) { const top = $('shopGrid').scrollTop; renderShop(); $('shopGrid').scrollTop = top; }
   if (!$('bag').classList.contains('off')) { bagSel = it.id; renderBag(); }
   sfx('charge'); const cv = itemCanvas(B, 'gbx');
@@ -17752,7 +17924,7 @@ function renderShop() {
   const list = shopTab === 'mine' ? ITEMS.filter(i => !i.cap && itemN(i.key) > 0) : ITEMS.filter(i => i.tab === shopTab);
   if (shopTab === 'mine' && !list.length) grid.appendChild(el('div', 'shint', 'Tu n\'as encore aucun objet. Achète-les dans l\'onglet Boutique.'));
   for (const it of list) {
-    const card = el('div', 'sitem'); card.style.setProperty('--kc', it.c);
+    const card = el('div', 'sitem'); card.dataset.k = it.key; card.style.setProperty('--kc', it.c);
     const n = it.cap ? save.caps[it.cap] || 0 : itemN(it.key);
     card.append(itemCanvas(it), el('b', '', it.name), el('p', '', it.desc), el('span', 'own', n ? `Tu en as ${n}` : ' '));
     let btn;
@@ -20388,7 +20560,7 @@ function bdInvOk(v) {
 }
 function bdInvites() {
   if (BD.lob || gqLob || bdF || PLAYING[game.state] || document.hidden || newbie()) return;
-  if (!$('gqDlg').classList.contains('off') || ['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'nameDlg', 'ppDlg', 'calDlg', 'qstDlg', 'nwDlg', 'clDlg', 'infDlg'].some(d => $(d).classList.contains('on'))) return;
+  if (!$('gqDlg').classList.contains('off') || ['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'nameDlg', 'ppDlg', 'calDlg', 'ecDlg', 'qstDlg', 'nwDlg', 'clDlg', 'infDlg'].some(d => $(d).classList.contains('on'))) return;
   const gid = save.guild ? String(save.guild.id).slice(0, 40) : '', p = [...LOB.q, ...netList().filter(q => gid && q.gi === gid)].find(q => q.bi && (q.bi.dj ? dgOpen(q.bi.a) : (q.bi.xm ? xmOn() : bdOpen()) && q.bi.d === dayKey()) && Math.abs(gqNow() - q.bi.t) < INV.ms && !BD.seen[q.bi.id + q.bi.t]); if (!p) return;
   const I = p.bi; BD.seen[I.id + I.t] = 1; const L = (I.dj ? DG : BD).lv[I.lv], BS = ARENAS[I.dj ? I.ar : I.xm ? XM.arena : bdArena()].boss, RC = I.xm ? xmRec().bd : bdRec();
   const row = el('div', 'tw-row'), b = el('button', 'tw-go', 'Rejoindre'), x = el('button', 'tw-x', 'Non merci'); b.type = x.type = 'button';
@@ -20616,6 +20788,9 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 42, d: '30 décembre · École du pilote', L: [
+    { ic: () => itemCanvas(ITEM.gbox), t: '8 leçons guidées', x: 'Coffres de l\'histoire, boîtes, forge, fusion… Le jeu te montre où toucher. Ouvre l\'École depuis les Paramètres.' },
+    { ic: () => iconCv('scope'), t: 'Des récompenses', x: '100 Scopes par leçon, et une capsule rare quand tu les as toutes finies.' }] },
   { id: 41, d: '30 décembre · Nouveaux décors', L: [
     { ic: () => iconCv('energy'), t: 'Des arènes en feu ou corrompues', x: 'Dans l\'histoire, les arènes changent d\'apparence en Difficile et en Cauchemar.' },
     { ic: () => iconCv('xp'), t: 'Donjons redessinés', x: 'Chaque donjon a son propre décor, qui change avec la difficulté. Les salles sont un peu plus grandes.' }] },
@@ -20763,7 +20938,7 @@ function closeNews() { $('nwDlg').classList.remove('on'); if (newsNew().length) 
 function calAuto() {
   const ok = dailyReady(), news = newsNew().length > 0; $('hubCal').classList.toggle('new', ok);
   const xm = xmNews(), cl = CL.st.code && CL.st.n && !CL.st.seen; if (!(news || cl || xm || (ok && calSeen !== dayKey())) || document.hidden || newbie() || !ownedKeys().length || $('title').classList.contains('off') || $('intro').style.display !== 'none') return;
-  if (['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'nameDlg', 'ppDlg', 'calDlg', 'qstDlg', 'nwDlg', 'clDlg', 'infDlg'].some(d => $(d).classList.contains('on'))) return;
+  if (['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'nameDlg', 'ppDlg', 'calDlg', 'ecDlg', 'qstDlg', 'nwDlg', 'clDlg', 'infDlg'].some(d => $(d).classList.contains('on'))) return;
   if (!$('gqDlg').classList.contains('off') || PI.st === 'in' || PI.card) return;
   if (news) { openNews(); return; } // d'abord les nouveautés, le calendrier vient quand la fenêtre est fermée
   if (cl) { openCl('code'); return; } // le code de récupération, montré une fois
