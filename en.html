@@ -23,7 +23,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="430888954">
+<meta name="olin-build" content="3289738791">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1215,9 +1215,7 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 .gqvL{display:flex;flex-direction:column;gap:7px;text-align:left;margin-top:8px} #gqDlgIn:has(.gqvL){width:min(640px,calc(94*var(--vw)));max-width:none;display:flex;flex-direction:column;overflow:hidden} .gqvL{flex:0 1 auto;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;padding-right:4px} .gqvL>*{flex:none} #gqDlgIn .gqvL+.tw-row{flex:none} .gqv{display:flex;align-items:center;gap:9px;padding:7px 9px;background:rgba(10,7,22,.85);border-radius:8px;box-shadow:inset 0 0 0 1.5px #3a3358} .gqv.me{box-shadow:inset 0 0 0 1.5px #ffe14a} .gqv>canvas{flex:none;width:36px!important;height:36px!important;border-radius:8px} .gqvN{flex:none;width:112px;display:flex;flex-direction:column;gap:2px} .gqvN b{font:900 12px var(--mono);color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .gqvN small{font:700 9.5px/1.3 var(--mono);color:#93a4c7} .gqvN i{font:800 9.5px var(--mono);color:#7a80a0} .gqvN i.on{color:#3dff8a}
 .gqvT{flex:1;min-width:0;display:grid;grid-template-columns:repeat(5,1fr);gap:6px} .gqvT>div{min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px} .gqvT canvas{width:32px!important;height:32px!important;border-radius:7px} .gqvT b{font:800 9px var(--mono);color:#cfd8ea;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .gqvT .gqlife{width:100%} .gqvT .ko canvas{filter:grayscale(1) brightness(.5)} .gqvT .ko b{color:#ff6a80} .gqvT .ko .gqlife span{font-size:8px;white-space:nowrap} .gqvT p{grid-column:1/-1;margin:0;font:700 10.5px/1.4 var(--mono);color:#93a4c7}
 #gqTime{font:900 13px var(--mono);color:var(--nye);white-space:nowrap}
-#gqMain{flex:1;min-height:0;display:flex;position:relative;margin:4px 0} #gqMain:has(#gqMap.off){display:none} #gqMini{position:absolute;left:93px;top:4px;background:rgba(6,5,18,.72);box-shadow:0 0 0 1.5px rgba(127,155,255,.5);z-index:3;cursor:pointer}
-#gqRail{flex:none;width:84px;display:flex;flex-direction:column;gap:3px;margin-right:5px} #gqRail button{flex:1;min-height:0;display:flex;align-items:center;gap:5px;border:0;padding:2px 5px;background:color-mix(in srgb,var(--kc) 13%,#0a0818);clip-path:var(--ch);box-shadow:inset 3px 0 0 var(--kc);position:relative} #gqRail button.on{background:color-mix(in srgb,var(--kc) 34%,#0a0818)} #gqRail b{width:18px;font:900 15px var(--mono);color:var(--kc)} #gqRail .rpg{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px;align-items:flex-start} #gqRail small{font:900 9px/1 var(--mono);color:#dfe8ff;white-space:nowrap} #gqRail .gqpb{align-self:stretch;height:4px;background:rgba(255,255,255,.14)} #gqRail .gqpb i{display:block;height:100%;background:var(--kc)}
-#gqRail .rf{position:absolute;right:3px;bottom:3px;display:flex;pointer-events:none} #gqRail .rf canvas{width:15px!important;height:15px!important;border-radius:50%;margin-left:-5px;box-shadow:0 0 0 1px #cfd8ea} #gqRail .rf canvas.me{box-shadow:0 0 0 1.5px #ffe14a} #gqRail:not(.ten) button{padding-bottom:12px} #gqRail.ten .rf{top:1px;bottom:auto} #gqRail.ten .rf canvas{width:12px!important;height:12px!important}
+#gqMain{flex:1;min-height:0;display:flex;position:relative;margin:4px 0} #gqMain:has(#gqMap.off){display:none} #gqMini{position:absolute;left:4px;top:4px;background:rgba(6,5,18,.72);box-shadow:0 0 0 1.5px rgba(127,155,255,.5);z-index:3;cursor:pointer}
 .gqic{width:62%;height:auto;image-rendering:pixelated;filter:drop-shadow(0 1px 0 rgba(0,0,0,.6))} #gqNodes .mnode.lock .gqic,#gqNodes .mnode.away .gqic{opacity:.68} #gqNodes .mn-st.id{color:#dfe8ff;font:900 9px var(--mono)} .gqel{position:absolute;left:-7px;top:-7px;font:900 13px var(--mono);color:#ffd34d;text-shadow:0 1px 2px #000} .gqsec{font:900 9.5px var(--mono);letter-spacing:.12em;text-transform:uppercase;color:#b9a6ff;background:rgba(10,7,26,.72);padding:2px 9px;clip-path:var(--ch);pointer-events:none;white-space:nowrap}
 #gqMap{flex:1;min-width:0;min-height:0;overflow:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;overscroll-behavior:contain;margin:0 -8px 0 0;scrollbar-width:none;clip-path:var(--ch)} #gqMap::-webkit-scrollbar{display:none}
 .nosn{position:absolute;inset:4px;-webkit-mask-image:linear-gradient(90deg,#000 6%,transparent 15%,transparent 85%,#000 94%);mask-image:linear-gradient(90deg,#000 6%,transparent 15%,transparent 85%,#000 94%);overflow:hidden;pointer-events:none} .nosn i{position:absolute;top:-6px;width:var(--z);height:var(--z);background:#fff;opacity:.75;animation:noFall 6s linear infinite} @keyframes noFall{to{transform:translate(14px,340px)}}
@@ -1248,6 +1246,8 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 #gwTabs{margin-left:auto;display:flex;gap:5px;flex:none} #gwTabs button{min-height:34px;padding:0 11px;border:0;clip-path:var(--ch);background:rgba(20,14,34,.9);color:#a9b4da;font:900 10.5px var(--mono);text-transform:uppercase;letter-spacing:.04em} #gwTabs button.on{background:var(--k);color:#0b0718}
 #gwTime{flex:none;text-align:center;font:900 13px var(--mono);color:var(--nye);white-space:nowrap} #gwTime small{display:block;font:800 9px var(--mono);color:#a9b4da;text-transform:uppercase}
 #gwMain{flex:1;min-height:0;display:flex;gap:6px;margin:4px 0;position:relative;z-index:1} #gwMap{flex:1;min-width:0;overflow:auto;cursor:grab;touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:none;clip-path:var(--ch)} #gwMap::-webkit-scrollbar{display:none}
+.mapZ{position:relative;overflow:hidden} .mapZ>div{transform-origin:0 0} .mapZ.far canvas{image-rendering:auto!important}
+.zmB{position:absolute;right:4px;bottom:4px;display:flex;gap:6px;z-index:4} .zmB button{width:36px;height:32px;padding:0;border:0;background:rgba(10,7,26,.86);box-shadow:inset 0 0 0 1.5px #7f9bff;clip-path:var(--ch);color:#fff;font:900 20px/1 var(--mono)} .zmB button.no{opacity:.35} #gqMap.off~.zmB{display:none}
 #gwIn{position:relative} #gwCv{position:absolute;left:0;top:0;image-rendering:pixelated} #gwNodes{position:absolute;inset:0}
 .gwn{position:absolute;width:var(--w);height:var(--w);margin:calc(var(--w)/-2) 0 0 calc(var(--w)/-2);padding:0;border:0;background:none;color:#fff}
 .isoL{position:absolute;transform:translate(-50%,-50%) skewY(-16deg);min-width:20px;padding:0 4px;background:var(--k);color:#0b0718;font:900 13px/17px var(--mono);text-align:center;box-shadow:0 0 0 2px #0b0718,0 3px 0 2px color-mix(in srgb,var(--k) 45%,#05030a);pointer-events:none} #gqNodes>.isoL{transform:translate(-50%,-50%) skewY(-16deg)}
@@ -1658,7 +1658,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
 <!-- Quête de guilde : carte aux 5 ou 10 chemins, salle d'attente du boss, récompenses -->
 <div id="gq" class="scr off">
   <div class="stop"><button id="gqBack" class="pxb" type="button">‹ Adventures</button><div class="stitle"><span class="pxl glx" data-t="GUILD QUEST" data-s="3" data-c="cy"></span><small id="gqSub"></small><button id="gqHow" type="button" aria-label="How it works">?</button></div><button id="gqTeam" type="button" class="off" aria-label="Your team"></button><div id="gqTR"><div id="gqTime"></div><button id="gqWho" type="button" class="off"><svg viewBox="0 0 14 10" shape-rendering="crispEdges" fill="currentColor"><path d="M3 1h3v3H3zM8 1h3v3H8zM2 5h5v1h1v3H1V6h1zM9 5h3v1h1v3H9z"/></svg>Players</button></div></div>
-  <div id="gqMain"><div id="gqRail"></div><div id="gqMap" class="off"><div id="gqIn"><canvas id="gqCv"></canvas><div id="gqNodes"></div></div></div><canvas id="gqMini"></canvas></div>
+  <div id="gqMain"><div id="gqMap" class="off"><div class="mapZ"><div id="gqIn"><canvas id="gqCv"></canvas><div id="gqNodes"></div></div></div></div><canvas id="gqMini"></canvas></div>
   <div id="gqFoot" class="off"></div>
   <div id="gqInfo"></div>
 </div>
@@ -1672,7 +1672,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
 <!-- Guerre de guilde -->
 <div id="gw" class="scr off">
   <div class="stop"><button id="gwBack" class="pxb" type="button">‹ Adventures</button><div class="stitle"><span class="pxl glx" data-t="GUILD WAR" data-s="3" data-c="mg"></span><button id="gwHow" type="button" aria-label="How it works">?</button></div><div id="gwTabs"></div><div id="gwTime"></div></div>
-  <div id="gwMain" class="off"><div id="gwMap"><div id="gwIn"><canvas id="gwCv"></canvas><div id="gwNodes"></div></div></div></div>
+  <div id="gwMain" class="off"><div id="gwMap"><div class="mapZ"><div id="gwIn"><canvas id="gwCv"></canvas><div id="gwNodes"></div></div></div></div></div>
   <div id="gwList" class="off"></div>
   <div id="gwInfo"></div>
   <div id="gwFoot" class="off"></div>
@@ -6165,9 +6165,23 @@ function isoPad(g, x, y, r, k, on, up) { // plateforme de combat : socle d'acier
   for (let t = T; t > 0; t--) isoEl(g, x, y + t, r, t === T ? '#0b0918' : t === 1 ? '#3b4568' : '#232a45'); isoEl(g, x, y, r, '#7482ad'); isoEl(g, x, y + 0.6, r * 0.93, '#2f3858');
   g.globalAlpha = on ? 1 : 0.4; isoEl(g, x, y, r * 0.8, k); g.globalAlpha = 1; isoEl(g, x, y, r * 0.64, '#11142a'); if (!on) return; g.globalAlpha = 0.5; isoEl(g, x, y, r * 0.42, k); if (up) for (const [w, a] of [[1, 0.1], [0.62, 0.14]]) { g.fillStyle = k; g.globalAlpha = a; g.fillRect(Math.round(x - r * 0.64 * w), Math.round(y - up), Math.round(r * 1.28 * w), Math.round(up)); } g.globalAlpha = 1;
 }
+function mapZoom(m, F) { // zoom d'une carte : deux doigts, boutons − et +, ou Ctrl + molette. F.z : zoom ; F.size : taille de la carte à 100 %
+  const Z = m.firstElementChild, I = Z.firstElementChild, B = el('div', 'zmB'), bt = [['−', 'Zoom out', 1 / 1.35], ['+', 'Zoom in', 1.35]].map(([t, n, k]) => { const b = el('button', '', t); b.type = 'button'; b.setAttribute('aria-label', n); onTap(b, () => { sfx('auto'); F.zoom(F.z * k); }); B.append(b); return b; }); m.parentElement.append(B);
+  F.z = 1; F.size = [1, 1]; let ox = 0, oy = 0; const lo = () => Math.min(1, m.clientWidth / F.size[0], m.clientHeight / F.size[1]);
+  F.apply = () => { const [w, h] = F.size, a = lo(), z = F.z = Math.max(a, Math.min(1.5, F.z)); ox = Math.max(0, (m.clientWidth - w * z) / 2); oy = Math.max(0, (m.clientHeight - h * z) / 2); Z.style.cssText = `width:${Math.floor(w * z)}px;height:${Math.floor(h * z)}px;margin:${Math.floor(oy)}px 0 0 ${Math.floor(ox)}px`; I.style.transform = z === 1 ? '' : `scale(${z})`; Z.classList.toggle('far', z < 1); bt[0].classList.toggle('no', z <= a + 0.001); bt[1].classList.toggle('no', z >= 1.499); };
+  F.at = (x, y) => [(m.scrollLeft + x - ox) / F.z, (m.scrollTop + y - oy) / F.z]; // point de l'écran → point de la carte
+  F.to = (p, x, y, smooth) => m.scrollTo({ left: p[0] * F.z + ox - x, top: p[1] * F.z + oy - y, behavior: smooth ? 'smooth' : 'auto' });
+  F.zoom = (z, x = m.clientWidth / 2, y = m.clientHeight / 2, p = F.at(x, y)) => { F.z = z; F.apply(); F.to(p, x, y); };
+  let P = null; const mid = e => { const b = boxOf(m), [a, c] = e.touches, x1 = evX(a), y1 = evY(a), x2 = evX(c), y2 = evY(c); return { d: Math.max(20, Math.hypot(x1 - x2, y1 - y2)), x: (x1 + x2) / 2 - b.left, y: (y1 + y2) / 2 - b.top }; };
+  m.addEventListener('touchstart', e => { if (e.touches.length !== 2) return; if (e.cancelable) e.preventDefault(); const q = mid(e); P = { d: q.d, z: F.z, p: F.at(q.x, q.y) }; F.pinch = F.drag = true; m.style.overflow = 'hidden'; }, { passive: false });
+  m.addEventListener('touchmove', e => { if (!P || e.touches.length < 2) return; if (e.cancelable) e.preventDefault(); const q = mid(e); F.zoom(P.z * q.d / P.d, q.x, q.y, P.p); }, { passive: false });
+  const end = e => { if (!P || e.touches.length > 1) return; P = null; m.style.overflow = ''; F.pinch = false; setTimeout(() => { if (!F.pinch) F.drag = false; }, 350); }; m.addEventListener('touchend', end); m.addEventListener('touchcancel', end);
+  m.addEventListener('wheel', e => { if (!e.ctrlKey) return; e.preventDefault(); e.stopImmediatePropagation(); const b = boxOf(m); F.zoom(F.z * Math.exp(-e.deltaY * 0.006), evX(e) - b.left, evY(e) - b.top); }, { passive: false });
+  m.addEventListener('click', e => { if (F.z >= 0.5) return; e.stopPropagation(); e.preventDefault(); if (F.drag) return; const b = boxOf(m), X = evX(e), Y = evY(e); let q = [X, Y], n = 1e9; for (const o of I.querySelectorAll('button')) { const r = boxOf(o), x = r.left + r.width / 2, y = r.top + r.height / 2, d = Math.hypot(x - X, y - Y); if (d < n) { n = d; q = [x, y]; } } sfx('auto'); F.zoom(1, m.clientWidth / 2, m.clientHeight / 2, F.at(q[0] - b.left, q[1] - b.top)); }, true); // vue très éloignée : un appui se rapproche de la case la plus proche du doigt
+}
 function mapDrag(m, F) { // glisser une carte à la souris, ou au doigt quand la page est tournée
   let d = null; m.addEventListener('pointerdown', e => { if (turned() || e.pointerType === 'mouse') d = { x: evX(e), y: evY(e), s: m.scrollLeft, v: m.scrollTop }; F.drag = false; });
-  addEventListener('pointermove', e => { if (!d) return; const q = evX(e) - d.x, r = evY(e) - d.y; if (Math.abs(q) > 5 || Math.abs(r) > 5) { F.drag = true; m.classList.add('drag'); } if (F.drag) { m.scrollLeft = d.s - q; m.scrollTop = d.v - r; } });
+  addEventListener('pointermove', e => { if (F.pinch) d = null; if (!d) return; const q = evX(e) - d.x, r = evY(e) - d.y; if (Math.abs(q) > 5 || Math.abs(r) > 5) { F.drag = true; m.classList.add('drag'); } if (F.drag) { m.scrollLeft = d.s - q; m.scrollTop = d.v - r; } });
   addEventListener('pointerup', () => { if (!d) return; m.classList.remove('drag'); d = null; setTimeout(() => { F.drag = false; }, 0); });
 }
 const DECO = [['tower', 'crystal', 'tank'], ['tank', 'dome', 'crystal'], ['dome', 'crystal', 'tower'], ['tank', 'tower', 'tank'], ['crystal', 'dome', 'crystal'], ['tower', 'tank', 'tower']];
@@ -18879,7 +18893,7 @@ function gqInfo() {
 }
 
 // ---- Carte : à chaque étape des îles de 2 et 3 chemins (A-B, C-D-E, puis F-G, H-I-J s'il y en a 10), reliées par des faisceaux jusqu'au boss. Elle glisse dans les deux sens. ----
-// À gauche, une colonne fixe montre l'avancement de chaque chemin ; en haut à droite, une mini-carte de toute la quête.
+// En haut à gauche, une mini-carte de toute la quête. Zoom : mapZoom.
 var gqGeo = null, GQ_STEPS = GQ_C / 2;
 function gqLayout(bw, bh) { // vue de 3/4 : les chemins montent en diagonale vers le boss, en haut à droite
   const np = gqP(), ten = np > 5, s = (ten ? 0.96 : 1.04) * Math.max(0.92, Math.min(1.2, bh / 265)), k = Math.max(0.85, Math.min(1.25, bh / 250)), U = 108 * s, V = 100 * s, ST = 2.75, lb = p => p + [0, 0, 0.42, 0.42, 0.42][p % 5] + (p > 4 ? 0.95 : 0), la = c => (c >> 1) * ST + c % 2, bm = lb(np - 1) / 2, aB = la(GQ_C - 1) + (ten ? 3.6 : 2.7);
@@ -18896,31 +18910,23 @@ var GQ_IC = {
 };
 function gqKind(kind) { const c = mk('canvas', 'gqic'), g = c.getContext('2d'), P = { a: '#ffffff', b: kind === 'survive' ? '#ffd98a' : kind === 'capture' ? '#ff9aa8' : kind === 'transport' ? '#e8b878' : '#cfe0ff', c: kind === 'transport' ? '#6b4526' : '#cfd8ea' }; c.width = c.height = 10; (GQ_IC[kind] || GQ_IC.mix).forEach((r, y) => [...r].forEach((q, x) => { if (P[q]) { g.fillStyle = P[q]; g.fillRect(x, y, 1, 1); } })); return c; }
 var GQ_KN = { mix: 'Mixed', survive: 'Survival', capture: 'Capture', transport: 'Transport' };
-function gqRail() { // colonne de gauche : un chemin par ligne, sa couleur, son avancement, qui est dessus
-  const np = gqP(), at = {}, put = (u, id, name, av) => { const l = gqById[id]; if (l) (at[l.gq.p] || (at[l.gq.p] = [])).push([u, name, av]); }, R = gqRec(), P = gqPos(); for (const u in GQ.m) if (u !== GQ.me) put(u, GQ.m[u].last, GQ.m[u].name, GQ.m[u].av); if (P && R) put(GQ.me, P.id, 'You', myAv());
-  $('gqRail').className = np > 5 ? 'ten' : ''; $('gqRail').replaceChildren(...Array.from({ length: np }, (_, p) => {
-    let n = 0; for (let c = 1; c <= GQ_C; c++) if (gqDone(GQ_AZ[p] + c)) n++; const b = el('button', P && P.gq.p === p ? 'on' : ''), bar = el('div', 'gqpb'), i = el('i'), w = el('div', 'rpg'), f = el('div', 'rf'); b.type = 'button'; b.style.setProperty('--kc', GQ_COL[p]); i.style.width = n * 10 + '%'; bar.append(i);
-    for (const [u, name, av] of (at[p] || []).slice(0, 3)) { const c = avCv(av, name, 'sm'); if (u === GQ.me) c.classList.add('me'); f.append(c); } w.append(el('small', '', n >= GQ_C ? 'Done ✓' : `${n} / ${GQ_C}`), bar); b.append(el('b', '', GQ_AZ[p]), w, f);
-    onTap(b, () => { sfx('auto'); let c = 0; while (c < GQ_C - 1 && gqDone(GQ_AZ[p] + (c + 1))) c++; gqGoIsle(c >> 1, true, p); }); return b;
-  }));
-}
 function gqMini() { // toute la quête en petit, dans la même vue : un point par mission, le cadre montre ce qu'on voit ; un appui y va
-  const c = $('gqMini'), G = gqGeo, M = $('gqMap'); if (!G || !gqOn()) return; const w = G.np > 5 ? 108 : 100, z = w / G.W, h = Math.round(G.H * z), D = 2; if (c.width !== w * D || c.height !== h * D) { c.width = w * D; c.height = h * D; c.style.width = w + 'px'; c.style.height = h + 'px'; }
+  const c = $('gqMini'), G = gqGeo; if (!G || !gqOn()) return; const w = G.np > 5 ? 108 : 100, z = w / G.W, h = Math.round(G.H * z), D = 2; if (c.width !== w * D || c.height !== h * D) { c.width = w * D; c.height = h * D; c.style.width = w + 'px'; c.style.height = h + 'px'; }
   const g = c.getContext('2d'); g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, w, h); const P = gqPos(), t = G.np > 5 ? 2.5 : 3;
   for (let p = 0; p < G.np; p++) { const a = G.lv[p][0], b = G.lv[p][GQ_C - 1]; g.strokeStyle = GQ_COL[p]; g.globalAlpha = 0.25; g.lineWidth = 0.8; g.beginPath(); g.moveTo(a[0] * z, a[1] * z); g.lineTo(b[0] * z, b[1] * z); g.stroke();
     for (let q = 0; q < GQ_C; q++) { const id = GQ_AZ[p] + (q + 1), x = G.lv[p][q][0] * z, y = G.lv[p][q][1] * z; g.fillStyle = GQ_COL[p]; g.globalAlpha = gqDone(id) ? 1 : 0.35; g.fillRect(x - t / 2, y - t / 2, t, t); if (P && P.id === id) { g.globalAlpha = 1; g.strokeStyle = '#ffffff'; g.lineWidth = 1; g.strokeRect(x - 2.5, y - 2.5, 5, 5); } } }
-  g.globalAlpha = 1; g.fillStyle = G.op ? '#ff3b5c' : '#5a3a4a'; g.fillRect(G.B.x * z - 4, G.B.y * z - 6, 8, 8); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1.2; g.strokeRect(M.scrollLeft * z + 0.6, M.scrollTop * z + 0.6, Math.min(w - 1.2, G.bw * z), Math.min(h - 1.2, G.bh * z));
+  g.globalAlpha = 1; g.fillStyle = G.op ? '#ff3b5c' : '#5a3a4a'; g.fillRect(G.B.x * z - 4, G.B.y * z - 6, 8, 8); g.strokeStyle = 'rgba(255,255,255,.85)'; g.lineWidth = 1.2; const [x1, y1] = gqMap.at(0, 0), [x2, y2] = gqMap.at(G.bw, G.bh), xa = Math.max(0.6, x1 * z), ya = Math.max(0.6, y1 * z); g.strokeRect(xa, ya, Math.min(w - 0.6, x2 * z) - xa, Math.min(h - 0.6, y2 * z) - ya);
 }
 function gqMap(jump) {
   if (gqMap.touch && !jump) { gqMap.late = true; return; } // un doigt fait glisser la carte : on la redessine juste après
-  gqRail(); const key = JSON.stringify([GQ.q.n, gqP(), VPW(), VPH(), Object.entries(GQ.m).map(([u, m]) => [u, m.name, m.av, m.last, m.d, m.dmg]), gqRec() && [gqRec().d, gqRec().last, gqRec().pos], gqThere().map(p => p.id + p.s)]);
+  const key = JSON.stringify([GQ.q.n, gqP(), VPW(), VPH(), Object.entries(GQ.m).map(([u, m]) => [u, m.name, m.av, m.last, m.d, m.dmg]), gqRec() && [gqRec().d, gqRec().last, gqRec().pos], gqThere().map(p => p.id + p.s)]);
   if (key === gqRefresh.at && !jump) return; gqRefresh.at = key;
   const M = $('gqMap'), bw = M.clientWidth, bh = M.clientHeight, PX = STORY_PX, was = gqIsle(), bossOn = gqOpen(GQ_BOSS); let moved = false;
   if (!gqGeo || gqGeo.bw !== bw || gqGeo.bh !== bh || gqGeo.np !== gqP() || gqGeo.op !== bossOn || gqGeo.ba !== GQ_BOSS.ch.arena) { // ciel et îles : dessinés une seule fois
     moved = !!gqGeo && (gqGeo.bw !== bw || gqGeo.bh !== bh); gqGeo = gqLayout(bw, bh); gqGeo.op = bossOn; gqGeo.ba = GQ_BOSS.ch.arena; const b = gqGeo.bg = mk('canvas'); b.width = Math.ceil(gqGeo.W / PX); b.height = Math.ceil(gqGeo.H / PX); const g = b.getContext('2d'); skyLayer($('gq'), 'gq', M);
     gqGeo.isl.forEach((I, i) => { const e = I.e; drawIsland(g, I, { arena: GQ_BOSS.ch.arena }, i, I.calm || bossOn, I.calm ? I.n.flatMap(p => [gqGeo.lv[p][e * 2], gqGeo.lv[p][e * 2 + 1]]) : [[I.x, I.y + 18 * gqGeo.k]]); });
   }
-  const G = gqGeo, cv = $('gqCv'), g = cv.getContext('2d'); $('gqIn').style.width = G.W + 'px'; $('gqIn').style.height = G.H + 'px'; cv.width = G.bg.width; cv.height = G.bg.height; cv.style.width = cv.width * PX + 'px'; cv.style.height = cv.height * PX + 'px'; g.drawImage(G.bg, 0, 0);
+  const G = gqGeo, cv = $('gqCv'), g = cv.getContext('2d'); $('gqIn').style.width = G.W + 'px'; $('gqIn').style.height = G.H + 'px'; cv.width = G.bg.width; cv.height = G.bg.height; cv.style.width = cv.width * PX + 'px'; cv.style.height = cv.height * PX + 'px'; g.drawImage(G.bg, 0, 0); gqMap.size = [G.W, G.H]; gqMap.apply();
   // faisceaux : allumés dans la couleur du chemin quand la guilde peut passer, éteints sinon
   const beam = (a, b, c, lit, side) => {
     const [x, y, u, v] = [a[0], a[1], b[0], b[1]].map(n => n / PX), k = side ? Math.hypot(u - x, v - y) * 0.32 : 0, kx = k * 0.96, ky = k * -0.28; g.lineCap = 'round';
@@ -18955,13 +18961,13 @@ function gqMap(jump) {
     b.addEventListener('click', () => { if (gqMap.drag) return; unlockAudio(); if (!gqOpen(GQ_BOSS)) { sfx('deny'); toast('The guild must finish a path up to the 10th mission to reach the boss'); return; } if (gqHp() <= 0) { sfx('auto'); gqPrize('b'); return; } openPick(GQ_BOSS, 'foes'); }); }
   if (jump) { const l = R && gqById[R.last]; gqGoIsle(R && R.last === 'BOSS' ? GQ_STEPS : l ? l.gq.c >> 1 : 0, false, l ? l.gq.p : 0); } else if (moved) gqGoIsle(was); gqMini();
 }
-var gqMid = () => { const m = $('gqMap'); return gqGeo.inv(m.scrollLeft + gqGeo.bw / 2, m.scrollTop + gqGeo.bh / 2 + 12); }; // le point du sol au centre de l'écran
+var gqMid = () => { const p = gqMap.at(gqGeo.bw / 2, gqGeo.bh / 2 + 12); return gqGeo.inv(p[0], p[1]); }; // le point du sol au centre de l'écran
 function gqIsle() { if (!gqGeo) return 0; const a = gqMid()[0]; let b = 0; for (let i = 1; i <= GQ_STEPS; i++) if (Math.abs(gqGeo.ae(i) - a) < Math.abs(gqGeo.ae(b) - a)) b = i; return b; } // l'étape au centre de l'écran
-function gqGoIsle(i, smooth, p) { if (!gqGeo) return; i = Math.max(0, Math.min(GQ_STEPS, i)); const G = gqGeo, [x, y] = i === GQ_STEPS ? [G.B.x, G.B.y + 4 * G.k] : G.at(G.ae(i), p != null ? G.lb(p) : Math.max(0, Math.min(G.lb(G.np - 1), gqMid()[1]))); $('gqMap').scrollTo({ left: x - G.bw / 2, top: y - G.bh / 2 - 12, behavior: smooth ? 'smooth' : 'auto' }); gqNav(); }
+function gqGoIsle(i, smooth, p) { if (!gqGeo) return; i = Math.max(0, Math.min(GQ_STEPS, i)); const G = gqGeo, [x, y] = i === GQ_STEPS ? [G.B.x, G.B.y + 4 * G.k] : G.at(G.ae(i), p != null ? G.lb(p) : Math.max(0, Math.min(G.lb(G.np - 1), gqMid()[1]))); if (smooth && gqMap.z < 0.5) gqMap.zoom(1, G.bw / 2, G.bh / 2 + 12, [x, y]); else gqMap.to([x, y], G.bw / 2, G.bh / 2 + 12, smooth); gqNav(); }
 function gqNav() { const i = gqIsle(); document.querySelectorAll('#gqFoot .gqDot').forEach((d, j) => d.classList.toggle('on', j === i)); gqMini(); }
-$('gqMini').addEventListener('click', e => { if (!gqGeo) return; const b = boxOf($('gqMini')), G = gqGeo; sfx('auto'); $('gqMap').scrollTo({ left: (evX(e) - b.left) / b.width * G.W - G.bw / 2, top: (evY(e) - b.top) / b.height * G.H - G.bh / 2, behavior: 'smooth' }); });
+$('gqMini').addEventListener('click', e => { if (!gqGeo) return; const b = boxOf($('gqMini')), G = gqGeo; sfx('auto'); gqMap.to([(evX(e) - b.left) / b.width * G.W, (evY(e) - b.top) / b.height * G.H], G.bw / 2, G.bh / 2, true); });
 {
-  const m = $('gqMap'); mapDrag(m, gqMap);
+  const m = $('gqMap'); mapZoom(m, gqMap); mapDrag(m, gqMap);
   const free = () => { clearTimeout(gqMap.t); gqMap.finger = false; gqMap.t = setTimeout(() => { gqMap.touch = false; if (gqMap.late) { gqMap.late = false; gqRefresh(); } }, 500); };
   m.addEventListener('touchstart', () => { clearTimeout(gqMap.t); gqMap.touch = gqMap.finger = true; }, { passive: true }); for (const k of ['touchend', 'touchcancel']) m.addEventListener(k, free, { passive: true });
   m.addEventListener('scroll', () => { gqNav(); if (gqMap.touch && !gqMap.finger) free(); }, { passive: true });
@@ -19519,7 +19525,7 @@ function gwPaint(G, foe, H) { // le sol, les conduits d'énergie colorés et une
 }
 function gwMap(side, foe) {
   const M = $('gwMap'), w = GW.w, H = gwHits(1 - side), D = gwDefs(side), ph = gwPhase(), k = JSON.stringify([side, w.id, w.np, M.clientWidth, M.clientHeight, H, D, ph, save.gw && [save.gw.team, save.gw.hp]]); if (gwRefresh.k === k) return; gwRefresh.k = k;
-  const G = GW_G = gwLayout(M.clientWidth, M.clientHeight, w.np); $('gwIn').style.cssText = `width:${G.w}px;height:${G.H}px`; gwPaint(G, foe, H); { const v = [side, w.id].join(); if (gwMap.v !== v) { gwMap.v = v; M.scrollTo(0, Math.max(0, (G.H - G.h) * 0.3)); } }
+  const G = GW_G = gwLayout(M.clientWidth, M.clientHeight, w.np); $('gwIn').style.cssText = `width:${G.w}px;height:${G.H}px`; gwMap.size = [G.w, G.H]; gwMap.apply(); gwPaint(G, foe, H); { const v = [side, w.id].join(); if (gwMap.v !== v) { gwMap.v = v; M.scrollTo(0, Math.max(0, (G.H * gwMap.z - G.h) * 0.3)); } }
   const N = $('gwNodes'); N.replaceChildren(); for (let p = 0; p < w.np; p++) { const t = el('div', 'isoL', GW_AZ[p]), [x, y] = G.at(-0.72, p); t.style.cssText = `left:${x}px;top:${y}px;--k:${GW_COL[p]}`; N.append(t); }
   for (const id of gwIds().sort((a, b) => G.n[a][1] - G.n[b][1])) {
     const q = D[id], big = id === 'BOSS', x = G.n[id][0], y = G.n[id][1] - (big ? G.bz * 0.5 : G.z * 0.62), dead = gwDead(H, id), op = gwOpen(H, id), b = el('button', 'gwn' + (big ? ' big' : '')); b.type = 'button'; b.dataset.id = id; b.style.cssText = `left:${x}px;top:${y}px;--w:${big ? G.bz : G.z}px;--k:${big ? '#ff3b5c' : GW_COL[GW_AZ.indexOf(id[0])]}`; b.append(el('i'));
@@ -19528,7 +19534,7 @@ function gwMap(side, foe) {
     if (dead) b.classList.add('dead'); else if (ph !== 'def') { if (foe) b.classList.add(op ? 'next' : 'lock'); if (H[id] && H[id].h > 0) { const h = el('div', 'hp'), i = el('b'); i.style.width = 100 - H[id].h + '%'; h.append(i); b.append(h); } }
     b.addEventListener('click', () => { if (gwMap.drag) return; unlockAudio(); sfx('auto'); gwSlot(id, side, foe); }); N.append(b); }
 }
-mapDrag($('gwMap'), gwMap);
+mapZoom($('gwMap'), gwMap); mapDrag($('gwMap'), gwMap);
 function gwFoot() {
   const w = GW.w, me = gwSide(), F = $('gwFoot'), ph = gwPhase(), S = s => { const d = el('div', 'gwS'); d.style.setProperty('--k', s === me ? '#29e7ff' : '#ff3b5c'); d.append(el('span', '', w.n[s]), el('b', '', fmtNum(gwScore(s)))); return d; }; F.replaceChildren(S(me), el('i', '', 'VS'), S(1 - me)); const R = save.gw && save.gw.w === w.id ? save.gw : null;
   if (ph === 'def') { const n = R ? Object.keys(R.def).length : 0, all = Object.keys(gwDefs(me)).length, t = el('div', 'gwS'); t.style.marginLeft = 'auto'; t.style.maxWidth = 'none'; t.style.setProperty('--k', '#ffe14a'); t.append(el('span', '', `My robots ${n} / ${GW_MAXD} · base ${all} / ${w.np * GW_N + 1}`)); F.append(t); return; }
