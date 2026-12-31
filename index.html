@@ -23,7 +23,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="1640387618">
+<meta name="olin-build" content="843642415">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1196,6 +1196,17 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 #rosCards{touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
 #bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#shopGrid{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 #actMap{touch-action:pan-x;overscroll-behavior:contain}
+/* ---------- Ouverture des coffres d'équipement ---------- */
+#capOpen .scoin{width:18px;height:18px;margin:0 5px 0 9px;vertical-align:-3px} #capMode{margin-left:auto;display:flex;gap:6px} #capMode button{border:0;clip-path:var(--ch);min-height:36px;padding:0 13px;font:900 11px var(--mono);text-transform:uppercase;color:#cfd8ea;background:rgba(255,255,255,.09)} #capMode button.on{background:#ff3b5c;color:#fff} #caps.box #capMode button.on{background:#ff8a2a;color:#16121e} #caps .stop::before{display:none}
+#capPool .bxS{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin:2px 0 4px} #capPool .bxS .sicon{display:block;width:100%;aspect-ratio:1}
+#bxDlg{position:fixed;inset:0;z-index:72;display:none;background:#05040f;overflow:hidden;font-family:var(--mono);color:#dfe8ff} #bxDlg.on{display:block}
+#bxCv{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated} #bxSkip{position:absolute;right:calc(max(14px,var(--sar)));top:calc(max(10px,var(--sat)));border:0;background:rgba(10,6,22,.7);color:#b9c4e4;font:800 11px var(--mono);padding:9px 14px;clip-path:var(--ch)} #bxDlg.fin #bxSkip{display:none}
+#bxTtl{position:absolute;left:calc(max(16px,var(--sal)));top:calc(max(12px,var(--sat)));font:900 14px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--kc)}
+#bxOut{position:absolute;left:0;right:0;bottom:0;display:none;flex-direction:column;align-items:center;gap:5px;text-align:center;padding:26px calc(max(14px,var(--sal))) calc(max(10px,var(--sab)));background:linear-gradient(180deg,rgba(5,4,15,0),rgba(5,4,15,.82) 34%,rgba(5,4,15,.94))} #bxDlg.fin #bxOut{display:flex}
+#bxOut>*{animation:bxUp .35s cubic-bezier(.3,1.5,.5,1) both} #bxOut>:nth-child(2){animation-delay:.08s} #bxOut>:nth-child(3){animation-delay:.16s} #bxOut>:nth-child(n+4){animation-delay:.24s} @keyframes bxUp{from{opacity:0;transform:translateY(14px)}}
+#bxOut .rar{font:900 12px var(--mono);text-transform:uppercase;letter-spacing:.1em;padding:2px 12px;background:var(--rc);color:#0b0814} #bxOut .nm{font:900 19px/1.1 var(--mono);text-transform:uppercase;color:var(--rc);text-shadow:2px 2px 0 #05030a} #bxOut .gtags{justify-content:center} #bxOut p{margin:0;font:700 11.5px/1.35 var(--mono);color:#cfd8ea} #bxOut p.go{color:#3dff8a}
+#bxRow{display:flex;gap:8px;justify-content:center;margin-top:3px} #bxRow button{min-height:40px;padding:0 20px;border:0;clip-path:var(--ch);font:900 12px var(--mono);text-transform:uppercase;display:flex;align-items:center;gap:6px} #bxRow .tw-go{background:linear-gradient(180deg,#ffe14a,#ff9f1a);color:#1a0f00} #bxRow .tw-x{background:#2e3650;color:#dfe8ff} #bxRow .scoin{width:16px;height:16px}
+#bxOut.many{top:0;padding-top:calc(max(44px,var(--sat)));justify-content:center;background:rgba(5,4,15,.72)} #bxTtl{z-index:1} #bxOut.many .bxG{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;padding:4px} #bxOut.many .rwt{min-width:98px;max-width:98px;animation:rwIn .35s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--d)}
 /* ---------- École du pilote ---------- */
 #ecDlg{position:fixed;inset:0;z-index:9;display:none;align-items:center;justify-content:center;background:rgba(6,4,16,.88);padding:max(8px,var(--sat)) max(10px,var(--sar)) max(8px,var(--sab)) max(10px,var(--sal));font-family:var(--mono)} #ecDlg.on{display:flex}
 #ecCard{width:min(720px,100%);max-height:100%;display:flex;flex-direction:column;gap:8px;padding:10px 14px 12px;box-sizing:border-box} #ecBody{min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:flex;flex-direction:column;gap:8px}
@@ -1605,7 +1616,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
 <!-- Liste des actes -->
 <!-- Capsules : ouvrir une capsule pour obtenir un robot -->
 <div id="caps" class="scr off">
-  <div class="stop"><button id="capBack" class="pxb" type="button">‹ Accueil</button><div class="stitle"><span class="pxl glx" data-t="CAPSULE" data-s="3" data-c="rd"></span><small id="capCount"></small></div></div>
+  <div class="stop"><button id="capBack" class="pxb" type="button">‹ Accueil</button><div class="stitle"><span class="pxl glx" data-t="CAPSULE" data-s="3" data-c="rd"></span><small id="capCount"></small></div><div id="capMode"><button id="cmCap" type="button"></button><button id="cmBox" type="button"></button></div></div>
   <div id="capBody">
     <div id="capStage"><div id="capWrap"><canvas id="capCv"></canvas><div id="capReveal"></div></div><div id="capKinds"></div></div>
     <div id="capSide" class="pxp">
@@ -1696,6 +1707,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
 <div id="gwPick" class="off"><div id="gpHd"><button id="gpX" class="btn2 pxb vi" type="button">‹ Retour</button><div><h3 id="gpT"></h3><small id="gpS"></small></div><b id="gpN"></b></div><div id="gpFlt" class="fbar"></div><div id="gpGrid"></div><div id="gpFt"><div id="gpSel"></div><button id="gpGo" class="pxb gr" type="button">Valider</button></div></div>
 <!-- Le lobby : salle d'attente à plusieurs -->
 <div id="lobScr" class="off"><div id="lobSt"><canvas id="lobCv"></canvas><div id="lobPads"></div></div><div id="lobL"></div><div id="lobTop"><button id="lobX" class="pxb vi" type="button">‹ Quitter</button><h3>Lobby</h3><div id="lobTxt"></div></div><div id="lobBar"></div></div>
+<div id="bxDlg"><canvas id="bxCv"></canvas><div id="bxTtl"></div><button id="bxSkip" type="button">Passer</button><div id="bxOut"></div></div>
 <div id="gqDlg" class="off"><div id="gqDlgIn" class="pxp cy"></div></div>
 <!-- Carte de l'acte : îles flottantes reliées par un chemin qui passe par tous les niveaux -->
 <div id="acts" class="scr off">
@@ -3652,7 +3664,7 @@ var XM = {
     { k: 'sk_noel', n: 'Tenue de Noël', p: 550, max: 1, c: '#ff5a5a', x: 'Une tenue exclusive avec son bonnet, pour tous tes robots. Elle est à mettre dans le Garage, onglet Skins.' },
     { k: 'sk_ny', n: 'Tenue Nouvel An', p: 450, max: 1, c: '#ffd34d', ny: 1, x: 'Une tenue de fête avec son chapeau, pour tous tes robots. Elle est à mettre dans le Garage, onglet Skins.' },
     { k: 'cap', n: 'Capsule légendaire', p: 180, max: 2, c: '#ffd400', it: 'cap_legendaire', x: 'Elle t\'attend au poste Capsule du vaisseau.' },
-    { k: 'box', n: 'Coffre d\'équipement', p: 100, max: 3, c: '#b06aff', it: 'gb_epique', x: 'Un coffre épique, à ouvrir dans ton Sac.' },
+    { k: 'box', n: 'Coffre d\'équipement', p: 100, max: 3, c: '#b06aff', it: 'gb_epique', x: 'Un coffre épique, à ouvrir à la machine Capsule.' },
     { k: 'titre', n: 'Titre Père Fouettard', p: 80, max: 1, c: '#3dff8a', x: 'Un titre à afficher sous ton nom, dans ton profil.' },
     { k: 'avatar', n: 'Image de profil', p: 60, max: 1, c: '#5ab0ff', x: 'Le Père Noël robot, à choisir dans ton profil.' },
   ],
@@ -4658,7 +4670,7 @@ function resetInputs() {
 addEventListener('blur', resetInputs);
 document.addEventListener('visibilitychange', () => { if (document.hidden) resetInputs(); });
 // on bloque le défilement de la page (joystick, zoom), sauf dans les listes qui défilent au doigt
-const TOUCH_SCROLL = '#infBody, #awR,#acL,#acG,#ocols,.twcol,.twinf,.fbar,#gleft,#gright,#rnL,#rnGrid,#rnInfo,#skGrid,#spellCard .sw-s,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gwMap,#gwInfo,#gwList,#gpGrid,#gqInfo,#gqDlgIn,.cmG,.gqvL,#shopGrid,#qstList,#nwList,#netList,#pbL,#pbG,#pbR,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
+const TOUCH_SCROLL = '#infBody, #awR,#acL,#acG,#ocols,.twcol,.twinf,.fbar,#gleft,#gright,#rnL,#rnGrid,#rnInfo,#skGrid,#spellCard .sw-s,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gwMap,#gwInfo,#gwList,#gpGrid,#gqInfo,#gqDlgIn,.cmG,.bxG,.gqvL,#shopGrid,#qstList,#nwList,#netList,#pbL,#pbG,#pbR,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
 // Champs de texte : un seul appui suffit pour ouvrir le clavier, même si le doigt glisse un peu
 const textField = t => t && t.closest ? t.closest('input:not([type=range])') : null;
 let tapField = null;
@@ -13349,7 +13361,7 @@ function renderBag() {
   if (list.length && !list.some(i => i.id === bagSel)) bagSel = list[0].id;
   if (!bagSell) for (const B of ITEMS) if (B.ic === 'gbox' && itemN(B.key)) { // coffres gagnés, à ouvrir ici
     const b = el('button', 'bitem bbox'), inner = el('div'); b.type = 'button'; b.title = B.name; b.style.setProperty('--rc', B.c);
-    inner.append(itemCanvas(B), el('b', '', 'Ouvrir')); b.append(inner, el('u', 'bq', '×' + itemN(B.key))); onTap(b, () => openBox(B, true)); grid.appendChild(b);
+    inner.append(itemCanvas(B), el('b', '', 'Ouvrir')); b.append(inner, el('u', 'bq', '×' + itemN(B.key))); onTap(b, () => showCapsules('box', B.key, 'bag')); grid.appendChild(b);
   }
   if (bagSell) { // mode vente : on touche les pièces pour les choisir
     const seen = new Set(list.map(i => i.id)); for (const i of bagSell) if (!seen.has(i)) bagSell.delete(i); // une pièce cachée par un filtre n'est jamais vendue
@@ -13660,15 +13672,19 @@ function renderTierGoals(force) {
   document.querySelectorAll('.chDot').forEach(d => d.classList.toggle('rdy', [1, 2, 3].some(t => tierReady(+d.dataset.ci, t))));
 }
 let capAnim = null, capKind = 'normal', capBot = null, capType = null; // capBot, capType : choix pour la capsule de type
-function showCapsules() {
+var capMode = 'cap', bxKind = 'gbox', capFrom = ''; // capMode : 'cap' (robots) ou 'box' (coffres d'équipement) ; capFrom : le menu d'où l'on vient
+function setCapMode(m) { capMode = m; capQty = 1; const T = $('caps').querySelector('.pxl'); T.dataset.t = m === 'box' ? 'COFFRES' : 'CAPSULE'; T.dataset.c = m === 'box' ? 'ye' : 'rd'; $('caps').classList.toggle('box', m === 'box'); fillPx($('caps')); if (m === 'box' && !itemN(bxKind)) { const B = bxBoxes().find(i => itemN(i.key)); bxKind = B ? B.key : 'gbox'; } }
+function showCapsules(tab, key, from) {
   toMenu(); hideScreens(); $('title').classList.add('off'); $('caps').classList.remove('off');
   menuBgOn(true); fillPx($('caps'));
   if (!capN(capKind)) { const k = CAP_LIST.find(k => capN(k.key) > 0); if (k) capKind = k.key; }
-  capBot = capType = null; capQty = 1;
+  if (key) bxKind = key; capFrom = from || ''; $('capBack').textContent = capFrom === 'bag' ? '‹ Sac' : capFrom === 'shop' ? '‹ Boutique' : '‹ Accueil'; setCapMode(tab === 'box' || (tab !== 'cap' && !capAll() && bxAll()) ? 'box' : 'cap'); capBot = capType = null; capQty = 1;
   $('capReveal').classList.remove('on'); $('capCv').style.visibility = ''; capAnim = null;
   renderCapsules(); drawCapsule(0, 0);
 }
 function renderCapsules() {
+  { const n = capAll(), b = bxAll(); $('cmCap').textContent = 'Capsules' + (n ? ` · ${n}` : ''); $('cmBox').textContent = 'Coffres' + (b ? ` · ${b}` : ''); $('cmCap').classList.toggle('on', capMode !== 'box'); $('cmBox').classList.toggle('on', capMode === 'box'); }
+  if (capMode === 'box') { renderBoxes(); return; }
   const K = capOf(capKind), n = capN(capKind), keys = playKeys(), all = capAll();
   $('capCount').textContent = `${all} capsule${all > 1 ? 's' : ''}`;
   // choix de la capsule
@@ -13853,6 +13869,7 @@ function capDraw(now) {
   const c = $('capCv'); if (!c || c.style.visibility === 'hidden') return;
   const cw = c.clientWidth || 260, ch = c.clientHeight || 260, dpr = Math.min(window.devicePixelRatio || 1, 2.5), pw = Math.round(cw * dpr), ph = Math.round(ch * dpr);
   if (c.width !== pw || c.height !== ph) { c.width = pw; c.height = ph; }
+  if (capMode === 'box') { const h = 118, w = Math.ceil(cw / ch * h), M = CP.bx || (CP.bx = document.createElement('canvas')), q = c.getContext('2d'); if (M.width !== w || M.height !== h) { M.width = w; M.height = h; } if (!$('bxDlg').classList.contains('on')) bxPaint(M.getContext('2d'), w, h, now, ITEM[bxKind].rar || 0, null); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, pw, ph); q.imageSmoothingEnabled = false; q.drawImage(M, 0, 0, pw, ph); return; }
   const g = c.getContext('2d'), U = Math.min(pw, ph) / 260, OX = (pw / U - 260) / 2, OY = (ph / U - 260) / 2, t = now / 1000;
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, pw, ph); g.setTransform(U, 0, 0, U, OX * U, OY * U);
   const A = capAnim, K = A && A.t2 ? { ...TYPE_CAP, c: tc(A.t2).c } : capOf(capKind), rk = capRank(K.key); // capsule de type : elle prend la couleur du type choisi
@@ -13941,7 +13958,9 @@ function rollStars(K) {
   return K.odds[K.odds.length - 1][0];
 }
 function hideReveal() { $('capReveal').classList.remove('on'); $('capCv').style.visibility = ''; }
+for (const [id, m] of [['cmCap', 'cap'], ['cmBox', 'box']]) onTap($(id), () => { if (capAnim || capMode === m) return; sfx('auto'); hideReveal(); setCapMode(m); renderCapsules(); drawCapsule(0, 0); });
 function openCapsule() {
+  if (capMode === 'box') { bxOpen(); return; }
   if (capKind === 'type') return openTypeCap();
   if (!save.caps[capKind] || capAnim) return;
   unlockAudio();
@@ -13999,7 +14018,7 @@ function revealCapsule(key, stars, res) {
   $('capCv').style.visibility = 'hidden';
 }
 onTap($('capReveal'), () => { hideReveal(); drawCapsule(0, 0); });$('hcaps').addEventListener('click', () => { unlockAudio(); showCapsules(); });
-onTap($('capBack'), showTitle);
+onTap($('capBack'), () => { if (capFrom === 'bag') showBag(); else if (capFrom === 'shop') showShop(); else showTitle(); });
 onTap($('capOpen'), openCapsule);
 $('hbag').addEventListener('click', () => { unlockAudio(); showBag(); });
 $('hroster').addEventListener('click', () => { unlockAudio(); showRoster(); });
@@ -15842,7 +15861,7 @@ function hubDrawLabel(S, t, g, k) {
   const L = hubLabel(S.name, S.soon ? '#6a6f88' : near ? '#ffffff' : S.c);
   let sub = null;
   if (near && S.soon) sub = hubLabel('BIENTÔT', '#6a6f88');
-  else if (S.key === 'caps' && capAll()) sub = hubLabel(`${capAll()} À OUVRIR`, '#ffe14a');
+  else if (S.key === 'caps' && capAll() + bxAll()) sub = hubLabel(`${capAll() + bxAll()} À OUVRIR`, '#ffe14a');
   const sx = Math.round(x * u), sy = Math.round(y * u) - (near ? Math.round((2 + Math.sin(t * 6) * 1.5) * u) : 0);
   const w = L.lw * fp, h = L.lh * fp, lx = sx - Math.round(w / 2), ly = sy - h;
   g.imageSmoothingEnabled = true;
@@ -15857,7 +15876,7 @@ function hubDrawLabel(S, t, g, k) {
 }
 
 const hubGate = fpsGate();
-const hubDlgOn = () => ['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'nameDlg', 'ppDlg', 'pbDlg', 'calDlg', 'ecDlg', 'qstDlg', 'nwDlg', 'clDlg', 'infDlg', 'netDlg'].some(d => $(d).classList.contains('on')) || !$('gqDlg').classList.contains('off'); // pas setDlg : on y voit le zoom changer
+const hubDlgOn = () => ['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'nameDlg', 'ppDlg', 'pbDlg', 'calDlg', 'ecDlg', 'bxDlg', 'qstDlg', 'nwDlg', 'clDlg', 'infDlg', 'netDlg'].some(d => $(d).classList.contains('on')) || !$('gqDlg').classList.contains('off'); // pas setDlg : on y voit le zoom changer
 function hubFrame(now) {
   if ($('title').classList.contains('off')) { hubLoopId = 0; return; }
   hubLoopId = requestAnimationFrame(hubFrame);
@@ -17711,16 +17730,17 @@ var EC_L = [
   { k: 'boite', n: 'Boîte d\'équipement', s: 'Ouvrir une boîte : elle est offerte', c: '#ff8a2a', ic: () => itemCanvas(ITEM.gbox),
     no: () => save.inv.length >= PROG.invMax ? 'Ton sac est plein : vends des pièces d\'abord' : '',
     start() { if (!save.gifts.ecBox) { save.gifts.ecBox = 1; save.items.gbox = itemN('gbox') + 1; persist(); } },
-    end: 'Les boîtes et les coffres gagnés attendent dans le Sac. Tu peux aussi acheter des boîtes à la Boutique.',
+    end: 'Les coffres gagnés s\'ouvrent à la machine Capsule. Tu peux aussi acheter des boîtes à la Boutique.',
     go() {
-      if (EC.did.box) return ecSee('gqDlg') ? ecAt(ecQ('#gqDlgIn .tw-x'), 'Une nouvelle pièce !', 'Elle est dans ton Sac. Touche Fermer') : 'fin';
+      if (EC.did.box) return BX.A ? ecAt(ecQ('#bxRow .tw-x'), 'Une nouvelle pièce !', 'Elle est dans ton Sac. Touche Fermer') : 'fin';
       if (ecSee('gqDlg')) return ecNav();
       if (!ITEMS.some(i => i.ic === 'gbox' && itemN(i.key))) { // plus rien à ouvrir : la boutique en vend
         if (!ecSee('shop')) return ecNav('shop', 'Va à la Boutique', 'Une boîte coûte 300 Scopes');
         return shopTab !== 'shop' ? ecAt(ecQ('#shopTabs button'), 'Touche Boutique', '') : ecAt([...document.querySelectorAll('#shopGrid .sitem')].find(d => d.dataset.k === 'gbox'), 'Achète une boîte', 'Elle s\'ouvre tout de suite');
       }
       if (ecSee('bag')) return bagSell ? ecAt($('bagSellB'), 'Touche Annuler', 'Pour quitter la vente') : ecAt(ecQ('#bagGrid .bbox'), 'Ouvre la boîte', 'Il y a une pièce au hasard dedans');
-      return ecNav('bag', 'Va au Sac', 'Tes boîtes à ouvrir sont dedans');
+      if (ecSee('caps')) return capMode !== 'box' ? ecAt($('cmBox'), 'Touche Coffres', 'C\'est à côté des capsules') : !itemN(bxKind) ? ecAt(ecQ('#capKinds button:not(.zero)'), 'Choisis ce coffre', '') : ecAt($('capOpen'), 'Touche Ouvrir', 'Plus la lumière est rare, plus la pièce est forte');
+      return ecNav('caps', 'Va à la machine Capsule', 'Elle ouvre aussi les coffres d\'équipement');
     } },
   { k: 'equiper', n: 'Équiper un robot', s: 'Mettre une pièce au Garage', c: '#ff2bd6', ic: () => slotIcon('casque', '#ff2bd6', 32),
     no: () => ecTodo() ? '' : 'Rien de mieux à équiper pour l\'instant : ouvre d\'abord une boîte',
@@ -17831,7 +17851,7 @@ setTimeout(() => { if (!$('title').classList.contains('off')) ecHome(); }, 2600)
 
 // ---------- Écran boutique ----------
 var shopTab = 'shop';
-const goTypeCap = () => { capKind = 'type'; showCapsules(); }; // au menu Capsule, sur la capsule de type
+const goTypeCap = () => { capKind = 'type'; showCapsules('cap'); }; // au menu Capsule, sur la capsule de type
 function showShop(from) {
   if (from === 'mk') shopTab = 'march'; else if (shopTab === 'march') shopTab = 'shop';
   const ttl = $('shop').querySelector('.pxl'); ttl.dataset.t = shopTab === 'march' ? 'MARCHAND' : 'BOUTIQUE'; ttl.dataset.c = shopTab === 'march' ? 'ye' : 'vi';
@@ -17863,53 +17883,175 @@ function qtyRow(it, change) {
   onTap(B.x, () => { if (!B.x.disabled) { set(max); sfx('auto'); } });
   row.append(B.m, v, B.p, B.x); set(1); return { row, get n() { return n; } };
 }
-// Ouvre une boîte (achetée : free = false, on paie) ou un coffre gagné (free = true, on en retire un du stock).
-// La pièce va tout de suite dans le sac ; la fenêtre montre ensuite ce qui est sorti.
-const openBoxOk = (B, free) => free ? itemN(B.key) > 0 : save.acct.scopes >= B.price;
-function openBox(B, free, n = 1, M = null) { // M : boîte du marchand, déjà payée ; ce que la pièce doit respecter (type, classe, emplacement, rareté)
-  if (n > 1) { openBoxes(B, n); return; }
-  if (!M && !openBoxOk(B, free)) { sfx('deny'); toast(free ? 'Tu n\'en as plus' : 'Pas assez de Scopes'); return; }
-  if (save.inv.length >= PROG.invMax) { sfx('deny'); toast('Ton sac est plein'); return; }
-  if (M); else if (free) save.items[B.key]--; else save.acct.scopes -= B.price;
-  const it = rollItem({ rarity: B.rar, ...ecPiece(), ...M }); save.inv.push(it); ecDid('box'); persist(); renderTopbar();
-  if (!$('shop').classList.contains('off')) { const top = $('shopGrid').scrollTop; renderShop(); $('shopGrid').scrollTop = top; }
-  if (!$('bag').classList.contains('off')) { bagSel = it.id; renderBag(); }
-  sfx('charge'); const cv = itemCanvas(B, 'gbx');
- gqDlg(el('h3', '', B.name), cv);
-  clearTimeout(openBox.t); openBox.t = setTimeout(() => {
-    if (!cv.isConnected || $('gqDlg').classList.contains('off')) return; // menu quitté entre-temps
-    const R = RARITY[it.rarity], card = el('div', 'rwt gear r' + it.rarity), ic = document.createElement('canvas'), row = el('div', 'tw-row');
-    card.style.setProperty('--rc', R.c); ic.width = ic.height = 32; drawGear(ic.getContext('2d'), it.slot, gearCol(it), 0, 0, it.cls);
-    card.append(ic, el('b', '', itemName(it)), el('small', '', typeName(it.type)), gearFoot(it), gearType(it));
-    const tl = el('div', 'rwtiles gbr'), who = ownedKeys().filter(k => canWear(it, k)).map(k => ROBOTS[k].name); tl.append(card);
-    const x = el('button', 'tw-x', 'Fermer'), a = el('button', 'tw-go'); x.type = a.type = 'button';
-    if (free) a.textContent = `Encore · ×${itemN(B.key)}`; else a.append(iconCv('scope', 'scoin'), document.createTextNode(`Encore · ${B.price}`)); a.disabled = !openBoxOk(B, free); if (a.disabled) a.style.opacity = '.45';
-    onTap(x, () => $('gqDlg').classList.add('off')); onTap(a, () => { if (!a.disabled) openBox(B, free); }); row.append(x); if (!M && (!free || !a.disabled)) row.append(a);
-    sfx('win'); gqDlg(el('h3', '', 'Dans ton sac !'), tl, el('p', 'gqnt', itemText(it)), el('p', 'gqnt', who.length ? 'Va sur : ' + who.join(', ') : `Aucun de tes robots ne peut la porter pour l'instant.`), row);
-  }, 750);
+// ---------- Ouverture des coffres d'équipement ----------
+// Section « Coffres » de l'écran Capsule, et scène en plein écran (#bxDlg) partout où un coffre s'ouvre (Sac, Boutique, marchand).
+// Le coffre (0 : boîte, 1 à 4 : rare, épique, légendaire, Zinz) décide de la façon de s'ouvrir ; la pièce obtenue décide de la lumière et de l'explosion.
+// Tout est dessiné en gros pixels sur une petite image agrandie sans flou. (0, 0) = milieu du bas du coffre.
+var BX = { A: null, raf: 0, last: 0, from: '' }, BX_IN = 0.5, BX_WORK = [0.9, 1.3, 1.8, 2.2, 2.6], BX_UP = 0.95;
+var BX_T = [
+  { m: ['#1d2029', '#3f4554', '#646c7e', '#a9b1bd'], c: '#ff8a2a' },
+  { m: ['#0d1a34', '#1d3b6e', '#2f62ab', '#8cc4ff'], c: '#4fc3ff' },
+  { m: ['#1b0d33', '#3f2069', '#6a38a8', '#d9a6ff'], c: '#d873ff' },
+  { m: ['#3d2606', '#8a5a10', '#d39a1e', '#fff0a0'], c: '#ffe14a' },
+  { m: ['#0e0508', '#2a0c13', '#54141f', '#ff9a8a'], c: '#ff2626' }];
+var bxBoxes = () => ITEMS.filter(i => i.ic === 'gbox'), bxAll = () => bxBoxes().reduce((a, i) => a + itemN(i.key), 0);
+var BX_NM = { gbox: 'Boîte', gb_rare: 'Rare', gb_epique: 'Épique', gb_legendaire: 'Légendaire', gb_zinzo: 'Zinz' };
+var BX_HOW = { gbox: 'Boutique, 300 Scopes.', gb_rare: 'Histoire, quêtes de la semaine, Tour infinie.', gb_epique: 'Histoire, quêtes de la semaine, Tour infinie.', gb_legendaire: 'Derniers chapitres, Tour infinie, toutes les quêtes de la semaine.', gb_zinzo: 'Acte 4 à 100 % des étoiles, histoire en Cauchemar.' };
+var bxTone = (f, d = 0.16, v = 0.07) => { if (soundOn && actx && actx.state === 'running') tone('triangle', f, f * 1.02, d, v); };
+// --- la section de l'écran Capsule ---
+function renderBoxes() {
+  const L = bxBoxes(); if (!L.some(i => i.key === bxKind)) bxKind = 'gbox'; const B = ITEM[bxKind], n = itemN(bxKind), all = bxAll(), kb = $('capKinds'), buy = !n && bxKind === 'gbox';
+  $('capCount').textContent = all > 1 ? `${all} coffres` : `${all} coffre`; kb.innerHTML = ''; $('capSide').classList.remove('typ', 'warn');
+  for (const i of L) { const b = el('button', i.key === bxKind ? 'on' : ''); b.type = 'button'; b.dataset.k = i.key; b.style.setProperty('--kc', i.c); b.append(el('b', '', BX_NM[i.key]), el('span', '', '×' + itemN(i.key))); if (!itemN(i.key)) b.classList.add('zero'); onTap(b, () => { bxKind = i.key; capQty = 1; sfx('auto'); renderCapsules(); }); kb.append(b); }
+  $('capTitle').textContent = B.name; $('capTitle').style.color = B.c; $('capOdds').replaceChildren(el('span', '', B.rar >= 0 ? 'Rareté garantie' : 'Toutes les raretés'));
+  const P = $('capPool'), sum = RARITY.reduce((a, r) => a + r.w, 0), S = el('div', 'bxS'); P.innerHTML = ''; P.scrollTop = 0;
+  for (const s of SLOTS) S.append(slotIcon(s.key, B.c)); P.append(S);
+  RARITY.forEach((r, i) => { if (B.rar >= 0 && i !== B.rar) return; const d = el('div'), t = el('span', 't', r.name); t.style.background = r.c; t.style.color = '#0b0814'; d.append(t, el('span', 'p', B.rar >= 0 ? '100 %' : String(Math.round(1000 * r.w / sum) / 10).replace('.', ',') + ' %')); P.append(d); });
+  $('capRule').textContent = 'Emplacement, type et classe au hasard. La pièce va dans ton Sac.'; $('capHow').textContent = 'Comment en obtenir : ' + BX_HOW[bxKind];
+  if (n) capQtyBar(n); else $('capQty').classList.add('off');
+  const go = $('capOpen'); go.disabled = !n && !buy; if (buy) go.replaceChildren('Acheter', iconCv('scope', 'scoin'), String(B.price)); else go.textContent = !n ? 'Aucun coffre' : capMany(n) > 1 ? `Ouvrir ×${capMany(n)}` : `Ouvrir (${n})`;
 }
-// plusieurs boîtes achetées d'un coup : toutes les pièces s'affichent ensemble, les plus rares d'abord
-function openBoxes(B, n) {
-  if (save.acct.scopes < B.price * n) { sfx('deny'); toast('Pas assez de Scopes'); return; }
-  if (save.inv.length + n > PROG.invMax) { sfx('deny'); toast('Pas assez de place dans ton sac'); return; }
-  save.acct.scopes -= B.price * n; const L = Array.from({ length: n }, () => { const it = rollItem({ rarity: B.rar }); save.inv.push(it); return it; }); persist(); renderTopbar();
-  const top = $('shopGrid').scrollTop; renderShop(); $('shopGrid').scrollTop = top;
-  sfx('charge'); const cv = itemCanvas(B, 'gbx'); gqDlg(el('h3', '', `${B.name} ×${n}`), cv);
-  clearTimeout(openBox.t); openBox.t = setTimeout(() => {
-    if (!cv.isConnected || $('gqDlg').classList.contains('off')) return;
-    const tl = el('div', 'rwtiles gbn'), row = el('div', 'tw-row'), x = el('button', 'tw-x', 'Fermer'); x.type = 'button'; onTap(x, () => $('gqDlg').classList.add('off')); row.append(x);
-    for (const it of L.sort((a, b) => b.rarity - a.rarity || itemPower(b) - itemPower(a))) {
-      const d = el('div', 'rwt gear r' + it.rarity), ic = document.createElement('canvas'); d.style.setProperty('--rc', RARITY[it.rarity].c); ic.width = ic.height = 32; drawGear(ic.getContext('2d'), it.slot, gearCol(it), 0, 0, it.cls);
-      d.append(ic, el('b', '', itemName(it)), el('small', '', typeName(it.type)), gearFoot(it), gearType(it)); tl.append(d);
+function bxOpen() { const n = itemN(bxKind); if (n) openBox(ITEM[bxKind], true, capMany(n)); else if (bxKind === 'gbox') openBox(ITEM.gbox, false); }
+// --- dessin ---
+var bxRand = i => { const v = Math.sin(i * 127.1 + 11.7) * 43758.5453; return v - Math.floor(v); };
+function bxLid(R, k, w = 1) { // couvercle posé : son bas est en y = 0 ; w : -1 moitié gauche, 0 moitié droite, 1 entier
+  const { m, c } = BX_T[k], x0 = w === 0 ? 0 : -38, x1 = w === -1 ? 0 : 38, W = x1 - x0, r = (col, x, y, a, h) => { const X = Math.max(x, x0), Z = Math.min(x + a, x1); if (Z > X) R(col, X, y, Z - X, h); };
+  r('#07050d', x0 - 1, -21, W + 2, 22); r('#07050d', x0 + 3, -26, W - 6, 6); r(m[2], x0 + 4, -25, W - 8, 5); r(m[3], x0 + 4, -25, W - 8, 1);
+  r(m[1], x0, -20, W, 20); r(m[2], x0, -20, W, 5); r(m[3], x0, -20, W, 1); r(m[0], x0, -3, W, 3); r(c, x0, -9, W, 2);
+  for (const x of [-38, 30]) { r(m[0], x, -20, 8, 20); r(m[2], x + 1, -19, 6, 3); r(m[3], x + 3, -12, 2, 2); r(c, x + 3, -7, 2, 3); }
+  if (k > 0) { r(m[0], -8, -24, 16, 20); r(m[2], -6, -23, 12, 3); }
+  if (k === 1) for (const x of [-26, 14]) { r('#07050d', x, -17, 12, 6); r(c, x + 1, -16, 10, 3); r('#ffffff', x + 1, -16, 4, 1); }
+  if (k === 2) for (const [x, h] of [[-22, 6], [-3, 10], [16, 6]]) { r('#07050d', x - 1, -25 - h, 8, h + 2); r(m[2], x, -24 - h, 6, h); r(c, x + 1, -23 - h, 2, h - 1); r('#ffffff', x + 1, -23 - h, 1, 2); }
+  if (k === 3) { for (const [x, h] of [[-12, 6], [-3, 11], [6, 6]]) { r('#07050d', x - 1, -26 - h, 8, h + 2); r(m[2], x, -25 - h, 6, h); r(m[3], x, -25 - h, 2, h); r('#ff4a5e', x + 2, -23 - h, 2, 2); } r(m[3], x0 + 10, -15, 12, 1); r(m[3], 16, -15, 12, 1); }
+  if (k === 4) for (const s of [-1, 1]) for (let i = 0; i < 6; i++) { const x = s * (30 + i * 2) - (s < 0 ? 0 : 5 - i), a = 6 - i; r('#07050d', x - 1, -23 - i * 3, a + 2, 5); r(i > 3 ? '#ffd0c0' : m[2], x, -22 - i * 3, a, 3); }
+}
+function bxBody(R, k, light, lc, open) { // la caisse, sans couvercle ; light : lumière dans la fente
+  const { m, c } = BX_T[k]; R('#07050d', -37, -33, 74, 34);
+  R(m[1], -36, -32, 72, 32); R(m[2], -36, -32, 72, 3); R(m[0], -36, -6, 72, 6); R(m[0], -30, -26, 60, 18); R(m[1], -29, -25, 58, 16); R(m[2], -29, -25, 58, 1);
+  for (const x of [-36, 28]) { R(m[0], x, -32, 8, 32); R(m[2], x + 1, -31, 6, 4); R(m[3], x + 3, -24, 2, 2); R(m[3], x + 3, -9, 2, 2); R(c, x + 3, -20, 2, 8); }
+  R(c, -26, -4, 52, 1);
+  // l'emblème : un casque gravé
+  R('#07050d', -10, -29, 20, 23); R(m[2], -7, -27, 14, 3); R(c, -8, -24, 16, 6); R('#07050d', -8, -18, 16, 4); R('#ffffff', -6, -17, 4, 2); R('#ffffff', 2, -17, 4, 2); R(c, -8, -14, 5, 5); R(c, 3, -14, 5, 5); R(m[2], -3, -14, 6, 3);
+  if (k === 1) for (const x of [-25, 15]) { R('#07050d', x, -23, 9, 13); R('#123', x + 1, -22, 7, 11); }
+  if (k === 2) for (const x of [-24, 14]) { R(c, x + 4, -23, 2, 12); R(c, x + 1, -20, 8, 2); R(c, x + 2, -14, 6, 2); }
+  if (k === 3) for (const x of [-25, 13]) { R(m[3], x, -23, 12, 1); R(m[3], x, -11, 12, 1); R('#ff4a5e', x + 4, -19, 4, 4); R('#ffffff', x + 4, -19, 1, 1); }
+  if (k === 4) { const p = 0.5 + 0.5 * Math.sin(performance.now() / 180); for (const [x, y, w, h] of [[-27, -22, 7, 1], [-21, -21, 1, 5], [-21, -17, 6, 1], [16, -23, 1, 6], [16, -18, 8, 1], [23, -18, 1, 6]]) R(p > 0.4 ? '#ff5a3a' : '#a01414', x, y, w, h); }
+  if (open) { R('#07050d', -34, -37, 68, 6); R(lc, -32, -36, 64, 4); R('#ffffff', -26, -35, 52, 2); } else if (light > 0) { g0(R, light, lc); }
+}
+var g0 = (R, l, lc) => { R(lc, -36, -34, 72, 1 + Math.round(l * 2)); if (l > 0.5) R('#ffffff', -28, -34, 56, 1); };
+var bxGear = it => { const c = mk('canvas'); c.width = c.height = 32; drawGear(c.getContext('2d'), it.slot, gearCol(it), 0, 0, it.cls); const w = mk('canvas'); w.width = w.height = 32; const g = w.getContext('2d'); g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = '#ffffff'; g.fillRect(0, 0, 32, 32); return [c, w]; };
+// scène : g est la petite image (w × h) ; A : l'ouverture en cours, sinon le coffre attend ; k : le coffre
+function bxPaint(g, w, h, now, k, A) {
+  const t = now / 1000, s = A ? (now - A.t0) / 1000 : -1, B = A ? BX_IN + A.work : 9e9, RV = B + BX_UP, r = A ? A.r : -1, bu = s - B, rv = s - RV, p = A ? Math.max(0, Math.min(1, (s - BX_IN) / A.work)) : 0, T = BX_T[k];
+  const R = (c, x, y, a, b) => { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), Math.round(a), Math.round(b)); };
+  const step = A ? Math.min(r, A.r0 + Math.floor(Math.min(0.999, p * 1.12) * (r - A.r0 + 1))) : 0, lc = A ? RARITY[step].c : T.c, C = A ? RARITY[r].c : T.c, fl = h * (A ? 0.8 : 0.86);
+  g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.globalAlpha = 1;
+  // tremblement : pendant l'effort, puis à l'explosion selon la pièce
+  let q = p > 0 && bu < 0 ? p * p * (0.6 + k * 0.7) : bu > 0 && bu < 0.5 ? (1 - bu * 2) * [0.5, 1, 2, 4, 6][r] : 0; if (SET.shake != null) q *= SET.shake / 100;
+  const ox = Math.round(w / 2 + (Math.random() - 0.5) * 2 * q), oy = Math.round(fl + (Math.random() - 0.5) * q); g.translate(ox, oy);
+  const glow = (y, rad, c, a) => { const G = g.createRadialGradient(0, y, 2, 0, y, rad); G.addColorStop(0, c); G.addColorStop(1, c + '00'); g.globalAlpha = a; g.fillStyle = G; g.fillRect(-w, -h - 20, w * 2, h * 2); g.globalAlpha = 1; };
+  if (A) { g.fillStyle = 'rgba(20,16,44,.9)'; g.fillRect(-w, 0, w * 2, h); for (let i = -9; i <= 9; i++) { g.strokeStyle = 'rgba(120,130,200,.13)'; g.beginPath(); g.moveTo(i * 16, 0); g.lineTo(i * 46, h * 0.3); g.stroke(); } for (let i = 1; i < 4; i++) R('rgba(120,130,200,.12)', -w, i * i * 3, w * 2, 1); } // sol
+  const sm = A && A.sm, Z = sm ? 50 : 64, iy = (sm ? -73 : -62) - (rv > 0 ? 10 : 0), up = bu > 0 ? 1 - (1 - Math.min(1, bu / BX_UP)) ** 3 : 0, gy = -20 + (iy + 20) * up; // hauteur du milieu de la pièce
+  glow(-24, 60 + k * 9 + p * 30, lc, (A ? 0.35 : 0.25) + p * 0.35 + 0.06 * Math.sin(t * 2.4));
+  if (bu > 0) { // derrière la pièce : halo, puis rayons à partir d'épique
+    glow(gy, [44, 58, 76, 100, 120][r], C, 0.75);
+    const n = [0, 6, 10, 16, 20][r], len = [0, 60, 90, 190, 240][r] * Math.min(1, bu * 1.6); g.save(); g.translate(0, gy); g.rotate(t * (r > 3 ? -0.5 : 0.3)); for (let i = 0; i < n; i++) { g.rotate(Math.PI * 2 / n); g.globalAlpha = (i % 2 ? 0.16 : 0.3) * (r > 2 ? 1.25 : 1); g.fillStyle = r === 4 && i % 2 ? '#ffffff' : C; g.beginPath(); g.moveTo(0, 0); g.lineTo(len, -len * 0.07); g.lineTo(len, len * 0.07); g.fill(); } g.restore(); g.globalAlpha = 1;
+  }
+  // socle
+  for (const [a, y, c] of [[54, 5, '#07050d'], [52, 3, '#2a2648'], [52, 0, '#4a4574']]) { g.fillStyle = c; g.beginPath(); g.ellipse(0, y, a, a * 0.17, 0, 0, 7); g.fill(); } g.fillStyle = lc; g.beginPath(); g.ellipse(0, 0, 45, 6.5, 0, 0, 7); g.fill(); g.fillStyle = '#120d24'; g.beginPath(); g.ellipse(0, 0, 42, 5.5, 0, 0, 7); g.fill();
+  // le coffre
+  const leave = rv > 0 ? Math.min(1, rv / 0.35) : 0, blown = k === 4 && bu > 0, cin = A ? Math.min(1, s / BX_IN) : 1;
+  let cy = 0, cx = 0; if (!A) cy = k === 2 ? -4 + Math.sin(t * 1.8) * 2 : 0; else if (s < BX_IN) cy = -(1 - cin * cin) * h; else if (k === 2) cy = -10 * Math.min(1, p * 3) + Math.sin(t * 5) * 1.5; else if (k === 1) cy = -5 * Math.min(1, p * 3);
+  if (p > 0 && bu < 0) cx = (Math.random() - 0.5) * (k === 4 ? 5 : k === 0 ? (Math.sin(p * 19) > 0.2 ? 4 : 0) : 1.5) * (0.4 + p);
+  if (!blown && leave < 1) {
+    g.save(); g.globalAlpha = 1 - leave; g.translate(Math.round(cx), Math.round(cy + leave * 20)); bxBody(R, k, A ? Math.max(0.15, p) : 0.2, lc, bu > 0);
+    if (bu <= 0) { // fermé : le couvercle, et ce qui le retient
+      const lift = k === 1 ? p * p * 5 : p > 0.75 ? (p - 0.75) * 8 : 0; g.save(); g.translate(0, -33 - Math.round(lift)); bxLid(R, k); g.restore(); bxLocks(g, R, k, t, p, T, lc);
+    } else { // ouvert : chacun à sa manière
+      const e = Math.min(1, bu / 0.45), E = 1 - (1 - e) ** 2;
+      if (k === 0) { g.save(); g.translate(-36, -34); g.rotate(-E * 1.9); g.translate(36, 0); bxLid(R, k); g.restore(); } // il bascule sur le côté
+      if (k === 1) { g.save(); g.globalAlpha *= 1 - e; g.translate(0, -36 - E * 60); bxLid(R, k); g.restore(); } // il est soulevé par la vapeur
+      if (k === 2) for (const d of [-1, 1]) { g.save(); g.translate(d * E * 34, -34 + E * 8); g.rotate(d * E * 0.55); bxLid(R, k, d < 0 ? -1 : 0); g.restore(); } // il se coupe en deux
+      if (k === 3) { g.save(); g.globalAlpha *= 1 - e * e; g.translate(0, -34 - E * 16); g.scale(1 - E * 0.96 * Math.abs(Math.sin(E * 5)), 1); bxLid(R, k); g.restore(); } // il tourne sur lui-même et se dissout en or
     }
-    sfx('win'); gqDlg(el('h3', '', `${n} pièces dans ton sac !`), tl, row);
-  }, 750);
+    g.restore(); g.globalAlpha = 1;
+  }
+  if (blown) for (let i = 0; i < 22; i++) { const a = -bxRand(i) * Math.PI, v = 70 + bxRand(i + 40) * 130, x = Math.cos(a) * v * bu, y = -20 + Math.sin(a) * v * bu + 150 * bu * bu, z = 5 + bxRand(i + 9) * 10; if (y > 8 || bu > 1.3) continue; g.save(); g.translate(x, y); g.rotate(bu * 7 * (i % 2 ? 1 : -1)); R('#07050d', -z / 2 - 1, -z / 2 - 1, z + 2, z * 0.7 + 2); R(T.m[i % 3], -z / 2, -z / 2, z, z * 0.7); R(i % 3 ? T.m[2] : T.c, -z / 2, -z / 2, z, 1); g.restore(); } // le coffre Zinz vole en morceaux
+  // colonne de lumière, puis la pièce : d'abord une silhouette, puis en couleurs
+  if (bu > 0) {
+    const bw = (10 + r * 5) * Math.min(1, bu * 6) * (rv > 0 ? Math.max(0, 1 - rv * 2.5) : 1); if (bw > 0) { g.globalAlpha = 0.5; R(C, -bw - 4, -h, bw * 2 + 8, h - 30); g.globalAlpha = 0.9; R('#ffffff', -bw * 0.4, -h, bw * 0.8, h - 30); g.globalAlpha = 1; }
+    const z = A.many ? 0 : rv > 0 ? Z * (1 + 0.35 * Math.max(0, 1 - rv * 5))   : 16 + (Z - 16) * up, y = gy + (rv > 0 ? Math.sin(t * 2) * 2 : 0); g.imageSmoothingEnabled = false;
+    if (z) { if (rv > 0) for (const [dx, dy] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) { g.globalAlpha = 0.9; g.drawImage(A.tint, Math.round(-z / 2) + dx, Math.round(y - z / 2) + dy, Math.round(z), Math.round(z)); } g.globalAlpha = 1; g.drawImage(A.gear[rv > 0 ? 0 : 1], Math.round(-z / 2), Math.round(y - z / 2), Math.round(z), Math.round(z)); }
+    bxBurst(g, R, w, h, t, bu, rv, r, C, gy);
+  }
+  if (p > 0 && bu < 0) for (let i = 0; i < 4 + p * 14 + k * 3; i++) { const u = (t * (0.8 + bxRand(i)) + bxRand(i + 7)) % 1, x = (bxRand(i + 3) - 0.5) * 76; R(i % 3 ? lc : '#ffffff', x * (1 + u * 0.5), -34 + cy - u * (24 + p * 40), i % 4 ? 1 : 2, i % 4 ? 2 : 2); } // la lumière s'échappe
+  if (A && s > BX_IN && s < BX_IN + 0.3 && k !== 2) { const e = (s - BX_IN) / 0.3; g.globalAlpha = 1 - e; for (let i = 0; i < 14; i++) R('#8f99bd', (i % 2 ? 1 : -1) * (30 + e * (20 + i * 4)), -2 - bxRand(i) * 10 * e, 3, 3); g.globalAlpha = 1; } // poussière de l'atterrissage
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  const f = bu > 0 ? Math.max(0, 1 - bu / [0.12, 0.18, 0.25, 0.4, 0.5][r]) : 0, f2 = rv > 0 ? Math.max(0, 1 - rv / 0.22) * [0.25, 0.4, 0.6, 0.85, 0.9][r] : 0;
+  if (f > 0) { g.globalAlpha = f * 0.9; g.fillStyle = r === 4 && bu > 0.07 && bu < 0.16 ? '#05030a' : r > 1 ? C : '#ffffff'; g.fillRect(0, 0, w, h); } if (f2 > 0) { g.globalAlpha = f2; g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h); } g.globalAlpha = 1;
+}
+// ce qui ferme chaque coffre, et comment ça lâche pendant l'effort (p : 0 à 1)
+function bxLocks(g, R, k, t, p, T, lc) {
+  if (k === 0) { const f = Math.max(0, p - 0.7) * 3.4; if (f < 1) { const x = f * 40, y = -34 - f * 34 + f * f * 60; R('#07050d', x - 5, y - 5, 10, 13); R('#a9b1bd', x - 4, y - 4, 8, 11); R(p > 0.35 ? '#3dff8a' : '#ff3b5c', x - 2, y - 1, 4, 4); } return; } // le verrou passe au vert et saute
+  if (k === 1) { for (const x of [-25, 15]) { const l = Math.round(11 * Math.min(1, p * 1.25)); R(T.c, x + 1, -11 - l, 7, l); if (l) R('#ffffff', x + 1, -11 - l, 7, 1); } if (p > 0) { const y = -4 - ((t * 1.4) % 1) * 56; R(T.c, -46, y, 92, 1); R('#ffffff', -46, y, 4, 1); R('#ffffff', 42, y, 4, 1); } if (p > 0.75) for (let i = 0; i < 16; i++) { const u = (t * 2 + bxRand(i)) % 1, d = i % 2 ? 1 : -1; g.globalAlpha = 1 - u; R('#dff2ff', d * (37 + u * 34), -36 - u * 12 + bxRand(i + 5) * 8, 3 + u * 5, 3 + u * 4); } g.globalAlpha = 1; return; } // les tubes se remplissent, la vapeur sort
+  if (k === 2) { for (let i = 0; i < 4; i++) { const on = p > 0.18 + i * 0.18, a = t * 1.6 + i * 1.571, d = on ? 0 : 1, x = on ? [-24, -8, 8, 24][i] : Math.cos(a) * 56, y = on ? -34 : -30 + Math.sin(a) * 14, c = on ? '#ffffff' : T.c; g.globalAlpha = d && Math.sin(a) < 0 ? 0.4 : 1; R('#07050d', x - 4, y - 5, 9, 11); R(c, x - 3, y - 4, 7, 9); R('#1b0d33', x - 1, y - 2, [3, 1, 3, 2][i], [1, 5, 3, 5][i]); g.globalAlpha = 1; } return; } // quatre runes tournent, puis se posent une à une
+  if (k === 3) { for (let i = 0; i < 4; i++) { const f = Math.max(0, p - 0.2 - i * 0.2) * 3.2; if (f >= 1) continue; const s = i % 2 ? 1 : -1, x = [-27, 19, -11, 5][i] + s * f * 44, y = -38 - f * 26 + f * f * 70; R('#07050d', x - 1, y - 5, 10, 15); R('#fff0a0', x + 1, y - 4, 6, 5); R('#07050d', x + 3, y - 2, 2, 3); R('#d39a1e', x, y, 8, 9); R('#fff0a0', x, y, 8, 1); R('#3d2606', x + 3, y + 3, 2, 4); } if (p > 0.2) for (let i = 0; i < Math.floor((p - 0.2) * 5) * 3; i++) { g.save(); g.translate(0, -34); g.rotate(-0.25 - i * 0.24); g.globalAlpha = 0.35; R('#ffe14a', 30, -1, 60 + (i % 3) * 20, 2); g.restore(); } g.globalAlpha = 1; return; } // quatre cadenas d'or cassent un par un
+  for (let i = 0; i < 3; i++) { const f = Math.max(0, p - 0.3 - i * 0.24) * 4, y = [-46, -28, -10][i]; if (f >= 1) continue; for (let j = -5; j <= 5; j++) { const d = j < 0 ? -1 : 1, x = j * 8 + d * f * (30 + Math.abs(j) * 6), yy = y + (f ? f * f * 40 - f * 16 : Math.sin(t * 40 + j) * p * 1.5) + (i === 1 ? 0 : (i ? -1 : 1) * Math.abs(j) * 0.6); R('#07050d', x - 5, yy - 3, 10, 7); R('#8f99bd', x - 4, yy - 2, 8, 5); R('#2a0c13', x - 2, yy, 4, 1); } } // trois chaînes cassent
+  if (p > 0.15) for (let i = 0; i < 2 + Math.floor(p * 4); i++) { let x = (Math.random() - 0.5) * 60, y = -40; g.strokeStyle = i % 2 ? '#ff2626' : '#ffd0c0'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 4; j++) { x += (Math.random() - 0.5) * 34; y -= 6 + Math.random() * 12; g.lineTo(x, y); } g.stroke(); } // éclairs rouges
+}
+// l'explosion et ce qui reste autour de la pièce, selon sa rareté
+function bxBurst(g, R, w, h, t, bu, rv, r, C, gy) {
+  const n = [14, 30, 46, 80, 110][r], life = [0.6, 0.8, 1.1, 1.6, 1.8][r]; if (bu < life) for (let i = 0; i < n; i++) { const a = bxRand(i) * 6.283, v = (50 + bxRand(i + 50) * 110) * (0.7 + r * 0.16), e = bu / life, x = Math.cos(a) * v * bu * (1 - e * 0.35), y = -36 + Math.sin(a) * v * bu * 0.8 + 60 * bu * bu; g.globalAlpha = 1 - e; const z = i % 5 ? 2 : 3; R(i % 3 ? C : '#ffffff', x, y, z, z); } g.globalAlpha = 1;
+  for (let i = 0; i < [0, 1, 2, 3, 4][r]; i++) { const e = (bu - i * 0.13) / 0.6; if (e <= 0 || e >= 1) continue; g.globalAlpha = 1 - e; g.strokeStyle = i % 2 ? '#ffffff' : C; g.lineWidth = 3 * (1 - e) + 1; g.beginPath(); g.ellipse(0, -30, e * (70 + r * 26), e * (34 + r * 14), 0, 0, 7); g.stroke(); } g.globalAlpha = 1; // ondes de choc
+  if (r >= 2 && !BX.many) for (let i = 0, m = r === 2 ? 6 : 8; i < m; i++) { const a = t * 1.2 + i / m * 6.283, x = Math.cos(a) * 48, y = gy + Math.sin(a) * 15, z = Math.sin(a) > 0 ? 3 : 2; if (Math.abs(x) < 30 && Math.sin(a) < 0) continue; R('#07050d', x - z - 1, y - z - 1, z * 2 + 2, z * 2 + 2); R(C, x - z, y - z, z * 2, z * 2); R('#ffffff', x - z, y - z, z, 1); } // éclats qui tournent
+  if (r === 3) for (let i = 0; i < 46; i++) { const u = (t * (0.22 + bxRand(i) * 0.25) + bxRand(i + 20)) % 1, tw = Math.sin(t * 9 + i) > 0; R(tw ? '#fff0a0' : '#d39a1e', (bxRand(i + 70) - 0.5) * w, -h * 0.85 + u * h, tw ? 3 : 1, 2); } // pluie d'or
+  if (r === 4) { for (let i = 0; i < 40; i++) { const u = (t * (0.7 + bxRand(i)) + bxRand(i + 20)) % 1, a = i / 40 * 6.283, x = Math.cos(a) * 58; g.globalAlpha = 1 - u; const z = Math.round(6 * (1 - u)) + 1; R(u < 0.3 ? '#fff0a0' : u < 0.6 ? '#ff8a2a' : '#ff2626', x - z / 2, gy + 22 + Math.sin(a) * 12 - u * 52, z, z); } g.globalAlpha = 1; if (rv < 0.9 || Math.sin(t * 2.3) > 0.93) for (let i = 0; i < 5; i++) R(i % 2 ? '#ff2626' : '#29e7ff', (Math.random() - 0.5) * w, -Math.random() * h * 0.8, 20 + Math.random() * 60, 1); } // cercle de feu et image qui saute
+}
+var bxView = 150; // hauteur de la petite image
+function bxLoop(now) {
+  const A = BX.A; if (!A || !$('bxDlg').classList.contains('on')) { BX.raf = 0; return; } BX.raf = requestAnimationFrame(bxLoop); if (document.hidden) return; if (A.fin && now - BX.last < 45) return; BX.last = now;
+  A.sm = VPH() < 340; const c = $('bxCv'), W = c.clientWidth, H = c.clientHeight; if (!W || !H) return; const w = Math.ceil(W / H * bxView); if (c.width !== w || c.height !== bxView) { c.width = w; c.height = bxView; }
+  bxPaint(c.getContext('2d'), w, bxView, now, A.k, A); const s = (now - A.t0) / 1000, B = BX_IN + A.work, p = (s - BX_IN) / A.work;
+  if (!A.a && s > BX_IN) { A.a = 1; sfx(A.k === 2 ? 'phase' : 'slam'); }
+  if (p > 0 && p < 1) { const st = Math.floor(p * [3, 4, 5, 5, 6][A.k]); if (st > A.tick) { A.tick = st; sfx(A.k > 2 ? 'kill' : 'hit'); bxTone(220 * 1.19 ** st, 0.2); } }
+  if (!A.b && s > B) { A.b = 1; sfx(A.k > 2 || A.r > 2 ? 'zap' : 'charge'); sfx('slam'); }
+  if (!A.fin && s > B + BX_UP) bxEnd();
+}
+function bxEnd() { // la pièce en couleurs, son nom et les boutons
+  const A = BX.A, D = $('bxDlg'), O = $('bxOut'); A.fin = true; const min = performance.now() - (BX_IN + A.work + BX_UP) * 1000; A.t0 = Math.min(A.t0, min); D.classList.add('fin'); O.classList.toggle('many', !!A.many); D.style.setProperty('--rc', RARITY[A.r].c);
+  sfx(A.r > 0 ? 'win' : 'wave-start'); if (A.r > 2) [784, 988, 1175, 1568].forEach((f, i) => setTimeout(() => bxTone(f, 0.4, 0.06), 500 + i * 110));
+  const row = el('div'), x = el('button', 'tw-x', 'Fermer'); row.id = 'bxRow'; x.type = 'button'; onTap(x, bxClose); row.append(x);
+  const left = A.free ? itemN(A.box.key) : 0, again = A.M ? 0 : A.free ? Math.min(left, A.n) : openBoxOk(A.box, false) ? 1 : 0;
+  if (again) { const b = el('button', 'tw-go'); b.type = 'button'; if (A.free) b.textContent = again > 1 ? `Encore ×${again}` : `Encore · ×${left}`; else b.append(iconCv('scope', 'scoin'), `Encore · ${A.box.price}`); onTap(b, () => openBox(A.box, A.free, A.free ? again : 1)); row.append(b); }
+  if (A.many) { const G = el('div', 'bxG'), L = A.many, st = Math.min(0.12, 1.4 / L.length); L.forEach((it, i) => { const d = el('div', 'rwt gear r' + it.rarity); d.style.setProperty('--rc', RARITY[it.rarity].c); d.style.setProperty('--d', i * st + 's'); d.append(bxGear(it)[0], el('b', '', itemName(it)), el('small', '', typeName(it.type)), gearFoot(it), gearType(it)); G.append(d); }); O.replaceChildren(el('div', 'nm', `${L.length} pièces dans ton sac !`), G, row); return; }
+  const it = A.it, who = ownedKeys().filter(k => canWear(it, k)).map(k => ROBOTS[k].name), t = el('p', who.length ? 'go' : '', who.length ? 'Va sur : ' + who.join(', ') : `Aucun de tes robots ne peut la porter pour l'instant.`), g = gearTags(it); g.append(gearFoot(it));
+  O.replaceChildren(el('div', 'rar', RARITY[it.rarity].name), el('div', 'nm', itemName(it)), g, el('p', '', itemText(it)), t, row);
+}
+function bxClose() { $('bxDlg').classList.remove('on', 'fin'); BX.A = null; if (!$('caps').classList.contains('off')) renderCapsules(); }
+function bxPlay(box, L, free, n, M) { // L : les pièces déjà rangées dans le sac
+  L.sort((a, b) => b.rarity - a.rarity || itemPower(b) - itemPower(a)); const it = L[0], k = box.rar > 0 ? box.rar : M && (M.rarity || M.min) || 0, r = it.rarity, r0 = Math.min(r, k), gear = bxGear(it), tint = mk('canvas'); tint.width = tint.height = 32; const g = tint.getContext('2d'); g.drawImage(gear[1], 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = RARITY[r].c; g.fillRect(0, 0, 32, 32);
+  BX.many = L.length > 1; BX.A = { box, k, it, r, r0, gear, tint, free, n, M, many: L.length > 1 ? L : null, work: BX_WORK[k] + (r - r0) * 0.3, t0: performance.now(), tick: 0 };
+  const D = $('bxDlg'); D.classList.remove('fin'); D.classList.add('on'); $('bxTtl').textContent = box.name + (n > 1 ? ` ×${n}` : ''); D.style.setProperty('--kc', box.c || BX_T[k].c); $('bxOut').replaceChildren(); sfx('dash'); if (!BX.raf) BX.raf = requestAnimationFrame(bxLoop);
+}
+function bxSkip() { const A = BX.A; if (A && !A.fin && performance.now() - A.t0 > 350) bxEnd(); }
+onTap($('bxCv'), bxSkip); onTap($('bxSkip'), bxSkip); addEventListener('keydown', e => { if (e.key !== 'Escape' || !BX.A) return; e.stopPropagation(); BX.A.fin ? bxClose() : bxSkip(); }, true);
+// Ouvre une boîte (achetée : free = false, on paie) ou un coffre gagné (free = true, on en retire un du stock).
+// Les pièces vont tout de suite dans le sac : quitter pendant l'animation ne fait rien perdre.
+const openBoxOk = (B, free, n = 1) => free ? itemN(B.key) >= n : save.acct.scopes >= B.price * n;
+function openBox(B, free, n = 1, M = null) { // M : boîte du marchand, déjà payée ; ce que la pièce doit respecter (type, classe, emplacement, rareté)
+  if (!M && !openBoxOk(B, free, n)) { sfx('deny'); toast(free ? 'Tu n\'en as plus' : 'Pas assez de Scopes'); return; }
+  if (save.inv.length + n > PROG.invMax) { sfx('deny'); toast(n > 1 ? 'Pas assez de place dans ton sac' : 'Ton sac est plein'); return; }
+  unlockAudio(); if (M); else if (free) save.items[B.key] -= n; else save.acct.scopes -= B.price * n;
+  const L = Array.from({ length: n }, () => { const it = rollItem({ rarity: B.rar, ...ecPiece(), ...M }); save.inv.push(it); return it; }); ecDid('box'); persist(); renderTopbar();
+  if (!$('shop').classList.contains('off')) { const top = $('shopGrid').scrollTop; renderShop(); $('shopGrid').scrollTop = top; }
+  if (!$('bag').classList.contains('off')) { bagSel = L[0].id; renderBag(); }
+  $('gqDlg').classList.add('off'); bxPlay(B, L, free, n, M);
 }
 function useItem(it) {
   if (!itemN(it.key)) return;
   if (it.key === 'nrj') {
     nrjUse(); renderShop();
-  } else if (it.ic === 'mat') matTrade(null, it.type); else if (it.key === 'typecap') goTypeCap(); else if (it.ic === 'gbox') openBox(it, true);
+  } else if (it.ic === 'mat') matTrade(null, it.type); else if (it.key === 'typecap') goTypeCap(); else if (it.ic === 'gbox') showCapsules('box', it.key, 'shop');
 }
 function renderShop() {
   if (shopTab === 'march') { mkRender(); return; } $('shopGrid').classList.remove('mk');
@@ -20560,7 +20702,7 @@ function bdInvOk(v) {
 }
 function bdInvites() {
   if (BD.lob || gqLob || bdF || PLAYING[game.state] || document.hidden || newbie()) return;
-  if (!$('gqDlg').classList.contains('off') || ['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'nameDlg', 'ppDlg', 'calDlg', 'ecDlg', 'qstDlg', 'nwDlg', 'clDlg', 'infDlg'].some(d => $(d).classList.contains('on'))) return;
+  if (!$('gqDlg').classList.contains('off') || ['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'nameDlg', 'ppDlg', 'calDlg', 'ecDlg', 'bxDlg', 'qstDlg', 'nwDlg', 'clDlg', 'infDlg'].some(d => $(d).classList.contains('on'))) return;
   const gid = save.guild ? String(save.guild.id).slice(0, 40) : '', p = [...LOB.q, ...netList().filter(q => gid && q.gi === gid)].find(q => q.bi && (q.bi.dj ? dgOpen(q.bi.a) : (q.bi.xm ? xmOn() : bdOpen()) && q.bi.d === dayKey()) && Math.abs(gqNow() - q.bi.t) < INV.ms && !BD.seen[q.bi.id + q.bi.t]); if (!p) return;
   const I = p.bi; BD.seen[I.id + I.t] = 1; const L = (I.dj ? DG : BD).lv[I.lv], BS = ARENAS[I.dj ? I.ar : I.xm ? XM.arena : bdArena()].boss, RC = I.xm ? xmRec().bd : bdRec();
   const row = el('div', 'tw-row'), b = el('button', 'tw-go', 'Rejoindre'), x = el('button', 'tw-x', 'Non merci'); b.type = x.type = 'button';
@@ -20788,6 +20930,9 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 43, d: '31 décembre · Ouverture des coffres', L: [
+    { ic: () => itemCanvas(ITEM.gb_zinzo), t: 'Une vraie ouverture', x: 'Chaque coffre d\'équipement s\'ouvre à sa façon, et la lumière dépend de la rareté de la pièce.' },
+    { ic: () => itemCanvas(ITEM.gb_epique), t: 'Nouvel onglet Coffres', x: 'À la machine Capsule, à côté des capsules : ouvre 1, 5, 10 ou tous tes coffres d\'un coup.' }] },
   { id: 42, d: '30 décembre · École du pilote', L: [
     { ic: () => itemCanvas(ITEM.gbox), t: '8 leçons guidées', x: 'Coffres de l\'histoire, boîtes, forge, fusion… Le jeu te montre où toucher. Ouvre l\'École depuis les Paramètres.' },
     { ic: () => iconCv('scope'), t: 'Des récompenses', x: '100 Scopes par leçon, et une capsule rare quand tu les as toutes finies.' }] },
@@ -20918,7 +21063,7 @@ const NEWS = [
     { ic: () => slotIcon('casque', RARITY[2].c, 34, tc('feu').c, 'tireur'), t: 'Fusion à la Forge', x: '2 pièces identiques donnent 1 pièce de la rareté au-dessus.' },
     { ic: () => mk('span', 'nwS', '★'), t: 'Robots jusqu\'à 10 étoiles', x: 'À partir de 6 étoiles, elles deviennent rouges une par une.' },
     { ic: () => $('hubQst').querySelector('svg').cloneNode(true), t: 'Quêtes de la semaine', x: '10 quêtes chaque lundi. Le bouton est sous le calendrier.' },
-    { ic: () => itemCanvas(ITEM.gb_epique), t: 'Coffres à rareté garantie', x: 'Dans les chapitres, les actes et les quêtes. Ouvre-les dans ton Sac.' }] },
+    { ic: () => itemCanvas(ITEM.gb_epique), t: 'Coffres à rareté garantie', x: 'Dans les chapitres, les actes et les quêtes. Ouvre-les à la machine Capsule.' }] },
   { id: 1, d: '19 décembre', L: [
     { ic: () => itemCanvas(ITEM.gbox), t: 'Boîte d\'équipement', x: 'À la Boutique : 300 Scopes pour une pièce au hasard.' },
     { ic: () => iconCv('scope'), t: 'Vends tes pièces', x: 'Au Sac, contre des Scopes, une par une ou plusieurs d\'un coup.' },
@@ -20938,7 +21083,7 @@ function closeNews() { $('nwDlg').classList.remove('on'); if (newsNew().length) 
 function calAuto() {
   const ok = dailyReady(), news = newsNew().length > 0; $('hubCal').classList.toggle('new', ok);
   const xm = xmNews(), cl = CL.st.code && CL.st.n && !CL.st.seen; if (!(news || cl || xm || (ok && calSeen !== dayKey())) || document.hidden || newbie() || !ownedKeys().length || $('title').classList.contains('off') || $('intro').style.display !== 'none') return;
-  if (['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'nameDlg', 'ppDlg', 'calDlg', 'ecDlg', 'qstDlg', 'nwDlg', 'clDlg', 'infDlg'].some(d => $(d).classList.contains('on'))) return;
+  if (['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'nameDlg', 'ppDlg', 'calDlg', 'ecDlg', 'bxDlg', 'qstDlg', 'nwDlg', 'clDlg', 'infDlg'].some(d => $(d).classList.contains('on'))) return;
   if (!$('gqDlg').classList.contains('off') || PI.st === 'in' || PI.card) return;
   if (news) { openNews(); return; } // d'abord les nouveautés, le calendrier vient quand la fenêtre est fermée
   if (cl) { openCl('code'); return; } // le code de récupération, montré une fois
