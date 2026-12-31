@@ -23,7 +23,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="3535690010">
+<meta name="olin-build" content="675553320">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1497,7 +1497,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
   <div id="sub"></div>
   <div id="homeBtns">
     <button id="hstory" type="button" class="pxb dmg big"><span class="pxl" data-t="STORY"></span><small id="hstars"></small></button>
-    <button id="hcaps" type="button" class="pxb rd dmg big"><span class="pxl" data-t="CAPSULE"></span><small id="hcapn"></small><i id="hcapdot"></i></button>
+    <button id="hcaps" type="button" class="pxb rd dmg big"><span class="pxl" data-t="LOOT"></span><small id="hcapn"></small><i id="hcapdot"></i></button>
   </div>
   <div id="homeBtns2">
     <button id="gopen" type="button" class="pxb mg dmg"><span class="pxl" data-t="GARAGE"></span><small>Equip your robots</small></button>
@@ -1606,7 +1606,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
 <!-- Liste des actes -->
 <!-- Capsules : ouvrir une capsule pour obtenir un robot -->
 <div id="caps" class="scr off">
-  <div class="stop"><button id="capBack" class="pxb" type="button">‹ Home</button><div class="stitle"><span class="pxl glx" data-t="CAPSULE" data-s="3" data-c="rd"></span><small id="capCount"></small></div><div id="capMode"><button id="cmCap" type="button"></button><button id="cmBox" type="button"></button></div></div>
+  <div class="stop"><button id="capBack" class="pxb" type="button">‹ Home</button><div class="stitle"><span class="pxl glx" data-t="LOOT" data-s="3" data-c="rd"></span><small id="capCount"></small></div><div id="capMode"><button id="cmCap" type="button"></button><button id="cmBox" type="button"></button></div></div>
   <div id="capBody">
     <div id="capStage"><div id="capWrap"><canvas id="capCv"></canvas></div><div id="capKinds"></div></div>
     <div id="capSide" class="pxp">
@@ -3653,8 +3653,8 @@ var XM = {
   shop: [ // tout acheter = 1800 flocons, soit 6 jours pleins (voulu : aucune frustration)
     { k: 'sk_noel', n: 'Christmas outfit', p: 550, max: 1, c: '#ff5a5a', x: 'An exclusive outfit with its hat, for all your robots. Put it on in the Garage, Skins tab.' },
     { k: 'sk_ny', n: 'New Year outfit', p: 450, max: 1, c: '#ffd34d', ny: 1, x: 'A party outfit with its hat, for all your robots. Put it on in the Garage, Skins tab.' },
-    { k: 'cap', n: 'Legendary capsule', p: 180, max: 2, c: '#ffd400', it: 'cap_legendaire', x: 'It\'s waiting for you at the ship\'s Capsule station.' },
-    { k: 'box', n: 'Gear chest', p: 100, max: 3, c: '#b06aff', it: 'gb_epique', x: 'An epic chest, to open at the Capsule machine.' },
+    { k: 'cap', n: 'Legendary capsule', p: 180, max: 2, c: '#ffd400', it: 'cap_legendaire', x: 'It is waiting for you at the Loot station of the ship.' },
+    { k: 'box', n: 'Gear chest', p: 100, max: 3, c: '#b06aff', it: 'gb_epique', x: 'An epic chest, to open in the Loot menu.' },
     { k: 'titre', n: 'Krampus title', p: 80, max: 1, c: '#3dff8a', x: 'A title to show under your name, in your profile.' },
     { k: 'avatar', n: 'Profile picture', p: 60, max: 1, c: '#5ab0ff', x: 'The Santa robot, to choose in your profile.' },
   ],
@@ -5912,7 +5912,7 @@ function renderHome() {
 let toastT = 0;
 function toast(txt, ms = 1800) { const t = $('toast'); t.textContent = txt; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), ms); }
 // tant que le joueur n'a aucun robot, il doit d'abord ouvrir son cristal
-function needRobot() { if (ownedKeys().length) return false; sfx('deny'); toast(capTotal() ? 'First open your crystal at the CAPSULE machine' : 'You need a robot: go to the CAPSULE machine', 2600); return true; }
+function needRobot() { if (ownedKeys().length) return false; sfx('deny'); toast(capTotal() ? 'First open your capsule at the LOOT station' : 'You need a robot: go to the LOOT station', 2600); return true; }
 function hideScreens() { for (const id of ['actList', 'acts', 'bag', 'roster', 'caps', 'shop', 'forge', 'rank', 'guild', 'gq', 'tmScr', 'gw', 'gwPick']) $(id).classList.add('off'); $('gqDlg').classList.add('off'); menuBgOn(false); }
 function gqAbort() { gqKeep(true); if (gqF) gqBossDone(); bdAbort(); } // boss de guilde quitté en route : les dégâts déjà faits comptent
 function toMenu() { // remet le jeu en pause derrière les menus
@@ -5924,8 +5924,8 @@ function showTitle() {
   $('title').classList.remove('off');
   $('hstars').textContent = currentText();
   checkActRewards(); ecHome();
-  const nc = capAll();
-  $('hcapn').textContent = nc ? `To open · ${nc}` : 'New robots';
+  const nc = capAll() + (bxAll ? bxAll() : 0); // bxAll : pas encore prêt au tout premier affichage
+  $('hcapn').textContent = nc ? `To open · ${nc}` : 'Robots and gear';
   $('hcapdot').textContent = nc; $('hcapdot').classList.toggle('on', nc > 0);
   $('hbagn').textContent = save.inv.length ? `Gear · ${save.inv.length}` : 'Gear';
   $('hrostn').textContent = `Collection · ${ownedKeys().length} / ${playKeys().length}`;
@@ -13663,7 +13663,7 @@ function renderTierGoals(force) {
 }
 let capKind = 'normal', capBot = null, capType = null; // capBot, capType : choix pour la capsule de type
 var capMode = 'cap', bxKind = 'gbox', capFrom = ''; // capMode : 'cap' (robots) ou 'box' (coffres d'équipement) ; capFrom : le menu d'où l'on vient
-function setCapMode(m) { capMode = m; capQty = 1; const T = $('caps').querySelector('.pxl'); T.dataset.t = m === 'box' ? 'CHESTS' : 'CAPSULE'; T.dataset.c = m === 'box' ? 'ye' : 'rd'; $('caps').classList.toggle('box', m === 'box'); fillPx($('caps')); if (m === 'box' && !itemN(bxKind)) { const B = bxBoxes().find(i => itemN(i.key)); bxKind = B ? B.key : 'gbox'; } }
+function setCapMode(m) { capMode = m; capQty = 1; const T = $('caps').querySelector('.pxl'); T.dataset.c = m === 'box' ? 'ye' : 'rd'; $('caps').classList.toggle('box', m === 'box'); fillPx($('caps')); if (m === 'box' && !itemN(bxKind)) { const B = bxBoxes().find(i => itemN(i.key)); bxKind = B ? B.key : 'gbox'; } }
 function showCapsules(tab, key, from) {
   toMenu(); hideScreens(); $('title').classList.add('off'); $('caps').classList.remove('off');
   menuBgOn(true); fillPx($('caps'));
@@ -15225,7 +15225,7 @@ const HUB_SPOTS = [
   { key: 'story',  name: 'ADVENTURES', c: '#29e7ff', ix: 280, iy: 124, foot: [214, 70, 346, 100], lab: [280, 85, 80], hgt: 78, open: () => showActList() },
   { key: 'robots', name: 'CODEX',    c: '#3dff8a', ix: 432, iy: 60,  foot: [368, 2, 496, 34],  lab: [432, 18, 74], hgt: 76, open: () => showRoster() },
   { key: 'garage', name: 'GARAGE',   c: '#ff2bd6', ix: 528, iy: 100, foot: [530, 50, 560, 150], lab: [560, 100, 74], labDx: -24, hgt: 76, face: 1, open: () => openGarage(), wallDoor: true },
-  { key: 'caps',   name: 'CAPSULE',  c: '#ff3b5c', ix: 456, iy: 167, foot: [470, 150, 524, 184], lab: [497, 167, 74], hgt: 70, face: 1, open: () => showCapsules() },
+  { key: 'caps',   name: 'LOOT',    c: '#ff3b5c', ix: 456, iy: 167, foot: [470, 150, 524, 184], lab: [497, 167, 74], hgt: 70, face: 1, open: () => showCapsules() },
   { key: 'bag',    name: 'BAG',      c: '#ffe14a', ix: 127, iy: 58,  foot: [92, 2, 162, 30],   lab: [127, 16, 78], hgt: 78, open: () => showBag() },
   { key: 'shop',   name: 'SHOP', c: '#9b5cff', ix: 76,  iy: 110, foot: [8, 70, 48, 150],   lab: [24, 110, 76], hgt: 70, face: -1, sortY: 70, // contre le mur : le robot devant est dessiné par-dessus
     open: () => showShop() },
@@ -17658,7 +17658,7 @@ var EC_L = [
   { k: 'boite', n: 'Gear box', s: 'Open a box: it\'s on us', c: '#ff8a2a', ic: () => itemCanvas(ITEM.gbox),
     no: () => save.inv.length >= PROG.invMax ? 'Your bag is full: sell some gear first' : '',
     start() { if (!save.gifts.ecBox) { save.gifts.ecBox = 1; save.items.gbox = itemN('gbox') + 1; persist(); } },
-    end: 'Chests you earn open at the Capsule machine. You can also buy boxes in the Shop.',
+    end: 'Chests you earn open in the Loot menu. You can also buy boxes in the Shop.',
     go() {
       if (EC.did.box) return BX.A ? ecAt(ecQ('#bxRow .tw-x'), 'A new piece!', 'It\'s in your Bag. Tap Close') : 'fin';
       if (ecSee('gqDlg')) return ecNav();
@@ -17668,7 +17668,7 @@ var EC_L = [
       }
       if (ecSee('bag')) return bagSell ? ecAt($('bagSellB'), 'Tap Cancel', 'To stop selling') : ecAt(ecQ('#bagGrid .bbox'), 'Open the box', 'There\'s a random piece of gear inside');
       if (ecSee('caps')) return capMode !== 'box' ? ecAt($('cmBox'), 'Tap Chests', 'Right next to the capsules') : !itemN(bxKind) ? ecAt(ecQ('#capKinds button:not(.zero)'), 'Pick this chest', '') : ecAt($('capOpen'), 'Tap Open', 'The rarer the light, the stronger the piece');
-      return ecNav('caps', 'Go to the Capsule machine', 'It also opens gear chests');
+      return ecNav('caps', 'Go to Loot', 'That\'s where everything opens');
     } },
   { k: 'equiper', n: 'Equip a robot', s: 'Put on a piece in the Garage', c: '#ff2bd6', ic: () => slotIcon('casque', '#ff2bd6', 32),
     no: () => ecTodo() ? '' : 'Nothing better to equip for now: open a box first',
@@ -17779,7 +17779,7 @@ setTimeout(() => { if (!$('title').classList.contains('off')) ecHome(); }, 2600)
 
 // ---------- Écran boutique ----------
 var shopTab = 'shop';
-const goTypeCap = () => { capKind = 'type'; showCapsules('cap'); }; // au menu Capsule, sur la capsule de type
+const goTypeCap = () => { capKind = 'type'; showCapsules('cap'); }; // au menu Butin, sur la capsule de type
 function showShop(from) {
   if (from === 'mk') shopTab = 'march'; else if (shopTab === 'march') shopTab = 'shop';
   const ttl = $('shop').querySelector('.pxl'); ttl.dataset.t = shopTab === 'march' ? 'MERCHANT' : 'SHOP'; ttl.dataset.c = shopTab === 'march' ? 'ye' : 'vi';
@@ -17795,7 +17795,7 @@ function buyItem(it, n = 1) {
   save.acct[cur] -= it.price * n;
   if (it.cap) save.caps[it.cap] = (save.caps[it.cap] || 0) + n; else save.items[it.key] = itemN(it.key) + n;
   persist(); sfx('charge'); toast(`Bought: ${it.name}${n > 1 ? ' ×' + n : ''}`); renderTopbar();
-  if (it.key === 'typecap') goTypeCap(); else { const top = $('shopGrid').scrollTop; renderShop(); $('shopGrid').scrollTop = top; } // elle s'ouvre au menu Capsule
+  if (it.key === 'typecap') goTypeCap(); else { const top = $('shopGrid').scrollTop; renderShop(); $('shopGrid').scrollTop = top; } // elle s'ouvre au menu Butin
 }
 // choix de la quantité sous un article : − n + et Max ; garder le doigt sur + ou − fait défiler
 function qtyRow(it, change) {
@@ -17812,7 +17812,7 @@ function qtyRow(it, change) {
   row.append(B.m, v, B.p, B.x); set(1); return { row, get n() { return n; } };
 }
 // ---------- Ouverture des coffres d'équipement ----------
-// Section « Coffres » de l'écran Capsule, et scène en plein écran (#bxDlg) partout où un coffre s'ouvre (Sac, Boutique, marchand).
+// Section « Coffres » de l'écran Butin, et scène en plein écran (#bxDlg) partout où un coffre s'ouvre (Sac, Boutique, marchand).
 // Le coffre (0 : boîte, 1 à 4 : rare, épique, légendaire, Zinz) décide de la façon de s'ouvrir ; la pièce obtenue décide de la lumière et de l'explosion.
 // Tout est dessiné en gros pixels sur une petite image agrandie sans flou. (0, 0) = milieu du bas du coffre.
 var BX = { A: null, raf: 0, last: 0, from: '' }, BX_IN = 0.5, BX_WORK = [0.9, 1.3, 1.8, 2.2, 2.6], BX_UP = 0.95;
@@ -17826,7 +17826,7 @@ var bxBoxes = () => ITEMS.filter(i => i.ic === 'gbox'), bxAll = () => bxBoxes().
 var BX_NM = { gbox: 'Box', gb_rare: 'Rare', gb_epique: 'Epic', gb_legendaire: 'Legendary', gb_zinzo: 'Zinz' };
 var BX_HOW = { gbox: 'Shop, 300 Scopes.', gb_rare: 'Story, weekly quests, Infinite Tower.', gb_epique: 'Story, weekly quests, Infinite Tower.', gb_legendaire: 'Final chapters, Infinite Tower, all weekly quests.', gb_zinzo: 'Act 4 at 100% stars, story in Nightmare.' };
 var bxTone = (f, d = 0.16, v = 0.07) => { if (soundOn && actx && actx.state === 'running') tone('triangle', f, f * 1.02, d, v); };
-// --- la section de l'écran Capsule ---
+// --- la section de l'écran Butin ---
 function renderBoxes() {
   const L = bxBoxes(); if (!L.some(i => i.key === bxKind)) bxKind = 'gbox'; const B = ITEM[bxKind], n = itemN(bxKind), all = bxAll(), kb = $('capKinds'), buy = !n && bxKind === 'gbox';
   $('capCount').textContent = all > 1 ? `${all} chests` : `${all} chest`; kb.innerHTML = ''; $('capSide').classList.remove('typ', 'warn');
@@ -20979,7 +20979,7 @@ const NEWS = [
     { ic: () => itemCanvas(ITEM.cap_epique), t: 'Robot arrivals', x: 'From 1 to 5 stars, your robot never arrives the same way.' }] },
   { id: 43, d: 'December 31 · Chest opening', L: [
     { ic: () => itemCanvas(ITEM.gb_zinzo), t: 'A real opening', x: 'Every gear chest opens in its own way, and the light depends on the rarity of the piece.' },
-    { ic: () => itemCanvas(ITEM.gb_epique), t: 'New Chests tab', x: 'At the Capsule machine, next to the capsules: open 1, 5, 10 or all your chests at once.' }] },
+    { ic: () => itemCanvas(ITEM.gb_epique), t: 'New Chests tab', x: 'In the Loot menu, next to the capsules: open 1, 5, 10 or all your chests at once.' }] },
   { id: 42, d: 'December 30 · Pilot school', L: [
     { ic: () => itemCanvas(ITEM.gbox), t: '8 guided lessons', x: 'Story chests, boxes, forge, fusing… The game shows you where to tap. Open the School from Settings.' },
     { ic: () => iconCv('scope'), t: 'Rewards', x: '100 Scopes per lesson, and a rare capsule once you finish them all.' }] },
@@ -21110,7 +21110,7 @@ const NEWS = [
     { ic: () => slotIcon('casque', RARITY[2].c, 34, tc('feu').c, 'tireur'), t: 'Fusion at the Forge', x: '2 identical items give 1 item of the next rarity.' },
     { ic: () => mk('span', 'nwS', '★'), t: 'Robots up to 10 stars', x: 'From 6 stars on, they turn red one by one.' },
     { ic: () => $('hubQst').querySelector('svg').cloneNode(true), t: 'Weekly quests', x: '10 quests every Monday. The button is below the calendar.' },
-    { ic: () => itemCanvas(ITEM.gb_epique), t: 'Guaranteed-rarity chests', x: 'In chapters, acts and quests. Open them at the Capsule machine.' }] },
+    { ic: () => itemCanvas(ITEM.gb_epique), t: 'Guaranteed-rarity chests', x: 'In chapters, acts and quests. Open them in the Loot menu.' }] },
   { id: 1, d: '19 December', L: [
     { ic: () => itemCanvas(ITEM.gbox), t: 'Gear box', x: 'In the Shop: 300 Scopes for a random item.' },
     { ic: () => iconCv('scope'), t: 'Sell your items', x: 'In the Bag, for Scopes, one by one or several at once.' },
