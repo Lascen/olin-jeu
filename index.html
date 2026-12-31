@@ -23,7 +23,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="3550789229">
+<meta name="olin-build" content="2954676969">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -19337,7 +19337,7 @@ function gdSt(G) { // le style complet d'une guilde (calculé une fois : le vais
 }
 function gdMake(G) {
   const q = String(G.p || '').split('.'), h = gdHash(G.id || G.name || ''), c = /^#[0-9a-f]{6}$/i.test(G.c) ? G.c : '#5c8bff', n = (v, m, d) => /^\d+$/.test(v) && +v < m ? +v : d;
-  return { f: n(q[0], GD_F.length, h % 4), s: n(q[1], 12, (h >> 4) % 12), m: n(q[2], GD_M.length, 0), c, c2: GD_C[n(q[3], GD_C.length, 8)], tag: /^[A-Z0-9]{2,4}$/.test(G.tag) && chatClean(G.tag) === G.tag ? G.tag : '', tit: chatClean(String(G.tit || '').slice(0, 40)) };
+  return { f: n(q[0], GD_F.length, h % 4), s: n(q[1], 12, (h >>> 4) % 12), m: n(q[2], GD_M.length, 0), c, c2: GD_C[n(q[3], GD_C.length, 8)], tag: /^[A-Z0-9]{2,4}$/.test(G.tag) && chatClean(G.tag) === G.tag ? G.tag : '', tit: chatClean(String(G.tit || '').slice(0, 40)) };
 }
 function gdPat(m, x, y, W, H) { // vrai : 2e couleur
   const u = x / W - 0.5, v = y / H; return m === 1 ? u >= 0 : m === 2 ? Math.abs(u + v - 0.5) < 0.17 : m === 3 ? Math.abs(v - 0.72 + Math.abs(u) * 0.9) < 0.13 : m === 4 ? Math.abs(u) < 0.1 || Math.abs(v - 0.45) < 0.09 : m === 5 ? Math.floor((Math.atan2(v - 0.45, u) + 7) * 1.91) % 2 === 0 : false;
