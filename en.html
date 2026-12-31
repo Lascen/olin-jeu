@@ -23,7 +23,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="843642415">
+<meta name="olin-build" content="3535690010">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -506,15 +506,7 @@ canvas.px{display:block}
 #capKinds button.zero{opacity:.55}
 @media (max-width:760px){#capKinds{gap:3px;flex-wrap:nowrap}#capKinds button{padding:5px 6px}#capKinds button b{font-size:9px}}
 #capOdds{display:flex;flex-wrap:wrap;gap:4px 10px;font:800 11px var(--mono);color:var(--nye);flex:none}
-#capReveal .cr-stars{font:900 20px var(--mono);color:var(--nye);letter-spacing:2px;text-shadow:0 0 8px rgba(255,212,0,.7)}
 #capCv{position:absolute;inset:0;width:100%;height:100%}
-#capReveal{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:4px;text-align:center}
-#capReveal.on{display:flex}
-#capReveal canvas{width:min(70%,calc(36*var(--vh)));height:auto}
-#capReveal .cr-new{font:900 13px var(--mono);color:#16121e;background:var(--nye);padding:2px 10px;text-transform:uppercase;letter-spacing:.06em}
-#capReveal .cr-name{font:900 18px var(--mono);text-transform:uppercase;letter-spacing:.05em;text-shadow:2px 2px 0 #05030a}
-#capReveal .cr-miss{font:900 clamp(20px,calc(3.6*var(--vw)),30px)/1.15 var(--mono);color:#ff3b4e;padding:0 8px;text-shadow:2px 2px 0 #05030a,0 0 16px rgba(255,34,56,.7);animation:missPop .45s cubic-bezier(.2,1.8,.4,1)} @keyframes missPop{from{transform:scale(.2) rotate(-12deg)}}
-#capReveal .cr-sub{font:700 11px var(--mono);color:#cfd8ea;text-transform:uppercase}
 #capSide{width:min(260px,calc(38*var(--vw)));flex:none;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:11.5px;color:#cfd8ea;overflow-y:auto}
 #shop .stop .pxb{padding:8px 14px;min-height:38px;flex:none;white-space:nowrap}
 #shop .stitle{display:flex;align-items:center;gap:12px}
@@ -543,8 +535,6 @@ canvas.scoin{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5
 .tcg button{display:flex;align-items:center;gap:6px;min-height:34px;padding:3px 7px;border:0;clip-path:var(--ch);background:color-mix(in srgb,var(--kc) 28%,#0d0a1c);color:#fff;font:800 9.5px var(--mono);text-transform:uppercase}
 .tcg button.on{background:var(--kc);color:#08071a}
 .tcg button canvas{width:18px;height:18px;flex:none}
-#capReveal .cr-ty{display:flex;gap:8px} #capReveal .cr-ty span{display:flex;align-items:center;gap:5px;padding:3px 9px;background:var(--kc);color:#08071a;font:900 12px var(--mono);text-transform:uppercase;clip-path:var(--ch)}
-#capReveal .cr-ty canvas{width:18px;height:18px}
 #capSide.typ #capHow{display:none}
 @media (max-height:340px){#capSide.typ:not(.warn) #capRule{display:none}#capSide.typ{padding:8px 10px;gap:4px}#capSide .tcb,.tcg button{min-height:31px}}
 #capSide h4{font:900 12px var(--mono);color:var(--nmg);text-transform:uppercase;letter-spacing:.08em}
@@ -1204,7 +1194,7 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 #bxTtl{position:absolute;left:calc(max(16px,var(--sal)));top:calc(max(12px,var(--sat)));font:900 14px var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--kc)}
 #bxOut{position:absolute;left:0;right:0;bottom:0;display:none;flex-direction:column;align-items:center;gap:5px;text-align:center;padding:26px calc(max(14px,var(--sal))) calc(max(10px,var(--sab)));background:linear-gradient(180deg,rgba(5,4,15,0),rgba(5,4,15,.82) 34%,rgba(5,4,15,.94))} #bxDlg.fin #bxOut{display:flex}
 #bxOut>*{animation:bxUp .35s cubic-bezier(.3,1.5,.5,1) both} #bxOut>:nth-child(2){animation-delay:.08s} #bxOut>:nth-child(3){animation-delay:.16s} #bxOut>:nth-child(n+4){animation-delay:.24s} @keyframes bxUp{from{opacity:0;transform:translateY(14px)}}
-#bxOut .rar{font:900 12px var(--mono);text-transform:uppercase;letter-spacing:.1em;padding:2px 12px;background:var(--rc);color:#0b0814} #bxOut .nm{font:900 19px/1.1 var(--mono);text-transform:uppercase;color:var(--rc);text-shadow:2px 2px 0 #05030a} #bxOut .gtags{justify-content:center} #bxOut p{margin:0;font:700 11.5px/1.35 var(--mono);color:#cfd8ea} #bxOut p.go{color:#3dff8a}
+#bxOut .rar{font:900 12px var(--mono);text-transform:uppercase;letter-spacing:.1em;padding:2px 12px;background:var(--rc);color:#0b0814} #bxOut .nm{font:900 19px/1.1 var(--mono);text-transform:uppercase;color:var(--rc);text-shadow:2px 2px 0 #05030a} #bxOut .gtags{justify-content:center} #bxOut p{margin:0;font:700 11.5px/1.35 var(--mono);color:#cfd8ea} #bxOut p.go{color:#3dff8a} #bxOut .cr-stars{font:900 24px/1 var(--mono);color:var(--nye);letter-spacing:3px;text-shadow:0 0 10px rgba(255,212,0,.8)} #bxOut .cr-stars i{display:inline-block;font-style:normal;animation:bxSt .4s cubic-bezier(.2,1.9,.4,1) both} @keyframes bxSt{from{opacity:0;transform:scale(2.6) rotate(-50deg)}} #bxOut .cr-ty{display:flex;gap:8px} #bxOut .cr-ty span{display:flex;align-items:center;gap:5px;padding:3px 9px;background:var(--kc);color:#08071a;font:900 12px var(--mono);text-transform:uppercase;clip-path:var(--ch)} #bxOut .cr-ty canvas{width:18px;height:18px} #bxOut .cr-miss{font:900 clamp(20px,calc(3.6*var(--vw)),30px)/1.15 var(--mono);color:#ff3b4e;margin-bottom:14px;text-shadow:2px 2px 0 #05030a,0 0 16px rgba(255,34,56,.7);animation:missPop .45s cubic-bezier(.2,1.8,.4,1)} @keyframes missPop{from{transform:scale(.2) rotate(-12deg)}}
 #bxRow{display:flex;gap:8px;justify-content:center;margin-top:3px} #bxRow button{min-height:40px;padding:0 20px;border:0;clip-path:var(--ch);font:900 12px var(--mono);text-transform:uppercase;display:flex;align-items:center;gap:6px} #bxRow .tw-go{background:linear-gradient(180deg,#ffe14a,#ff9f1a);color:#1a0f00} #bxRow .tw-x{background:#2e3650;color:#dfe8ff} #bxRow .scoin{width:16px;height:16px}
 #bxOut.many{top:0;padding-top:calc(max(44px,var(--sat)));justify-content:center;background:rgba(5,4,15,.72)} #bxTtl{z-index:1} #bxOut.many .bxG{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:0;overflow-y:auto;touch-action:pan-y;overscroll-behavior:contain;padding:4px} #bxOut.many .rwt{min-width:98px;max-width:98px;animation:rwIn .35s cubic-bezier(.3,1.6,.5,1) both;animation-delay:var(--d)}
 /* ---------- École du pilote ---------- */
@@ -1618,7 +1608,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
 <div id="caps" class="scr off">
   <div class="stop"><button id="capBack" class="pxb" type="button">‹ Home</button><div class="stitle"><span class="pxl glx" data-t="CAPSULE" data-s="3" data-c="rd"></span><small id="capCount"></small></div><div id="capMode"><button id="cmCap" type="button"></button><button id="cmBox" type="button"></button></div></div>
   <div id="capBody">
-    <div id="capStage"><div id="capWrap"><canvas id="capCv"></canvas><div id="capReveal"></div></div><div id="capKinds"></div></div>
+    <div id="capStage"><div id="capWrap"><canvas id="capCv"></canvas></div><div id="capKinds"></div></div>
     <div id="capSide" class="pxp">
       <h4 id="capTitle"></h4>
       <div id="capOdds"></div>
@@ -13671,7 +13661,7 @@ function renderTierGoals(force) {
   }
   document.querySelectorAll('.chDot').forEach(d => d.classList.toggle('rdy', [1, 2, 3].some(t => tierReady(+d.dataset.ci, t))));
 }
-let capAnim = null, capKind = 'normal', capBot = null, capType = null; // capBot, capType : choix pour la capsule de type
+let capKind = 'normal', capBot = null, capType = null; // capBot, capType : choix pour la capsule de type
 var capMode = 'cap', bxKind = 'gbox', capFrom = ''; // capMode : 'cap' (robots) ou 'box' (coffres d'équipement) ; capFrom : le menu d'où l'on vient
 function setCapMode(m) { capMode = m; capQty = 1; const T = $('caps').querySelector('.pxl'); T.dataset.t = m === 'box' ? 'CHESTS' : 'CAPSULE'; T.dataset.c = m === 'box' ? 'ye' : 'rd'; $('caps').classList.toggle('box', m === 'box'); fillPx($('caps')); if (m === 'box' && !itemN(bxKind)) { const B = bxBoxes().find(i => itemN(i.key)); bxKind = B ? B.key : 'gbox'; } }
 function showCapsules(tab, key, from) {
@@ -13679,7 +13669,6 @@ function showCapsules(tab, key, from) {
   menuBgOn(true); fillPx($('caps'));
   if (!capN(capKind)) { const k = CAP_LIST.find(k => capN(k.key) > 0); if (k) capKind = k.key; }
   if (key) bxKind = key; capFrom = from || ''; $('capBack').textContent = capFrom === 'bag' ? '‹ Bag' : capFrom === 'shop' ? '‹ Shop' : '‹ Home'; setCapMode(tab === 'box' || (tab !== 'cap' && !capAll() && bxAll()) ? 'box' : 'cap'); capBot = capType = null; capQty = 1;
-  $('capReveal').classList.remove('on'); $('capCv').style.visibility = ''; capAnim = null;
   renderCapsules(); drawCapsule(0, 0);
 }
 function renderCapsules() {
@@ -13694,7 +13683,7 @@ function renderCapsules() {
     b.style.setProperty('--kc', k.c);
     b.append(el('b', '', k.name), el('span', '', '×' + capN(k.key)));
     if (!capN(k.key)) b.classList.add('zero');
-    onTap(b, () => { if (capAnim) return; capKind = k.key; capBot = capType = null; hideReveal(); renderCapsules(); drawCapsule(0, 0); });
+    onTap(b, () => { capKind = k.key; capBot = capType = null; renderCapsules(); drawCapsule(0, 0); });
     kb.appendChild(b);
   }
   $('capSide').classList.toggle('typ', K === TYPE_CAP); $('capQty').classList.add('off');
@@ -13714,7 +13703,7 @@ function renderCapsules() {
   $('capRule').textContent = K.miss ? 'A 5★ robot or nothing at all.' : `Already owned: if it comes out with more stars, it goes up to that many stars. Otherwise it gives ${CAPSULE.dupFrags} fragments and ${ACCT.scopes.dup} Scopes per star.`;
   $('capHow').textContent = 'How to get some: ' + K.how;
   capQtyBar(n);
-  $('capOpen').disabled = !n || !!capAnim;
+  $('capOpen').disabled = !n;
   $('capOpen').textContent = !n ? 'No capsule' : capMany(n) > 1 ? `Open ×${capMany(n)}` : `Open (${n})`;
 }
 // combien de capsules ouvrir d'un coup : 1, 5, 10 ou tout (CAP_BATCH au maximum)
@@ -13726,7 +13715,7 @@ function capQtyBar(n) {
   const now = capMany(n);
   for (const q of [...new Set([1, 5, 10, all])].filter(q => q <= all).sort((a, b) => a - b)) {
     const b = el('button', q === now ? 'on' : '', q === all ? `${all < n ? "Max" : "All"} ×${q}` : `×${q}`); b.type = 'button';
-    onTap(b, () => { if (capAnim) return; capQty = q; sfx('auto'); renderCapsules(); }); B.append(b);
+    onTap(b, () => { capQty = q; sfx('auto'); renderCapsules(); }); B.append(b);
   }
 }
 // panneau de la capsule de type : 1. le robot, 2. son 2e type, 3. ouvrir
@@ -13735,7 +13724,7 @@ function renderTypeCap(n) {
   const tag = t => { const s = el('span', 't', tc(t).label); s.style.background = tc(t).c; return s; };
   h.textContent = 'Type capsule'; h.style.color = TYPE_CAP.c;
   pool.innerHTML = ''; od.innerHTML = ''; pool.scrollTop = 0;
-  if (!n || capAnim) { // rien à ouvrir : on explique seulement
+  if (!n) { // rien à ouvrir : on explique seulement
     od.append(el('span', '', 'You choose the 2nd type'));
     for (const t of Object.keys(TYPE_INFO).filter(t => !PAUSED_TYPES.includes(t))) { const d = el('div'); d.append(tag(t)); pool.append(d); }
   } else if (!capBot) {
@@ -13762,27 +13751,19 @@ function renderTypeCap(n) {
   $('capRule').textContent = r && r.type2 ? `${typeName(r.type2)} will be replaced: its items go back to your bag.` : 'The robot keeps its type and gains another: it wears items of both types, and you choose its spells in the Garage.';
   $('capHow').textContent = 'How to get some: ' + TYPE_CAP.how;
   $('capSide').classList.toggle('warn', !!(r && r.type2));
-  go.disabled = !n || !!capAnim || !capBot || !capType;
+  go.disabled = !n || !capBot || !capType;
   go.textContent = !n ? 'No capsule' : `Open (${n})`;
 }
 function openTypeCap() {
-  if (!capN('type') || !owns(capBot) || !capType || capAnim) return;
+  if (!capN('type') || !owns(capBot) || !capType) return;
   unlockAudio();
   const key = capBot, t2 = capType, r = save.robots[key];
   save.items.typecap--; r.type2 = t2; r.sx = {}; // nouveau 2e type : il reprend d'abord ses propres sorts
   for (const s in r.gear) { const it = itemById(r.gear[s]); if (it && !canWear(it, key)) delete r.gear[s]; } // pièces de l'ancien 2e type : retour au sac
   if (key === pickedRobot) selectRobot(key);
   capBot = capType = null;
-  persist(); hideReveal();
-  startCapAnim({ key, t2, L: 0.7 });
-}
-function revealType(key, t2) {
-  sfx('win');
-  const R = ROBOTS[key], box = $('capReveal'), cv = document.createElement('canvas'); box.innerHTML = ''; drawRobotCard(cv, key);
-  const nm = el('div', 'cr-name', R.name), ty = el('div', 'cr-ty'); nm.style.color = tc(R.type).c2;
-  for (const t of [R.type, t2]) { const s = el('span', '', tc(t).label); s.prepend(typeIcon(t)); s.style.setProperty('--kc', tc(t).c); ty.append(s); }
-  box.append(el('div', 'cr-new', 'Dual type!'), cv, nm, ty, el('div', 'cr-duo', 'Choose its spells in the Garage'));
-  box.classList.add('on'); $('capCv').style.visibility = 'hidden';
+  persist();
+  cpPlay([{ key, stars: 0, res: '' }], { kind: 'type', t2 });
 }
 // ---------- La capsule : une coque de métal en 4 quartiers, avec une vitre de la couleur de sa rareté ----------
 // Dessinée en gros pixels (calculés point par point, une seule fois par couleur). Au repos : elle flotte au-dessus de son socle, entourée de son aura.
@@ -13850,8 +13831,6 @@ function drawXmasHat(g, t) {
   g.fillStyle = '#ffffff'; for (const [x, y, R] of fur) ball(x - 1, y - 2, R - 2); ball(px - 1.5, py + 3, 6.5);
   g.restore();
 }
-// moments de l'ouverture, en secondes (A.L : suspense en plus pour un robot rare)
-const CAP_T = { in: 0.75, grab: 0.95, rip: 2, end: 2.75 };
 const capEase = k => { k = Math.max(0, Math.min(1, k)); return 1 - (1 - k) ** 3; };
 // un bras : du coin (x0, y0) jusqu'à sa pince (x, y) ; deux segments et un coude ; shut : pince fermée (0 à 1)
 function capArm(g, x0, y0, x, y, i, shut, K, hot) {
@@ -13866,27 +13845,25 @@ function capArm(g, x0, y0, x, y, i, shut, K, hot) {
 }
 // la scène : aura, rayons, socle, étincelles, capsule, bras
 function capDraw(now) {
-  const c = $('capCv'); if (!c || c.style.visibility === 'hidden') return;
+  const c = $('capCv'); if (!c) return;
   const cw = c.clientWidth || 260, ch = c.clientHeight || 260, dpr = Math.min(window.devicePixelRatio || 1, 2.5), pw = Math.round(cw * dpr), ph = Math.round(ch * dpr);
   if (c.width !== pw || c.height !== ph) { c.width = pw; c.height = ph; }
   if (capMode === 'box') { const h = 118, w = Math.ceil(cw / ch * h), M = CP.bx || (CP.bx = document.createElement('canvas')), q = c.getContext('2d'); if (M.width !== w || M.height !== h) { M.width = w; M.height = h; } if (!$('bxDlg').classList.contains('on')) bxPaint(M.getContext('2d'), w, h, now, ITEM[bxKind].rar || 0, null); q.setTransform(1, 0, 0, 1, 0, 0); q.clearRect(0, 0, pw, ph); q.imageSmoothingEnabled = false; q.drawImage(M, 0, 0, pw, ph); return; }
   const g = c.getContext('2d'), U = Math.min(pw, ph) / 260, OX = (pw / U - 260) / 2, OY = (ph / U - 260) / 2, t = now / 1000;
   g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, pw, ph); g.setTransform(U, 0, 0, U, OX * U, OY * U);
-  const A = capAnim, K = A && A.t2 ? { ...TYPE_CAP, c: tc(A.t2).c } : capOf(capKind), rk = capRank(K.key); // capsule de type : elle prend la couleur du type choisi
-  const s = A ? (now - A.t0) / 1000 : -1, L = A ? A.L : 0, rip = CAP_T.rip + L; let glow = 0, pull = 0, burst = 0, flash = 0;
-  if (A) { glow = Math.max(0, Math.min(1, (s - CAP_T.grab) / (rip - CAP_T.grab))); pull = glow; if (s > rip) { burst = Math.min(1, (s - rip) / (CAP_T.end - CAP_T.rip)); flash = Math.max(0, 1 - Math.abs(burst - 0.1) / 0.45); } }
-  const jit = pull && !burst ? (Math.random() - 0.5) * 5 * pull * pull : 0, cx = 130 + jit, bob = A ? -6 * Math.min(1, s * 2) : Math.sin(t * 1.6) * 5, cy = 112 + bob + (pull && !burst ? (Math.random() - 0.5) * 3 * pull : 0);
+  const K = capOf(capKind), rk = capRank(K.key);
+  const cx = 130, bob = Math.sin(t * 1.6) * 5, cy = 112 + bob;
   // aura : halo + rayons qui tournent (plus il est rare, plus il y en a)
-  const P = crysPal(K.c), aur = 0.55 + 0.45 * Math.sin(t * 2), big = 1 + glow * 0.6;
-  const ag = g.createRadialGradient(cx, cy, 10, cx, cy, (72 + rk * 16) * big);
+  const P = crysPal(K.c), aur = 0.55 + 0.45 * Math.sin(t * 2);
+  const ag = g.createRadialGradient(cx, cy, 10, cx, cy, 72 + rk * 16);
   ag.addColorStop(0, K.c + (rk ? '88' : '44')); ag.addColorStop(0.55, K.c + (rk ? '2a' : '14')); ag.addColorStop(1, K.c + '00');
   g.fillStyle = ag; g.fillRect(-OX, -OY, 260 + OX * 2, 260 + OY * 2);
-  const rays = [0, 6, 9, 14][rk] + (A ? 6 : 0);
+  const rays = [0, 6, 9, 14][rk];
   if (rays) {
-    g.save(); g.translate(cx, cy); g.rotate(t * (0.25 + glow * 1.5)); g.globalCompositeOperation = 'lighter';
+    g.save(); g.translate(cx, cy); g.rotate(t * 0.25); g.globalCompositeOperation = 'lighter';
     for (let i = 0; i < rays; i++) {
       g.rotate(Math.PI * 2 / rays);
-      const len = Math.min(126, (92 + rk * 8) * big) * (0.85 + 0.15 * Math.sin(t * 3 + i)), w = 0.09;
+      const len = Math.min(126, 92 + rk * 8) * (0.85 + 0.15 * Math.sin(t * 3 + i)), w = 0.09;
       const rg = g.createLinearGradient(0, 0, len, 0); rg.addColorStop(0, K.c + '55'); rg.addColorStop(1, K.c + '00');
       g.fillStyle = rg; g.globalAlpha = 0.35 + 0.35 * aur;
       g.beginPath(); g.moveTo(0, 0); g.lineTo(len, -len * w); g.lineTo(len, len * w); g.closePath(); g.fill();
@@ -13898,56 +13875,31 @@ function capDraw(now) {
   const m = M.getContext('2d'); m.setTransform(1, 0, 0, 1, 0, 0); m.clearRect(0, 0, lw, lh); m.setTransform(1 / px, 0, 0, 1 / px, OX / px, OY / px);
   const sy = 222, el = (x, y, a, b, f) => { m.fillStyle = f; m.beginPath(); m.ellipse(x, y, a, b, 0, 0, 7); m.fill(); };
   el(130, sy + 12, 74 - bob, 13, 'rgba(0,0,0,.4)'); el(130, sy + 8, 70, 14, '#0b0814'); m.fillStyle = '#0b0814'; m.fillRect(60, sy - 2, 140, 10); el(130, sy + 6, 67, 12, '#2a2648'); m.fillStyle = '#2a2648'; m.fillRect(63, sy - 2, 134, 8); m.fillStyle = '#4a4574'; m.fillRect(63, sy, 134, 3); // socle rond en métal
-  for (let i = 0; i < 9; i++) { const on = (i + Math.floor(t * (A ? 14 : 4))) % 9 < 3; m.fillStyle = on ? K.c : '#141024'; m.fillRect(74 + i * 13, sy + 8 + Math.sin(i / 8 * Math.PI) * 6, 7, 4); }
-  el(130, sy - 3, 67, 13, '#5d5890'); el(130, sy - 4, 64, 12, '#38325e'); el(130, sy - 4, 52, 9, K.c); el(130, sy - 4, 46, 8, '#120d24'); m.globalAlpha = 0.35 + 0.35 * aur + glow * 0.3; el(130, sy - 4, 40, 6.5, K.c); m.globalAlpha = 1;
+  for (let i = 0; i < 9; i++) { const on = (i + Math.floor(t * 4)) % 9 < 3; m.fillStyle = on ? K.c : '#141024'; m.fillRect(74 + i * 13, sy + 8 + Math.sin(i / 8 * Math.PI) * 6, 7, 4); }
+  el(130, sy - 3, 67, 13, '#5d5890'); el(130, sy - 4, 64, 12, '#38325e'); el(130, sy - 4, 52, 9, K.c); el(130, sy - 4, 46, 8, '#120d24'); m.globalAlpha = 0.35 + 0.35 * aur; el(130, sy - 4, 40, 6.5, K.c); m.globalAlpha = 1;
   const beam = m.createLinearGradient(0, cy + 50, 0, sy); beam.addColorStop(0, K.c + '00'); beam.addColorStop(1, K.c + '66'); m.fillStyle = beam; m.beginPath(); m.moveTo(108, cy + 60); m.lineTo(152, cy + 60); m.lineTo(176, sy - 4); m.lineTo(84, sy - 4); m.closePath(); m.fill();
-  // où sont les 4 mains : elles arrivent, attrapent, tirent, puis repartent avec leur morceau
-  const open = pull ? 1.5 + pull * pull * 9 : 0, off = [], hand = [];
-  if (A) CP_Q.forEach(([qx, qy], i) => {
-    const k = capEase((s - i * 0.06) / CAP_T.in), e = burst ? 1 - (1 - burst) ** 2 : 0, w = 18 * Math.sin(t * 40 + i * 2) * 0.05 * pull, fx = qx * (open + e * (118 + OX * 0.5)), fy = qy * (open * 0.8 + e * 78) + e * e * 14; off.push([fx, fy, e * qx * qy * 0.7 + w * 0.02]);
-    const gx = cx + qx * 34 + fx, gy = cy + qy * 44 + fy, bx = 130 + qx * (150 + OX), by = 112 + qy * 120; hand.push([bx + (gx + qx * 12 - bx) * k, by + (gy - by) * k, 130 + qx * (142 + OX), qy < 0 ? -OY - 14 : 236 + OY]);
-  });
-  m.save(); m.translate(cx, cy); m.rotate(A ? 0 : Math.sin(t * 0.9) * 0.04); m.scale(0.95, 0.95); drawCrystal(m, K, t, { px: 1, open: burst ? 0 : open, off: burst ? off : null, glow, burst }); m.restore();
-  if (A) hand.forEach(([x, y, x0, y0], i) => capArm(m, x0, y0, x, y, i, Math.max(0, Math.min(1, (s - CAP_T.in) / 0.15)), K, pull > 0.6));
-  // étincelles arrachées aux jointures pendant que les bras tirent, éclats quand elle cède
-  if (pull && !burst) for (let i = 0; i < 4 + pull * 10; i++) { const v = i % 2, q = Math.random(); m.fillStyle = i % 3 ? '#ffffff' : P[0]; m.fillRect(cx + (v ? (q - 0.5) * 70 : (Math.random() - 0.5) * 16 * pull), cy + (v ? (Math.random() - 0.5) * 16 * pull : (q - 0.5) * 150), 3, 3); }
-  if (burst) for (let i = 0; i < 46; i++) { const a = i * 2.4, v = 60 + (i * 37 % 90), e = 1 - (1 - burst) ** 2; m.globalAlpha = 1 - burst; m.fillStyle = i % 3 === 0 ? '#ffffff' : i % 3 === 1 ? K.c : '#8f99bd'; const z = i % 4 ? 3 : 6; m.fillRect(cx + Math.cos(a) * v * e * 1.4, cy + Math.sin(a) * v * e + 70 * burst * burst, z, z); } m.globalAlpha = 1;
+  m.save(); m.translate(cx, cy); m.rotate(Math.sin(t * 0.9) * 0.04); m.scale(0.95, 0.95); drawCrystal(m, K, t, { px: 1 }); m.restore();
   g.imageSmoothingEnabled = false; g.drawImage(M, 0, 0, lw, lh, -OX, -OY, lw * px, lh * px); g.imageSmoothingEnabled = true;
   // étincelles qui montent
-  const np = 8 + rk * 7 + (A ? 14 : 0);
+  const np = 8 + rk * 7;
   g.globalCompositeOperation = 'lighter';
   for (let i = 0; i < np; i++) {
     const ph2 = (t * (0.25 + (i % 5) * 0.06) + i * 0.618) % 1, a = i * 2.4;
-    const x = 130 + Math.cos(a) * (30 + (i * 13) % 70) * (1 + glow * 0.4), y = sy - ph2 * 190;
+    const x = 130 + Math.cos(a) * (30 + (i * 13) % 70), y = sy - ph2 * 190;
     g.globalAlpha = Math.sin(ph2 * Math.PI) * 0.9; g.fillStyle = i % 3 ? K.c : '#ffffff';
     const r = i % 3 ? 1.5 : 1; g.fillRect(x - r, y - r, r * 2, r * 2);
   }
   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
-  if (K.key === 'type' && !burst) gearOn().forEach((ty, i, T) => { // les types tournent autour de la capsule
-    const a = t * (0.7 + glow * 3) + i * Math.PI * 2 / T.length, z = Math.sin(a), q = 1 - glow * 0.5;
-    g.globalAlpha = z < 0 ? 0.35 : 1; g.fillStyle = tc(ty).c; g.beginPath(); g.arc(cx + Math.cos(a) * 78 * q, cy + z * 20 * q, 5 + z * 1.5, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
+  if (K.key === 'type') gearOn().forEach((ty, i, T) => { // les types tournent autour de la capsule
+    const a = t * 0.7 + i * Math.PI * 2 / T.length, z = Math.sin(a);
+    g.globalAlpha = z < 0 ? 0.35 : 1; g.fillStyle = tc(ty).c; g.beginPath(); g.arc(cx + Math.cos(a) * 78, cy + z * 20, 5 + z * 1.5, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1;
   });
-  // éclair blanc au moment où elle cède
-  if (flash > 0) {
-    const fg = g.createRadialGradient(cx, cy, 0, cx, cy, 60 + burst * 100);
-    fg.addColorStop(0, `rgba(255,255,255,${flash})`); fg.addColorStop(0.4, K.c + Math.round(flash * 200).toString(16).padStart(2, '0')); fg.addColorStop(1, 'rgba(255,255,255,0)');
-    g.fillStyle = fg; g.fillRect(-OX, -OY, 260 + OX * 2, 260 + OY * 2);
-  }
 }
 let capLoopOn = false; const capGate = fpsGate();
 function capLoop(now) {
-  if ($('caps').classList.contains('off')) { capLoopOn = false; capAnim = null; return; }
-  if (!capAnim && !capGate(now, 30)) { requestAnimationFrame(capLoop); return; } // la capsule au repos : 30 images par seconde
+  if ($('caps').classList.contains('off')) { capLoopOn = false; return; }
+  if ($('bxDlg').classList.contains('on') || !capGate(now, 30)) { requestAnimationFrame(capLoop); return; } // la capsule au repos : 30 images par seconde
   capDraw(now);
-  const A = capAnim;
-  if (A) {
-    const s = (now - A.t0) / 1000;
-    // les pinces se ferment, le métal grince de plus en plus vite, puis la coque cède
-    const rip = CAP_T.rip + A.L; if (!A.grab && s > CAP_T.in + 0.12) { A.grab = true; sfx('slam'); }
-    const nc = Math.floor(9 * Math.max(0, Math.min(1, (s - CAP_T.grab) / (rip - CAP_T.grab))) ** 1.6); if (nc > A.ticks) { A.ticks = nc; sfx(nc === 8 ? 'charge' : 'hit'); }
-    if (!A.boom && s > rip) { A.boom = true; sfx('kill'); sfx('slam'); }
-    if (s > CAP_T.end + A.L) { capAnim = null; if (A.t2) revealType(A.key, A.t2); else if (A.many) revealMany(A.many, A.kind); else revealCapsule(A.key, A.stars, A.res); renderCapsules(); }
-  }
   requestAnimationFrame(capLoop);
 }
 // gardé pour les anciens appels : la capsule est maintenant animée en continu
@@ -13957,19 +13909,16 @@ function rollStars(K) {
   for (const [s, p] of K.odds) { t -= p; if (t < 0) return s; }
   return K.odds[K.odds.length - 1][0];
 }
-function hideReveal() { $('capReveal').classList.remove('on'); $('capCv').style.visibility = ''; }
-for (const [id, m] of [['cmCap', 'cap'], ['cmBox', 'box']]) onTap($(id), () => { if (capAnim || capMode === m) return; sfx('auto'); hideReveal(); setCapMode(m); renderCapsules(); drawCapsule(0, 0); });
+for (const [id, m] of [['cmCap', 'cap'], ['cmBox', 'box']]) onTap($(id), () => { if (capMode === m) return; sfx('auto'); setCapMode(m); renderCapsules(); drawCapsule(0, 0); });
 function openCapsule() {
   if (capMode === 'box') { bxOpen(); return; }
   if (capKind === 'type') return openTypeCap();
-  if (!save.caps[capKind] || capAnim) return;
+  if (!save.caps[capKind]) return;
   unlockAudio();
   const K = CAPS.find(k => k.key === capKind), L = Array.from({ length: capMany(save.caps[capKind]) }, () => capOne(K));
   persist();
-  hideReveal();
-  // plus de suspense pour 3 étoiles et plus
-  const top = L.reduce((a, o) => o.stars > a.stars ? o : a), slow = top.stars >= 3 || K.miss ? 0.7 : 0; // Patoche : même suspense, gagné ou perdu
-  startCapAnim(L.length > 1 ? { many: L, kind: capKind, L: slow } : { ...top, L: slow });
+ 
+  cpPlay(L, { kind: capKind });
 }
 function capOne(K, keys = playKeys()) { // une capsule : tire le robot et le donne tout de suite
   const key = keys[Math.floor(Math.random() * keys.length)], stars = K.miss && Math.random() * 100 >= K.odds[0][1] ? 0 : rollStars(K);
@@ -13983,41 +13932,20 @@ function capOne(K, keys = playKeys()) { // une capsule : tire le robot et le don
   return { key, stars, res };
 }
 // plusieurs capsules ouvertes : une carte par robot (nouveaux d'abord, puis étoiles gagnées, puis doublons)
-function revealMany(L, kind, T) { // T : titre (robot du marchand, sans bouton « Encore »)
+function capCards(L) {
   const M = {}, rank = { new: 0, up: 1, dup: 2 }, miss = L.filter(o => o.res === 'miss').length, sum = (a, fn) => a.reduce((x, o) => x + fn(o), 0), dupF = o => o.res === 'dup' ? CAPSULE.dupFrags * o.stars : 0;
   for (const o of L) if (o.res !== 'miss') { const m = M[o.key] || (M[o.key] = { key: o.key, n: 0, stars: 0, res: 'dup', fr: 0 }); m.n++; m.stars = Math.max(m.stars, o.stars); m.fr += dupF(o); if (rank[o.res] < rank[m.res]) m.res = o.res; }
   const list = Object.values(M).sort((a, b) => rank[a.res] - rank[b.res] || b.stars - a.stars || b.fr - a.fr), G = el('div', 'cmG'), nw = list.filter(m => m.res === 'new').length, fr = sum(L, dupF);
-  sfx(list.length ? 'win' : 'deny');
   for (const m of list) {
     const R = ROBOTS[m.key], T = tc(R.type), d = el('div', 'cmC ' + m.res), cv = document.createElement('canvas'), nm = el('b', '', R.name); drawRobotCard(cv, m.key); d.style.setProperty('--c', T.c); nm.style.color = T.c2;
     d.append(el('i', '', m.res === 'new' ? 'New!' : m.res === 'up' ? `Up to ${m.stars}★` : 'Already owned'), cv, nm, el('span', 'cmS', '★'.repeat(m.stars)), el('small', '', m.fr ? `+${m.fr} fragments` : `${T.label} · ${CLS_LABEL[roleOf(m.key)]}`)); if (m.n > 1) d.append(el('u', '', '×' + m.n));
     G.append(d);
   }
-  const kids = [el('h3', '', T || `${L.length} capsules opened`), el('p', 'tw-need', [nw && `${nw} new robot${nw > 1 ? 's' : ''}`, fr && `+${fmtNum(fr)} fragments`, fr && `+${fmtNum(fr / CAPSULE.dupFrags * ACCT.scopes.dup)} Scopes`].filter(Boolean).join(' · '))];
+  const kids = [el('div', 'nm', `${L.length} capsules opened`), el('p', 'tw-need', [nw && `${nw} new robot${nw > 1 ? 's' : ''}`, fr && `+${fmtNum(fr)} fragments`, fr && `+${fmtNum(fr / CAPSULE.dupFrags * ACCT.scopes.dup)} Scopes`].filter(Boolean).join(' · '))];
   if (miss) kids.push(el('div', 'cmM', `${capOf('patoche').miss}${list.length ? ` (×${miss})` : ''}`));
-  const row = el('div', 'tw-row'), x = el('button', 'tw-x', 'Close'), left = T ? 0 : save.caps[kind] || 0, n = capMany(left); x.type = 'button'; onTap(x, () => $('gqDlg').classList.add('off')); row.append(x);
-  if (left) { const b = el('button', 'tw-go', n > 1 ? `Again ×${n}` : 'One more'); b.type = 'button'; onTap(b, () => { $('gqDlg').classList.add('off'); openCapsule(); }); row.append(b); }
-  gqDlg(...kids, G, row); G.scrollTop = 0;
+  return [...kids, G];
 }
-function startCapAnim(o) { // les 4 bras arrivent, tirent, puis cassent la coque en 4
-  capAnim = { ...o, t0: performance.now(), ticks: 0 };
-  renderCapsules(); drawCapsule();
-  sfx('charge');
-}
-function revealCapsule(key, stars, res) {
-  if (res === 'miss') { sfx('deny'); const b = $('capReveal'); b.innerHTML = ''; b.append(el('div', 'cr-miss', capOf('patoche').miss)); b.classList.add('on'); $('capCv').style.visibility = 'hidden'; return; }
-  sfx('win');
-  const R = ROBOTS[key], T = tc(R.type), box = $('capReveal'); box.innerHTML = '';
-  const cv = document.createElement('canvas'); drawRobotCard(cv, key);
-  const nm = el('div', 'cr-name', R.name); nm.style.color = T.c2;
-  const st = el('div', 'cr-stars', '★'.repeat(stars));
-  const head = res === 'new' ? 'New robot!' : res === 'up' ? `Up to ${stars}★!` : 'Already owned';
-  const sub = res === 'dup' ? `+${CAPSULE.dupFrags * stars} fragments for ${R.name} · +${ACCT.scopes.dup * stars} Scopes` : `${T.label} · ${CLS_LABEL[roleOf(key)]}`;
-  box.append(el('div', 'cr-new', head), cv, nm, st, el('div', 'cr-sub', sub));
-  box.classList.add('on');
-  $('capCv').style.visibility = 'hidden';
-}
-onTap($('capReveal'), () => { hideReveal(); drawCapsule(0, 0); });$('hcaps').addEventListener('click', () => { unlockAudio(); showCapsules(); });
+$('hcaps').addEventListener('click', () => { unlockAudio(); showCapsules(); });
 onTap($('capBack'), () => { if (capFrom === 'bag') showBag(); else if (capFrom === 'shop') showShop(); else showTitle(); });
 onTap($('capOpen'), openCapsule);
 $('hbag').addEventListener('click', () => { unlockAudio(); showBag(); });
@@ -18000,16 +17928,132 @@ function bxLocks(g, R, k, t, p, T, lc) {
   if (p > 0.15) for (let i = 0; i < 2 + Math.floor(p * 4); i++) { let x = (Math.random() - 0.5) * 60, y = -40; g.strokeStyle = i % 2 ? '#ff2626' : '#ffd0c0'; g.lineWidth = 1; g.beginPath(); g.moveTo(x, y); for (let j = 0; j < 4; j++) { x += (Math.random() - 0.5) * 34; y -= 6 + Math.random() * 12; g.lineTo(x, y); } g.stroke(); } // éclairs rouges
 }
 // l'explosion et ce qui reste autour de la pièce, selon sa rareté
-function bxBurst(g, R, w, h, t, bu, rv, r, C, gy) {
+function bxBurst(g, R, w, h, t, bu, rv, r, C, gy, wd = 1) { // wd : plus large autour d'un robot, sans passer devant lui
   const n = [14, 30, 46, 80, 110][r], life = [0.6, 0.8, 1.1, 1.6, 1.8][r]; if (bu < life) for (let i = 0; i < n; i++) { const a = bxRand(i) * 6.283, v = (50 + bxRand(i + 50) * 110) * (0.7 + r * 0.16), e = bu / life, x = Math.cos(a) * v * bu * (1 - e * 0.35), y = -36 + Math.sin(a) * v * bu * 0.8 + 60 * bu * bu; g.globalAlpha = 1 - e; const z = i % 5 ? 2 : 3; R(i % 3 ? C : '#ffffff', x, y, z, z); } g.globalAlpha = 1;
   for (let i = 0; i < [0, 1, 2, 3, 4][r]; i++) { const e = (bu - i * 0.13) / 0.6; if (e <= 0 || e >= 1) continue; g.globalAlpha = 1 - e; g.strokeStyle = i % 2 ? '#ffffff' : C; g.lineWidth = 3 * (1 - e) + 1; g.beginPath(); g.ellipse(0, -30, e * (70 + r * 26), e * (34 + r * 14), 0, 0, 7); g.stroke(); } g.globalAlpha = 1; // ondes de choc
-  if (r >= 2 && !BX.many) for (let i = 0, m = r === 2 ? 6 : 8; i < m; i++) { const a = t * 1.2 + i / m * 6.283, x = Math.cos(a) * 48, y = gy + Math.sin(a) * 15, z = Math.sin(a) > 0 ? 3 : 2; if (Math.abs(x) < 30 && Math.sin(a) < 0) continue; R('#07050d', x - z - 1, y - z - 1, z * 2 + 2, z * 2 + 2); R(C, x - z, y - z, z * 2, z * 2); R('#ffffff', x - z, y - z, z, 1); } // éclats qui tournent
+  if (r >= 2 && !BX.many) for (let i = 0, m = r === 2 ? 6 : 8; i < m; i++) { const a = t * 1.2 + i / m * 6.283, x = Math.cos(a) * 48 * wd, y = gy + Math.sin(a) * 15, z = Math.sin(a) > 0 ? 3 : 2; if (Math.abs(x) < 30 * wd && (wd > 1 || Math.sin(a) < 0)) continue; R('#07050d', x - z - 1, y - z - 1, z * 2 + 2, z * 2 + 2); R(C, x - z, y - z, z * 2, z * 2); R('#ffffff', x - z, y - z, z, 1); } // éclats qui tournent
   if (r === 3) for (let i = 0; i < 46; i++) { const u = (t * (0.22 + bxRand(i) * 0.25) + bxRand(i + 20)) % 1, tw = Math.sin(t * 9 + i) > 0; R(tw ? '#fff0a0' : '#d39a1e', (bxRand(i + 70) - 0.5) * w, -h * 0.85 + u * h, tw ? 3 : 1, 2); } // pluie d'or
-  if (r === 4) { for (let i = 0; i < 40; i++) { const u = (t * (0.7 + bxRand(i)) + bxRand(i + 20)) % 1, a = i / 40 * 6.283, x = Math.cos(a) * 58; g.globalAlpha = 1 - u; const z = Math.round(6 * (1 - u)) + 1; R(u < 0.3 ? '#fff0a0' : u < 0.6 ? '#ff8a2a' : '#ff2626', x - z / 2, gy + 22 + Math.sin(a) * 12 - u * 52, z, z); } g.globalAlpha = 1; if (rv < 0.9 || Math.sin(t * 2.3) > 0.93) for (let i = 0; i < 5; i++) R(i % 2 ? '#ff2626' : '#29e7ff', (Math.random() - 0.5) * w, -Math.random() * h * 0.8, 20 + Math.random() * 60, 1); } // cercle de feu et image qui saute
+  if (r === 4) { for (let i = 0; i < 40; i++) { const u = (t * (0.7 + bxRand(i)) + bxRand(i + 20)) % 1, a = i / 40 * 6.283, x = Math.cos(a) * 58 * wd; if (wd > 1 && Math.abs(x) < 42) continue; g.globalAlpha = 1 - u; const z = Math.round(6 * (1 - u)) + 1; R(u < 0.3 ? '#fff0a0' : u < 0.6 ? '#ff8a2a' : '#ff2626', x - z / 2, gy + 22 + Math.sin(a) * 12 - u * 52, z, z); } g.globalAlpha = 1; if (rv < 0.9 || Math.sin(t * 2.3) > 0.93) for (let i = 0; i < 5; i++) R(i % 2 ? '#ff2626' : '#29e7ff', (Math.random() - 0.5) * w, -Math.random() * h * 0.8, 20 + Math.random() * 60, 1); } // cercle de feu et image qui saute
+}
+// ---------- Ouverture d'une capsule, en plein écran (même fenêtre que les coffres : #bxDlg) ----------
+// La capsule décide de la façon dont les 4 bras l'ouvrent ; les étoiles du robot, allumées une à une, décident de son arrivée.
+// Décor en gros pixels (CP.fs), robot net par-dessus, étincelles devant (CP.fr). Mesures : 260 de haut, comme la capsule au repos.
+var CP_C = ['#a9b1bd', '#1e90ff', '#b23cff', '#ffd400', '#ff2626'], CP_IN = 0.75, CP_GAP = [0.4, 0.45, 0.55, 0.7, 0.95], CP_RV = [0.7, 0.85, 1.15, 1.1, 1.7], CP_WAY = { normal: 0, rare: 1, epique: 2, legendaire: 3, patoche: 4, type: 5 };
+function cpBot(key, D = 5) { // le robot seul, pieds en (90, 160), puis ses silhouettes
+  const c = mk('canvas'); c.width = 180 * D; c.height = 190 * D; const o = { key, c, D }; cpBotDraw(o, 0); { const q = mk('canvas'); q.width = 90; q.height = 95; const x = q.getContext('2d', { willReadFrequently: true }); x.drawImage(c, 0, 0, 90, 95); const d = x.getImageData(0, 0, 90, 95).data; let i = 0; while (i < d.length - 4 && d[i + 3] < 40) i += 4; o.h = Math.max(50, 160 - Math.floor(i / 360) * 2); } o.tint = col => { const w = mk('canvas'); w.width = c.width; w.height = c.height; const g = w.getContext('2d'); g.drawImage(c, 0, 0); g.globalCompositeOperation = 'source-in'; g.fillStyle = col; g.fillRect(0, 0, w.width, w.height); return w; }; return o;
+}
+function cpBotDraw(o, t) { const g = o.c.getContext('2d'), old = ctx, oldR = robot; g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, o.c.width, o.c.height); g.setTransform(o.D, 0, 0, o.D, 0, 0); ctx = g; robot = ROBOTS[o.key]; try { blitRobot34(90, 160, robot, { t, fight: false, skin: '', noShadow: true }, 1, 1.5); } finally { ctx = old; robot = oldR; } }
+function cpStar(g, x, y, r, fill, line, a = 0) { g.beginPath(); for (let i = 0; i < 10; i++) { const q = -Math.PI / 2 + a + i * Math.PI / 5, d = i % 2 ? r * 0.45 : r; g.lineTo(x + Math.cos(q) * d, y + Math.sin(q) * d); } g.closePath(); g.lineJoin = 'round'; g.lineWidth = 4; g.strokeStyle = line; g.stroke(); g.fillStyle = fill; g.fill(); }
+function cpBolt(g, x0, y0, x1, y1, c, w = 2) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.moveTo(x0, y0); for (let i = 1; i < 6; i++) g.lineTo(x0 + (x1 - x0) * i / 6 + (Math.random() - 0.5) * 22, y0 + (y1 - y0) * i / 6 + (Math.random() - 0.5) * 16); g.lineTo(x1, y1); g.stroke(); }
+// où sont les 4 quartiers et les 4 mains, selon la capsule ; p : effort (0 à 1), e : après la rupture (0 à 1)
+function cpShell(way, p, e, t, i, out) {
+  const [qx, qy] = CP_Q[i], w = Math.sin(t * 40 + i * 2) * p;
+  if (way === 1) return [qx * (1 + p * p * 5 + e * (150 + out)), qy * p * 1.5 + w * 0.6, e * qx * 0.12]; // rare : deux portes
+  if (way === 2) { const u = Math.max(0, (p - 0.74) / 0.26); return [qx * (1 + u * u * 11 + e * (118 + out * 0.5)) + w * (u ? 0.8 : 0.2), qy * (1 + u * u * 8 + e * 80) + e * e * 14, e * qx * qy * 0.7]; } // épique : découpée au laser, puis les pinces l'attrapent et l'arrachent
+  if (way === 3) { const a = p * p * p * 6.283 + e * 0.5, k = 1 + p * p * 15 + e * (124 + out * 0.45), j = Math.sin(t * 61 + i * 9) * p * 3; return [Math.cos(a) * qx * k - Math.sin(a) * qy * k + w * 2.6, Math.sin(a) * qx * k + Math.cos(a) * qy * k + j, e * qx * qy * 0.8 + w * 0.035]; } // légendaire : les 4 morceaux tournent et tremblent, tenus par les pinces
+  if (way === 5) return [w * 0.5, qy * (1 + p * p * 6 + e * 170), 0]; // type : le haut monte, le bas descend
+  return [qx * (1.5 + p * p * 9 + e * (118 + out * 0.5)), qy * (1.2 + p * p * 7 + e * 78) + e * e * 14, e * qx * qy * 0.7 + w * 0.01]; // normale et Patoche : arrachée en 4
+}
+function cpPaint(c, W, H, now, A) {
+  const VH = 260, U = H / VH, VW = W / U, px = CP.px, lw = Math.ceil(VW / px), lh = Math.ceil(VH / px), M = CP.fs || (CP.fs = mk('canvas')), F = CP.fr || (CP.fr = mk('canvas')), fh = 150, fk = VH / fh, fw = Math.ceil(VW / fk);
+  if (M.width !== lw || M.height !== lh) { M.width = lw; M.height = lh; } if (F.width !== fw || F.height !== fh) { F.width = fw; F.height = fh; }
+  const g = c.getContext('2d'), m = M.getContext('2d'), f = F.getContext('2d'), t = now / 1000, s = (now - A.t0) / 1000, K = A.K, way = A.way, n = A.n, r = Math.max(0, n - 1), bu = s - A.B, rv = s - A.RV, cl = v => Math.max(0, Math.min(1, v)), p = cl((s - CP_IN) / (A.B - CP_IN)), lit = A.at.filter(a => s >= a).length;
+  const C = A.C, lc = A.t2 || !lit ? K.c : CP_C[lit - 1], X = VW / 2, CY = 130, sy = 226, k = Math.min(A.sm ? 1.15 : 1.5, (A.sm ? 100 : 132) / (A.bot ? A.bot.h : 80)), fy = A.sm ? 112 : 144, OX = (VW - 260) / 2, hot = Math.max(0, ...A.at.map(a => s >= a ? 1 - (s - a) / 0.3 : 0));
+  let sh = bu < 0 ? p * p * (way === 3 ? 7 : 2) + hot * (1 + lit) : bu < 0.4 ? (1 - bu / 0.4) * [2, 3, 4, 6, 7][r] : 0; if (rv > 0 && rv < 0.5) sh += (1 - rv * 2) * [0, 3, 1, 9, 11][r]; if (SET.shake != null) sh *= SET.shake / 100; const jx = (Math.random() - 0.5) * sh, jy = (Math.random() - 0.5) * sh, night = n === 5 && !A.t2 && bu > 0.2 && rv < 0;
+  m.setTransform(1, 0, 0, 1, 0, 0); m.globalAlpha = 1; m.fillStyle = '#05040f'; m.fillRect(0, 0, lw, lh); m.setTransform(1 / px, 0, 0, 1 / px, jx / px, jy / px);
+  const el2 = (x, y, a, b, q) => { m.fillStyle = q; m.beginPath(); m.ellipse(x, y, a, b, 0, 0, 7); m.fill(); }, glow = (x, y, R, q, a) => { const G = m.createRadialGradient(x, y, 4, x, y, R); G.addColorStop(0, q); G.addColorStop(1, q + '00'); m.globalAlpha = a; m.fillStyle = G; m.fillRect(-20, -20, VW + 40, VH + 40); m.globalAlpha = 1; };
+  if (!night) { // le fond : la salle, éclairée par la capsule
+    m.fillStyle = '#100d24'; m.fillRect(-20, 214, VW + 40, 60); m.strokeStyle = 'rgba(120,130,200,.16)'; m.lineWidth = 1.5; for (let i = -10; i <= 10; i++) { m.beginPath(); m.moveTo(X + i * 26, 214); m.lineTo(X + i * 62, 262); m.stroke(); } for (const y of [218, 228, 244]) { m.beginPath(); m.moveTo(-20, y); m.lineTo(VW + 20, y); m.stroke(); }
+    for (let i = 0; i < 4; i++) for (const d of [-1, 1]) { const x = X + d * (150 + i * 62); m.fillStyle = '#0d0b1e'; m.fillRect(x - 20, -20, 40, 234); m.fillStyle = '#17142e'; m.fillRect(x - 20, -20, 3, 234); m.fillStyle = (Math.floor(t * (3 + p * 9)) + i) % 4 ? '#1d1a38' : lc; m.fillRect(x - 3, 40, 6, 22); m.fillRect(x - 3, 150, 6, 22); }
+    if (bu < 0) glow(X, CY, 110 + p * 70, lc, 0.35 + p * 0.35 + hot * 0.25);
+  }
+  const beam = Math.max(0, 1 - Math.max(0, rv) * 1.6);
+  if (bu > 0 && !night && !A.miss) { // derrière le robot : halo et rayons, de plus en plus forts avec les étoiles
+    glow(X, fy - 34 * k, [90, 110, 135, 175, 210][r], C, 0.7); const N = [0, 6, 10, 16, 20][r], len = [0, 110, 160, 330, 420][r] * cl(rv > 0 ? 0.4 + rv * 2 : 0.4);
+    m.save(); m.translate(X, fy - 34 * k); m.rotate(t * (r > 3 ? -0.45 : 0.28)); for (let i = 0; i < N; i++) { m.rotate(Math.PI * 2 / N); m.globalAlpha = i % 2 ? 0.16 : 0.32; m.fillStyle = r === 4 && i % 2 ? '#ffffff' : C; m.beginPath(); m.moveTo(0, 0); m.lineTo(len, -len * 0.07); m.lineTo(len, len * 0.07); m.fill(); } m.restore(); m.globalAlpha = 1;
+  }
+  if (!night) { el2(X, sy + 8, 74, 14, '#07050d'); el2(X, sy + 5, 70, 12, '#2a2648'); el2(X, sy, 70, 12, '#4a4574'); el2(X, sy - 1, 60, 9, lc); el2(X, sy - 1, 54, 7.5, '#120d24'); } // socle
+  if (bu > 0 && !A.miss && !night) { const q = cl(bu * 3); el2(X, fy + 2, 46 * k * q, 9.5 * k * q, C); el2(X, fy + 2, 42 * k * q, 8 * k * q, '#0b0818'); m.globalAlpha = 0.35; el2(X, fy + 2, 34 * k * q, 5.5 * k * q, C); m.globalAlpha = 1; } // plateau du robot
+  // la capsule et ses bras
+  const e = cl(bu / 0.75), E = 1 - (1 - e) ** 2;
+  if (e < 1 && !(night && bu > 0.5)) {
+    const wob = way === 4 && bu < 0 ? Math.sin(t * 26) * 13 * p : 0, hop = way === 4 && bu < 0 ? -Math.abs(Math.sin(t * 13)) * 12 * p : 0, cx = X + wob, cy = CY + hop - 5 * cl(s * 2), off = CP_Q.map((_, i) => cpShell(way, p, bu > 0 ? Math.max(0.01, E) : 0, t, i, OX)), arms = [];
+    CP_Q.forEach(([qx, qy], i) => { const a = capEase((s - i * 0.06) / CP_IN), [ox, oy] = off[i], x0 = X + qx * (170 + OX * 0.9), y0 = qy < 0 ? -24 : 284; let hx = cx + qx * 34 + ox, hy = cy + qy * 44 + oy;
+      if (way === 2 && bu < 0) { const u = capEase((p - 0.56) / 0.16); hx = X + qx * 92 + (hx - X - qx * 92) * u; hy = CY + qy * 58 + (hy - CY - qy * 58) * u; } if (bu > 0 && way === 5) { hx += qx * E * 160; hy += qy * E * 60; } const bx = X + qx * (190 + OX), by = CY + qy * 130; arms.push([bx + (hx + qx * 12 - bx) * a, by + (hy - by) * a, x0, y0]); });
+    if (p > 0) { m.globalAlpha = 1 - e; const o = 8 + p * 26; glow(cx, cy, 40 + p * 50, '#ffffff', (0.3 + p * 0.6) * (1 - e)); if (way === 0 || way === 4) { m.fillStyle = '#ffffff'; m.fillRect(cx - o * 0.12, cy - 76, o * 0.24, 152); m.fillRect(cx - 36, cy - o * 0.12, 72, o * 0.24); } m.globalAlpha = 1; }
+    m.save(); m.translate(cx, cy); m.scale(0.95, 0.95); m.globalAlpha = 1 - e * e; drawCrystal(m, K, t, { px: 1, off, glow: p, open: 0, burst: bu > 0 ? Math.max(0.01, e) : 0 }); m.restore(); m.globalAlpha = 1;
+    if (p > 0 && bu < 0) { const P = crysPal(K.c);
+      if (way === 1) for (const [x, y] of arms) if (Math.random() < 0.35 + p * 0.6) cpBolt(m, x, y, cx + (Math.random() - 0.5) * 20, cy + (Math.random() - 0.5) * 90, Math.random() < 0.5 ? '#ffffff' : '#7cc8ff'); // courant
+      if (way === 2) { const u = cl(p / 0.54); m.globalAlpha = 0.6 + 0.4 * Math.sin(t * 30); m.fillStyle = '#ffb0ff'; m.fillRect(cx - 2.5, cy - 78 * u, 5, 156 * u); m.fillRect(cx - 36 * u, cy - 2.5, 72 * u, 5); m.globalAlpha = 1; } // la découpe reste brûlante
+      if (way === 2 && p < 0.56) CP_Q.forEach(([qx, qy], i) => { const q = (p * 3.6 + i * 0.25) % 1, v = i % 2, x = v ? cx : cx + qx * 36 * (1 - q), y = v ? cy + qy * 80 * (1 - q) : cy, [ax, ay] = arms[i]; m.strokeStyle = '#d873ff'; m.lineWidth = 5; m.beginPath(); m.moveTo(ax - qx * 14, ay); m.lineTo(x, y); m.stroke(); m.strokeStyle = '#ffffff'; m.lineWidth = 2; m.stroke(); for (let j = 0; j < 5; j++) { m.fillStyle = j % 2 ? '#ffffff' : '#ffb0ff'; m.fillRect(x + (Math.random() - 0.5) * 26, y + (Math.random() - 0.5) * 26, 3, 3); } }); // lasers
+      if (way === 3) for (let i = 0; i < 26; i++) { const a = i * 0.8 + t * (4 + p * 14), R = 44 + (i % 5) * 12 - p * 8; m.fillStyle = i % 3 ? '#ffd400' : '#fff6c0'; m.fillRect(cx + Math.cos(a) * R, cy + Math.sin(a) * R * 1.35, 3, i % 4 ? 3 : 6); } // tourbillon d'or
+      if (way === 0 || way === 4) for (let i = 0; i < 4 + p * 12; i++) { m.fillStyle = i % 3 ? '#ffffff' : P[0]; m.fillRect(cx + (i % 2 ? (Math.random() - 0.5) * 70 : 0), cy + (i % 2 ? 0 : (Math.random() - 0.5) * 150), 3, 3); }
+      if (way === 5) gearOn().forEach((ty, i, L) => { const a = t * 1.5 + p * p * 14 + i * 6.283 / L.length, R = 86 * (1 - p * 0.75); m.fillStyle = ty === A.t2 ? '#ffffff' : '#07050d'; const x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R * 0.8; m.fillRect(x - 6, y - 6, 12, 12); m.fillStyle = tc(ty).c; m.fillRect(x - 4, y - 4, 8, 8); }); } // les types sont aspirés
+    arms.forEach(([x, y, x0, y0], i) => capArm(m, x0, y0, x, y, i, way === 2 ? cl((p - 0.68) / 0.06) : cl((s - CP_IN) / 0.15), K, p > 0.6));
+  }
+  if (!A.t2 && s > 0.35 && bu < 0.35) { // les 5 étoiles à allumer
+    m.globalAlpha = bu > 0 ? 1 - bu / 0.35 : cl((s - 0.35) * 4); for (let i = 0; i < 5; i++) { const on = way === 4 ? bu > 0 ? !A.miss : p > 0 && Math.floor(t * (5 + p * 9)) % 5 === i : i < lit, z = i < lit && way !== 4 ? Math.max(0, 1 - (s - A.at[i]) / 0.3) : 0, x = X + (i - 2) * 36, y = 22 + Math.abs(i - 2) * 3; if (z) glow(x, y, 46, '#ffe14a', z * 0.9); cpStar(m, x, y, 13 + z * 9, on ? '#ffe14a' : '#1d1a38', on ? '#7a4a00' : '#07050d', z * 1.2); if (on) { m.fillStyle = '#ffffff'; m.fillRect(x - 4, y - 5, 4, 3); } } m.globalAlpha = 1;
+  }
+  // l'arrivée du robot : l'arrière
+  if (bu > 0 && !A.miss) {
+    if (n === 4 && !A.t2) { const w = 60 * cl(bu * 2) * beam; m.globalAlpha = 0.5; m.fillStyle = C; m.fillRect(X - w, -20, w * 2, fy + 20); m.globalAlpha = 0.9; m.fillStyle = '#fff6c0'; m.fillRect(X - w * 0.45, -20, w * 0.9, fy + 20); m.globalAlpha = 1; if (rv > 0) { m.strokeStyle = '#fff0a0'; m.lineWidth = 3; m.globalAlpha = Math.max(0.25, 1 - rv); for (let i = 0; i < 8; i++) { const a = i * 0.785 + 0.3, R = 150 * cl(rv * 5); m.beginPath(); m.moveTo(X + Math.cos(a) * 40 * k, fy + Math.sin(a) * 9); m.lineTo(X + Math.cos(a + 0.12) * R * 0.6, fy + Math.sin(a + 0.12) * R * 0.17); m.lineTo(X + Math.cos(a) * R, fy + Math.sin(a) * R * 0.24); m.stroke(); } m.globalAlpha = 1; } } // légendaire : colonne d'or et sol fendu
+    if (night && bu > 0.35) for (const [a, b] of [[0.55, 0.12], [0.95, 0.12], [1.3, 0.4]]) if (bu > a && bu < a + b) { m.fillStyle = 'rgba(255,60,60,.22)'; m.fillRect(-20, -20, VW + 40, VH + 40); for (const d of [-1, 1]) { cpBolt(m, X + d * (60 + Math.random() * 90), -10, X + d * 30, fy, '#ff5a5a', 5); cpBolt(m, X + d * (60 + Math.random() * 90), -10, X + d * 30, fy, '#ffffff', 2); } } // 5 étoiles : le noir, puis la foudre
+    if (rv > 0 && r >= 4) for (let i = 0; i < 5; i++) { const a = t * 1.1 + i * 1.2566; if (Math.sin(a) < 0) cpStar(m, X + Math.cos(a) * 68 * k, fy - 34 * k + Math.sin(a) * 20, 8, '#b98a00', '#3d2606', t); }
+  }
+  g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(M, 0, 0, lw * px * U, lh * px * U);
+  // le robot, net
+  if (bu > 0 && A.bot) { const b = A.bot, q = cl(bu / (A.RV - A.B)); g.setTransform(U, 0, 0, U, jx * U, jy * U); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high';
+    const bot = (im, y = fy, kx = k, ky = k, cut = 0) => { const h = im.height, o = cut * h; g.drawImage(im, 0, o, im.width, h - o, X - 90 * kx, y - 160 * ky + cut * 190 * ky, 180 * kx, 190 * ky * (1 - cut)); }, rim = (im, w) => { for (let i = 0; i < 8; i++) { const a = i * 0.7854; g.save(); g.translate(Math.cos(a) * w, Math.sin(a) * w); bot(im); g.restore(); } };
+    if (rv <= 0) {
+      if (A.t2 || n === 3) { const u = cl(q * 1.15), cut = 1 - (0.1 + 0.84 * u); g.globalAlpha = 0.25; bot(A.w.c); g.globalAlpha = 0.8; bot(A.w.c, fy, k, k, cut); g.globalAlpha = 0.55; bot(A.w.w, fy, k, k, cut); g.globalAlpha = 1; const y = fy - 160 * k + cut * 190 * k; g.fillStyle = C; g.fillRect(X - 74 * k, y - 2, 148 * k, 5); g.fillStyle = '#ffffff'; g.fillRect(X - 74 * k, y, 148 * k, 1.5); } // reconstruit par un rayon, des pieds à la tête
+      else if (n === 2) { const u = cl((q - 0.35) / 0.65), y = fy - 230 * (1 - u * u); if (u > 0) { g.globalAlpha = 0.35; bot(A.w.c, y - 26); g.globalAlpha = 1; bot(A.w.c, y); } } // il tombe du plafond
+      else if (n === 4) { const u = cl((q - 0.4) / 0.6), y = fy - 260 * (1 - u * u * u); if (u > 0) { for (let i = 3; i > 0; i--) { g.globalAlpha = 0.22; bot(A.w.c, y - i * 26); } g.globalAlpha = 1; bot(A.w.w, y); } } // il descend du ciel comme une comète
+      else if (n === 5) { if (bu > 0.35) { const v = 0.35 + 0.65 * Math.abs(Math.sin(bu * 5)); g.globalAlpha = v; rim(A.w.c, 2.2); g.globalAlpha = 1; bot(A.w.k); } } // sa silhouette dans le noir
+      else { const z = k * (0.25 + 0.75 * capEase(q)); bot(A.w.w, fy, z, z); } // il sort de la fumée
+    } else { cpBotDraw(b, t); const sq = n === 2 || n === 4 ? 0.16 * Math.max(0, 1 - rv / 0.25) : 0; if (n > 1) { g.globalAlpha = 0.85; rim(A.w.c, 1.3); g.globalAlpha = 1; } bot(b.c, fy, k * (1 + sq), k * (1 - sq)); const w = Math.max(0, 1 - rv / 0.3); if (w) { g.globalAlpha = w; bot(A.w.w, fy, k * (1 + sq), k * (1 - sq)); g.globalAlpha = 1; } }
+  }
+  // devant : fumée, éclats, pluie d'or, feu
+  f.setTransform(1, 0, 0, 1, 0, 0); f.globalAlpha = 1; f.clearRect(0, 0, fw, fh); const R = (q, x, y, a, b) => { f.fillStyle = q; f.fillRect(Math.round(x), Math.round(y), Math.round(a), Math.round(b)); };
+  if (bu > 0) { f.setTransform(1, 0, 0, 1, Math.round(fw / 2), Math.round(fy / fk));
+    if (bu < 0.7) for (let i = 0; i < 40; i++) { const a = i * 2.4, v = (40 + i * 37 % 90) * E * 0.8; f.globalAlpha = 1 - e; R(i % 3 ? K.c : '#ffffff', Math.cos(a) * v * 1.4, -10 + Math.sin(a) * v + 40 * e * e, 2, 2); } // la coque
+    if (A.miss || (n === 1 && !A.t2)) for (let i = 0; i < 26; i++) { const u = cl((bu - bxRand(i) * 0.25) / (A.miss ? 1.6 : 1.1)); if (u <= 0 || u >= 1) continue; const z = 6 + u * 14, a = bxRand(i + 5) * 6.283; f.globalAlpha = (1 - u) * 0.8; R(i % 3 ? '#8f99bd' : '#c9d2e8', Math.cos(a) * u * 46 - z / 2, (A.miss ? 0 : -24) + Math.sin(a) * u * 26 - u * 22 - z / 2, z, z); } // fumée
+    f.globalAlpha = 1; if (!A.miss && !night) bxBurst(f, R, fw, fh, t, rv > 0 ? rv : 9, rv, rv > 0 ? r : 0, C, -20 * k, 1.35); if (n === 2 && rv > 0 && rv < 0.5) for (let i = 0; i < 18; i++) { f.globalAlpha = 1 - rv * 2; R('#c9d2e8', (i % 2 ? 1 : -1) * (18 + rv * (30 + i * 6)), -1 - bxRand(i) * 9 * rv, 3, 3); }
+    f.setTransform(1, 0, 0, 1, 0, 0); f.globalAlpha = 1; }
+  const fl = bu > 0 && bu < 0.2 ? (1 - bu / 0.2) * 0.85 : 0, f2 = rv > 0 && !A.miss ? Math.max(0, 1 - rv / 0.25) * [0.2, 0.4, 0.6, 0.9, 1][r] : 0; if (fl > 0) { f.globalAlpha = fl; f.fillStyle = r > 1 ? C : '#ffffff'; f.fillRect(0, 0, fw, fh); } if (f2 > 0) { f.globalAlpha = f2; f.fillStyle = '#ffffff'; f.fillRect(0, 0, fw, fh); } f.globalAlpha = 1;
+  g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(F, 0, 0, fw * fk * U, H);
+  if (rv > 0 && r >= 4 && !A.miss) { g.setTransform(U, 0, 0, U, 0, 0); for (let i = 0; i < 5; i++) { const a = t * 1.1 + i * 1.2566; if (Math.sin(a) >= 0) { const x = X + Math.cos(a) * 86 * k, y = fy - 56 * k + Math.sin(a) * 20; cpStar(g, x, y, 11, '#ffe14a', '#3d2606', t); } } } // les 5 étoiles tournent autour du robot
+}
+// L : les capsules ouvertes ({ key, stars, res }) ; o : { kind, t2, last } ; last : pas de bouton « Encore »
+function cpPlay(L, o = {}) {
+  const top = L.reduce((a, x) => x.stars > a.stars ? x : a), K = o.t2 ? { ...TYPE_CAP, c: tc(o.t2).c } : capOf(o.kind), miss = top.res === 'miss', n = o.t2 ? 3 : miss ? 1 : top.stars, way = CP_WAY[K.key] || 0, C = o.t2 ? K.c : CP_C[Math.max(0, n - 1)];
+  const at = []; let s = CP_IN + 0.15; if (o.t2 || way === 4) s += 1.7; else for (let i = 0; i < n; i++) at.push(s += CP_GAP[i]); // le moment où chaque étoile s'allume : même rythme pour tous, on ne sait pas si une autre va suivre
+  if (way === 2) s += 0.75; if (way === 3) s += 0.35; const B = s + 0.45, bot = miss ? null : cpBot(top.key), w = bot && { w: bot.tint('#ffffff'), c: bot.tint(C), k: bot.tint('#05030a') }; BX.many = false;
+  BX.A = { cp: 1, L, o, top, K, way, n, C, t2: o.t2, miss, at, B, RV: B + (miss ? 0.7 : o.t2 ? 1.1 : CP_RV[n - 1]), bot, w, wait: L.length > 1 && !miss ? 1 : 0, t0: performance.now(), tick: 0 };
+  const D = $('bxDlg'); $('gqDlg').classList.add('off'); D.classList.remove('fin'); D.classList.add('on'); D.style.setProperty('--kc', K.c); D.style.setProperty('--rc', C); $('bxTtl').textContent = o.t2 ? 'Type capsule' : `Capsule: ${K.name.toLowerCase()}`; if (L.length > 1) $('bxTtl').append(` ×${L.length}`); $('bxOut').replaceChildren(); sfx('charge'); if (!BX.raf) BX.raf = requestAnimationFrame(bxLoop);
+}
+function cpTick(now, A) {
+  const c = $('bxCv'), W = c.clientWidth, H = c.clientHeight, d = devDpr(2), w = Math.round(W * d), h = Math.round(H * d); if (!W || !H) return; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } A.sm = VPH() < 340;
+  cpPaint(c, w, h, now, A); const s = (now - A.t0) / 1000;
+  if (!A.a && s > CP_IN) { A.a = 1; sfx('slam'); } const lit = A.at.filter(a => s >= a).length; if (lit > A.tick) { A.tick = lit; bxTone([523, 587, 698, 880, 1047][lit - 1], 0.35, 0.09); sfx(lit > 3 ? 'kill' : 'hit'); }
+  if (!A.at.length && s > CP_IN && s < A.B) { const q = Math.floor((s - CP_IN) * 6); if (q > A.tick) { A.tick = q; sfx('hit'); } }
+  if (A.way === 2 && !A.g && s > CP_IN + (A.B - CP_IN) * 0.72) { A.g = 1; sfx('slam'); }
+  if (!A.b && s > A.B) { A.b = 1; sfx('slam'); sfx(A.way === 1 ? 'zap' : A.way === 3 ? 'phase' : 'kill'); } if (!A.d && A.n > 1 && !A.t2 && s > A.B + 0.4) { A.d = 1; sfx(['', 'dash', 'phase', 'phase', 'boss'][A.n - 1]); }
+  if (!A.e && s > A.RV) { A.e = 1; if (!A.miss) { if (A.n === 2 || A.n > 3) sfx('slam'); if (A.n === 5) sfx('zap'); sfx('win'); if (A.n > 3) [784, 988, 1175, 1568].forEach((q, i) => setTimeout(() => bxTone(q, 0.4, 0.06), 500 + i * 110)); } }
+  if (!A.fin && s > A.RV + A.wait) cpEnd();
+}
+function cpEnd() { // le robot, son nom, ses étoiles et les boutons ; plusieurs capsules : une carte par robot
+  const A = BX.A, D = $('bxDlg'), O = $('bxOut'); A.fin = true; A.t0 = Math.min(A.t0, performance.now() - A.RV * 1000); D.classList.add('fin'); O.classList.toggle('many', A.L.length > 1); if (A.miss) sfx('deny');
+  const row = el('div'), x = el('button', 'tw-x', 'Close'), left = A.o.last || A.t2 ? 0 : save.caps[A.o.kind] || 0, n = Math.min(capMany(left), A.L.length); row.id = 'bxRow'; x.type = 'button'; onTap(x, bxClose); row.append(x);
+  if (left) { const b = el('button', 'tw-go', n > 1 ? `Again ×${n}` : `Again · ×${left}`); b.type = 'button'; onTap(b, () => { capQty = n; openCapsule(); }); row.append(b); }
+  if (A.L.length > 1) { O.replaceChildren(...capCards(A.L), row); return; } if (A.miss) { O.replaceChildren(el('div', 'cr-miss', A.K.miss), row); return; }
+  const { key, stars, res } = A.top, R = ROBOTS[key], T = tc(R.type), nm = el('div', 'nm', R.name); nm.style.color = T.c2;
+  if (A.t2) { const ty = el('div', 'cr-ty'); for (const t of [R.type, A.t2]) { const s = el('span', '', tc(t).label); s.prepend(typeIcon(t)); s.style.setProperty('--kc', tc(t).c); ty.append(s); } O.replaceChildren(el('div', 'rar', 'Dual type!'), nm, ty, el('p', '', 'Choose its spells in the Garage'), row); return; }
+  const st = el('div', 'cr-stars'); for (let i = 0; i < stars; i++) { const u = el('i', '', '★'); u.style.animationDelay = 0.2 + i * 0.12 + 's'; st.append(u); }
+  O.replaceChildren(el('div', 'rar', res === 'new' ? 'New robot!' : res === 'up' ? `Up to ${stars}★!` : 'Already owned'), nm, st, el('p', '', res === 'dup' ? `+${CAPSULE.dupFrags * stars} fragments for ${R.name} · +${ACCT.scopes.dup * stars} Scopes` : `${T.label} · ${CLS_LABEL[roleOf(key)]}`), row);
 }
 var bxView = 150; // hauteur de la petite image
 function bxLoop(now) {
-  const A = BX.A; if (!A || !$('bxDlg').classList.contains('on')) { BX.raf = 0; return; } BX.raf = requestAnimationFrame(bxLoop); if (document.hidden) return; if (A.fin && now - BX.last < 45) return; BX.last = now;
+  const A = BX.A; if (!A || !$('bxDlg').classList.contains('on')) { BX.raf = 0; return; } BX.raf = requestAnimationFrame(bxLoop); if (document.hidden) return; if (A.fin && now - BX.last < 45) return; BX.last = now; if (A.cp) { cpTick(now, A); return; }
   A.sm = VPH() < 340; const c = $('bxCv'), W = c.clientWidth, H = c.clientHeight; if (!W || !H) return; const w = Math.ceil(W / H * bxView); if (c.width !== w || c.height !== bxView) { c.width = w; c.height = bxView; }
   bxPaint(c.getContext('2d'), w, bxView, now, A.k, A); const s = (now - A.t0) / 1000, B = BX_IN + A.work, p = (s - BX_IN) / A.work;
   if (!A.a && s > BX_IN) { A.a = 1; sfx(A.k === 2 ? 'phase' : 'slam'); }
@@ -18033,7 +18077,7 @@ function bxPlay(box, L, free, n, M) { // L : les pièces déjà rangées dans le
   BX.many = L.length > 1; BX.A = { box, k, it, r, r0, gear, tint, free, n, M, many: L.length > 1 ? L : null, work: BX_WORK[k] + (r - r0) * 0.3, t0: performance.now(), tick: 0 };
   const D = $('bxDlg'); D.classList.remove('fin'); D.classList.add('on'); $('bxTtl').textContent = box.name + (n > 1 ? ` ×${n}` : ''); D.style.setProperty('--kc', box.c || BX_T[k].c); $('bxOut').replaceChildren(); sfx('dash'); if (!BX.raf) BX.raf = requestAnimationFrame(bxLoop);
 }
-function bxSkip() { const A = BX.A; if (A && !A.fin && performance.now() - A.t0 > 350) bxEnd(); }
+function bxSkip() { const A = BX.A; if (A && !A.fin && performance.now() - A.t0 > 350) A.cp ? cpEnd() : bxEnd(); }
 onTap($('bxCv'), bxSkip); onTap($('bxSkip'), bxSkip); addEventListener('keydown', e => { if (e.key !== 'Escape' || !BX.A) return; e.stopPropagation(); BX.A.fin ? bxClose() : bxSkip(); }, true);
 // Ouvre une boîte (achetée : free = false, on paie) ou un coffre gagné (free = true, on en retire un du stock).
 // Les pièces vont tout de suite dans le sac : quitter pendant l'animation ne fait rien perdre.
@@ -18254,7 +18298,7 @@ function mkPick(o, D) { // le joueur choisit, puis paie
     onTap(b, () => {
       if (!mkPay(o)) return;
       if (!K) { mkDone(); openBox(D, false, 1, { [D.pick]: v }); return; }
-      save.caps[D.cap] = (save.caps[D.cap] || 0) + 1; const r = capOne(CAPS.find(k => k.key === D.cap), K); mkDone(); mkWait(D, () => revealMany([r], D.cap, 'Your robot'));
+      save.caps[D.cap] = (save.caps[D.cap] || 0) + 1; const r = capOne(CAPS.find(k => k.key === D.cap), K); mkDone(); cpPlay([r], { kind: D.cap, last: true });
     }); G.append(b);
   }
   gqDlg(el('h3', '', D.name), el('p', 'gqnt', `Tap your choice to pay ${fmtNum(mkPrice(o))} Scopes.`), G, mkRow(['Cancel', mkOff]));
@@ -20930,6 +20974,9 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 44, d: 'December 31 · Capsule opening', L: [
+    { ic: () => itemCanvas(ITEM.cap_legendaire), t: 'Stars light up one by one', x: 'Capsules now open in full screen, and each kind of capsule opens in its own way.' },
+    { ic: () => itemCanvas(ITEM.cap_epique), t: 'Robot arrivals', x: 'From 1 to 5 stars, your robot never arrives the same way.' }] },
   { id: 43, d: 'December 31 · Chest opening', L: [
     { ic: () => itemCanvas(ITEM.gb_zinzo), t: 'A real opening', x: 'Every gear chest opens in its own way, and the light depends on the rarity of the piece.' },
     { ic: () => itemCanvas(ITEM.gb_epique), t: 'New Chests tab', x: 'At the Capsule machine, next to the capsules: open 1, 5, 10 or all your chests at once.' }] },
