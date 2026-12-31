@@ -23,7 +23,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2954676969">
+<meta name="olin-build" content="364530055">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -15335,14 +15335,14 @@ function shipBig(t, S) { // grande coque sous le vaisseau, ailes doubles, tourel
   for (const [p, q] of [[b, d], [c, d]]) for (const k of [0.34, 0.66]) { const [x, y] = lp(p, q, k); hubRect(x - 17, y + 8, 34, 18, '#3a3058'); hubRect(x - 17, y + 8, 34, 3, au); hubRect(x - 12, y + 18, 24, 9, S.c); hubRect(x - 7, y + 20, 14, 6, '#ffffff'); }
   for (const [u, v] of [[-196, -70], [196, -70]]) { const [x, y] = P(u, v); hubRect(x - 11, y - 9, 22, 11, '#3a3058'); hubRect(x - 11, y - 9, 22, 2, '#6a5a98'); for (const s of [-5, 3]) { hubRect(x + s, y - 25, 3, 18, '#8e99b3'); hubRect(x + s, y - 27, 3, 3, S.c); } } // tourelles
 }
-function shipFloorG(t, S) { // tapis aux couleurs de la guilde, bordé d'or
-  const P = hubUV, st = (a, b, c) => hubPoly([P(-a, 40), P(a, 40), P(a, b), P(-a, b)], c), k = gdMix(S.c, -0.45); st(34, 270, '#8a5608'); st(31, 268, k); st(24, 268, gdMix(S.c, -0.6));
-  for (const s of [-1, 1]) { const Q = (a, b, c) => hubPoly([P(s * 60, -30 - a), P(s * 210, 78 - a), P(s * 210, 78 + a), P(s * 60, -30 + a)], c); Q(17, 0, '#8a5608'); Q(14, 0, k); }
+function shipFloorG(t, S) { // sol de la guilde : plus de tapis (ils gênaient la vue), juste deux filets fins qui longent les bords
+  const E = k => [SHIP.N, SHIP.R, SHIP.T, SHIP.L, SHIP.N].map(p => hubUV(p[0] * k, 24 + (p[1] - 24) * k)), g = hb;
+  g.globalAlpha = 0.5; hubStroke(E(0.93), '#8a5608', 1); g.globalAlpha = 0.45 + 0.1 * Math.sin(t * 2); hubStroke(E(0.9), S.c, 1); g.globalAlpha = 1;
 }
 function shipSeal(t, S) { // le blason gravé au centre, et son anneau
   const g = hb, [x, y] = hubUV(0, -30), B = gdCrest(S), pu = 0.8 + 0.2 * Math.sin(t * 2); g.save(); g.translate(x, y); g.scale(1, 0.5); g.strokeStyle = '#dc9a14'; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 60, 0, 7); g.stroke(); g.strokeStyle = S.c; g.globalAlpha = pu; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 53, 0, 7); g.stroke();
   for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + t * 0.15; g.fillStyle = i % 3 ? S.c : '#ffffff'; g.fillRect(Math.cos(a) * 66 - 2, Math.sin(a) * 66 - 3, 4, 6); }
-  g.globalAlpha = 0.92; g.imageSmoothingEnabled = false; g.drawImage(B, -40, -43, 81, 87); g.restore();
+  g.globalAlpha = 0.3; g.imageSmoothingEnabled = false; g.drawImage(B, -40, -43, 81, 87); g.restore();
 }
 function shipFlags(t, S) { // drapeaux sur les murs du nez, qui flottent
   const g = hb, H = HISO.wall; for (const [u, v] of [[-136, -92], [136, -92], [-262, 138], [262, 138]]) {
