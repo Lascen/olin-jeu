@@ -23,7 +23,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2771118276">
+<meta name="olin-build" content="3550789229">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -410,6 +410,30 @@ canvas.px{display:block}
 #bagFlt{margin:0 0 5px} #fgFlt button{height:30px}
 #bagFilters button .sicon{width:18px;height:18px}
 #bagBody{flex:1;min-height:0;display:flex;gap:10px}
+.fbar .fb-open{--k:#29e7ff;height:36px;padding:0 13px;gap:8px;font-size:11.5px;color:#fff} .fbar .fb-open.on{background:color-mix(in srgb,var(--k) 34%,#0d0a1c);color:#fff}
+.fbar .fb-open u{text-decoration:none;min-width:18px;height:18px;line-height:18px;text-align:center;background:var(--k);color:#08071a;font-size:11px} .fb-ic{width:15px;height:12px;background:linear-gradient(currentColor,currentColor) 0 0/15px 2px,linear-gradient(currentColor,currentColor) 50% 5px/9px 2px,linear-gradient(currentColor,currentColor) 50% 10px/3px 2px;background-repeat:no-repeat}
+.fbar .fb-by{flex:none;font:800 11px var(--mono);color:#ffe14a;text-transform:uppercase;padding:0 6px;white-space:nowrap} .fbar button em{font-style:normal;opacity:.65;margin-left:2px} .fbar .sicon{width:18px;height:18px}
+.fbar:not(.off){min-height:40px} #glFlt,#pkFlt,#bagFlt,#tmFlt{margin-bottom:2px}
+.gdh{display:flex;align-items:center;gap:12px;width:100%} .gdh .cr{width:81px;height:87px} .gdh .bn{width:39px;height:66px} .gdh>div{flex:1;min-width:0;text-align:left;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.chTb{display:flex;gap:5px} .chTb button{display:flex;align-items:center;gap:6px;min-height:38px;padding:0 12px;border:0;clip-path:var(--ch);background:rgba(255,255,255,.08);color:#cfd8ea;font:900 11.5px var(--mono);text-transform:uppercase} .chTb button.nw{box-shadow:inset 0 0 0 2px #ff3b5c;color:#fff} .chTb .gdpx{width:20px;height:22px} .chTb button.on{background:#29e7ff;color:#08071a} .chTb button.on:last-child{background:var(--k)}
+.gdpx{image-rendering:pixelated;flex:none} .gdpx.gl{width:27px;height:29px} .gtag{display:inline-block;margin-right:6px;padding:1px 5px;font:900 .82em/1.35 var(--mono);color:#08071a;background:var(--k);letter-spacing:.04em;vertical-align:1px}
+#gdDlg{position:fixed;inset:0;z-index:29;display:none;align-items:center;justify-content:center;background:rgba(6,4,16,.82);padding:max(8px,var(--sat)) max(10px,var(--sar)) max(8px,var(--sab)) max(10px,var(--sal));font-family:var(--mono)} #gdDlg.on{display:flex}
+#gdCard{width:min(760px,100%);height:100%;max-height:480px;display:flex;flex-direction:column;gap:8px;padding:10px 14px 12px;box-sizing:border-box} #gdBd{flex:1;min-height:0;display:flex;gap:12px}
+#gdPrev{width:34%;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;clip-path:var(--ch);background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--kc) 45%,#0d0a1c),#0d0a1c 72%);text-align:center;padding:6px}
+.gdp-r{display:flex;align-items:center;gap:8px} .gdp-r .cr{width:108px;height:116px} .gdp-r .bn{width:52px;height:88px} #gdPrev>b{font:900 17px var(--mono);color:#fff;text-transform:uppercase} #gdPrev>small{font:700 10.5px var(--mono);color:#cfd8ea} .gdp-x{font:800 12px var(--mono);color:#fff;background:rgba(8,6,18,.7);padding:5px 10px;margin-top:3px}
+@media (max-width:700px){#gdDlg:not(.x) .gdp-r .bn{width:39px;height:66px}}
+#gdR{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px} #gdTabs{display:flex;gap:5px;flex:none} #gdTabs button{flex:1;min-height:34px;border:0;clip-path:var(--ch);font:800 10.5px var(--mono);text-transform:uppercase;color:#cfd8ea;background:rgba(255,255,255,.08)} #gdTabs button.on{background:#29e7ff;color:#08071a}
+#gdOpts{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin} #gdOpts h4{font:900 10.5px var(--mono);color:#9fb0d8;text-transform:uppercase;letter-spacing:.06em;margin:6px 0 5px} #gdOpts p{font:700 11px/1.4 var(--mono);color:#cfd8ea} #gdOpts input{width:100%;box-sizing:border-box;min-height:42px;padding:0 12px;border:0;background:#0b0818;color:#fff;font:800 16px var(--mono);box-shadow:inset 0 0 0 2px #3a4c78}
+.gdo-g{display:grid;grid-template-columns:repeat(6,1fr);gap:6px} .gdo-g button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 2px 5px;border:0;clip-path:var(--ch);background:rgba(255,255,255,.07);color:#cfd8ea;font:800 8.5px var(--mono);text-transform:uppercase} .gdo-g .gdpx{width:40.5px;height:43.5px} .gdo-g button.on,.gdo-c button.on{box-shadow:inset 0 0 0 3px #fff} .gdo-g button.on{color:#fff;background:rgba(41,231,255,.22)}
+.gdo-c{display:grid;grid-template-columns:repeat(5,1fr);gap:7px} .gdo-c button{height:38px;border:0;clip-path:var(--ch)}
+#fltDlg{position:fixed;inset:0;z-index:30;display:none;justify-content:flex-end;background:rgba(6,4,16,.66);padding:max(6px,var(--sat)) max(8px,var(--sar)) max(6px,var(--sab)) max(8px,var(--sal));font-family:var(--mono)} #fltDlg.on{display:flex}
+#fltCard{width:min(520px,100%);height:100%;display:flex;flex-direction:column;gap:6px;padding:10px 14px 12px;box-sizing:border-box;animation:gpIn .2s ease-out both}
+#fltBody{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;scrollbar-width:thin;padding-right:4px}
+#fltBody h4{font:900 11px var(--mono);color:#9fb0d8;text-transform:uppercase;letter-spacing:.08em;margin:9px 0 5px} #fltBody h4:first-child{margin-top:0}
+.fs-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:6px} .fs-g button{--k:#cfd8ea;display:flex;align-items:center;gap:7px;min-height:38px;min-width:0;padding:0 9px;border:0;clip-path:var(--ch);background:color-mix(in srgb,var(--k) 18%,rgba(12,8,26,.95));color:#eef3ff;font:800 10.5px var(--mono);text-transform:uppercase;text-align:left}
+.fs-g button span{min-width:0;line-height:1.1} .fs-g button.on{background:var(--k);color:#08071a} .fs-g .tyic{width:24px;height:24px;flex:none} .fs-g .clsic{width:18px;height:18px;image-rendering:pixelated;flex:none} .fs-g button.on .clsic,.fs-g button.on .sicon{filter:brightness(0)} .fs-g .sicon{width:20px;height:20px;flex:none}
+.fs-g .fb-rar{width:13px;height:13px;flex:none;margin:0 3px;transform:rotate(45deg);background:var(--k);box-shadow:inset 0 0 0 2px rgba(255,255,255,.45)} .fs-g button.on .fb-rar{box-shadow:inset 0 0 0 2px #08071a}
+#fltFt{display:flex;gap:8px;flex:none} #fltFt .pxb{flex:1;min-height:42px;font-size:13px} #fltFt #fltGo{flex:1.5} #fltNo:disabled{opacity:.4}
 #bagGrid{flex:1;min-width:0;overflow-y:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;align-content:start;padding:2px 4px 8px 2px}
 .bitem{position:relative;aspect-ratio:1;border:0;clip-path:var(--ch);background:var(--rc);padding:2px;cursor:pointer}
 .bitem>div{width:100%;height:100%;clip-path:var(--ch);background:linear-gradient(180deg,rgba(255,255,255,.08),rgba(10,6,22,.95) 70%),#0c0818;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
@@ -497,6 +521,7 @@ canvas.px{display:block}
 #hcaps{position:relative}
 #capBody{flex:1;min-height:0;display:flex;gap:12px}
 #capStage{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px}
+#capTap{position:absolute;left:50%;bottom:4px;transform:translateX(-50%);padding:5px 12px;clip-path:var(--ch);background:rgba(8,6,18,.82);color:#fff;font:900 11px var(--mono);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap;pointer-events:none;animation:frGl 1.6s ease-in-out infinite} #capTap:empty{display:none} #capCv{cursor:pointer}
 #capWrap{position:relative;flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center}
 #capKinds{display:flex;gap:6px;flex:none;flex-wrap:wrap;justify-content:center}
 #capKinds button{border:0;clip-path:var(--ch);background:rgba(20,14,34,.92);color:#cfd8ea;padding:5px 10px;min-height:34px;display:flex;flex-direction:column;align-items:center;font:800 9.5px var(--mono);text-transform:uppercase;box-shadow:inset 0 -3px 0 var(--kc)}
@@ -1159,6 +1184,11 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 .pk.pcard>canvas.tyic{position:absolute;left:7px;top:7px;width:21px;height:21px} .pk.pcard>canvas.tyic.t2{top:31px}
 .pk.pcard .pc-pw{position:absolute;right:7px;top:8px;padding:1px 5px;background:rgba(8,6,18,.75);font:900 10px/14px var(--mono)}
 .pk.pcard .pc-nm{max-width:calc(100% - 12px);font:900 11.5px/14px var(--mono);color:#fff;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.frm{position:absolute;inset:-3px;border:24px solid transparent;border-image:none 64 stretch;border-image-slice:64;image-rendering:pixelated;pointer-events:none;z-index:1}
+.frm>i{position:absolute;left:50%;top:-34px;width:84px;height:28px;margin-left:-42px;background:center/100% 100% no-repeat;image-rendering:pixelated}
+.frm.rd::after,.frm.ev::after{content:'';position:absolute;inset:-20px;clip-path:var(--ch);box-shadow:inset 0 0 14px var(--fg);opacity:.75}
+.frm.ev::after{box-shadow:inset 0 0 22px var(--fg);animation:frGl 2.4s ease-in-out infinite} @keyframes frGl{50%{opacity:.35}}
+.pk.pcard .pc-pw,.pk.pcard>canvas.tyic{z-index:2} .pk.pcard>canvas.tyic{left:9px;top:10px} .pk.pcard .pc-pw{right:9px;top:11px} .pk.pcard canvas.pc-img{margin-top:7px} .pk.pcard{padding-bottom:9px} .pk.pcard .pk-ok,.pk.pcard .gdot{z-index:3}
 .pc-cls{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;font:800 9px/11px var(--mono);text-transform:uppercase;color:var(--k);background:color-mix(in srgb,var(--k) 16%,transparent)}
 .pk.pcard .pc-cls canvas{width:9px;height:9px;image-rendering:pixelated;flex:none}
 .pc-ln{display:flex;gap:7px;align-items:center;font:700 9.5px/12px var(--mono);color:#cfd8ea}
@@ -1612,7 +1642,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
 <div id="caps" class="scr off">
   <div class="stop"><button id="capBack" class="pxb" type="button">‹ Accueil</button><div class="stitle"><span class="pxl glx" data-t="BUTIN" data-s="3" data-c="rd"></span><small id="capCount"></small></div><div id="capMode"><button id="cmCap" type="button"></button><button id="cmBox" type="button"></button></div></div>
   <div id="capBody">
-    <div id="capStage"><div id="capWrap"><canvas id="capCv"></canvas></div><div id="capKinds"></div></div>
+    <div id="capStage"><div id="capWrap"><canvas id="capCv"></canvas><b id="capTap"></b></div><div id="capKinds"></div></div>
     <div id="capSide" class="pxp">
       <h4 id="capTitle"></h4>
       <div id="capOdds"></div>
@@ -1642,10 +1672,13 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
   <div id="guildTabs"></div>
   <div id="guildBody"></div>
 </div>
+<!-- Style de la guilde (chef) -->
+<div id="gdDlg"><div id="gdCard" class="pxp cy"><div class="dlgHd"><b>Style de la guilde</b><button id="gdOk" class="pxb gr" type="button">Enregistrer</button><button id="gdX" class="pxb vi" type="button">✕</button></div><div id="gdBd"><div id="gdPrev"></div><div id="gdR"><div id="gdTabs"></div><div id="gdOpts"></div></div></div></div></div>
+<!-- Trier et filtrer (toutes les listes de robots et de pièces) -->
+<div id="fltDlg"><div id="fltCard" class="pxp cy"><div class="dlgHd"><b id="fltT"></b><button id="fltX" class="pxb vi" type="button">✕</button></div><div id="fltBody"></div><div id="fltFt"><button id="fltNo" class="pxb vi" type="button">Tout effacer</button><button id="fltGo" class="pxb gr" type="button"></button></div></div></div>
 <!-- Sac : tout l'équipement récupéré -->
 <div id="bag" class="scr off">
   <div class="stop"><button id="bagBack" class="pxb" type="button">‹ Accueil</button><div class="stitle"><span class="pxl glx" data-t="SAC" data-s="3" data-c="ye"></span><small id="bagCount"></small></div><button id="bagSellB" class="pxb ye" type="button">Vendre</button></div>
-  <div id="bagFilters"></div>
   <div id="bagFlt" class="fbar"></div>
   <div id="bagBody"><div id="bagGrid"></div><div id="bagInfo" class="pxp"></div></div>
 </div>
@@ -1654,7 +1687,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
   <div class="stop"><button id="fgBack" class="pxb" type="button">‹ Accueil</button><div class="stitle"><span class="pxl glx" data-t="FORGE" data-s="3" data-c="ye"></span><small id="fgScopes"></small></div><div id="fgMode"><button id="fgMUp" type="button">Améliorer</button><button id="fgMFu" type="button">Fusionner</button></div></div>
   <div id="fgBody">
     <div id="fgL"><canvas id="fgCv"></canvas><div id="fgInfo" class="pxp"></div><div id="fgRow"><span id="fgNote"></span><button id="fgGo" class="pxb" type="button">Forger</button></div></div>
-    <div id="fgR" class="pxp"><h4>Mes équipements</h4><div id="fgFilters"></div><div id="fgFlt" class="fbar"></div><div id="fgGrid"></div></div>
+    <div id="fgR" class="pxp"><h4>Mes équipements</h4><div id="fgFlt" class="fbar"></div><div id="fgGrid"></div></div>
   </div>
   <canvas id="fgFx"></canvas><div id="fgMsg"></div>
 </div>
@@ -3490,7 +3523,7 @@ const ACTS_D = SD_LV.map((Q, hd) => !hd ? ACTS : ACTS.map(A => {
     if (l.par) n.par = Math.round(l.par * Q.par / 5) * 5;
     if (l.waves) n.waves = l.waves.map(w => { const o = { ...w }, k = Object.keys(o); for (let j = 0; j < Q.more; j++) o[k[(i + j) % k.length]]++; return o; });
     if (l.waves && hd === 2 && !l.elite) n.elite = Object.keys(l.waves[l.waves.length - 1])[0]; // Cauchemar : toujours un monstre d'élite à la dernière vague
-    for (const t of ['survive', 'capture', 'haul']) if (l[t]) n[t] = { ...l[t], max: l[t].max + Q.more, every: Math.round(l[t].every * (1 - 0.06 * hd) * 100) / 100 };
+    for (const t of ['survive', 'capture', 'haul']) if (l[t]) n[t] = { ...l[t], max: l[t].max + (t === 'capture' ? 0 : Q.more), every: Math.round(l[t].every * (t === 'capture' ? 1.05 : 1 - 0.06 * hd) * 100) / 100 }; // capture : le robot ne peut pas fuir, donc pas de monstres en plus
     return n; }) })) };
   N.levels = N.chapters.flatMap(c => c.levels); return N;
 }));
@@ -4719,7 +4752,7 @@ function resetInputs() {
 addEventListener('blur', resetInputs);
 document.addEventListener('visibilitychange', () => { if (document.hidden) resetInputs(); });
 // on bloque le défilement de la page (joystick, zoom), sauf dans les listes qui défilent au doigt
-const TOUCH_SCROLL = '#infBody, #awR,#acL,#acG,#ocols,.twcol,.twinf,.fbar,#gleft,#gright,#rnL,#rnGrid,#rnInfo,#skGrid,#spellCard .sw-s,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gwMap,#gwInfo,#gwList,#gpGrid,#gqInfo,#gqDlgIn,.cmG,.bxG,.gqvL,#shopGrid,#qstList,#nwList,#netList,#pbL,#pbG,#pbR,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
+const TOUCH_SCROLL = '#gdOpts,#fltBody,#infBody, #awR,#acL,#acG,#ocols,.twcol,.twinf,.fbar,#gleft,#gright,#rnL,#rnGrid,#rnInfo,#skGrid,#spellCard .sw-s,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gwMap,#gwInfo,#gwList,#gpGrid,#gqInfo,#gqDlgIn,.cmG,.bxG,.gqvL,#shopGrid,#qstList,#nwList,#netList,#pbL,#pbG,#pbR,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
 // Champs de texte : un seul appui suffit pour ouvrir le clavier, même si le doigt glisse un peu
 const textField = t => t && t.closest ? t.closest('input:not([type=range])') : null;
 let tapField = null;
@@ -4762,7 +4795,7 @@ function input() {
 // ---------- Missions à objectif : capture de zones, transport de caisses ----------
 // les monstres arrivent sans arrêt (comme en survie) jusqu'à ce que l'objectif soit rempli
 const flowOf = l => l.survive || l.capture || l.haul || null;
-const OBJ = { zoneR: 150, padR: 95, slow: 0.8, hold: 2.5, regrab: 1, decay: 0.25, contest: 0.5 }; // slow : vitesse avec une caisse ; hold : secondes avant qu'un coup puisse la faire tomber ; contest : capture 2 fois plus lente avec un monstre dans la zone
+const OBJ = { zoneR: 180, padR: 95, slow: 0.8, hold: 2.5, regrab: 1, decay: 0, contest: 0.75, steps: 3, blow: 0.3, blowR: 340 }; // slow : vitesse avec une caisse ; hold : secondes avant qu'un coup puisse la faire tomber ; contest : vitesse de la capture avec un monstre dans la zone ; à chaque tiers (steps), une onde repousse les monstres et leur retire 30 % de leur vie (blow)
 let obj = null;
 function objSpot(u, v, r) { // place libre la plus proche (loin des rochers et des bords)
   for (let k = 0; k < 160; k++) {
@@ -4789,14 +4822,20 @@ function dropCrate() { // un coup reçu fait tomber la caisse
   burst(p.x, p.y, 12, '#c08a54', 180, 5); sfx('slam');
   texts.push({ x: player.x, y: player.y - 90, v: 'CAISSE TOMBÉE', c: '#ffb07a', t: 0, size: 16 });
 }
+function objBlow(z) { // un tiers de la zone est pris : l'onde dégage les monstres, le robot souffle un peu
+  z.st = Math.floor(z.p * OBJ.steps); z.blow = 0.35; sfx('wave'); shake = Math.max(shake, 5);
+  for (const e of enemies) if (alive(e) && !e.dead && Math.hypot(e.x - z.x, e.y - z.y) < OBJ.blowR) e.hp = Math.max(1, e.hp - e.max * OBJ.blow);
+  for (const r of [1, 1.6]) fx.push({ kind: 'ring', x: z.x, y: z.y, r: OBJ.blowR * r / 1.6 * 1.05, t: 0, life: 0.55 * r, c: '#29e7ff' }); burst(z.x, z.y, 22, '#29e7ff', 420, 6);
+}
 function updateObj(dt) { // vrai quand la mission est réussie
   if (obj.kind === 'capture') {
     for (const z of obj.zones) {
       if (z.done) continue;
-      z.in = Math.hypot(player.x - z.x, player.y - z.y) < OBJ.zoneR;
+      z.in = Math.hypot(player.x - z.x, player.y - z.y) < OBJ.zoneR; if (z.blow > 0) { z.blow -= dt; for (const e of enemies) { const d = Math.hypot(e.x - z.x, e.y - z.y) || 1; if (!e.dead && d < OBJ.blowR) { const k = Math.min(OBJ.blowR - d, 900 * dt) / d; e.x += (e.x - z.x) * k; e.y += (e.y - z.y) * k; keepOut(e); } } }
       z.foe = z.in && enemies.some(e => alive(e) && !e.dead && Math.hypot(e.x - z.x, e.y - z.y) < OBJ.zoneR);
       if (z.in) z.p = Math.min(1, z.p + dt / LV.capture.t * (z.foe ? OBJ.contest : 1));
       else z.p = Math.max(0, z.p - dt / LV.capture.t * OBJ.decay);
+      if (Math.floor(z.p * OBJ.steps) > (z.st || 0) && z.p < 1) objBlow(z);
       if (z.p >= 1) {
         z.done = true; sfx('win'); shake = Math.max(shake, 6);
         fx.push({ kind: 'ring', x: z.x, y: z.y, r: OBJ.zoneR * 1.6, t: 0, life: 0.8, c: '#3dff8a' }); burst(z.x, z.y, 30, '#3dff8a', 300, 6);
@@ -4835,6 +4874,9 @@ function drawObjFloor() {
     ctx.strokeStyle = `rgba(${rgb},${hot ? 0.95 : 0.55 + 0.3 * pu})`; ctx.lineWidth = hot ? 7 : 5; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.stroke();
     ctx.lineWidth = 3; ctx.setLineDash([22, 18]); ctx.lineDashOffset = -time * 30; ctx.beginPath(); ctx.arc(x, y, r * 0.82, 0, Math.PI * 2); ctx.stroke(); ctx.setLineDash([]);
   };
+  if (obj.kind === 'capture') for (const z of obj.zones) if (!z.done) { // les trois paliers de la zone
+    ctx.strokeStyle = 'rgba(255,255,255,.4)'; ctx.lineWidth = 4; for (let i = 0; i < OBJ.steps; i++) { const a = -Math.PI / 2 + i * 2 * Math.PI / OBJ.steps; ctx.beginPath(); ctx.moveTo(z.x + Math.cos(a) * OBJ.zoneR * 0.2, z.y + Math.sin(a) * OBJ.zoneR * 0.2); ctx.lineTo(z.x + Math.cos(a) * OBJ.zoneR, z.y + Math.sin(a) * OBJ.zoneR); ctx.stroke(); }
+  }
   if (obj.kind === 'capture') for (const z of obj.zones) disc(z.x, z.y, OBJ.zoneR, z.done ? '61,255,138' : z.foe ? '255,154,61' : '41,231,255', z.done ? 1 : z.p, z.in && !z.done);
   else { disc(obj.A.x, obj.A.y, OBJ.padR, '41,231,255', 0, !obj.held); disc(obj.B.x, obj.B.y, OBJ.padR, '61,255,138', obj.done / obj.n, obj.held); }
 }
@@ -13122,11 +13164,11 @@ function typeIcon(type) {
 // Une barre par menu : Tout, tri, puis type, classe, rareté (ou obtenus / à obtenir). Un appui allume un filtre, un 2e appui l'éteint.
 // Seuls les choix présents dans la liste sont proposés. F garde les choix du menu tant que le jeu est ouvert.
 const FLT = {};
-const fltOf = (id, sorts = []) => FLT[id] || (FLT[id] = { type: null, cls: null, rar: null, own: null, sort: sorts[0] || null, sorts, x: 0 });
-const fltReset = F => { F.type = F.cls = F.rar = F.own = null; };
-const fltOn = F => [F.type, F.cls, F.rar, F.own].some(v => v !== null);
-const fltBot = k => ({ types: robotTypes(k), cls: roleOf(k), own: owns(k) }), fltItem = it => ({ types: [it.type], cls: it.cls, rar: it.rarity });
-const fltMatch = (F, a) => (F.type === null || a.types.includes(F.type)) && (F.cls === null || a.cls === F.cls) && (F.rar === null || a.rar === F.rar) && (F.own === null || a.own === F.own);
+const fltOf = (id, sorts = []) => FLT[id] || (FLT[id] = { type: null, cls: null, rar: null, own: null, slot: null, sort: sorts[0] || null, sorts });
+const fltReset = F => { F.type = F.cls = F.rar = F.own = F.slot = null; };
+const fltOn = F => [F.type, F.cls, F.rar, F.own, F.slot].some(v => v !== null);
+const fltBot = k => ({ types: robotTypes(k), cls: roleOf(k), own: owns(k) }), fltItem = it => ({ types: [it.type], cls: it.cls, rar: it.rarity, slot: it.slot });
+const fltMatch = (F, a) => (F.type === null || a.types.includes(F.type)) && (F.cls === null || a.cls === F.cls) && (F.rar === null || a.rar === F.rar) && (F.own === null || a.own === F.own) && (F.slot === null || a.slot === F.slot);
 const botPow = k => powerOf(robotStats(k));
 const botEff = (k, foes) => foes.reduce((a, t) => a + atkMul(k, t) - defMul(k, t) * 0.01, 0);
 const FLT_SORT = {
@@ -13147,31 +13189,38 @@ function clsPix(cls) {
   const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 9; c.className = 'clsic';
   g.fillStyle = CLS_COL[cls]; CLS_PIX[cls].forEach((l, y) => [...l].forEach((v, x) => { if (v === '#') g.fillRect(x, y, 1, 1); })); return c;
 }
-// A : les fiches { types, cls, rar, own } de toute la liste ; change : ce qu'il faut redessiner
-function fltBar(host, F, A, change) {
-  const has = (k, all) => all.filter(v => A.some(a => k === 'type' ? a.types.includes(v) : a[k] === v));
-  const G = [['type', has('type', Object.keys(TYPE_INFO))], ['cls', has('cls', GEAR_CLS)], ['rar', has('rar', RARITY.map((R, i) => i))], ['own', has('own', [true, false])]];
-  for (const [k, o] of G) if (F[k] !== null && !o.includes(F[k])) F[k] = null; // ce choix n'existe plus dans la liste
-  const x = F.x; host.innerHTML = ''; host.classList.toggle('tight', host.clientWidth > 0 && host.clientWidth < 400);
-  const add = (cls, kids, title, fn) => { const b = el('button', cls); b.type = 'button'; b.title = title; b.append(...kids); onTap(b, () => { fn(); if (host.classList.contains('tight')) F.x = host.scrollLeft = 0; sfx('auto'); change(); if (host.isConnected) fltBar(host, F, A, change); }); host.append(b); return b; };
-  add('fb-all' + (fltOn(F) ? '' : ' on'), [fltOn(F) ? '✕ Tout' : 'Tout'], 'Tout afficher', () => fltReset(F));
-  if (F.sorts.length) add('fb-sort', ['⇅ ' + FLT_SORT[F.sort][0]], 'Changer le tri', () => { F.sort = F.sorts[(F.sorts.indexOf(F.sort) + 1) % F.sorts.length]; });
-  const tight = host.classList.contains('tight'); let act = host.lastChild;
-  for (const [k, o] of G) {
-    if (o.length < 2) continue;
-    host.append(el('i', 'fb-sep'));
-    for (const v of o) {
-      const on = F[k] === v, lab = k === 'type' ? typeName(v) : k === 'cls' ? CLS_LABEL[v] : k === 'rar' ? RARITY[v].name : v ? 'Obtenus' : 'À obtenir';
-      const ic = k === 'type' ? [typeIcon(v)] : k === 'cls' ? [clsPix(v)] : k === 'rar' ? [el('i', 'fb-rar')] : [];
-      const b = add(on ? 'on' : '', on || k === 'own' ? [...ic, lab] : ic, lab, () => { F[k] = on ? null : v; });
-      b.style.setProperty('--k', k === 'type' ? tc(v).c : k === 'cls' ? CLS_COL[v] : k === 'rar' ? RARITY[v].c : '#cfd8ea');
-      if (on && tight) { act.after(b); act = b; } // barre étroite : les filtres allumés passent devant, toujours visibles
-    }
-  }
-  const more = () => { F.x = host.scrollLeft; host.classList.toggle('more', host.scrollLeft + host.clientWidth < host.scrollWidth - 6); };
-  host.scrollLeft = x; host.onscroll = more; more();
+// A : les fiches { types, cls, rar, own, slot } de toute la liste ; change : ce qu'il faut redessiner
+// Une ligne courte : le bouton « Trier et filtrer », le tri en cours et les filtres allumés (un appui les enlève). Tous les choix sont dans le panneau #fltDlg.
+const FLT_G = [['slot', 'Emplacement'], ['type', 'Type'], ['cls', 'Classe'], ['rar', 'Rareté'], ['own', 'Mes robots']];
+function fltSets(F, A) { // les choix possibles, par groupe
+  const all = { slot: SLOTS.map(s => s.key), type: Object.keys(TYPE_INFO), cls: GEAR_CLS, rar: RARITY.map((R, i) => i), own: [true, false] };
+  return FLT_G.map(([k, n]) => [k, n, all[k].filter(v => A.some(a => k === 'type' ? a.types.includes(v) : a[k] === v))]);
 }
-const fltEmpty = txt => el('div', 'fb-empty', txt + ' avec ces filtres. Touche « ✕ Tout » pour tout revoir.');
+function fltChip(k, v) { // image, nom et couleur d'un choix
+  const S = k === 'slot' && SLOTS.find(s => s.key === v), b = el('button'); b.type = 'button';
+  if (k !== 'own') b.append(S ? slotIcon(v, '#cfd8ea') : k === 'type' ? typeIcon(v) : k === 'cls' ? clsPix(v) : el('i', 'fb-rar'));
+  b.append(el('span', '', S ? S.name : k === 'type' ? typeName(v) : k === 'cls' ? CLS_LABEL[v] : k === 'rar' ? RARITY[v].name : v ? 'Obtenus' : 'À obtenir'));
+  b.style.setProperty('--k', k === 'type' ? tc(v).c : k === 'cls' ? CLS_COL[v] : k === 'rar' ? RARITY[v].c : '#cfd8ea'); return b;
+}
+function fltBar(host, F, A, change) {
+  for (const [k, , o] of fltSets(F, A)) if (F[k] !== null && !o.includes(F[k])) F[k] = null; // ce choix n'existe plus dans la liste
+  const redo = () => { sfx('auto'); change(); if (host.isConnected) fltBar(host, F, A, change); }, n = FLT_G.filter(([k]) => F[k] !== null).length;
+  const b = el('button', 'fb-open' + (n ? ' on' : '')); b.type = 'button'; b.append(el('i', 'fb-ic'), el('span', '', F.sorts.length ? 'Trier et filtrer' : 'Filtrer')); if (n) b.append(el('u', '', String(n)));
+  onTap(b, () => { sfx('auto'); fltShow(F, A, redo); }); host.replaceChildren(b);
+  if (F.sorts.length) host.append(el('small', 'fb-by', 'Tri : ' + FLT_SORT[F.sort][0]));
+  for (const [k] of FLT_G) if (F[k] !== null) { const c = fltChip(k, F[k]); c.className = 'on'; c.append(el('em', '', '✕')); onTap(c, () => { F[k] = null; redo(); }); host.append(c); }
+}
+function fltShow(F, A, redo) { // le panneau : une section par question, avec les noms écrits
+  const D = $('fltDlg'), B = $('fltBody'), y = D.classList.contains('on') ? B.scrollTop : 0; B.replaceChildren(); $('fltT').textContent = F.sorts.length ? 'Trier et filtrer' : 'Filtrer';
+  const again = () => { redo(); fltShow(F, A, redo); }, sec = (n, L) => { const g = el('div', 'fs-g'); g.append(...L); B.append(el('h4', '', n), g); };
+  if (F.sorts.length) sec('Trier par', F.sorts.map(s => { const b = el('button', s === F.sort ? 'on' : '', FLT_SORT[s][0]); b.type = 'button'; b.style.setProperty('--k', '#ffe14a'); onTap(b, () => { F.sort = s; again(); }); return b; }));
+  for (const [k, n, o] of fltSets(F, A)) if (o.length > 1 || F[k] !== null) sec(n, o.map(v => { const b = fltChip(k, v), on = F[k] === v; if (on) b.className = 'on'; onTap(b, () => { F[k] = on ? null : v; again(); }); return b; }));
+  const m = A.filter(a => fltMatch(F, a)).length; $('fltGo').textContent = m ? `Voir (${m})` : 'Rien à voir'; $('fltNo').disabled = !fltOn(F);
+  $('fltNo').onclick = () => { fltReset(F); again(); }; D.classList.add('on'); B.scrollTop = y;
+}
+const fltEmpty = txt => el('div', 'fb-empty', txt + ' avec ces filtres. Touche un filtre allumé pour l\'enlever.');
+var fltClose = () => $('fltDlg').classList.remove('on');
+onTap($('fltX'), fltClose); onTap($('fltGo'), fltClose); $('fltDlg').addEventListener('pointerup', e => { if (e.target === $('fltDlg')) { fltClose(); ghostUntil = performance.now() + 600; } });
 // ordre des robots du Garage (liste, et flèches d'un robot à l'autre)
 const garageBots = () => fltList(fltOf('garage', BOT_SORTS), ownedKeys(), fltBot);
 function renderGarageList() {
@@ -13419,7 +13468,7 @@ onTap($('gpromo'), () => {
 // =====================================================================
 // ---------- Sac : tout l'équipement récupéré pendant les combats ----------
 // =====================================================================
-let bagFilter = 'all', bagSel = null;
+let bagSel = null;
 function showBag() {
   toMenu(); hideScreens(); $('title').classList.add('off'); $('bag').classList.remove('off');
   menuBgOn(true); fillPx($('bag'));
@@ -13473,24 +13522,15 @@ function itemFrame(it, sel, fn) {
 const selFrame = (grid, b) => { for (const o of grid.querySelectorAll('.bitem.sel')) o.classList.remove('sel'); b.classList.add('sel'); };
 function renderBag() {
   $('bagCount').textContent = `${save.inv.length} pièce${save.inv.length > 1 ? 's' : ''}`;
-  // filtres par emplacement
-  const fb = $('bagFilters'); fb.innerHTML = '';
-  for (const S of [{ key: 'all', name: 'Tout' }, ...SLOTS]) {
-    const b = el('button', bagFilter === S.key ? 'on' : ''); b.type = 'button';
-    if (S.key !== 'all') b.appendChild(slotIcon(S.key, '#8f9cc4'));
-    b.appendChild(document.createTextNode(S.short || S.name));
-    onTap(b, () => { bagFilter = S.key; renderBag(); });
-    fb.appendChild(b);
-  }
   // pièces : les plus rares et les plus puissantes d'abord
   const grid = $('bagGrid'), top = grid.scrollTop; grid.innerHTML = '';
   $('bagSellB').textContent = bagSell ? 'Annuler' : 'Vendre'; $('bagSellB').disabled = !save.inv.length;
   const F = fltOf('bag', ITEM_SORTS); fltBar($('bagFlt'), F, save.inv.map(fltItem), renderBag);
-  const list = fltList(F, save.inv.filter(i => bagFilter === 'all' || i.slot === bagFilter), fltItem);
+  const list = fltList(F, save.inv.slice(), fltItem);
   if (list.length !== save.inv.length) $('bagCount').textContent = `${list.length} / ${save.inv.length} pièces`;
   if (!list.length) grid.appendChild(el('div', 'bempty', save.inv.length ? 'Aucune pièce avec ces filtres.' : 'Ton sac est vide. Gagne des combats pour récupérer de l\'équipement.'));
   if (list.length && !list.some(i => i.id === bagSel)) bagSel = list[0].id;
-  if (!bagSell) for (const B of ITEMS) if (B.ic === 'gbox' && itemN(B.key)) { // coffres gagnés, à ouvrir ici
+  if (!bagSell && !fltOn(F)) for (const B of ITEMS) if (B.ic === 'gbox' && itemN(B.key)) { // coffres gagnés, à ouvrir ici
     const b = el('button', 'bitem bbox'), inner = el('div'); b.type = 'button'; b.title = B.name; b.style.setProperty('--rc', B.c);
     inner.append(itemCanvas(B), el('b', '', 'Ouvrir')); b.append(inner, el('u', 'bq', '×' + itemN(B.key))); onTap(b, () => showCapsules('box', B.key, 'bag')); grid.appendChild(b);
   }
@@ -13813,6 +13853,7 @@ function showCapsules(tab, key, from) {
   renderCapsules(); drawCapsule(0, 0);
 }
 function renderCapsules() {
+  queueMicrotask(() => { $('capTap').textContent = !capCan() ? '' : capMode === 'box' ? 'Touche le coffre' : 'Touche la capsule'; });
   { const n = capAll(), b = bxAll(); $('cmCap').textContent = 'Capsules' + (n ? ` · ${n}` : ''); $('cmBox').textContent = 'Coffres' + (b ? ` · ${b}` : ''); $('cmCap').classList.toggle('on', capMode !== 'box'); $('cmBox').classList.toggle('on', capMode === 'box'); }
   if (capMode === 'box') { renderBoxes(); return; }
   const K = capOf(capKind), n = capN(capKind), keys = playKeys(), all = capAll();
@@ -14089,6 +14130,9 @@ function capCards(L) {
 $('hcaps').addEventListener('click', () => { unlockAudio(); showCapsules(); });
 onTap($('capBack'), () => { if (capFrom === 'bag') showBag(); else if (capFrom === 'shop') showShop(); else showTitle(); });
 onTap($('capOpen'), openCapsule);
+// toucher la capsule ou le coffre l'ouvre aussi (jamais pour acheter)
+var capCan = () => capMode === 'box' ? itemN(bxKind) > 0 : !$('capOpen').disabled;
+onTap($('capCv'), () => { if ($('bxDlg').classList.contains('on')) return; if (!capCan()) { sfx('deny'); toast(capMode === 'box' ? 'Tu n\'as pas ce coffre' : capKind === 'type' && capN('type') ? 'Choisis d\'abord un robot et un type' : 'Tu n\'as pas cette capsule'); return; } openCapsule(); });
 $('hbag').addEventListener('click', () => { unlockAudio(); showBag(); });
 $('hroster').addEventListener('click', () => { unlockAudio(); showRoster(); });
 onTap($('bagBack'), showTitle);
@@ -15275,12 +15319,43 @@ function hubGlass([u, v, r, c], t) {
   hubPoly([hubUV(u - r, v + r * 0.1), hubUV(u - r * 0.7, v + r * 0.1), hubUV(u + r * 0.3, v - r), hubUV(u, v - r)], 'rgba(255,255,255,.05)'); g.restore();
   const H = hex(r + 2); H.push(H[0], H[1]); hubStroke(H, '#3a3460', 4); g.globalAlpha = 0.6 + 0.2 * Math.sin(t * 2 + u); hubStroke(H, c, 1); g.globalAlpha = 1;
 }
+// ---- Vaisseau de guilde : même plan et mêmes postes, mais une coque plus grande, aux couleurs de la guilde ----
+function shipBig(t, S) { // grande coque sous le vaisseau, ailes doubles, tourelles et 4 gros réacteurs
+  const P = hubUV, g = hb, dn = h => p => [p[0], p[1] + h], au = '#dc9a14', c1 = gdMix(S.c, -0.55), c2 = gdMix(S.c, -0.75);
+  const A = [0, -392], B = [-330, 176], C = [330, 176], D = [0, 366], a = P(...A), b = P(...B), c = P(...C), d = P(...D), lp = (p, q, k) => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k];
+  for (const [p, q] of [[b, d], [c, d]]) for (const k of [0.34, 0.66]) { const [x, y] = lp(p, q, k), f = 0.7 + 0.3 * Math.sin(t * 16 + k * 9 + x), G = g.createLinearGradient(0, y + 26, 0, y + 104); G.addColorStop(0, '#ffffff'); G.addColorStop(0.2, S.c); G.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = G; g.beginPath(); g.moveTo(x - 15, y + 24); g.lineTo(x + 15, y + 24); g.lineTo(x, y + 60 + f * 40); g.closePath(); g.fill(); }
+  for (const s of [-1, 1]) { // grandes ailes en flèche
+    const w = [P(s * 300, 60), P(s * 470, 250), P(s * 456, 316), P(s * 236, 250)]; hubPoly(w.map(dn(12)), '#0f0b20'); hubPoly(w, '#2e2650'); hubPoly([w[0], w[1], P(s * 330, 206)], '#4a3e68'); hubPoly([P(s * 388, 190), P(s * 432, 238), P(s * 420, 276), P(s * 356, 240)], S.c); hubPoly([P(s * 398, 206), P(s * 418, 230), P(s * 410, 252), P(s * 376, 232)], '#ffffff'); hubStroke([w[0], w[1], w[2]], au, 2);
+    const [x, y] = P(s * 463, 282), on = Math.sin(t * 3 + s) > 0; hubRect(x - 3, y - 26, 6, 30, '#3a3058'); hubRect(x - 3, y - 26, 2, 30, '#6a5a98'); hubRect(x - 2, y - 30, 4, 4, on ? '#ffffff' : S.c);
+  }
+  hubPoly([b, d, dn(44)(d), dn(24)(b)], '#16112c'); hubPoly([d, c, dn(24)(c), dn(44)(d)], '#0d0a1e'); hubPoly([a, c, d, b], '#241d40'); hubPoly([a, P(0, -300), P(-272, 160), b], '#352b58'); hubPoly([a, P(0, -300), P(272, 160), c], '#2b2349');
+  hubPoly([P(0, -386), P(0, -346), P(-286, 150), P(-312, 164)], c1); hubPoly([P(0, -386), P(0, -346), P(286, 150), P(312, 164)], c2);
+  hubStroke([b, a, c], au, 3); hubStroke([b, a, c], '#ffd34d', 1); hubStroke([b, d, c], au, 2);
+  for (const [p, q, o] of [[b, d, 0], [d, c, 20]]) for (let k = 0; k < 20; k++) { const [x, y] = lp(p, q, (k + 0.5) / 20); hubRect(x - 4, y + 10, 8, 3, Math.sin(t * 3 - (k + o) * 0.6) > 0.4 ? '#ffffff' : S.c); hubRect(x - 5, y + 20, 10, 2, '#2a2348'); }
+  for (const [p, q] of [[b, d], [c, d]]) for (const k of [0.34, 0.66]) { const [x, y] = lp(p, q, k); hubRect(x - 17, y + 8, 34, 18, '#3a3058'); hubRect(x - 17, y + 8, 34, 3, au); hubRect(x - 12, y + 18, 24, 9, S.c); hubRect(x - 7, y + 20, 14, 6, '#ffffff'); }
+  for (const [u, v] of [[-196, -70], [196, -70]]) { const [x, y] = P(u, v); hubRect(x - 11, y - 9, 22, 11, '#3a3058'); hubRect(x - 11, y - 9, 22, 2, '#6a5a98'); for (const s of [-5, 3]) { hubRect(x + s, y - 25, 3, 18, '#8e99b3'); hubRect(x + s, y - 27, 3, 3, S.c); } } // tourelles
+}
+function shipFloorG(t, S) { // tapis aux couleurs de la guilde, bordé d'or
+  const P = hubUV, st = (a, b, c) => hubPoly([P(-a, 40), P(a, 40), P(a, b), P(-a, b)], c), k = gdMix(S.c, -0.45); st(34, 270, '#8a5608'); st(31, 268, k); st(24, 268, gdMix(S.c, -0.6));
+  for (const s of [-1, 1]) { const Q = (a, b, c) => hubPoly([P(s * 60, -30 - a), P(s * 210, 78 - a), P(s * 210, 78 + a), P(s * 60, -30 + a)], c); Q(17, 0, '#8a5608'); Q(14, 0, k); }
+}
+function shipSeal(t, S) { // le blason gravé au centre, et son anneau
+  const g = hb, [x, y] = hubUV(0, -30), B = gdCrest(S), pu = 0.8 + 0.2 * Math.sin(t * 2); g.save(); g.translate(x, y); g.scale(1, 0.5); g.strokeStyle = '#dc9a14'; g.lineWidth = 4; g.beginPath(); g.arc(0, 0, 60, 0, 7); g.stroke(); g.strokeStyle = S.c; g.globalAlpha = pu; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 53, 0, 7); g.stroke();
+  for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6 + t * 0.15; g.fillStyle = i % 3 ? S.c : '#ffffff'; g.fillRect(Math.cos(a) * 66 - 2, Math.sin(a) * 66 - 3, 4, 6); }
+  g.globalAlpha = 0.92; g.imageSmoothingEnabled = false; g.drawImage(B, -40, -43, 81, 87); g.restore();
+}
+function shipFlags(t, S) { // drapeaux sur les murs du nez, qui flottent
+  const g = hb, H = HISO.wall; for (const [u, v] of [[-136, -92], [136, -92], [-262, 138], [262, 138]]) {
+    const [x, y] = hubUV(u, v, H), w = 30, h = 17; hubRect(x, y - 44, 2, 44, '#cfd8ea'); hubRect(x - 1, y - 47, 4, 4, '#ffd34d');
+    for (let i = 0; i < w; i++) { const d = Math.round(Math.sin(t * 4 - i * 0.28 + u) * 2 * i / w); for (let j = 0; j < h; j++) if (i < w - 5 + Math.abs(j - 8) * 0.6) { g.fillStyle = j < 2 || j > h - 3 ? '#ffd34d' : gdMix(gdPat(S.m, i, j, w, h) ? S.c2 : S.c, Math.sin(t * 4 - i * 0.28 + u) * 0.22); g.fillRect(Math.round(x) + 2 + i, Math.round(y) - 43 + j + d, 1, 1); } }
+  }
+}
 function shipRoom(t) {
   const P = hubUV, { N, L, R, T } = SHIP, H = HISO.wall, g = hb, dn = h => p => [p[0], p[1] + h], lerp = (a, b, k) => [a[0] + (b[0] - a[0]) * k, a[1] + (b[1] - a[1]) * k];
   const No = [0, -330], Lo = [-272, 148], Ro = [272, 148], To = [0, 314]; // bord extérieur de la coque
-  const n = P(...No), l = P(...Lo), r = P(...Ro), q = P(...To);
+  const n = P(...No), l = P(...Lo), r = P(...Ro), q = P(...To), GS = save.guild ? gdSt(save.guild) : null, cA = GS ? GS.c : '#29e7ff', cB = GS ? (GS.c2 === '#2a3350' ? '#ffd34d' : GS.c2) : '#ff2bd6'; if (GS) shipBig(t, GS);
   // flammes des réacteurs, sous l'arrière
-  const jets = [0.3, 0.62].flatMap(k => [lerp(Lo, To, k), lerp(Ro, To, k)]);
+  const jets = GS ? [] : [0.3, 0.62].flatMap(k => [lerp(Lo, To, k), lerp(Ro, To, k)]);
   for (const [u, v] of jets) {
     const [x, y] = P(u, v), fl = 0.6 + 0.4 * Math.sin(t * 18 + u), G = g.createLinearGradient(0, y + 24, 0, y + 72);
     G.addColorStop(0, 'rgba(185,246,255,.95)'); G.addColorStop(0.3, 'rgba(41,231,255,.55)'); G.addColorStop(1, 'rgba(41,231,255,0)');
@@ -15307,8 +15382,8 @@ function shipRoom(t) {
   // ombre des murs au sol
   hubPoly([P(...N), P(...L), P(-222, 140), P(0, -250)], 'rgba(5,3,14,.4)'); hubPoly([P(...N), P(...R), P(222, 140), P(0, -250)], 'rgba(5,3,14,.3)');
   // ligne en W, lumineuse
-  { const W = SHIP_W.map(p => P(...p)), pu = 0.65 + 0.25 * Math.sin(t * 2); g.globalAlpha = 0.22 * pu; hubStroke(W, '#ff2bd6', 9); g.globalAlpha = pu; hubStroke(W, '#ff2bd6', 2); g.globalAlpha = 1; }
-  for (const G of HUB_GLASS) hubGlass(G, t);
+  { const W = SHIP_W.map(p => P(...p)), pu = 0.65 + 0.25 * Math.sin(t * 2); g.globalAlpha = 0.22 * pu; hubStroke(W, cB, 9); g.globalAlpha = pu; hubStroke(W, cB, 2); g.globalAlpha = 1; }
+  if (GS) shipFloorG(t, GS); for (const G of HUB_GLASS) hubGlass(GS ? [G[0], G[1], G[2], G[0] ? cB : cA] : G, t); if (GS) shipSeal(t, GS);
   // allée qui avance vers la console
   for (let k = 0; k < 4; k++) { const v = 34 - k * 22, on = Math.floor(t * 5) % 4 === k; hubStroke([P(-9, v + 7), P(0, v), P(9, v + 7)], on ? '#b9f6ff' : '#1f5a70', 2); }
   g.restore();
@@ -15317,7 +15392,7 @@ function shipRoom(t) {
     const nose = x => left ? len - x : x; // distance depuis le nez
     hubRect(0, -H, len, H, left ? '#1a1432' : '#130e26');
     for (let x = 0; x < len; x += 28) { hubRect(x, -H, 1, H, '#0c0918'); hubRect(x + 1, -H, 1, H, left ? '#262046' : '#1c1636'); }
-    hubRect(0, -12, len, 1, '#0c0918'); hubRect(0, -H, len, 2, '#29e7ff'); hubRect(0, -H + 2, len, 1, '#0f5a6a'); hubRect(0, -3, len, 2, '#ff2bd6');
+    hubRect(0, -12, len, 1, '#0c0918'); hubRect(0, -H, len, 2, cA); hubRect(0, -H + 2, len, 1, GS ? gdMix(cA, -0.6) : '#0f5a6a'); hubRect(0, -3, len, 2, cB);
     // grand pare-brise de chaque côté du nez : l'espace se voit à travers
     const w0 = 10, w1 = 168, x0 = Math.min(nose(w0), nose(w1)), w = w1 - w0;
     hubRect(x0 - 3, -H + 5, w + 6, 37, '#3a3058');
@@ -15335,6 +15410,7 @@ function shipRoom(t) {
         else for (let i = 0; i < ww - 4; i++) hubRect(x + 2 + i, y + hh * 0.5 + Math.sin(t * 3 + i * 0.4) * 6, 1, 1, '#3dff8a');
       }
     }
+    if (GS) for (const d of left ? [226, 366] : [200, 396]) { const B = gdBanner(GS), x = nose(d); g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(Math.round(x) - 11, -H + 6, 26, 42); g.save(); g.imageSmoothingEnabled = false; g.drawImage(B, Math.round(x) - 13, -H + 4, 26, 44); g.restore(); }
     if (left) { // porte du Garage : rideau métallique, montants roses, voyant
       const c = nose(290), w = 104, h = 44, near = hubNear && hubNear.key === 'garage', lift = near ? 10 : 0;
       hubRect(c - w / 2 - 5, -h - 6, w + 10, h + 6, '#1c1630'); hubRect(c - w / 2, -h, w, h, '#2a2240'); if (lift) hubRect(c - w / 2, -lift, w, lift, '#0a0716');
@@ -15345,12 +15421,13 @@ function shipRoom(t) {
     }
   });
   wall(L, N, true); wall(N, R, false);
+  if (GS) shipFlags(t, GS);
   // dessus et bouts des murs
   hubPoly([P(...L, H), P(...N, H), P(...No, H), P(...Lo, H)], '#4a3e68'); hubPoly([P(...N, H), P(...R, H), P(...Ro, H), P(...No, H)], '#3a3058');
   hubPoly([P(...Lo), P(...L), P(...L, H), P(...Lo, H)], '#241d40'); hubPoly([P(...R), P(...Ro), P(...Ro, H), P(...R, H)], '#1a1530');
   hubStroke([P(...Lo, H), P(...No, H), P(...Ro, H)], '#6a5a98', 1);
   // bords ouverts à l'arrière : liseré néon
-  g.globalAlpha = 0.8; hubStroke([P(...L), P(...T)], '#29e7ff', 2); hubStroke([P(...T), P(...R)], '#ff2bd6', 2); g.globalAlpha = 1;
+  g.globalAlpha = 0.8; hubStroke([P(...L), P(...T)], cA, GS ? 3 : 2); hubStroke([P(...T), P(...R)], GS ? cA : '#ff2bd6', GS ? 3 : 2); g.globalAlpha = 1;
   // antenne au nez
   { const [x, y] = P(...No, H); hubRect(x, y - 16, 1, 16, '#6a5a98'); hubRect(x - 1, y - 18, 3, 2, Math.sin(t * 4) > 0 ? '#ff3b5c' : '#3a1a2a'); }
 }
@@ -15851,6 +15928,7 @@ function hubDrawSpot(S, t) {
       for (const s of [-1, 1]) { hubStroke([[x - s * 17, y + 17], [x + s * 17, y - 18]], '#0b0818', 5); hubStroke([[x - s * 17, y + 17], [x + s * 17, y - 18]], '#dfe6f2', 3); hubStroke([[x - s * 17, y + 9], [x - s * 9, y + 17]], au, 3); } // épées croisées
       hubPoly(P(1.12), '#0b0818'); hubPoly(P(1), au); hubPoly(q, gc); hubPoly(q.slice(2, 8), 'rgba(0,0,0,.28)');
       hubPoly([[x - 7, y + 5], [x - 8, y - 5], [x - 3.5, y - 1], [x, y - 8], [x + 3.5, y - 1], [x + 8, y - 5], [x + 7, y + 5]], '#ffffff'); hubRect(x - 6, y + 6, 12, 2, '#ffffff'); // couronne
+      if (save.guild) { g.save(); g.imageSmoothingEnabled = false; g.drawImage(gdCrest(gdSt(save.guild)), x - 16, y - 18, 33, 35); g.restore(); } // le vrai blason de la guilde
     });
     for (const [i, x] of [[0, 147], [1, 209]]) { const [fx, fy] = hp(x, 178, 56), h = 11 + Math.sin(t * 11 + i * 2) * 2; hubRect(fx - 5, fy - 3, 10, 3, '#a87a1a'); hubRect(fx - 5, fy - 3, 10, 1, au); glow(fx, fy - 9, 17, 0.6 + 0.12 * Math.sin(t * 9 + i)); hubPoly([[fx - 4, fy - 3], [fx - 3, fy - 8], [fx + Math.sin(t * 7 + i), fy - 4 - h], [fx + 3, fy - 8], [fx + 4, fy - 3]], gc); hubPoly([[fx - 2, fy - 3], [fx, fy - h + 1], [fx + 2, fy - 3]], '#ffffff'); } // flammes
     hubBox(162, 187, 194, 196, 13, '#33427a', '#1b2650', '#131b3c', 5); hubFace(196, () => { hubRect(162, -13, 32, 1, gc); for (let i = 0; i < 5; i++) hubRect(165 + i * 6, -10, 4, 2, (Math.floor(t * 3) + i) % 5 ? '#2c3a70' : gc); }); // table
@@ -16349,10 +16427,49 @@ function drawPickRobot(c, key) { // robot en grand, de trois quarts, sur son soc
   g.fillStyle = 'rgba(6,4,16,.65)'; g.beginPath(); g.ellipse(75, 81, 38, 9, 0, 0, Math.PI * 2); g.fill(); g.strokeStyle = `rgba(${T.rgb},.9)`; g.lineWidth = 1.5; g.stroke();
   { const k = Math.min(fitK(key, 82, 1.12), awOf(save.robots[key]) > 2 ? 0.92 : 9); g.translate(awOf(save.robots[key]) > 2 ? 75 : 73, 83); g.scale(k, k); } drawRobot34(g, ROBOTS[key], 0, 0, { t: 1, lean: 1, diag: true, noShadow: true, awf: AW_CARD });
 }
+// ---------- Cadre d'une carte de robot, selon ses étoiles (n : 1 à 10, puis 11 à 15 pour l'Éveil) ----------
+// Un petit dessin de 40 x 40 gros pixels par rang, fait une seule fois, puis étiré autour de la carte (border-image) ; un ornement en haut à partir de 5 étoiles.
+var FR = { N: 40, C: 16, src: {}, P: [ // couleurs : contour, sombre, moyen, clair, reflet
+  ['#0b0d14', '#363d4f', '#626c84', '#8e99b3', '#bcc6da'], ['#170b05', '#5a3015', '#a3602b', '#d98f4e', '#ffcf9a'], ['#0c1018', '#4f5b78', '#96a5c6', '#d3def2', '#ffffff'], ['#1c1002', '#8a5608', '#dc9a14', '#ffd34d', '#fff4bd'], ['#03161c', '#0f6478', '#22b6d4', '#7deeff', '#eafdff'],
+  ['#1c0207', '#7a0f22', '#d0263f', '#ff6470', '#ffd0d0'], ['#12041f', '#4b1d8c', '#8f4dff', '#c79bff', '#f6ecff']] };
+var frRank = n => n > 10 ? 6 : n > 5 ? 5 : Math.max(0, n - 1);
+function frArt(n) {
+  if (FR.src[n]) return FR.src[n];
+  const N = FR.N, C = FR.C, P = FR.P[frRank(n)], G = FR.P[3], Z = 4, up = n > 10 ? n - 10 : n > 5 ? n - 5 : 0, rk = frRank(n), cv = document.createElement('canvas'), g = cv.getContext('2d'); cv.width = cv.height = N * Z;
+  const L = { 0: 5, 1: 7, 2: 9, 3: 11, 4: 13, 5: 9 + up, 6: 10 + up }[rk]; // longueur de l'équerre dans les coins
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {
+    const a = Math.min(x, N - 1 - x), b = Math.min(y, N - 1 - y), low = y > N / 2, right = x > N / 2, cut = a + b - 4, e = Math.min(a, b, cut), far = Math.max(a, b); let c = null;
+    const lit = b < a || a === b && !low ? low ? 1 : 3 : right ? 1 : 3; // la lumière vient d'en haut à gauche
+    if (e < 0) c = null; else if (e === 0) c = P[0]; else if (e === 1) c = P[lit + (rk > 2 && !low ? 1 : 0)] || P[4]; else if (e === 2) c = P[Math.max(1, lit - 1)]; else if (e === 3) c = P[0];
+    if (rk > 0 && far < L && e > 0) { // équerre plus épaisse
+      const th = rk > 2 ? 6 : 5; if (e < th) c = e === 1 ? P[Math.min(4, lit + 1)] : e === th - 1 ? P[0] : (a + b) % 5 === 0 && rk > 1 ? P[3] : P[low ? 1 : 2]; if (far === L - 1 && e < th) c = P[0];
+      if (rk === 5 && n === 10 || rk === 6 && n > 12) { if (e === 2) c = G[low ? 2 : 3]; } // liseré d'or tout en haut de chaque série
+    }
+    const gem = Math.abs(a - 5) + Math.abs(b - 5); if (rk > 1 && gem < 4) c = gem === 3 ? P[0] : gem === 0 ? '#ffffff' : a + b < 10 ? P[4] : P[rk > 4 ? 3 : 2]; else if (rk === 1 && gem < 2) c = gem ? P[1] : P[4]; // rivet, puis pierre taillée
+    if (c) { g.fillStyle = c; g.fillRect(x * Z, y * Z, Z, Z); }
+  }
+  return FR.src[n] = `url(${cv.toDataURL()})`;
+}
+function frTop(n) { // l'ornement du haut : pierre à 5 étoiles, ailettes rouges de 6 à 9, couronne à 10, ailes d'Éveil ensuite
+  const id = 't' + n; if (FR.src[id]) return FR.src[id];
+  const cv = document.createElement('canvas'), g = cv.getContext('2d'), Z = 4, W = 45, H = 15, P = FR.P[frRank(n)], G = FR.P[3], up = n > 10 ? n - 10 : n > 5 ? n - 5 : 0; cv.width = W * Z; cv.height = H * Z;
+  const M = {}, set = (x, y, c) => { for (const s of [-1, 1]) M[(22 + s * x) + ',' + y] = c; };
+  const wings = n > 10 ? up + 1 : up; for (let i = 0; i < wings && n !== 10; i++) { const x0 = 5 + i * 3, h = n > 10 ? 6 - i : 4 - Math.floor(i / 2); for (let j = 0; j <= h; j++) for (let q = 0; q < 3; q++) set(x0 + q + (n > 10 ? Math.floor(j / 2) : 0), 9 - j + (q === 0 ? 1 : 0), q === 2 ? P[0] : j === h ? P[4] : P[q ? 2 : 3]); }
+  if (n === 10) for (let x = 0; x < 12; x++) { const pk = [0, 4, 8, 11].reduce((m, p) => Math.max(m, [7, 8, 7, 5][[0, 4, 8, 11].indexOf(p)] - Math.abs(x - p) * 2), 1); for (let j = 0; j <= pk; j++) set(x, 11 - j, j === 0 ? G[1] : j === pk ? G[4] : x === 11 ? G[1] : G[3]); }
+  if (n > 13) for (let x = 0; x < 5; x++) set(x, 2 - (x % 2 ? 0 : 1), G[x % 2 ? 2 : 4]); // petite couronne d'or, aux deux derniers rangs
+  for (let y = -6; y <= 6; y++) for (let x = 0; x <= 5; x++) { const d = x + Math.abs(y) * 0.8; if (d <= 5) set(x, 8 + y, d > 4 ? P[0] : y < -1 ? P[4] : y < 1 ? P[3] : P[2]); }
+  for (const y of [5, 6, 7]) M['21,' + y] = '#ffffff';
+  for (const k in M) { const [x, y] = k.split(',').map(Number); if (x >= 0 && y >= 0 && x < W && y < H) { g.fillStyle = M[k]; g.fillRect(x * Z, y * Z, Z, Z); } }
+  return FR.src[id] = `url(${cv.toDataURL()})`;
+}
+function frEl(n) { // l'élément à poser dans une carte
+  n = Math.max(1, Math.min(15, n)); const f = document.createElement('i'); f.className = 'frm' + (n > 10 ? ' ev' : n > 5 ? ' rd' : ''); f.style.borderImageSource = frArt(n); f.style.setProperty('--fg', FR.P[frRank(n)][2]);
+  if (n > 4) { const t = document.createElement('i'); t.style.backgroundImage = frTop(n); f.append(t); } return f;
+}
 function robotCardBase(k, needPower) {
   const R = ROBOTS[k], r = save.robots[k], T = tc(R.type), p = powerOf(robotStats(k));
   const card = mk('div', 'pk pcard');
-  card.dataset.robot = k; card.style.setProperty('--gc', T.c);
+  card.dataset.robot = k; card.style.setProperty('--gc', T.c); card.append(frEl(starN(r)));
   const cv = document.createElement('canvas'); cv.className = 'pc-img'; drawPickRobot(cv, k);
   const pw = mk('span', 'pc-pw', `⚡${p}`); pw.style.color = !needPower ? '#ffd34d' : p >= needPower ? '#7fe07a' : p >= needPower * 0.9 ? '#ffd34d' : '#ff6b6b';
   const ln = mk('div', 'pc-ln'), st = mk('span', 'stars'); starsInto(st, starN(r)); ln.append(st, mk('span', '', `Niv. ${r.lvl}`));
@@ -17249,7 +17366,7 @@ const INF_DATA = () => [
   ['En bref', 'Pas de publicité, pas de suivi, aucune donnée vendue. Le jeu ne te demande ni ton nom, ni ton e-mail, ni ton numéro. Évite de mettre ton vrai nom dans ton pseudo.'],
   ['Sur ton appareil', 'Ta partie, tes réglages et une copie des classements.'],
   ['En ligne, que toi seul peux relire dans le jeu', 'Une copie de ta partie et ton code de récupération. Celui qui a ton code peut prendre ta partie : ne le donne à personne.'],
-  ['En ligne, visible par les autres joueurs', 'Ton pseudo, ton image, ta fiche de pilote, ta puissance, ta guilde, tes records, tes résultats de quête et de guerre de guilde, tes robots placés en défense et tes messages du tchat. Quand tu es connecté : ta présence et ta position dans le vaisseau de ta guilde.'],
+  ['En ligne, visible par les autres joueurs', 'Ton pseudo, ton image, ta fiche de pilote, ta puissance, ta guilde, tes records, tes résultats de quête et de guerre de guilde, tes robots placés en défense et tes messages du tchat. Le tchat de guilde est lu seulement par ses membres. Quand tu es connecté : ta présence et ta position dans le vaisseau de ta guilde.'],
   ['Signalements', 'Si tu signales un joueur, ou si on te signale, le créateur du jeu voit les deux pseudos, la raison et le message. Le pseudo d\'un joueur bloqué du tchat ou retiré du classement est aussi gardé.'],
   ['Où', 'Le jeu est hébergé par GitHub, et ce qui est en ligne est gardé par Firebase, un service de Google. Comme tout site, ils reçoivent ton adresse IP quand tu joues.'],
   ['Tout effacer', 'Paramètres, Compte, « Réinitialiser le compte », en étant connecté à Internet. Ta partie, ton code, ta fiche, tes records et tes derniers messages (200 au plus) sont effacés. Tes lignes dans les anciennes quêtes de guilde et les signalements te concernant peuvent rester.' + (DISCORD ? ' Pour les faire retirer, demande sur le Discord.' : '')],
@@ -17272,6 +17389,7 @@ async function resetAccount() {
   CL.lock = true; // plus aucune copie en ligne : elle est effacée aussi, et le code ne marche plus
   try {
     if (await fbOk()) {
+      if (save.guild && GC.ok) await fbTimeout(FB.f.getDocs(FB.f.query(FB.f.collection(FB.db, ...gcPath()), FB.f.where('uid', '==', FB.uid), FB.f.limit(200))).then(s => Promise.allSettled(s.docs.map(d => FB.f.deleteDoc(d.ref)))), 8000).catch(() => {});
       if (save.guild) await fbTimeout(LB.leaveGuild(), 8000).catch(() => {});
       const F = FB.f, jobs = [F.deleteDoc(clDoc()), F.deleteDoc(fbDoc('players', FB.uid)), F.getDocs(F.query(F.collection(FB.db, 'chat'), F.where('uid', '==', FB.uid), F.limit(200))).then(s => Promise.allSettled(s.docs.map(d => F.deleteDoc(d.ref))))];
       jobs.push(netDirect(() => GQN.leave(NET_CARDS))); save.acct.named = false; // plus de fiche ni de robot dans le vaisseau
@@ -17547,14 +17665,14 @@ function spFlash(S) { // sort au niveau 5 : une onde et des éclats en plus
 // ---------- Forge : monter le niveau des équipements (0 à 10) ----------
 // =====================================================================
 // à gauche l'enclume et le bouton Forger, à droite toutes les pièces du joueur
-let fgSel = null, fgFilter = 'all', fgAnim = null, fgLoopOn = false, fgBits = [], fgConf = [], fgMsgT = 0;
+let fgSel = null, fgAnim = null, fgLoopOn = false, fgBits = [], fgConf = [], fgMsgT = 0;
 const FG_HITS = [0.45, 0.95, 1.45], FG_END = 1.8; // coups de marteau, puis le résultat (secondes)
 function showForge(id, mode) {
   fgMode = mode === 'fuse' ? 'fuse' : 'up';
   toMenu(); hideScreens(); $('title').classList.add('off'); $('forge').classList.remove('off');
   menuBgOn(true); fillPx($('forge'));
   fgAnim = null; fgBits = []; fgConf = []; $('fgMsg').className = ''; $('fgFx').style.display = 'none';
-  if (typeof id === 'number') { fgSel = id; fgFilter = 'all'; fltReset(fltOf('forge', ITEM_SORTS)); }
+  if (typeof id === 'number') { fgSel = id; fltReset(fltOf('forge', ITEM_SORTS)); }
   if (!itemById(fgSel)) fgSel = null;
   renderForge();
   if (!fgLoopOn) { fgLoopOn = true; requestAnimationFrame(fgLoop); }
@@ -17613,15 +17731,9 @@ function renderForge() {
   { const n = fusePairs().filter(p => p.ok).length; $('fgMFu').textContent = 'Fusionner' + (n ? ` · ${n}` : ''); } $('fgR').querySelector('h4').textContent = fu ? 'Paires à fusionner' : 'Mes équipements';
   $('fgScopes').replaceChildren(iconCv('scope', 'scoin'), `${fmtNum(save.acct.scopes)} Scopes`);
   if (fu) { renderFuse(); renderForgeInfo(); return; }
-  const fb = $('fgFilters'); fb.innerHTML = '';
-  for (const S of [{ key: 'all', name: 'Tout' }, ...SLOTS]) {
-    const b = el('button', fgFilter === S.key ? 'on' : ''); b.type = 'button'; b.title = S.name;
-    if (S.key === 'all') b.textContent = 'Tout'; else b.appendChild(slotIcon(S.key, '#8f9cc4'));
-    onTap(b, () => { if (fgAnim) return; fgFilter = S.key; $('fgGrid').scrollTop = 0; renderForge(); }); fb.appendChild(b);
-  }
   const grid = $('fgGrid'), top = grid.scrollTop; grid.innerHTML = '';
   const F = fltOf('forge', ITEM_SORTS); fltBar($('fgFlt'), F, save.inv.map(fltItem), () => { if (!fgAnim) renderForge(); });
-  const list = fltList(F, save.inv.filter(i => fgFilter === 'all' || i.slot === fgFilter), fltItem);
+  const list = fltList(F, save.inv.slice(), fltItem);
   if (!list.length) grid.appendChild(el('div', 'bempty', save.inv.length ? 'Aucune pièce avec ces filtres.' : 'Aucun équipement. Gagne des combats pour en récupérer.'));
   if (!fgSel && list.length) fgSel = list[0].id;
   for (const it of list) grid.appendChild(itemFrame(it, it.id === fgSel, b => { if (fgAnim || it.id === fgSel) return; fgSel = it.id; selFrame(grid, b); renderForgeInfo(); }));
@@ -18867,6 +18979,7 @@ const LB_LOCAL = { // la version sur l'appareil (sans réseau)
   async createGuild(name, c) { save.guild = { id: 'g' + Date.now().toString(36), name, c, chief: true, since: Date.now() }; persist(); return save.guild; },
   async joinGuild(G) { save.guild = { id: G.id, name: G.name, c: G.c, chief: false, since: Date.now() }; persist(); return save.guild; },
   async leaveGuild() { save.guild = null; persist(); },
+  async guildStyle(o) { Object.assign(save.guild, o); persist(); },
 };
 // ---------- En ligne : Firebase (projet « olin-jeu ») ----------
 // Chaque appareil reçoit un joueur anonyme (aucun compte à créer). La base garde :
@@ -18916,11 +19029,11 @@ async function lbSyncNow() {
   if (!await fbOk()) { FB.syncT = 0; return; }
   lbMine(); const F = FB.f, name = save.acct.name.slice(0, 16) || 'Pilote', power = Math.round(acctPower()), G = save.guild, av = myAv();
   const jobs = [];
-  const card = myCard(), me = JSON.stringify([name, power, G && G.id, G && G.name, av, card]), gme = name + power + (G ? G.id : '');
+  const card = myCard(), tag = tgMe(), me = JSON.stringify([name, power, G && G.id, G && G.name, av, card, ...(tag ? [tag] : [])]), gme = name + power + (G ? G.id : '');
   // anciennes règles de la base : on renvoie la ligne sans la fiche, puis sans l'image, pour garder sa place au classement
-  const put = () => F.setDoc(fbDoc('players', FB.uid), { name, power, guild: G ? G.id : null, gname: G ? G.name : '', t: F.serverTimestamp(), ...(FB.noAv ? {} : { av }), ...(FB.noCard ? {} : { card }) });
+  const put = () => F.setDoc(fbDoc('players', FB.uid), { name, power, guild: G ? G.id : null, gname: G ? G.name : '', t: F.serverTimestamp(), ...(FB.noAv ? {} : { av }), ...(FB.noCard ? {} : { card }), ...(tag && !FB.noTag ? { tag } : {}) });
   if (FB.out) return; // retiré du classement
-  const tryPut = () => put().catch(async e => { if (e && e.code === 'permission-denied' && await lbIsOut()) throw e; if (FB.noAv || !e || e.code !== 'permission-denied') throw e; if (FB.noCard) FB.noAv = true; else FB.noCard = true; return tryPut(); });
+  const tryPut = () => put().catch(async e => { if (e && e.code === 'permission-denied' && await lbIsOut()) throw e; if (FB.noAv || !e || e.code !== 'permission-denied') throw e; if (tag && !FB.noTag) { FB.noTag = true; return tryPut(); } if (FB.noCard) FB.noAv = true; else FB.noCard = true; return tryPut(); });
   if (FB.sent.me !== me) jobs.push(tryPut().then(() => { FB.sent.me = me; }));
   for (const k in save.brec) {
     const r = save.brec[k], s = name + r.t;
@@ -18931,7 +19044,7 @@ async function lbSyncNow() {
   for (const r of await Promise.allSettled(jobs)) if (r.status === 'rejected') console.warn('Olin en ligne (envoi) :', r.reason && (r.reason.code || r.reason.message));
   lbKeep();
 }
-const fbPlayer = d => { const v = d.data(), me = d.id === FB.uid; return { id: d.id, name: String(v.name), power: v.power || 0, guild: gName(v.guild, v.gname || ''), av: me ? myAv() : v.av || '', me, tt: me ? myTitle().n : cardTitle(v.card) }; };
+const fbPlayer = d => { const v = d.data(), me = d.id === FB.uid; return { id: d.id, name: String(v.name), power: v.power || 0, guild: gName(v.guild, v.gname || ''), av: me ? myAv() : v.av || '', tag: me ? tgMe() : tgIn(v.tag), me, tt: me ? myTitle().n : cardTitle(v.card) }; };
 async function lbIsOut() { try { FB.out = (await fbTimeout(FB.f.getDoc(fbDoc('exclus', FB.uid)), 8000)).exists(); if (FB.out) { LBC.d.s = FB.sent = {}; LBC.d.l = {}; lbKeep(); } } catch (_) {} return FB.out; } // refusé par la base : retiré par l'administrateur ? (relu au prochain lancement)
 function cardTitle(c) { try { const v = JSON.parse(c), T = titleOf(v.t) || lvTitle(Math.max(1, Math.min(ACCT.maxLvl, +v.l || 1))); return T ? T.n : ''; } catch (_) { return ''; } } // titre d'un joueur, lu dans sa fiche
 // ---------- Classements allégés : une liste lue est gardée sur l'appareil un moment, on ne relit que ce qui manque ----------
@@ -18958,10 +19071,10 @@ const lbAhead = async w => { try { const s = await FB.f.getCountFromServer(w); L
 async function fbPlayers(age = LB_AGE.players) {
   const F = FB.f, col = F.collection(FB.db, 'players'), me = Math.round(acctPower());
   const c = await lbList('players', age, async () => {
-    const rows = (await lbDocs(F.query(col, F.orderBy('power', 'desc'), F.limit(LBC.top)))).map(d => { const { me, ...p } = fbPlayer(d); LBC.d.a[p.id] = [p.av, Date.now()]; return p; });
+    const rows = (await lbDocs(F.query(col, F.orderBy('power', 'desc'), F.limit(LBC.top)))).map(d => { const { me, ...p } = fbPlayer(d); LBC.d.a[p.id] = [p.av, Date.now(), p.tag]; return p; });
     return [rows, rows.length < LBC.top || rows.some(p => p.id === FB.uid) || !save.acct.named ? null : await lbAhead(F.query(col, F.where('power', '>', me)))];
   });
-  return lbSelf(c, { id: FB.uid, name: save.acct.name, power: me, guild: save.guild ? save.guild.name : '', av: myAv(), tt: myTitle().n }, (a, b) => b.power - a.power, LBC.top, save.acct.named);
+  return lbSelf(c, { id: FB.uid, name: save.acct.name, power: me, guild: save.guild ? save.guild.name : '', tag: tgMe(), av: myAv(), tt: myTitle().n }, (a, b) => b.power - a.power, LBC.top, save.acct.named);
 }
 // ma ligne est toujours à jour, sans relire la liste ; hors de la liste : ma place est calculée
 function lbSelf([, rows, n], mine, cmp, max, on) {
@@ -18976,12 +19089,12 @@ async function fbAvs(ids) {
   try {
     if (miss.length && F) { const parts = []; for (let i = 0; i < miss.length; i += 30) parts.push(miss.slice(i, i + 30));
       const docs = (await fbTimeout(Promise.all(parts.map(p => lbDocs(F.query(F.collection(FB.db, 'players'), F.where(F.documentId(), 'in', p))))), 8000)).flat();
-      for (const id of miss) A[id] = ['', now]; for (const d of docs) A[d.id] = [String(d.data().av || '').slice(0, 24), now];
+      for (const id of miss) A[id] = ['', now]; for (const d of docs) A[d.id] = [String(d.data().av || '').slice(0, 24), now, tgIn(d.data().tag)];
       const k = Object.keys(A); if (k.length > 400) k.sort((a, b) => A[a][1] - A[b][1]).slice(0, k.length - 300).forEach(x => { if (!ids.includes(x)) delete A[x]; }); lbKeep(); }
   } catch (_) {}
   for (const id of ids) m[id] = A[id] ? A[id][0] : ''; if (FB.uid) m[FB.uid] = myAv(); return m;
 }
-const lbGuild = d => { const v = d.data(), m = Object.values(v.members || {}); return { id: d.id, name: gName(d.id, v.name), c: v.c, power: m.reduce((a, x) => a + (x.power || 0), 0), members: m.length }; };
+const lbGuild = d => { const v = d.data(), m = Object.values(v.members || {}); return { id: d.id, name: gName(d.id, v.name), c: v.c, p: v.p || '', tag: v.tag || '', tit: v.tit || '', power: m.reduce((a, x) => a + (x.power || 0), 0), members: m.length }; };
 const lbOut = (L, r, val, sub) => { if (FB.out) L.append(el('div', 'rkempty', 'Ton compte a été retiré du classement : les autres joueurs ne voient plus tes scores.')); const m = r.list.out; if (m) L.append(el('div', 'rkhead', 'Ta place'), rankRow(m.pos || '?', m.name + ' (toi)', sub(m), val(m), true, null, m.av)); };
 const LB = {
   get online() { return !!FB.uid; },
@@ -19016,14 +19129,14 @@ const LB = {
     const bs = rankBosses(), rs = await fbTimeout(Promise.all(bs.map(x => FB.f.getDoc(fbDoc('bosses', x.B.key, 'runs', id)))), 10000), rec = {}; LBC.reads += bs.length;
     rs.forEach((r, i) => { if (r.exists()) rec[bs[i].B.key] = r.data(); }); if (c) c.rec = rec; return rec;
   },
-  async chatAdd(txt) {
+  async chatAdd(txt, gd) { // gd : dans le tchat de ma guilde
     if (!await fbOk()) throw new Error('hors ligne');
-    const F = FB.f, ref = F.doc(F.collection(FB.db, 'chat')), b = F.writeBatch(FB.db), t = F.serverTimestamp();
+    const F = FB.f, ref = F.doc(F.collection(FB.db, ...(gd ? gcPath() : ['chat']))), b = F.writeBatch(FB.db), t = F.serverTimestamp();
     b.set(fbDoc('chatlast', FB.uid), { t, m: ref.id }); // les règles vérifient l'attente entre 2 messages
-    b.set(ref, { uid: FB.uid, name: save.acct.name.slice(0, 16), av: myAv(), txt, t });
+    const tag = tgMe(); b.set(ref, { uid: FB.uid, name: save.acct.name.slice(0, 16), av: myAv(), txt, t, ...(tag ? { tag } : {}) });
     await fbTimeout(b.commit(), 10000);
   },
-  async chatDel(id) { await FB.f.deleteDoc(fbDoc('chat', id)); },
+  async chatDel(m) { await FB.f.deleteDoc(fbDoc(...(m.gp || ['chat']), m.id)); },
   async players() {
     if (!await fbOk()) return LB_LOCAL.players();
     await lbSync();
@@ -19038,7 +19151,7 @@ const LB = {
       return [rows, !my || rows.length < LBC.bt || rows.some(p => p.id === FB.uid) ? null : await lbAhead(F.query(col, F.where('t', '<', t)))];
     });
     const l = lbSelf(c, { id: FB.uid, name: save.acct.name, robot: my && my.robot, t, av: myAv() }, (a, b) => a.t - b.t, LBC.bt, !!my && save.acct.named), avs = await fbAvs(l.map(p => p.id));
-    for (const p of l) p.av = avs[p.id] || ''; return l;
+    for (const p of l) { p.av = avs[p.id] || ''; p.tag = p.me ? tgMe() : (LBC.d.a[p.id] || [])[2] || ''; } return l;
   },
   async guilds() {
     if (!await fbOk()) return LB_LOCAL.guilds();
@@ -19050,8 +19163,12 @@ const LB = {
   async guild(id) {
     if (!await fbOk()) return (await LB_LOCAL.guilds())[0];
     await lbSync();
-    const d = await fbTimeout(FB.f.getDoc(fbDoc('guilds', id)), 10000); LBC.reads++; if (!d.exists()) return null;
+    const d = await fbTimeout(FB.f.getDoc(fbDoc('guilds', id)), 10000); LBC.reads++; if (!d.exists()) return null; gdTake(id, d.data());
     return { ...lbGuild(d), list: Object.entries(d.data().members || {}).map(([id, x]) => ({ id, name: x.name, power: x.power || 0, me: id === FB.uid })) };
+  },
+  async guildStyle(o) { // le chef change le style de sa guilde
+    if (!await fbOk()) throw new Error('hors ligne');
+    await fbTimeout(FB.f.updateDoc(fbDoc('guilds', save.guild.id), o), 10000); Object.assign(save.guild, o); persist(); delete LBC.d.l.guilds; lbSync(true);
   },
   async createGuild(name, c) {
     if (!await fbOk()) throw new Error('hors ligne');
@@ -19111,7 +19228,7 @@ function rankFill(box, items, small) {
       if (it) {
         col.append(el('b', 'rkpm', ['🥇', '🥈', '🥉'][i]));
         if (it.av != null) col.append(avCv(it.av, it.name, small ? 'sm' : 'lg'));
-        const nm = el('span', 'rkpn', it.name); if (it.col) nm.style.color = it.col;
+        if (it.gs) col.append(gdCopy(gdCrest(it.gs), 'gdpx gl')); const nm = tgAdd(el('span', 'rkpn', it.name), it.tag || it.p && it.p.tag); if (it.col) nm.style.color = it.col;
         col.append(nm);
         if (it.sub) col.append(el('small', '', it.sub));
         col.append(el('span', 'rkpv', it.val)); if (it.p) toP(col, it.p);
@@ -19121,7 +19238,7 @@ function rankFill(box, items, small) {
     }
     box.appendChild(pod);
   }
-  items.slice(3).forEach((it, i) => { const r = rankRow(i + 4, it.name, it.sub, it.val, it.me, it.col, it.av); if (it.p) toP(r, it.p); box.appendChild(r); });
+  items.slice(3).forEach((it, i) => { const r = rankRow(i + 4, it.name, it.sub, it.val, it.me, it.col, it.av); tgAdd(r.querySelector('.rknm'), it.tag || it.p && it.p.tag); if (it.gs) r.querySelector('.rkwho').before(gdCopy(gdCrest(it.gs), 'gdpx gl')); if (it.p) toP(r, it.p); box.appendChild(r); });
 }
 // ---------- Écran Classement : Puissance, Record, Guilde ----------
 var rankTab = 'power', rankOpen = null, rankTapT = 0, rankSeq = 0, rankFrom = null; // rankFrom : 'tour' si ouvert depuis la Tour infinie (le bouton devient « Retour »)
@@ -19188,13 +19305,104 @@ async function renderRank() {
     const w = lbWait(L), r = await lbGet(() => LB.guilds(), () => LB_LOCAL.guilds());
     if (my !== rankSeq) return; w.remove(); err = r.err;
     if (!r.list.length) L.appendChild(el('div', 'rkempty', 'Aucune guilde pour l\'instant. Crée la tienne au poste GUILDE du vaisseau.'));
-    rankFill(L, r.list.sort((a, b) => b.power - a.power).map(G => ({ name: G.name, sub: `${G.members} membre${G.members > 1 ? 's' : ''}`, val: '⚡ ' + fmtNum(G.power), me: G.mine, col: G.c })));
+    rankFill(L, r.list.sort((a, b) => b.power - a.power).map(G => ({ name: G.name, sub: `${G.members} membre${G.members > 1 ? 's' : ''}`, val: '⚡ ' + fmtNum(G.power), me: G.mine, col: G.c, gs: gdSt(G), tag: G.tag + G.c })));
   }
   if (err || !LB.online) L.appendChild(el('div', 'rksoon', LB_SOON));
 }
 onTap($('rankBack'), () => { if (rankFrom === 'tour') { rankFrom = null; showTower(); } else if (rankFrom === 'boss') { rankFrom = null; showBossDay(); } else showTitle(); });
 
 // ---------- Écran Guilde : Créer, Rejoindre ----------
+// ---------- Le style d'une guilde : blason, bannière, couleurs, tag et devise ----------
+// Gardé dans la guilde : c (couleur), p (« forme.symbole.motif.couleur 2 »), tag (2 à 4 lettres), tit (devise). Sans réglage, un style est tiré du nom.
+var GD_F = ['Écu', 'Rond', 'Losange', 'Hexagone', 'Pointe', 'Carré'], GD_M = ['Uni', 'Moitié', 'Bande', 'Chevron', 'Croix', 'Rayons'], GD_C = ['#29e7ff', '#5c8bff', '#9b5cff', '#ff2bd6', '#ff3b5c', '#ff8a2a', '#ffd34d', '#3dff8a', '#e6eeff', '#2a3350'];
+var GD_S = { // symboles, 11 x 11
+  Couronne: '..........._.....#....._#...###...#_##..###..##_#############_###########_.#########._.#########._..........._.#########._...........',
+  Éclair: '......###.._.....###..._....###...._...###....._..#######.._.....###..._....###...._...###....._..###......_..#........_...........',
+  Étoile: '.....#....._.....#....._....###...._....###...._###########_.#########._..#######.._..#######.._.####.####._.##.....##._...........',
+  Crâne: '..#######.._.#########._###########_#..##.##..#_#..##.##..#_###########_.####.####._..#######.._..#.#.#.#.._..#.#.#.#.._...........',
+  Flamme: '.....#....._....##....._....###...._..#.####..._..#######.._.#########._.####.####._.###...###._.###...###._..###.###.._...###.....',
+  Planète: '...#####..._..#######.._.#########._.########.#_.######..##_.####..###._###..#####._#..######.._..#######.._...#####..._...........',
+  Épée: '.........##_........###_.......###._......###.._.#...###..._.##.###...._..####....._...##......_..####....._.##..#....._##.........',
+  Engrenage: '....###...._.#..###..#._###########_.#########._.###...###._###.....###_.###...###._.#########._###########_.#..###..#._....###....',
+  Œil: '..........._...#####..._.##.....##._##..###..##_#..#####..#_#..##.##..#_#..#####..#_##..###..##_.##.....##._...#####..._...........',
+  Fusée: '.....#....._....###...._...#####..._...##.##..._...##.##..._...#####..._..#######.._.#########._.##.###.##._.#..###..#._.....#.....',
+  Cœur: '..........._.###...###._#####.#####_###########_###########_###########_.#########._..#######.._...#####..._....###...._.....#.....',
+  Cristal: '.....#....._....###...._...#####..._...#####..._.#.#####.#._###.###.###_###.###.###_###.###.###_.#.#####.#._...#####..._....###....'
+};
+var GD_N = ['Couronne', 'Éclair', 'Étoile', 'Crâne', 'Flamme', 'Planète', 'Épée', 'Engrenage', 'Œil', 'Fusée', 'Cœur', 'Cristal'];
+var gdHash = s => [...String(s)].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7);
+var GD_ST = {};
+function gdSt(G) { // le style complet d'une guilde (calculé une fois : le vaisseau le demande à chaque image)
+  G = G || {}; const k = [G.id, G.name, G.c, G.p, G.tag, G.tit].join('|'); return GD_ST[k] || (GD_ST[k] = gdMake(G));
+}
+function gdMake(G) {
+  const q = String(G.p || '').split('.'), h = gdHash(G.id || G.name || ''), c = /^#[0-9a-f]{6}$/i.test(G.c) ? G.c : '#5c8bff', n = (v, m, d) => /^\d+$/.test(v) && +v < m ? +v : d;
+  return { f: n(q[0], GD_F.length, h % 4), s: n(q[1], 12, (h >> 4) % 12), m: n(q[2], GD_M.length, 0), c, c2: GD_C[n(q[3], GD_C.length, 8)], tag: /^[A-Z0-9]{2,4}$/.test(G.tag) && chatClean(G.tag) === G.tag ? G.tag : '', tit: chatClean(String(G.tit || '').slice(0, 40)) };
+}
+function gdPat(m, x, y, W, H) { // vrai : 2e couleur
+  const u = x / W - 0.5, v = y / H; return m === 1 ? u >= 0 : m === 2 ? Math.abs(u + v - 0.5) < 0.17 : m === 3 ? Math.abs(v - 0.72 + Math.abs(u) * 0.9) < 0.13 : m === 4 ? Math.abs(u) < 0.1 || Math.abs(v - 0.45) < 0.09 : m === 5 ? Math.floor((Math.atan2(v - 0.45, u) + 7) * 1.91) % 2 === 0 : false;
+}
+var GD_CV = {};
+function gdPix(id, W, H, at) { if (GD_CV[id]) return GD_CV[id]; const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = W; c.height = H; c.className = 'gdpx'; for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) { const k = at(x, y); if (k) { g.fillStyle = k; g.fillRect(x, y, 1, 1); } } return GD_CV[id] = c; }
+var gdMix = (h, k) => rgbCss(mixRgb(hexRgb(h), k > 0 ? [255, 255, 255] : [8, 4, 20], Math.abs(k)));
+function gdSym(s) { return GD_S[Object.keys(GD_S)[s]].split('_'); }
+function gdCrest(o) { // le blason : 27 x 29 points
+  const W = 27, H = 29, S = gdSym(o.s), X = 13, Y = 14, ins = (x, y, k) => { const a = Math.abs(x - X), b = y - Y; return o.f === 0 ? a <= 12 - k && b >= -12 + k && (b < 2 ? true : a * a / ((12 - k) ** 2) + (b - 2) ** 2 / ((12 - k) ** 2) <= 1) : o.f === 1 ? a * a + b * b <= (13 - k) ** 2 : o.f === 2 ? a + Math.abs(b) <= 14 - k * 1.4 && a <= 13 : o.f === 3 ? a <= 12 - k && a * 0.5 + Math.abs(b) <= 14 - k * 1.1 : o.f === 4 ? a <= 12 - k && b >= -12 + k + (a % 6 === 0 && k === 0 ? 0 : 0) && b + a * 0.95 <= 13 - k * 1.3 : a <= 11 - k && Math.abs(b) <= 12 - k; };
+  return gdPix(['b', o.f, o.s, o.m, o.c, o.c2].join(), W, H, (x, y) => {
+    if (!ins(x, y, 0)) return null; if (!ins(x, y, 1)) return '#0b0818'; const up = y < Y - 4 || x < X - 6;
+    if (!ins(x, y, 2)) return up ? '#fff4bd' : '#d99a1c'; if (!ins(x, y, 3)) return up ? '#dc9a14' : '#8a5608';
+    const sx = x - 8, sy = y - 8 + (o.f === 4 ? 2 : 0), on = (a, b) => S[b] && S[b][a] === '#'; if (on(sx, sy)) return sy > 7 ? '#cfd8ea' : '#ffffff'; if (on(sx, sy - 1) || on(sx - 1, sy) || on(sx + 1, sy) || on(sx, sy + 1)) return '#0b0818';
+    const c = gdPat(o.m, x - 1, y - 2, W - 2, H - 4) ? o.c2 : o.c; return gdMix(c, y < 9 ? 0.18 : y > 19 ? -0.32 : x > 18 ? -0.18 : 0);
+  });
+}
+function gdBanner(o) { // la bannière : 26 x 44 points, avec sa barre et ses deux pointes
+  const W = 26, H = 44, S = gdSym(o.s);
+  return gdPix(['n', o.s, o.m, o.c, o.c2].join(), W, H, (x, y) => {
+    const a = Math.abs(x - 12.5); if (y < 3) return y === 1 ? '#fff4bd' : y === 0 ? '#dc9a14' : '#8a5608'; if (x < 2 || x > 23) return y < 5 && (x === 0 || x === 25) ? '#dc9a14' : null;
+    const end = 32 + a * 0.95; if (y > end) return null; if (y > end - 1.2 || x === 2 || x === 23) return '#0b0818'; if (y > end - 3 || x === 3 || x === 22) return '#ffd34d';
+    const on = (p, q) => S[q] && S[q][p] === '#', sx = x - 7, sy = y - 11; if (on(sx, sy)) return '#ffffff'; if (on(sx, sy - 1) || on(sx - 1, sy) || on(sx + 1, sy) || on(sx, sy + 1)) return '#0b0818';
+    const c = gdPat(o.m, x - 3, y - 3, 20, 30) ? o.c2 : o.c; return gdMix(c, y < 5 ? -0.35 : [0.16, 0, -0.14, 0][(x >> 1) % 4]);
+  });
+}
+var gdCopy = (cv, cls) => { const c = document.createElement('canvas'); c.width = cv.width; c.height = cv.height; c.className = cls; c.getContext('2d').drawImage(cv, 0, 0); return c; };
+var gdTag = (tag, c) => { const s = el('span', 'gtag', tag); s.style.setProperty('--k', c); return s; };
+// ---- l'atelier du chef : tout se voit tout de suite à gauche ----
+// le tag d'un joueur voyage en une fois : « ZNZ#9b5cff » (players, chat)
+var tgIn = s => typeof s === 'string' && /^[A-Z0-9]{2,4}#[0-9a-f]{6}$/.test(s) ? s : '', tgMe = () => { const s = save.guild && gdSt(save.guild); return s && s.tag ? tgIn(s.tag + s.c.toLowerCase()) : ''; };
+var tgAdd = (node, s) => { s = tgIn(s); if (s) { const [t, c] = s.split('#'); if (chatClean(t) === t) node.prepend(gdTag(t, '#' + c)); } return node; };
+// ma guilde relue dans la base : style, date de création (la clé du tchat) et droit de changer le style (le chef, ou tous si le chef est parti)
+function gdTake(id, v) {
+  const G = save.guild; if (!G || G.id !== id || !v) return; const M = v.members || {}, k = JSON.stringify(G), s = tgMe();
+  if (/^#[0-9a-f]{6}$/.test(v.c)) G.c = v.c; for (const x of ['p', 'tag', 'tit']) if (typeof v[x] === 'string') G[x] = v[x].slice(0, 40); else delete G[x];
+  G.chief = v.chief === FB.uid; G.ed = G.chief || !!M[FB.uid] && !M[v.chief]; if (v.created && v.created.toMillis) G.cr = v.created.toMillis();
+  if (JSON.stringify(G) !== k) { persist(); if (tgMe() !== s) lbSync(true); }
+}
+var gdAt = 0, gdFor = ''; // relu au lancement, puis toutes les 30 minutes
+async function gdSync() {
+  const G = save.guild; if (!G || !save.acct.named || document.hidden || gdFor === G.id && G.cr && performance.now() - gdAt < 18e5 || gdFor === G.id && performance.now() - gdAt < 6e4) return;
+  gdFor = G.id; gdAt = performance.now(); if (!await fbOk()) return;
+  try { const d = await fbTimeout(FB.f.getDoc(fbDoc('guilds', G.id)), 10000); LBC.reads++; if (d.exists()) gdTake(G.id, d.data()); } catch (e) { console.warn('Olin guilde :', e && e.code); }
+}
+var gdRow = (r, s) => { if (s.tag) r.querySelector('.rknm').prepend(gdTag(s.tag, s.c)); return r; };
+var gdE = null, gdTabK = 'f';
+function gdOpen() { const s = gdSt(save.guild); gdE = { ...s, c2i: Math.max(0, GD_C.indexOf(s.c2)) }; gdTabK = 'f'; $('gdOk').textContent = 'Enregistrer'; $('gdDlg').classList.add('on'); gdDraw(); }
+async function gdSave() {
+  const G = save.guild, a = document.activeElement; if (a && a.closest && a.closest('#gdOpts')) a.blur(); if (!G || !gdE) return; const o = { c: gdE.c, p: [gdE.f, gdE.s, gdE.m, gdE.c2i].join('.'), tag: gdE.tag, tit: gdE.tit };
+  if (o.tag && (o.tag.length < 2 || chatClean(o.tag) !== o.tag) || chatClean(o.tit) !== o.tit) { sfx('deny'); toast(o.tag.length === 1 ? 'Le tag doit faire 2 à 4 lettres' : 'Choisis un autre tag ou une autre devise', 2600); return; }
+  await guildDo($('gdOk'), async () => { await LB.guildStyle(o); sfx('win'); toast('Le style de ta guilde est enregistré'); $('gdDlg').classList.remove('on'); renderGuild(); });
+}
+function gdDraw() {
+  const o = { ...gdE, c2: GD_C[gdE.c2i] }, L = $('gdPrev'), B = $('gdOpts'), T = $('gdTabs'); L.style.setProperty('--kc', o.c);
+  const nm = el('b', '', save.guild ? save.guild.name : ''), w = el('div', 'gdp-r'); w.append(gdCopy(gdBanner(o), 'gdpx bn'), gdCopy(gdCrest(o), 'gdpx cr'), gdCopy(gdBanner(o), 'gdpx bn'));
+  const ex = el('div', 'gdp-x'); if (o.tag) ex.append(gdTag(o.tag, o.c)); ex.append(save.acct.name || 'Pilote'); L.replaceChildren(w, nm, el('small', '', o.tit || 'Ta devise ici'), ex);
+  T.replaceChildren(...[['f', 'Blason'], ['s', 'Symbole'], ['c', 'Couleurs'], ['t', 'Tag et devise']].map(([k, n]) => { const b = el('button', k === gdTabK ? 'on' : '', n); b.type = 'button'; onTap(b, () => { gdTabK = k; sfx('auto'); gdDraw(); }); return b; }));
+  const pick = (k, v) => { gdE[k] = v; sfx('auto'); gdDraw(); }, grid = (n, list, k, cur, mk1) => { const g = el('div', 'gdo-g'); list.forEach((x, i) => { const b = el('button', (cur === i ? 'on' : '')); b.type = 'button'; b.append(...mk1(x, i)); onTap(b, () => pick(k, i)); g.append(b); }); B.append(el('h4', '', n), g); return g; };
+  B.replaceChildren();
+  if (gdTabK === 'f') { grid('Forme', GD_F, 'f', o.f, (x, i) => [gdCopy(gdCrest({ ...o, f: i }), 'gdpx'), el('span', '', x)]); grid('Motif', GD_M, 'm', o.m, (x, i) => [gdCopy(gdCrest({ ...o, m: i }), 'gdpx'), el('span', '', x)]); }
+  if (gdTabK === 's') grid('Symbole', GD_N, 's', o.s, (x, i) => [gdCopy(gdCrest({ ...o, s: i }), 'gdpx'), el('span', '', x)]);
+  if (gdTabK === 'c') for (const [n, k] of [['Couleur principale', 'c'], ['Deuxième couleur', 'c2i']]) { const g = el('div', 'gdo-c'); GD_C.forEach((c, i) => { const b = el('button', (k === 'c' ? o.c === c : gdE.c2i === i) ? 'on' : ''); b.type = 'button'; b.style.background = c; onTap(b, () => pick(k, k === 'c' ? c : i)); g.append(b); }); B.append(el('h4', '', n), g); }
+  if (gdTabK === 't') { const inp = (n, k, max, ph, fix) => { const i = document.createElement('input'); i.maxLength = max; i.value = gdE[k]; i.placeholder = ph; i.autocomplete = 'off'; i.spellcheck = false; i.addEventListener('keydown', e => e.stopPropagation()); i.addEventListener('change', () => { gdE[k] = fix(i.value); gdDraw(); }); B.append(el('h4', '', n), i); }; inp('Tag : 2 à 4 lettres ou chiffres', 'tag', 4, 'ZNZ', v => v.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4)); inp('Devise de la guilde', 'tit', 40, 'Ensemble jusqu\'aux étoiles', v => v.replace(/\s+/g, ' ').trim().slice(0, 40)); B.append(el('p', '', 'Le tag s\'affiche devant le nom de chaque membre : classements, tchat et vaisseau.')); }
+}
 var guildTab = 'create', guildColor = GUILD_COLORS[0], guildSeq = 0, guildBusy = false;
 function showGuild() {
   toMenu(); hideScreens(); $('title').classList.add('off'); $('guild').classList.remove('off');
@@ -19222,7 +19430,8 @@ async function renderGuild() {
   if (G) { // déjà dans une guilde : sa carte, et le bouton pour la quitter
     const card = el('div', 'gdcard'); card.style.setProperty('--kc', G.c);
     const info = el('span', '', `${G.chief ? 'Chef' : 'Membre'} · ⚡ ${fmtNum(acctPower())}`);
-    card.append(el('small', '', 'Ta guilde'), el('b', '', G.name), info);
+    const gs = gdSt(G), hd = el('div', 'gdh'), tl = el('div'), nm = el('b', '', G.name); if (gs.tag) nm.prepend(gdTag(gs.tag, gs.c)); tl.append(nm, el('small', '', gs.tit || 'Ta guilde'), info); hd.append(gdCopy(gdBanner(gs), 'gdpx bn'), gdCopy(gdCrest(gs), 'gdpx cr'), tl); card.append(hd);
+    if (G.ed || G.chief) { const st = el('button', 'pxb ye', 'Personnaliser'); st.type = 'button'; onTap(st, gdOpen); card.append(st); }
     const gqb = el('button', 'pxb gr', 'Quête de guilde'); gqb.type = 'button'; onTap(gqb, showGQ); card.appendChild(gqb);
     const q = el('button', 'pxb vi', 'Quitter la guilde'); q.type = 'button';
     onTap(q, () => {
@@ -19237,7 +19446,7 @@ async function renderGuild() {
     if (g) info.textContent = `${G.chief ? 'Chef' : 'Membre'} · ${g.members} membre${g.members > 1 ? 's' : ''} · ⚡ ${fmtNum(g.power)}`;
     if (g && g.list) { // les membres, avec leur image
       const avs = await fbAvs(g.list.map(p => p.id)), M = el('div', 'gdmem'); if (my !== guildSeq) return;
-      g.list.sort((a, b) => b.power - a.power).forEach((p, i) => M.append(toP(rankRow(i + 1, p.name + (p.me ? ' (toi)' : ''), '', '⚡ ' + fmtNum(p.power), p.me, null, avs[p.id] || ''), { ...p, av: avs[p.id] || '' })));
+      g.list.sort((a, b) => b.power - a.power).forEach((p, i) => M.append(toP(gdRow(rankRow(i + 1, p.name + (p.me ? ' (toi)' : ''), '', '⚡ ' + fmtNum(p.power), p.me, null, avs[p.id] || ''), gs), { ...p, av: avs[p.id] || '' })));
       B.appendChild(M);
     }
     return;
@@ -19274,11 +19483,12 @@ async function renderGuild() {
       const row = rankRow(0, g.name, `${g.members} / ${GUILD_MAX} membres · ⚡ ${fmtNum(g.power)}`, '', false, g.c);
       const j = el('button', 'pxb ' + (full ? 'gy' : 'gr'), full ? 'Pleine' : 'Rejoindre'); j.type = 'button';
       onTap(j, () => { if (full) { sfx('deny'); return; } guildDo(j, async () => { await LB.joinGuild(g); sfx('win'); toast(`Bienvenue dans ${g.name} !`); renderGuild(); }); });
-      row.querySelector('.rkval').replaceWith(j); row.querySelector('.rkpos').remove(); B.appendChild(row);
+      row.querySelector('.rkval').replaceWith(j); row.querySelector('.rkpos').remove(); row.prepend(gdCopy(gdCrest(gdSt(g)), 'gdpx gl')); tgAdd(row.querySelector('.rknm'), g.tag + g.c); B.appendChild(row);
     }
   }
 }
 onTap($('guildBack'), showTitle);
+onTap($('gdOk'), gdSave); onTap($('gdX'), () => $('gdDlg').classList.remove('on'));
 
 // =====================================================================
 // ---------- Quête de guilde : 5 ou 10 chemins de 10 missions, puis un boss combattu ensemble ----------
@@ -21214,6 +21424,10 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 46, d: '31 décembre · Ta guilde a du style', L: [
+    { ic: () => gdCopy(gdCrest({ f: 0, s: 4, m: 3, c: '#9b5cff', c2: '#ffd34d' }), 'gdpx'), t: 'Le style de ta guilde', x: 'Le chef choisit le blason, les couleurs, une devise et un tag affiché devant ton nom. Votre vaisseau devient plus grand, à vos couleurs.' },
+    { ic: () => gdCopy(gdBanner({ s: 0, m: 2, c: '#29e7ff', c2: '#5c8bff' }), 'gdpx'), t: 'Le tchat de guilde', x: 'Un onglet « Guilde » dans le tchat, lu seulement par ses membres.' },
+    { ic: () => itemCanvas(ITEM.cap_epique), t: 'Plus clair, plus simple', x: 'Un cadre selon les étoiles de chaque robot, un bouton pour trier et filtrer, et des captures de zone moins dures.' }] },
   { id: 45, d: '31 décembre · Bientôt, la pluie de météores', L: [
     { ic: () => { const c = mk('canvas'); c.width = c.height = 48; mtShard(c.getContext('2d'), 24, 24, 3); return c; }, t: 'Du 15 au 24 janvier', x: 'Des météores tomberont dans les missions de l\'histoire. Casse-les et ramasse les éclats d\'étoile pour la boutique.' },
     { ic: () => { const c = mk('canvas'); c.width = 324; c.height = 354; bossPortrait(c, ARENAS[XM_MT.arena].boss, 1); return c; }, t: 'Le Pagure stellaire', x: 'Un nouveau boss, seul ou avec ta guilde, et une jauge que tous les joueurs remplissent ensemble.' }] },
@@ -21478,28 +21692,40 @@ function chatClean(t) {
   for (let i = 0; i < t.length; i++) { const c = t[i].normalize('NFKD')[0].toLowerCase()[0]; s += /[\u0300-\u036f\u200b-\u200f\u2060\ufeff\u00ad]/.test(c) ? '\u0001' : BAD_C[c] && (c > '9' || /[a-z@$]/i.test((t[i - 1] || '') + (t[i + 1] || ''))) ? BAD_C[c] : c; } // une lettre pour une lettre : les places restent les mêmes
   return s.replace(BAD_RX, (all, av, m, at) => { at += av.length; if (m === 'cul' && /^-de-sac/.test(s.slice(at + 3))) return m; t = t.slice(0, at) + '*'.repeat(m.length) + t.slice(at + m.length); return all; }) && t;
 }
-const chatSee = () => chatMsgs.filter(m => !(save.mute && save.mute[m.uid]));
+var chatTab = 'all', gcMsgs = []; // onglet du tchat : tout le monde, ou ma guilde
+const chatSee = () => (chatTab === 'gd' && save.guild && GC.ok ? gcMsgs : chatMsgs).filter(m => !(save.mute && save.mute[m.uid]));
 // écoute les nouveaux messages ; si la base refuse (règles pas encore publiées) ou sans réseau, la bulle reste cachée et on réessaie plus tard
+var chatRow = (d, gp) => { const v = d.data({ serverTimestamps: 'estimate' }); return { id: d.id, gp, uid: v.uid, name: v.name, nm: chatClean(v.name), av: v.av, tag: tgIn(v.tag), txt: v.txt, tx: chatClean(v.txt), t: v.t ? v.t.toMillis() : Date.now(), me: v.uid === FB.uid }; };
+// Tchat de guilde : guilds/{guilde}/chat/{date de création}/m/{message}, lu par ses membres seulement. La date évite qu'une nouvelle guilde du même nom voie l'ancien tchat.
+var GC = { key: '', off: null, ok: false, at: 0, seq: 0 }, gcPath = () => ['guilds', save.guild.id, 'chat', String(save.guild.cr), 'm'];
+function gcStop() { GC.seq++; if (GC.off) GC.off(); GC.off = null; GC.ok = false; GC.key = ''; GC.at = 0; gcMsgs = []; }
+async function gcTick() {
+  const G = save.guild, key = G && G.cr ? G.id + '/' + G.cr : ''; if (GC.key !== key) { const was = GC.ok; gcStop(); GC.key = key; if (was) chatDraw(); }
+  if (!key || GC.off || !save.acct.named || document.hidden || performance.now() < GC.at || $('title').classList.contains('off')) return;
+  GC.at = performance.now() + 60000; const my = GC.seq; if (!await fbOk() || my !== GC.seq || GC.off) return; const F = FB.f, gp = gcPath();
+  GC.off = F.onSnapshot(F.query(F.collection(FB.db, ...gp), F.orderBy('t', 'desc'), F.limit(30)), s => { if (my !== GC.seq) return; GC.ok = true; gcMsgs = s.docs.map(d => chatRow(d, gp)); chatDraw(); },
+    e => { if (my !== GC.seq) return; console.warn('Olin tchat de guilde :', e && e.code); GC.off = null; GC.ok = false; GC.at = performance.now() + 300000; gcMsgs = []; chatDraw(); });
+}
 async function chatStart() {
   if (chatOn || !save.acct.named || document.hidden || performance.now() < chatTry || $('title').classList.contains('off')) return;
   chatTry = performance.now() + 60000;
   if (!await fbOk() || chatOn) return;
   const F = FB.f; chatOn = true;
   F.onSnapshot(F.query(F.collection(FB.db, 'chat'), F.orderBy('t', 'desc'), F.limit(CHAT.n)), s => {
-    chatMsgs = s.docs.map(d => { const v = d.data({ serverTimestamps: 'estimate' }); return { id: d.id, uid: v.uid, name: v.name, nm: chatClean(v.name), av: v.av, txt: v.txt, tx: chatClean(v.txt), t: v.t ? v.t.toMillis() : Date.now(), me: v.uid === FB.uid }; });
+    chatMsgs = s.docs.map(d => chatRow(d));
     $('hubChat').classList.add('on'); chatDraw();
   }, e => { console.warn('Olin tchat :', e && e.code); chatOn = false; chatTry = performance.now() + 120000; $('hubChat').classList.remove('on'); });
 }
-setInterval(() => chatStart(), 3000);
+setInterval(() => { chatStart(); gdSync(); gcTick(); }, 3000);
 const chatTime = t => { const d = new Date(t), h = d.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }); return d.toDateString() === new Date().toDateString() ? h : d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) + ' ' + h; };
 function chatDraw() {
   mdHead();
   const l = chatSee(), H = $('hcMsgs'), open = $('chatDlg').classList.contains('on');
-  if (open && l[0]) save.chatSeen = l[0].t;
+  if (open && l[0]) save[chatTab === 'gd' ? 'gcSeen' : 'chatSeen'] = l[0].t;
   H.replaceChildren();
-  for (const m of l.slice(0, 3).reverse()) { const p = mk('p'); p.append(mk('b', m.me ? 'me' : '', m.nm + ' '), m.tx); H.append(p); }
+  for (const m of l.slice(0, 3).reverse()) { const p = mk('p'); p.append(tgAdd(mk('b', m.me ? 'me' : '', m.nm + ' '), m.tag), m.tx); H.append(p); }
   if (!l.length) H.append(mk('p', '', 'Aucun message. Dis bonjour !'));
-  $('hubChat').classList.toggle('new', !!l[0] && !l[0].me && l[0].t > (save.chatSeen || 0) || MD.n > MD.seen);
+  $('hubChat').classList.toggle('new', chatNew('all') || chatNew('gd') || MD.n > MD.seen);
   if (!open) return;
   if (MD.open) { mdDraw(); return; }
   const L = $('chList'); L.replaceChildren(); // les plus récents en haut : lisibles même avec le clavier ouvert
@@ -21507,13 +21733,13 @@ function chatDraw() {
   for (const m of l) {
     const r = mk('div', 'chRow' + (m.me ? ' me' : '')), w = mk('div', 'chW'), h = mk('div', 'chH');
     const P = { id: m.uid, name: m.name, av: m.av, me: m.me };
-    h.append(toP(mk('b', '', m.nm), P), mk('small', '', chatTime(m.t))); w.append(h, mk('p', '', m.tx));
+    const nmB = mk('b', '', m.nm); tgAdd(nmB, m.tag); h.append(toP(nmB, P), mk('small', '', chatTime(m.t))); w.append(h, mk('p', '', m.tx));
     if (chatOpen === m.id) { // toucher un message : ses actions
       let A = mk('div', 'chA'); const back = () => { MD.sub = ''; chatDraw(); }, sub = k => () => { MD.sub = k; chatDraw(); };
-      if (m.me) A.append(soBtn('Supprimer', 'rd', () => { LB.chatDel(m.id).catch(() => toast('Impossible pour l\'instant, réessaie')); }));
+      if (m.me) A.append(soBtn('Supprimer', 'rd', () => { LB.chatDel(m).catch(() => toast('Impossible pour l\'instant, réessaie')); }));
       else A.append(soBtn(isFriend(m.uid) ? 'Déjà ami' : 'Ajouter en ami', 'gr', () => { addFriend({ id: m.uid, name: m.name, av: m.av }); chatOpen = null; chatDraw(); }),
         soBtn('Masquer ce joueur', 'vi', () => { (save.mute || (save.mute = {}))[m.uid] = m.name; persist(); chatOpen = null; toast(`${m.name} est masqué. Tu peux le réafficher dans Social.`, 2600); chatDraw(); }), soBtn(repDone(m.uid) ? 'Signalé' : 'Signaler', repDone(m.uid) ? 'gy' : 'rd', () => { if (!repDone(m.uid)) sub('rep')(); }));
-      if (!m.me && mdIs()) A.append(soBtn('Supprimer', 'rd', () => { LB.chatDel(m.id).catch(() => toast('Impossible pour l\'instant, réessaie')); }), soBtn('Bloquer', 'rd', sub('ban')));
+      if (!m.me && mdIs()) A.append(soBtn('Supprimer', 'rd', () => { LB.chatDel(m).catch(() => toast('Impossible pour l\'instant, réessaie')); }), soBtn('Bloquer', 'rd', sub('ban')));
       if (!m.me && MD.sub === 'rep') A = mdWhy(P, m.txt, back, back); else if (!m.me && MD.sub === 'ban' && mdIs()) A = mdBanRow(P, back, back);
       w.append(A);
     }
@@ -21528,7 +21754,7 @@ async function chatSend() {
   if (MD.ban > Date.now()) { sfx('deny'); toast('Tu es bloqué du tchat ' + mdDate(MD.ban), 2800); return; }
   if (performance.now() - chatSent < CHAT.wait && chatSent) { sfx('deny'); toast('Doucement ! Attends quelques secondes'); return; }
   const old = chatSent; chatSent = performance.now(); I.value = '';
-  try { await LB.chatAdd(txt); sfx('auto'); cntAdd('msg'); persist(); }
+  try { await LB.chatAdd(txt, chatTab === 'gd' && !!save.guild && GC.ok); sfx('auto'); cntAdd('msg'); persist(); }
   catch (e) { console.warn('Olin tchat :', e && (e.code || e.message)); chatSent = old; if (!I.value) I.value = txt; sfx('deny'); if (e && e.code === 'permission-denied') await mdCheck(true); toast(MD.ban > Date.now() ? 'Tu es bloqué du tchat ' + mdDate(MD.ban) : 'Message pas envoyé, réessaie', 2800); }
 }
 function openChat() { unlockAudio(); chatOpen = null; MD.sub = ''; mdCheck(); $('chatDlg').classList.add('on'); chatDraw(); persist(); }
@@ -21562,7 +21788,7 @@ const mdBanRow = (p, done, back) => mdRow('Bloquer du tchat :', MD_DAYS, async d
 // ---- côté administrateur ----
 async function mdBan(p, days) { // bloque, efface ses messages affichés et ses signalements
   const F = FB.f, b = F.writeBatch(FB.db); b.set(fbDoc('bans', p.id), { name: String(p.name || 'Pilote').slice(0, 16), until: F.Timestamp.fromMillis(Date.now() + days * 864e5), t: F.serverTimestamp() });
-  for (const m of chatMsgs) if (m.uid === p.id) b.delete(fbDoc('chat', m.id)); await fbTimeout(b.commit(), 10000); await mdClear(p.id).catch(() => {}); MD.data = null;
+  for (const m of chatMsgs.concat(gcMsgs)) if (m.uid === p.id) b.delete(fbDoc(...(m.gp || ['chat']), m.id)); await fbTimeout(b.commit(), 10000); await mdClear(p.id).catch(() => {}); MD.data = null;
 }
 // ---- retirer un tricheur du classement : sa ligne, ses records et sa place dans sa guilde sont effacés, et la base refuse les suivants (exclus/{joueur}) ----
 async function mdOut(p) {
@@ -21602,10 +21828,15 @@ function mdDraw() {
   L.append(mk('h5', 'mdH', `Retirés du classement · ${D.out.length}`)); if (!D.out.length) L.append(mk('div', 'rkempty', 'Personne. Pour retirer un tricheur : touche son nom dans le classement.'));
   for (const p of D.out) { const r = mk('div', 'chRow'), w = mk('div', 'chW'), h = mk('div', 'chH'), A = mk('div', 'chA'); h.append(mk('b', '', p.name), mk('small', '', 'Retiré ' + chatTime(p.t))); A.append(soBtn('Remettre', 'gr', async b => { if (b.disabled) return; b.disabled = true; try { await fbTimeout(FB.f.deleteDoc(fbDoc('exclus', p.id)), 10000); MD.data = null; toast(`${p.name} reviendra au classement quand il rouvrira le jeu`, 2800); redo(); } catch (_) { b.disabled = false; toast('Impossible pour l\'instant, réessaie'); } })); w.append(h, A); r.append(w); L.append(r); }
 }
+var chatNew = k => { const m = (k === 'gd' ? GC.ok ? gcMsgs : [] : chatMsgs).find(m => !(save.mute && save.mute[m.uid])); return !!m && !m.me && m.t > (save[k === 'gd' ? 'gcSeen' : 'chatSeen'] || 0); };
+function chatTabs() { // Tous | ma guilde
+  const T = $('chT'); if (MD.open || !save.guild || !GC.ok) { chatTab = 'all'; T.className = ''; T.textContent = MD.open ? 'Modération' : 'Tchat'; return; }
+  const s = gdSt(save.guild); T.className = 'chTb'; T.style.setProperty('--k', s.c); T.replaceChildren(...[['all', 'Tous'], ['gd', 'Guilde']].map(([k, n]) => { const b = el('button', chatTab === k ? 'on' : chatNew(k) ? 'nw' : ''); b.type = 'button'; if (k === 'gd') b.append(gdCopy(gdCrest(s), 'gdpx')); b.append(n); onTap(b, () => { if (chatTab === k) return; chatTab = k; chatOpen = null; sfx('auto'); chatDraw(); }); return b; }));
+}
 function mdHead() { // l'en-tête : bouton Modération pour l'administrateur, champ fermé pour un joueur bloqué
   const b = $('chMod'), I = $('chIn'), on = mdIs(), bl = MD.ban > Date.now(); if (!on) MD.open = false;
-  b.style.display = on ? '' : 'none'; b.textContent = MD.open ? 'Tchat' : MD.n ? `Modération · ${MD.n}` : 'Modération'; $('chT').textContent = MD.open ? 'Modération' : 'Tchat';
-  I.style.display = $('chGo').style.display = MD.open ? 'none' : ''; I.disabled = bl; $('chGo').disabled = bl; I.placeholder = bl ? 'Tchat bloqué ' + mdDate(MD.ban) : 'Écris à tous les joueurs';
+  b.style.display = on ? '' : 'none'; b.textContent = MD.open ? 'Tchat' : MD.n ? `Modération · ${MD.n}` : 'Modération'; chatTabs();
+  I.style.display = $('chGo').style.display = MD.open ? 'none' : ''; I.disabled = bl; $('chGo').disabled = bl; I.placeholder = bl ? 'Tchat bloqué ' + mdDate(MD.ban) : chatTab === 'gd' ? 'Écris à ta guilde' : 'Écris à tous les joueurs';
 }
 async function mdPoll() { // administrateur : combien de signalements attendent (1 lecture toutes les 10 min)
   if (!mdIs() || document.hidden || PLAYING[game.state] || MD.at && performance.now() - MD.at < 6e5) return; MD.at = performance.now();
@@ -21719,7 +21950,7 @@ function netBots(t) { // à trier avec les meubles
 function netNames(g, k) { // pseudo au-dessus de chaque robot (vert : ami)
   const u = HPX * k, fs = Math.max(9 * k, Math.round(7.5 * u)); g.setTransform(1, 0, 0, 1, 0, 0); g.font = `900 ${fs}px ${UI_FONT}`; g.textAlign = 'center'; g.textBaseline = 'middle';
   for (const b of Object.values(NET.bots)) { if (b.sx == null) continue;
-    const x = b.sx * u, y = (b.sy - (hubIso() ? 51 : 72)) * u, n = b.p.name + (b.p.s === 'f' ? ' · en combat' : ''), w = g.measureText(n).width + fs * 0.7;
+    const x = b.sx * u, y = (b.sy - (hubIso() ? 51 : 72)) * u, n = (save.guild && gdSt(save.guild).tag ? `[${gdSt(save.guild).tag}] ` : '') + b.p.name + (b.p.s === 'f' ? ' · en combat' : ''), w = g.measureText(n).width + fs * 0.7;
     g.fillStyle = 'rgba(8,7,26,.72)'; g.fillRect(x - w / 2, y - fs * 0.65, w, fs * 1.3); g.fillStyle = isFriend(b.p.id) ? '#3dff8a' : '#ffffff'; g.fillText(n, x, y + fs * 0.04); }
   g.textAlign = 'left'; g.textBaseline = 'alphabetic';
 }
