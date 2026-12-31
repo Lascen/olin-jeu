@@ -23,7 +23,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="678383083">
+<meta name="olin-build" content="2771118276">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1114,8 +1114,12 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 #title #hubPi{display:none;align-items:center;gap:7px;margin:0;padding:0 13px 0 9px!important;min-height:36px!important;background:#b0182c;font-size:12px;white-space:nowrap} #title #hubPi.on{display:flex} #hubPi svg{width:22px;height:20px;display:block}
 #piCard{position:fixed;right:max(14px,var(--sar));bottom:max(12px,var(--sab));z-index:5;display:none;width:258px;padding:11px 13px 12px;background:linear-gradient(180deg,rgba(44,14,30,.97),rgba(12,7,22,.98));box-shadow:inset 0 0 0 2px #ff4a5a;clip-path:var(--ch);font:700 11px/1.45 var(--mono);color:#e8dcea;text-align:left} #piCard.on{display:block} #piCard>b{display:block;font:900 15px var(--mono);color:#ff5a68;letter-spacing:.05em;text-transform:uppercase} #piCard p{margin:3px 0 0} #piCard .ok{color:#7dffb0} #piCard .ko{color:#ff9aa4} #piCard .tw-row{display:flex;gap:8px;margin-top:9px} #piCard button{flex:1;min-height:42px;border:0;font:900 12px var(--mono);clip-path:var(--ch);background:#2e3650;color:#dfe8ff} #piCard .tw-go{flex:1.5;background:#c8202c;color:#fff}
 #title #hubXm{display:none;align-items:center;gap:6px;margin:0;padding:0 12px 0 8px!important;min-height:36px!important;background:#c8202c;font-size:12px} #title #hubXm.on{display:flex} #hubXm span,#hubXm canvas{display:block;width:20px;height:20px}
+#advTabs button.xmt.mt{box-shadow:inset 0 0 0 1px rgba(70,224,240,.6),inset 0 -3px 0 #46e0f0} #advTabs button.xmt.mt.on{background:rgba(90,42,154,.65)}
+#xmBox.mt .xml{--bc:#46e0f0} #xmBox.mt .twinf{background:linear-gradient(180deg,rgba(38,24,84,.95),rgba(8,8,28,.97));box-shadow:inset 0 0 0 1px #46e0f0,inset 0 -4px 0 #46e0f0} #xmBox.mt .xmg button{padding:2px 3px} #xmBox.mt .xmg button>canvas{height:36px} #xmBox.mt .xmh div i{background:#46b8f0}
+.mtg{display:flex;flex-direction:column;gap:5px;flex:none!important} .mtg p{margin:0;display:flex;justify-content:space-between;font:800 10px var(--mono);color:#ffc060} .mtg p b{color:#fff} .mtg .b{position:relative;height:16px;margin:4px 0 6px;background:rgba(6,10,24,.9);box-shadow:inset 0 0 0 1px #46e0f0} .mtg .b>i{position:absolute;inset:2px auto 2px 2px;background:linear-gradient(90deg,#ee5018,#ffa030,#fff2b0)}
+.mtg button{position:absolute;top:-6px;width:28px;height:28px;margin-left:-14px;padding:0;border:0;background:#1a1440;box-shadow:inset 0 0 0 2px #5a6a9a;clip-path:var(--ch);color:#fff;font:900 12px var(--mono)} .mtg button.ok{background:#0e6a3a;box-shadow:inset 0 0 0 2px #3dff8a} .mtg button.go{background:#d8641a;box-shadow:inset 0 0 0 2px #fff2b0;animation:mtgo .8s infinite alternate} @keyframes mtgo{to{background:#ffa030}}
 .xmbig{display:block;margin:0 auto;height:120px;width:auto}
-@media (max-width:700px){#xmBox{gap:8px}#advTabs button{padding:6px 8px!important}.xml{width:184px}.xml>canvas{width:64px}.twinf.xmr2{width:404px;padding:6px 10px;gap:5px}.xmg button>canvas{height:34px}}
+@media (max-width:700px){#xmBox{gap:8px}#advTabs button{padding:6px 8px!important}.xml{width:184px}.xml>canvas{width:64px}.twinf.xmr2{width:404px;padding:6px 10px;gap:5px}.xmg button>canvas{height:34px}#xmBox.mt .xmr2{gap:3px;padding:5px 10px}#xmBox.mt .xmg{gap:4px}#xmBox.mt .xmg button{gap:1px;padding:1px 3px}#xmBox.mt .xmg button>canvas{height:26px}#xmBox.mt .xmg b{font-size:9px}#xmBox.mt .xmh{font-size:15px}#xmBox.mt .xmh canvas{width:18px;height:18px}#xmBox.mt .xmh .twq{width:26px;height:26px;min-height:0;font-size:13px}.mtg{gap:3px}.mtg .b{height:14px;margin:4px 0 5px}.mtg button{width:26px;height:26px;margin-left:-13px}}
 #dgBox{position:relative;z-index:1;flex:1;min-height:0;display:flex;align-items:stretch;justify-content:center;gap:12px;padding:8px 0 6px} #dgBox.off{display:none}
 .dgl{width:236px;flex:none;display:flex;flex-direction:column;gap:6px;justify-content:center} .dgl button{flex:1;max-height:62px;min-height:0;display:flex;align-items:center;gap:9px;padding:4px 10px;border:0;text-align:left;clip-path:var(--ch);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 20%,rgba(10,7,22,.94)),rgba(10,7,22,.94));box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 55%,transparent);color:#fff} .dgl button.on{background:linear-gradient(90deg,color-mix(in srgb,var(--c) 48%,rgba(10,7,22,.94)),rgba(10,7,22,.94));box-shadow:inset 0 0 0 2px var(--c)} .dgl button.lock{--c:#5a5f78!important;color:#8a8fa8}
 .dgl canvas{width:44px;height:40px;image-rendering:pixelated;flex:none} .dgl span{min-width:0} .dgl b{display:block;font:900 11.5px/1.15 var(--mono);text-transform:uppercase} .dgl small{display:block;margin-top:2px;font:700 9px/1.2 var(--mono);color:#a9a4c8}
@@ -3159,6 +3163,32 @@ const ARENAS = [
       eclipse: { local: true, waves: 2, n: 3, r: 112, dist: [110, 210], wind: 2.1, step: 1.7, dmg: 110 },
     },
   },
+  // =============== Pluie de météores, janvier 2027 (voir XM_MT) ===============
+  {
+    key: 'meteore', ev: 'mt', name: 'The Crater', short: 'Meteor shower', w: 2700, h: 1800,
+    floor: ['#241a38', '#30244a', '#1a122a'], wall: '#5a4a80', edge: 'rgba(120,230,255,.7)', rings: [], pillarStyle: 'rock',
+    pillars: [
+      { x: -680, y: -340, r: 60 }, { x: 660, y: -340, r: 58 }, { x: -600, y: 390, r: 58 }, { x: 640, y: 400, r: 62 },
+      { x: 0, y: -640, r: 58 }, { x: 30, y: 640, r: 58 }, { x: -1100, y: 30, r: 58 }, { x: 1100, y: 50, r: 60 },
+    ],
+    waves: [], xpWin: 420, fragWin: 0,
+    boss: {
+      key: 'pagure', name: 'Stellar Crab', le: '', Le: '', r: 88, hp: 16000, speed: 105, keep: 270,
+      types: ['eau', 'feu'], pause: [1.15, 0.85],
+      stages: [
+        { above: 75, attacks: ['rochers', 'pince'] },
+        { above: 50, attacks: ['pince', 'bulles', 'rochers'] },
+        { above: 25, attacks: ['toupie', 'rochers', 'pince', 'bulles'] },
+        { above: -1, attacks: ['toupie', 'cristaux', 'rochers', 'pince', 'bulles'] },
+      ],
+      rageBelow: 25, rageSpeed: 1.45, windMult: [1, 0.87],
+      rochers:  { n: 7, r: 86, wind: 1.1, step: 0.12, dmg: 70 },
+      pince:    { r: 400, half: 0.5, wind: 0.85, step: 0.45, dmg: 74 },
+      bulles:   { n: 16, turn: 0.33, step: 0.1, speed: 270, life: 3.4, wind: 0.6, dmg: 54 },
+      toupie:   { n: 2, w: 150, r: 130, wind: 0.95, again: 0.7, dmg: 80 },
+      cristaux: { n: 8, len: 900, w: 62, wind: 1.05, step: 0.7, dmg: 74 },
+    },
+  },
 ];
 // =====================================================================
 // ---------- Mode histoire : actes, chapitres, niveaux (faciles à changer) ----------
@@ -3438,6 +3468,7 @@ const DIFF = [
   { hp: 1, dmg: 1, boss: 1, tempo: 1, p: [300, 900] }, // le repaire des pirates (réglé dans PI)
   { hp: 1, dmg: 1, boss: 1, tempo: 1, p: [900, 960] }, // boss de guilde : la Fosse abyssale
   { hp: 1, dmg: 1, boss: 1, tempo: 1, p: [900, 960] }, // boss de guilde : la Tour du Temps
+  { hp: 1, dmg: 1, boss: 1, tempo: 1, p: [400, 900] }, // arène de la pluie de météores (réglée dans XM_MT.lv)
 ];
 ARENAS.forEach((A, i) => { const D = DIFF[i]; A.hpMult = D.hp; A.dmgMult = D.dmg; A.tempo = D.tempo; });
 ACTS.forEach(A => A.chapters.forEach(c => c.levels.forEach((l, i) => { const [a, b] = DIFF[c.arena].p; l.power = Math.round((a + (b - a) * i / (c.levels.length - 1)) / 5) * 5; })));
@@ -3659,17 +3690,41 @@ var XM = {
     { k: 'avatar', n: 'Profile picture', p: 60, max: 1, c: '#5ab0ff', x: 'The Santa robot, to choose in your profile.' },
   ],
 };
+// ---------- Pluie de météores, du 15 au 24 janvier 2027 : même moteur que Noël, qu'elle remplace une fois Noël fini (voir le module « mt ») ----------
+var XM_MT = {
+  k: 'mt', sv: 'mt', from: +new Date(2027, 0, 15), to: +new Date(2027, 0, 25), ny0: Infinity, ny: Infinity,
+  cap: 300, arena: ARENAS.findIndex(A => A.key === 'meteore'), tree: [-72, 60],
+  gain: { mission: 8, boss: 18, tour: 10, dj: [20, 30, 40], bdj: 20, guilde: 12, assaut: 12 },
+  rock: { sh: 4, hp: 95, r: 88, dmg: 24, wind: 1.5, at: [[5, 5], [17, 8], [32, 9]] }, // météore en mission : éclats, vie, zone, dégâts, avertissement, heures d'arrivée
+  ev: 'meteores27', goal: [100, 400, 1000, 2000, 4000], // jauge commune : météores cassés par tous les joueurs
+  gift: [{ n: '1,000 Scopes', scopes: 1000 }, { n: '1 epic chest', it: 'gb_epique', q: 1 }, { n: '1 epic capsule', it: 'cap_epique', q: 1 }, { n: '10 Awakening cores', it: 'noy', q: 10 }, { n: '1 legendary capsule', it: 'cap_legendaire', q: 1 }],
+  lv: [{ name: 'Normal', c: '#3dff8a', ci: 8, hp: 15000, fl: 40, sc: 300 }, { name: 'Hard', c: '#ffd34d', ci: 14, hp: 23000, fl: 50, sc: 600 }, { name: 'Nightmare', c: '#ff3b5c', ci: 21, hp: 34000, fl: 60, sc: 1000 }],
+  shop: [ // tout acheter = 1940 éclats, soit 6 jours et demi pleins sur 10
+    { k: 'sk_cosmos', n: 'Cosmic outfit', p: 600, max: 1, c: '#46e0f0', x: 'A starry outfit with its own little planet, for all your robots. Put it on in the Garage, Skins tab.' },
+    { k: 'cap', n: 'Legendary capsule', p: 200, max: 2, c: '#ffd400', it: 'cap_legendaire', x: 'It is waiting for you at the Loot station of the ship.' },
+    { k: 'box', n: 'Gear chest', p: 110, max: 3, c: '#b06aff', it: 'gb_epique', x: 'An epic chest, to open in the Loot menu.' },
+    { k: 'mt_titre', n: 'Star Hunter title', p: 90, max: 1, c: '#3dff8a', x: 'A title to show under your name, in your profile.' },
+    { k: 'mt_av', n: 'Profile picture', p: 70, max: 1, c: '#5ab0ff', x: 'The Stellar Crab, to choose in your profile.' },
+    { k: 'noy', n: '5 Awakening cores', p: 150, max: 3, c: '#ff8a2a', it: 'noy', q: 5, x: 'Cores of the class of the robot you chose to play.' },
+  ],
+};
+if (Date.now() >= XM.to) XM = XM_MT; // Noël est fini : place à la pluie de météores
+var xmMt = () => XM.k === 'mt';
 function xmOn() { const n = Date.now(); return n >= XM.from && n < XM.to; }
 function xmNy() { return Date.now() >= XM.ny; }
-const xmMode = () => !xmOn() ? '' : xmNy() ? 'ny' : 'noel'; // décor du nom OLIN et de l'icône
+const xmMode = () => !xmOn() || xmMt() ? '' : xmNy() ? 'ny' : 'noel'; // décor du nom OLIN et de l'icône
 function xmAppIcon() { // pendant l'événement, celui qui ajoute le jeu à son écran d'accueil reçoit l'icône de Noël (une icône déjà posée ne change pas)
-  const on = xmOn(), k = on ? 'icon-noel-180.png' : 'icon-180.png';
+  const on = xmOn() && !xmMt(), k = on ? 'icon-noel-180.png' : 'icon-180.png';
   for (const r of ['apple-touch-icon', 'icon']) { const l = document.querySelector(`link[rel="${r}"]`); if (l && l.getAttribute('href') !== k) l.setAttribute('href', k); }
   const m = document.querySelector('link[rel="manifest"]'), f = on ? 'manifest-noel.json' : 'manifest.json'; if (m && m.getAttribute('href') !== f) m.setAttribute('href', f);
 }
 xmAppIcon();
-function xmBought(k) { const R = save && save.xm; return !!(R && R.buy && R.buy[k] > 0); }
+function xmBought(k) { return !!save && [save.xm, save.mt].some(R => R && R.buy && R.buy[k] > 0); }
 function xmHat(k, r, poly, disc, t) { // chapeau posé sur la tête du robot (0, 0 = milieu du haut du crâne, x vers l'avant)
+  if (k === 'cosmos') { // casque à antenne et petite planète à anneau
+    const b = Math.sin(t * 2.4) * 0.8, Y = -14.5 + b; r(-9, -1.6, 18, 3.4, '#0c1230'); r(-9, -1.6, 18, 1.6, '#7af0ff'); poly([[-8, -1.4], [8, -1.4], [6, -5], [-6, -5]], '#24408c'); poly([[-8, -1.4], [-2, -1.4], [-2, -5], [-6, -5]], '#4a78d8'); r(-0.8, -9, 1.6, 5, '#c8d8f0');
+    poly([[-11.5, Y + 3.4], [-10.6, Y + 0.6], [0, Y - 1.6], [0, Y + 0.6]], '#9a6cff'); poly([[11.5, Y - 3.4], [10.6, Y - 0.6], [0, Y - 0.4], [0, Y - 2.4]], '#9a6cff'); disc(0, Y, 6.2, '#0c1230'); disc(0, Y, 5.5, '#ee6a1c'); disc(-0.9, Y - 0.9, 4.2, '#ffa83a'); disc(-1.9, Y - 2, 1.8, '#fff0a0'); r(-5, Y + 1.4, 10, 1.2, '#c8400e'); poly([[-11.5, Y + 3.4], [-10, Y + 4.4], [10.8, Y - 0.4], [11.5, Y - 3.4], [4, Y + 1.2], [-4, Y + 3]], '#d8c0ff'); return;
+  }
   if (k === 'ny') { // haut-de-forme de fête
     r(-9, -1, 18, 2, '#0c1028'); r(-9, -1, 18, 0.7, '#4a58a8'); r(-6, -12, 12, 11, '#1c2450'); r(-6, -12, 3, 11, '#3a4890'); r(3.6, -12, 2.4, 11, '#0c1028'); r(-6.6, -12.8, 13.2, 1.6, '#3a4890');
     r(-6, -4.4, 12, 2.8, '#ffd34d'); r(-6, -4.4, 12, 0.8, '#fff2b0'); disc(1, -8, 1.5, '#ffd34d'); disc(1, -8, 0.7, '#ffffff'); return;
@@ -3686,6 +3741,10 @@ SKINS.push(
   { k: 'ny', n: 'New Year', c: '#ffd34d', ev: 'sk_ny', hat: 'ny', t: 'Shop, from 31 December', glow: () => '#ffd34d', ga: 0.08, spark: '#fff2b0',
     mk: () => ({ body: '#1c2450', paint: '#ffd34d', shoulder: '#0c1028', edge: '#ffe9a0', core: '#ffffff', metal: 'gold' }),
     pat: (x, y) => { const h = skHash(x >> 1, (y >> 1) + 7); if (h > 0.95) return skRgb(['#ff4fa8', '#29e7ff', '#3dff8a', '#ffffff'][Math.floor(skHash(y >> 1, x >> 1) * 4)]); if (h > 0.84) return skRgb('#ffd34d'); return skShine(x, y, '#141a40', '#34418a', '#5a6ad0', '#161c46', '#2a3470'); } });
+SKINS.push({ k: 'cosmos', n: 'Cosmic', c: '#46e0f0', ev: 'sk_cosmos', evk: 'mt', hat: 'cosmos', t: 'Meteor shower', spark: '#e4ffff', glow: () => '#2ab8e8', ga: 0.1,
+  mk: () => ({ body: '#1a2a5c', paint: '#e8f6ff', shoulder: '#101634', edge: '#7af0ff', core: '#ffb040', metal: 'white' }),
+  pat: (x, y) => { // nuit étoilée et veines de lave
+    if (skHash(x, y + 31) > 0.982) return [255, 255, 255]; const v = skNoise(x / 8, y / 8, 8), w = Math.abs(skNoise(x / 16 + 2, y / 16, 4) - 0.5); if (w < 0.022) return skRgb('#fff0a0'); if (w < 0.05) return skRgb('#ff8a2a'); return v < 0.5 ? skMix('#121a48', '#24408c', v * 2) : skMix('#24408c', '#1f9cc4', (v - 0.5) * 2); } });
 const SKIN = Object.fromEntries(SKINS.map(s => [s.k, s]));
 function fixRunes(s) { // s.runes : celles du stock { vampire: [n niv. 1, … n niv. 5] } ; robot.runes : les 3 qu'il porte { k, l }
   const o = s.runes && typeof s.runes === 'object' ? s.runes : {}; s.runes = {};
@@ -4228,7 +4287,7 @@ function grantRewards(win, wavesDone, newStars = 0) {
   save.acct.scopes += out.scopes;
   regenEnergy(); save.acct.en += out.energy;
   if (LV.dg) dgRewards(win, out); // donjon : le butin des coffres, seulement si on gagne
-  if (!(LV.bd && LV.bd.xm)) out.xm = xmGain(xmWin(win)); // événement de Noël : les flocons
+  if (!(LV.bd && LV.bd.xm)) out.xm = mtEnd(win) + xmGain(xmWin(win)); // événement : les flocons, ou les éclats
   save.games++;
   persist();
   return out;
@@ -4964,6 +5023,40 @@ const BOSS_ATK3 = {
     const w = S.wind * wm, V = S.waves + (rage ? 1 : 0), n = S.n; for (let v = 0; v < V; v++) for (let i = 0; i < n; i++) shootAt(e.x, e.y, toP + (i + v * 0.5) / n * Math.PI * 2, { look: 'boule', type: e.type, t: -w - v * S.step, speed: S.speed, life: S.life, r: 14, dmg: S.dmg });
     e.t = w + (V - 1) * S.step + 0.2; e.angle = toP; sfx('warn');
   } },
+  // ---- Pagure stellaire ----
+  // rochers : des météores tombent, le premier sur toi ; en phase 2, certains laissent des braises
+  rochers: { start(e, { S, wm, toP, rage }) {
+    const w = S.wind * wm, n = S.n + (e.phase === 2 ? 2 : 0) + (rage ? 2 : 0), a0 = Math.random() * 6.28;
+    for (let i = 0; i < n; i++) { const a = a0 + i * 2.4, q = i ? 140 + Math.random() * 270 : 0, p = { x: player.x + Math.cos(a) * q, y: player.y + Math.sin(a) * q, r: 30 }; keepOut(p); addHazard({ shape: 'circle', mt: 1, x: p.x, y: p.y, r: S.r, life: w + i * S.step, dmg: S.dmg, pool: e.phase === 2 && i % 3 === 1 ? { k: 'braise', life: 3 } : null }); }
+    e.t = w + n * S.step * 0.7; e.angle = toP;
+  } },
+  // pince : elle claque devant lui, puis de l'autre côté
+  pince: { start(e, { S, wm, toP, rage }) {
+    const w = S.wind * wm, n = rage ? 4 : e.phase === 2 ? 3 : 2, s = e.cycle % 2 ? 1 : -1;
+    for (let i = 0; i < n; i++) addHazard({ shape: 'cone', x: e.x, y: e.y, a: toP + s * (i % 2 ? 0.72 : -0.24), half: S.half, r: S.r, life: w + i * S.step, late: i ? i * S.step : 0, dmg: S.dmg });
+    e.t = w + (n - 1) * S.step; e.angle = toP;
+  } },
+  // bulles : elles partent en spirale tout autour de lui
+  bulles: { start(e, { S, wm, toP, rage }) {
+    const w = S.wind * wm, n = S.n + (rage ? 10 : 0), A = e.phase === 2 ? 3 : 2, s = e.cycle % 2 ? 1 : -1;
+    for (let i = 0; i < n; i++) for (let k = 0; k < A; k++) shootAt(e.x, e.y, toP + s * i * S.turn + k / A * Math.PI * 2, { look: 'mtbulle', type: e.type, t: -w - i * S.step, speed: S.speed, life: S.life, r: 15, dmg: S.dmg });
+    e.t = w + n * S.step * 0.75; e.angle = toP; sfx('warn');
+  } },
+  // toupie : il se cache dans sa coquille et roule sur toi, plusieurs fois
+  toupie: {
+    start(e, o) { e.rush = o.S.n + (e.phase === 2 ? 1 : 0) + (o.rage ? 1 : 0); BOSS_ATK3.toupie.go(e, o.S, o.S.wind * o.wm); },
+    go(e, S, w) {
+      e.rush--; const toP = Math.atan2(player.y - e.y, player.x - e.x), far = Math.hypot(player.x - e.x, player.y - e.y) + 220, p = { x: e.x + Math.cos(toP) * far, y: e.y + Math.sin(toP) * far, r: e.r }; keepOut(p);
+      const a = Math.atan2(p.y - e.y, p.x - e.x); addHazard({ shape: 'line', x: e.x, y: e.y, a, len: Math.hypot(p.x - e.x, p.y - e.y), w: S.w, life: w, dmg: S.dmg });
+      addHazard({ shape: 'circle', x: p.x, y: p.y, r: S.r, life: w + 0.4, dmg: S.dmg, pool: e.phase === 2 ? { k: 'braise', life: 3 } : null }); e.dive = { x0: e.x, y0: e.y, x1: p.x, y1: p.y }; e.t = w + 0.35; e.angle = a; sfx('warn');
+    },
+    next(e, S, wm) { if (!(e.rush > 0)) return false; BOSS_ATK3.toupie.go(e, S, S.again * wm); return true; },
+  },
+  // cristaux : les pointes de sa coquille partent en étoile, puis entre les premières
+  cristaux: { start(e, { S, wm, toP, rage }) {
+    const w = S.wind * wm, m = rage ? 3 : 2; for (let v = 0; v < m; v++) for (let i = 0; i < S.n; i++) addHazard({ shape: 'line', x: e.x, y: e.y, a: toP + (i + (v % 2) * 0.5) / S.n * Math.PI * 2, len: S.len, w: S.w, life: w + v * S.step, late: v ? v * S.step : 0, dmg: S.dmg });
+    e.t = w + (m - 1) * S.step; e.angle = toP;
+  } },
   // sucres d'orge : lancés en éventail, ils reviennent comme des boomerangs
   sucres: { start(e, { S, wm, toP }) {
     const w = S.wind * wm, n = S.n + (e.phase === 2 ? 2 : 0); for (let i = 0; i < n; i++) shootAt(e.x, e.y, toP + (i - (n - 1) / 2) * 0.34, { look: 'sucre', type: e.type, ret: e, t: -w, speed: S.speed, life: S.life, r: 20, dmg: S.dmg });
@@ -5251,6 +5344,7 @@ Object.assign(BOSS_ATK3, {
 const mirrors = []; // miroirs de glace de la Reine Givre (décor : ils ne bloquent pas)
 // dessin des nouveaux projectiles et des miroirs (debout, déjà placés)
 const SHOT_LOOK = {
+  mtbulle(s) { disc(0, 0, 25, 22, 'rgba(255,70,60,.36)'); disc(0, 0, s.r + 1, s.r + 1, '#0a2a3a'); disc(0, 0, s.r - 1, s.r - 1, s.type === 'feu' ? '#ee5018' : '#1fa0a8'); disc(0, 1, s.r - 5, s.r - 5, s.type === 'feu' ? '#ffa030' : '#8af4e4'); disc(-4, -5, 4, 3, '#ffffff'); },
   boule(s) { const c = ['#d82a38', '#2f9a55', '#ffd34d', '#3a78e0'][Math.floor(Math.abs(s.a) * 7) % 4]; disc(0, 0, 24, 21, 'rgba(255,70,60,.38)'); disc(0, 0, s.r + 1, s.r + 1, '#14101c'); disc(0, 0, s.r - 1, s.r - 1, c); ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.fillRect(-s.r + 3, -1, s.r * 2 - 6, 3); disc(-4, -6, 4, 3, '#ffffff'); ctx.fillStyle = '#ffe9a0'; ctx.fillRect(-3, -s.r - 4, 6, 5); },
   sucre(s) { disc(0, 0, 32, 28, 'rgba(255,70,60,.36)'); ctx.save(); ctx.scale(1, 0.8); ctx.rotate(time * 11 + s.a); ctx.lineCap = 'butt'; const P = [[0, 24], [0, 12], [0, 0], [0, -10], [3, -18], [10, -22], [17, -18], [19, -9]]; for (const [w, k] of [[14, 0], [9, 1]]) for (let i = 1; i < P.length; i++) { ctx.strokeStyle = !k ? '#2a0a10' : i % 2 ? '#e03444' : '#ffffff'; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(...P[i - 1]); ctx.lineTo(...P[i]); ctx.stroke(); } ctx.restore(); },
   hache(s) { disc(0, 0, 30, 26, 'rgba(255,70,60,.35)'); ctx.save(); ctx.scale(1, 0.78); ctx.rotate(time * 13); for (const q of [1, -1]) { ctx.scale(q, 1); shape([[3, -24], [26, -33], [31, -14], [26, 5], [3, -5]], '#2a1c14'); shape([[4, -21], [23, -29], [27, -14], [23, 1], [4, -8]], '#b8c0d0'); shape([[23, -29], [27, -14], [23, 1], [19, -14]], '#ffffff'); ctx.scale(q, 1); } shape([[-4, -32], [4, -32], [4, 32], [-4, 32]], '#7a4424'); disc(0, -15, 6, 6, tc(s.type).c); ctx.restore(); },
@@ -5418,7 +5512,7 @@ function startLevel(l) {
   if (l.bd) bdBegin(l);
   if (l.pi) piBegin(l);
   if (l.dg) { dgBegin(l); dgCoBegin(l); }
-  xmStart(l);
+  xmStart(l); mtStart(l);
 }
 
 function spawnPoint() {
@@ -5558,7 +5652,7 @@ function endGame(win) {
   if (LV.kind === 'boss' && !LV.bd && !LV.dg) tile(pix('frag'), `+${rw.frags}`, 'Fragments', '#c58cff');
   if (LV.pi) piTiles(rw, tile);
   if (rw.scopes) tile(pix('scope'), `+${rw.scopes}`, 'Scopes', '#ffd34d');
-  if (xmOn() && (rw.xm || win)) { const g = xmRec().g; if (rw.xm) tile(xmIcon(), `+${rw.xm}`, `Snowflakes · ${g} / ${XM.cap} today`, '#bfe9ff'); else if (g >= XM.cap) line(`Today's snowflakes: ${XM.cap} / ${XM.cap}. Come back tomorrow!`, '', '#bfe9ff'); }
+  if (xmOn() && (rw.xm || win)) { const g = xmRec().g; if (rw.xm) tile(xmIcon(), `+${rw.xm}`, xmMt() ? `Shards · ${g} / ${XM.cap} today` : `Snowflakes · ${g} / ${XM.cap} today`, '#bfe9ff'); else if (g >= XM.cap) line(xmMt() ? `Today's shards: ${XM.cap} / ${XM.cap}. Come back tomorrow!` : `Today's snowflakes: ${XM.cap} / ${XM.cap}. Come back tomorrow!`, '', '#bfe9ff'); }
   if (rw.peris) tile(pix('tavuk'), `+${rw.peris}`, 'Péris', '#5ab0ff');
   if (rw.energy) tile(pix('energy'), `+${rw.energy}`, 'Energy', '#ffe14a');
   for (const t in rw.mats) tile(matCv(t), '+' + rw.mats[t], MATS[t][0], tc(t).c);
@@ -6068,9 +6162,9 @@ const ADV_SOON = {};
 function renderAdvTabs() {
   const tabs = $('advTabs'); tabs.innerHTML = '';
   if (advTab === 'xm' && !xmOn()) advTab = 'story';
-  for (const [k, n] of [['story', 'Story'], ...(xmOn() ? [['xm', 'Christmas']] : []), ['tower', 'Infinite Tower'], ['boss', 'Daily boss'], ['dungeon', 'Dungeons'], ['quest', 'Guild quest'], ['war', 'Guild war']]) {
+  for (const [k, n] of [['story', 'Story'], ...(xmOn() ? [['xm', xmMt() ? 'Meteors' : 'Christmas']] : []), ['tower', 'Infinite Tower'], ['boss', 'Daily boss'], ['dungeon', 'Dungeons'], ['quest', 'Guild quest'], ['war', 'Guild war']]) {
     const b = el('button', k === advTab ? 'on' : '', n); b.type = 'button'; b.dataset.k = k;
-    if (ADV_SOON[k]) b.appendChild(el('i', '', 'Coming soon')); if (k === 'xm') { b.classList.add('xmt'); b.prepend(xmIcon()); }
+    if (ADV_SOON[k]) b.appendChild(el('i', '', 'Coming soon')); if (k === 'xm') { b.classList.add('xmt'); b.classList.toggle('mt', xmMt()); b.prepend(xmIcon()); }
     onTap(b, () => { if (k === 'quest') { sfx('auto'); showGQ(); return; } if (k === 'war') { sfx('auto'); showGW(); return; } if (advTab !== k) { advTab = k; sfx('auto'); renderAdvTabs(); } }); tabs.appendChild(b);
   }
   const tw = advTab === 'tower', bd = advTab === 'boss', dj = advTab === 'dungeon', xm = advTab === 'xm', story = advTab === 'story', S = $('advSoon'), A = ADV_SOON[advTab];
@@ -6644,7 +6738,7 @@ function updateGame(dt) {
   if (LV.dg && game.state === 'wave') dgTick(dt);
   else if (game.state === 'wave' && obj) {
     const S = flowOf(LV); game.survSpawn -= dt;
-    if (game.survSpawn <= 0 && enemies.length + spawns.length < S.max) { game.survSpawn = S.every; spawns.push({ kind: S.pool[Math.floor(Math.random() * S.pool.length)], t: 0 }); }
+    if (game.survSpawn <= 0 && foeN() + spawns.length < S.max) { game.survSpawn = S.every; spawns.push({ kind: S.pool[Math.floor(Math.random() * S.pool.length)], t: 0 }); }
     if (updateObj(dt)) {
       for (const e of enemies) if (!e.dead) { e.dead = true; burst(e.x, e.y, 12, tc(e.type).c2, 200, 5); }
       spawns.length = 0; eshots.length = 0; mirrors.length = 0; live4.length = 0; endGame(true);
@@ -6652,7 +6746,7 @@ function updateGame(dt) {
   } else if (game.state === 'wave' && LV.survive) {
     const S = LV.survive;
     game.survT -= dt; game.survSpawn -= dt;
-    if (game.survSpawn <= 0 && enemies.length + spawns.length < S.max && game.survT > 2) {
+    if (game.survSpawn <= 0 && foeN() + spawns.length < S.max && game.survT > 2) {
       game.survSpawn = S.every;
       spawns.push({ kind: S.pool[Math.floor(Math.random() * S.pool.length)], t: 0 });
     }
@@ -6661,7 +6755,7 @@ function updateGame(dt) {
       spawns.length = 0;
       endGame(true);
     }
-  } else if (game.state === 'wave' && spawns.length === 0 && enemies.length === 0) {
+  } else if (game.state === 'wave' && spawns.length === 0 && !foeN()) {
     if (game.wave >= WAVES.length - 1 && !BOSS) {
       endGame(true); // mission sans boss : gagnée après la dernière vague
     } else if (game.wave >= WAVES.length - 1) {
@@ -6691,7 +6785,7 @@ function updateGame(dt) {
   }
   document.querySelectorAll('.bmark').forEach(m => { m.style.display = boss && !!m.dataset.g === !!(BOSS && BOSS.guild) ? '' : 'none'; });
   // textes du haut
-  const left = enemies.length + spawns.length;
+  const left = foeN() + spawns.length;
   $('wave').textContent = game.state === 'wave' && dg ? dgText() : game.state === 'wave' && obj ? objText() : game.state === 'wave' && LV.survive ? `Hold on: ${Math.max(0, Math.ceil(game.survT))} s · ${left} foe${left > 1 ? 's' : ''}`
     : game.state === 'wave' && LV.pi && LV.pi.war ? `${LV.pi.war.big ? 'Base boss' : 'Spot ' + LV.id} · ${gwClk()}`
     : game.state === 'wave' && LV.pi ? `${LV.id} · ${left} pirate${left > 1 ? 's' : ''}`
@@ -6706,13 +6800,13 @@ function updateGame(dt) {
 // ---------- Combat du joueur ----------
 function alive(e) { return e.state !== 'spawn'; }
 function nearestTarget(range) {
-  let best = null, bd = range;
+  let best = null, bd = range, roc = null, rd = range; // roc : un météore, visé seulement s'il n'y a pas de monstre à portée
   for (const e of enemies) {
     if (!alive(e)) continue;
-    const dist = Math.hypot(e.x - player.x, e.y - player.y) - Math.max(0, e.r - 30); // les très gros ennemis se mesurent depuis leur bord : sinon le corps à corps ne les atteint jamais
+    const dist = Math.hypot(e.x - player.x, e.y - player.y) - Math.max(0, e.r - 30); if (e.mt) { if (dist < rd) { rd = dist; roc = e; } continue; } // les très gros ennemis se mesurent depuis leur bord : sinon le corps à corps ne les atteint jamais
     if (dist < bd) { bd = dist; best = e; }
   }
-  return best;
+  return best || roc;
 }
 function aimAngle(range) {
   const t = nearestTarget(range);
@@ -8982,6 +9076,7 @@ function updateEnemy(e, dt) {
   if (e.dead) return; // mort d'une brûlure ou d'un poison à cet instant : il n'attaque plus
   if (e.kind === 'boss') return updateBoss(e, dt);
   if (e.pi) return piUpdate(e, dt);
+  if (e.mt) { e.x = e.hx; e.y = e.hy; e.vx = e.vy = 0; e.flash = Math.max(0, e.flash - dt); return; } // météore posé : il ne bouge jamais
   const bait = lure(e), P = bait || e.co || player, M = e.M, dx = P.x - e.x, dy = P.y - e.y, dist = Math.hypot(dx, dy); // attiré par le double psy
   const toPlayer = Math.atan2(dy, dx);
   const over = game.state === 'lose';
@@ -9074,7 +9169,7 @@ function update(dt) {
   time += dt;
   for (const k in cds) { cds[k] = Math.max(0, cds[k] - dt * (k !== 'dash' && player.buf.frenzy > 0 ? 1.5 : 1)); // frénésie : recharges plus rapides
  press[k] = Math.max(0, press[k] - dt); deny[k] = Math.max(0, deny[k] - dt); }
-  updateGame(dt); if (gqF) gqTick(dt); if (bdF) bdTick(dt); if (game.fell) coTick(dt); if (xmL) xmTick(dt); tutoUpdate(dt);
+  updateGame(dt); if (gqF) gqTick(dt); if (bdF) bdTick(dt); if (game.fell) coTick(dt); if (xmL) xmTick(dt); if (mtG) mtTick(dt); tutoUpdate(dt);
   const dead = game.state === 'lose' || !!game.fell;
 
   const inp = dead ? { x: 0, y: 0, m: 0 } : input();
@@ -9406,6 +9501,8 @@ COSMOS.gq2 = { st: 'roche', pl: 0.35, f: 0, sky: ['#02060f', '#0a3a6a', '#1c8aa8
 ARENA_DECO.gq2 = { ...ARENA_DECO.gq1, ground: ['#0c1824', '#142a3c', '#1f4058', '#2f5c7a'], grass: ['#0e3a3c', '#16585a', '#22827c', '#5ed4c0'], cliff: ['#060e18', '#10222f', '#1c3c52', '#3a6c8a'], rock: ['#142a3c', '#2f5c7a', '#5488a8', '#9cd0e8'], wet: 'eau', liq: ['#0a2c5a', '#14589a', '#2f98dc', '#c8f4ff'], water: { rivers: 2, w: 9, pools: 5 }, glow: '#3fb4ff', air: 'neige' };
 COSMOS.gq3 = { st: 'coque', pl: 0.85, f: 4, sky: ['#0a0608', '#5a3014', '#c88a30'], a: ['gaz', ['#2e1a10', '#8a5426', '#d8a048', '#fff0b8'], 0.5, 0.36, 0.36, 1], obst: ['gong', 'engine', 'press', 'statue', 'gong', 'pipes'] };
 ARENA_DECO.gq3 = { ...ARENA_DECO.gq1, ground: ['#1e1612', '#30241c', '#46362a', '#625040'], grass: ['#4a3416', '#6e5022', '#9a7432', '#dcb05c'], cliff: ['#120c08', '#2a1c12', '#4a3420', '#7a5a36'], rock: ['#30241c', '#625040', '#927a60', '#ccb492'], wet: '', liq: ['#5a3208', '#a8681a', '#f0b03a', '#fff0b0'], water: { rivers: 0, w: 0, pools: 0 }, glow: '#ffc45a', air: 'poussiere' };
+ARENA_DECO.meteore = { ground: ['#1c1530', '#2a2044', '#3c305c', '#564878'], grass: ['#123a50', '#1c5a74', '#2c8ca4', '#7ae8f4'], cliff: ['#120c20', '#241a3a', '#40315e', '#6e5c94'], rock: ['#2a2044', '#4a3c6a', '#705e96', '#b0a0d0'], water: { rivers: 0, pools: 0 }, lava: { rivers: 0, pools: 4 }, grassAmt: 0.12, slabs: 0, fires: 0, glow: '#46e0f0', air: 'cendre' };
+COSMOS.meteore = { st: 'roche', pl: 0.1, f: 0, sky: ['#060618', '#2a1c6a', '#e0582a'], a: ['eclate', ['#140e24', '#40305e', '#7a64a0', '#d8c8f4'], 0.7, 0.32, 0.42], obst: ['crystal', 'meteor', 'spire', 'crystal', 'meteor', 'sat', 'crystal', 'meteor'] };
 for (const k in COSMOS) Object.assign(ARENA_DECO[k], { sp: COSMOS[k], obst: COSMOS[k].obst, air: ARENA_DECO[k].air || 'poussiere' });
 const cosRgb = c => [parseInt(c.slice(1, 3), 16), parseInt(c.slice(3, 5), 16), parseInt(c.slice(5, 7), 16)];
 const SKY_W = 600, SKY_H = 340, SKY_DIM = 0.55; // SKY_DIM : luminosité de l'arrière-plan (1 = pleine), baissée pour bien voir le combat
@@ -10542,7 +10639,7 @@ function drawBrasier(e) {
 // =====================================================================
 // Dessinés en petits pixels sur une image à part (pieds en X, Y), puis agrandis sans flou.
 // Signaux gardés : yeux / cœur blancs quand il prépare une attaque, flash blanc, rotation plus rapide en phase 2 et 3.
-const BOSS34_TOP = { titan: 92, hydre: 84, colosse: 100, leviathan: 104, spore: 92, brasier: 112, golem: 114, harpie: 110, bobine: 114, wyverne: 106, meduse: 110, roitempete: 116, mammouth: 114, scorpion: 108, veuve: 100, reinegivre: 118, chevalier: 118, roipeste: 118, minotaure: 118, sphinx: 118, cerbere: 112, shogun: 118, cerveau: 116, empereur: 118, devoreur: 122, kraken: 122, horloger: 122, perenoel: 118 }; // hauteur en pixels
+const BOSS34_TOP = { pagure: 122, titan: 92, hydre: 84, colosse: 100, leviathan: 104, spore: 92, brasier: 112, golem: 114, harpie: 110, bobine: 114, wyverne: 106, meduse: 110, roitempete: 116, mammouth: 114, scorpion: 108, veuve: 100, reinegivre: 118, chevalier: 118, roipeste: 118, minotaure: 118, sphinx: 118, cerbere: 112, shogun: 118, cerveau: 116, empereur: 118, devoreur: 122, kraken: 122, horloger: 122, perenoel: 118 }; // hauteur en pixels
 // ---------- Boss en gros pixels : créatures extraterrestres dessinées pixel par pixel ----------
 // Petit moteur de pixel art : chaque forme (boule, membre, plaque) reçoit une ombre et une lumière (venue d'en haut à gauche),
 // un trait sombre entre les parties, puis toute la créature un contour noir. Dessins originaux (pas de copie d'images).
@@ -11299,6 +11396,49 @@ const bossDraw = {
     bpBox(-13, -107 + br, 26, 5, 2, G); for (let k = -2; k <= 2; k++) bpSpike(k * 5.5, -106 + br, k * 6.5, -117 + br + (k % 2 ? 3 : 0), 2.8, G); bpPx(-1, -106 + br, 3, 3, '#ff3b5c'); // couronne
   },
 };
+// ---------- Pluie de météores (événement de janvier 2027) : météores, cristaux et Pagure stellaire ----------
+const MTK = ['#120c1e', '#2a2040', '#4a3c66', '#8272a4'], MTK2 = ['#1a1230', '#382c58', '#5e4e82', '#a090c4'], MTL = ['#8a1c08', '#ee5018', '#ffa030', '#fff2b0'], MTC = ['#0c3e60', '#1a90b8', '#46e0f0', '#e4ffff'];
+const MTQ = ['#0a2a3a', '#12586a', '#1fa0a8', '#8af4e4'], MTQ2 = ['#083040', '#0e7080', '#36c8c0', '#d0fff4'], MTR = ['#6a1430', '#b83050', '#ff6a70', '#ffc8b8'], MTY = ['#5a3208', '#b0701a', '#f0b840', '#fff2b8'], MTW = ['#3a4258', '#7c88a4', '#c8d2e4', '#ffffff'], MTN = ['#02020a', '#02020a', '#050514', '#0a0a20'];
+// boule de roche en plaques autour d'un cœur en fusion ; miss : combien de plaques sont tombées ; z0 : avance ; turn : elle tourne
+function mtBall(cx, cy, R, n, miss, seed, sp, z0 = 0, turn = 0) {
+  bpAt(z0, () => bpBlob(cx, cy, R * 0.93, R * 0.91, MTL, false));
+  for (let i = 0; i < n; i++) {
+    if ((i * 7 + seed) % n < miss) continue; const v = 1 - (i + 0.5) / n * 2, a = i * 2.39996 + seed + turn, q = Math.sqrt(1 - v * v), z = Math.sin(a) * q, r = R * (0.3 + skHash(i, seed) * 0.13) * sp;
+    bpAt(z0 + z * R * 0.74, () => bpBlob(cx + Math.cos(a) * q * R * 0.74, cy + v * R * 0.74, r, r * 0.94, i % 3 ? MTK : MTK2));
+  }
+}
+const mtSpr = {}; // images fixes, faites une fois avec le moteur des boss : 'sol0' à 'sol2' (posé, de plus en plus cassé), 'vol' (il tombe)
+function mtSprite(k) {
+  if (mtSpr[k]) return mtSpr[k]; const o = BP.size; bpSize(1); BP.key = ''; BP.buf.fill(0); bp3On(0.6);
+  if (k === 'vol') mtBall(0, -20, 17, 18, 3, 2, 1.25);
+  else {
+    mtBall(0, -20, 25, 24, [0, 7, 13][+k[3]], 5, 1.36); for (const [x, y, a, b, w, z] of [[-14, -36, -27, -64, 6, 6], [-3, -40, -5, -74, 7, -4], [12, -38, 23, -64, 5.6, 4], [20, -28, 40, -46, 5, 8]]) bpAt(z, () => bpSpike(x, y, a, b, w, MTC));
+    for (let i = 0; i < 9; i++) { const a = i * 0.7; bpAt(Math.sin(a) * 30, () => bpBlob(Math.cos(a) * 31, -2, 4 + i % 3, 3 + i % 2, i % 2 ? MTK : MTK2)); }
+  }
+  bp3Off(); bpFinish(false); const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = BP.W; c.height = BP.H; const im = g.createImageData(BP.W, BP.H); new Uint32Array(im.data.buffer).set(BP.buf); g.putImageData(im, 0, 0); BP.key = ''; bpSize(o || 0); return mtSpr[k] = c;
+}
+function mtPut(k, s) { const c = mtSprite(k), m = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false; ctx.drawImage(c, -84 * s, -146 * s, 168 * s, 178 * s); ctx.imageSmoothingEnabled = m; }
+// l'éclat d'étoile, la monnaie de l'événement
+const MT_SH = ['.......#.......', '......#w#......', '......#w#......', '.....#wwc#.....', '.....#wcc#.....', '.####wwccb####.', '#wwwwwwccbbbbb#', '.#wwwwccccbbd#.', '..##wwcccbd##..', '...#wccccbd#...', '...#wcc#bbd#...', '..#wcc#.#bbd#..', '..#cc#...#bd#..', '..###.....###..'], MT_SC = { '#': '#0a1030', w: '#f2ffff', c: '#6ae8ff', b: '#4a90ff', d: '#6a48e0' };
+function mtShard(g, x, y, s) { MT_SH.forEach((r, j) => { for (let i = 0; i < r.length; i++) { const c = MT_SC[r[i]]; if (c) { g.fillStyle = c; g.fillRect(x + (i - 7.5) * s, y + (j - 7) * s, s + 0.3, s + 0.3); } } }); }
+// Pagure stellaire : crabe géant qui vit dans un météore creux ; sa coquille perd ses plaques avec sa vie, et il s'y cache pour rouler
+bossDraw.pagure = (e, A, t, cast, d, f) => {
+  const st = e.stage | 0, hv = Math.round(Math.sin(f * 0.4) * 1.2), miss = [0, 4, 9, 15][Math.min(3, st)], P = !BV;
+  if (cast && e.atk === 'toupie') { // caché dans sa coquille, il tourne sur lui-même
+    const T = f * 0.8; mtBall(0, -40, 33, 26, miss, 3, 1.08, 0, T); for (let i = 0; i < 6; i++) { const a = T + i * 1.047, z = Math.sin(a), y = i % 2 ? -52 : -34; bpAt(z * 28, () => bpSpike(Math.cos(a) * 28, y, Math.cos(a) * 47, y - 8, 6, MTC)); }
+    for (const s of [-1, 1]) { const a = T * 0.5 + s; bpAt(24, () => bpBlob(s * 16, -12, 10, 7, MTQ2)); bpAt(30, () => bpSpike(s * 20, -14, s * 30, -20 + Math.sin(a) * 3, 4, MTR)); } return;
+  }
+  for (const s of [-1, 1]) for (let i = 0; i < 3; i++) { const z = -14 + i * 13, w = Math.sin(f * 0.6 + i * 2 + s) * 1.6, x1 = s * ((P ? 32 : 38) + i * 3), x2 = s * ((P ? 47 : 53) - i); bpAt(z, () => bpLimb(s * 18, -24 + hv, x1, -37 + w + i * 3, 6, 5.4, MTQ)); bpAt(z + 1, () => bpBlob(x1, -37 + w + i * 3, 6, 6, MTQ2)); bpAt(z + 3, () => bpLimb(x1, -37 + w + i * 3, x2, -1, 5, 1.4, MTR)); } // six pattes
+  mtBall(0, -70 + hv, 30, 26, miss, 3, 1.05, -18); for (const [x, y, a, b, w, z] of [[-16, -88, -28, -114, 7, -16], [-4, -94, -6, -124, 8, -24], [13, -90, 23, -113, 6.5, -14], [24, -78, 42, -94, 5.5, -20], [-26, -74, -44, -86, 5.5, -22]]) bpAt(z, () => bpSpike(x, y + hv, a, b + hv, w, MTC)); // coquille et cristaux
+  bpAt(10, () => bpBlob(0, -31 + hv, 31, 18, MTQ)); bpAt(20, () => bpBlob(0, -38 + hv, 24, 11, MTQ2)); for (let i = -2; i <= 2; i++) bpAt(27 - Math.abs(i) * 3, () => bpSpike(i * 8, -40 + hv, i * 9, -52 + hv, 3.8, MTR)); // corps, crête
+  bpAt(32, () => bpBlob(0, -25 + hv, 11, 6, MTN, false)); for (const s of [-1, 1]) for (const k of [3, 8]) bpAt(36, () => bpSpike(s * k, -28 + hv, s * (k - 1.5), -17 + hv + Math.sin(f * 0.9 + k) * 1.5, 2.6, MTQ2)); // mâchoires
+  for (const s of [-1, 1]) { const ex = s * 11 + d, ey = -58 + hv + Math.sin(f * 0.3 + s) * 1.5; bpAt(27, () => bpLimb(s * 8, -40 + hv, ex, ey, 3, 2.6, MTQ)); bpAt(30, () => bpBlob(ex, ey - 2, 8, 8, MTQ2)); if (BP.lid) continue; bpAt(36, () => bpBlob(ex + d * 0.6, ey - 2, 5.6, 5.8, cast ? MTW : MTY, false)); bpAt(39.5, () => bpBlob(ex + d * 1.4, ey - 2, 2.6, 4, MTN, false)); } // yeux au bout de leurs tiges
+  for (const s of [-1, 1]) { // grosse pince et petite pince
+    const g = s === d, k = (g ? 1.6 : 1.1) * (P ? 0.72 : 1), up = cast ? -34 : Math.sin(f * 0.4 + s) * 2, hx = s * (P ? 40 : g ? 47 : 43), hy = -40 + up + hv, op = cast ? 1.5 : 1 + Math.sin(f * 0.5 + s) * 0.15;
+    bpAt(18, () => bpLimb(s * 22, -30 + hv, s * 38, -26 + up * 0.35 + hv, 7, 7, MTQ)); bpAt(24, () => bpLimb(s * 38, -26 + up * 0.35 + hv, hx, hy + 6, 7, 8 * k, MTQ)); bpAt(27, () => bpBlob(hx, hy, 12 * k, 10.5 * k, MTQ2));
+    bpAt(29, () => bpLimb(hx + s * 7 * k, hy - 4 * k, hx + s * 9 * k * op, hy - 19 * k, 6 * k, 1.6, MTR)); bpAt(29, () => bpLimb(hx - s * 6 * k, hy - 5 * k, hx - s * 5 * k * op, hy - 20 * k, 4.6 * k, 1.4, MTR)); bpAt(27 + 11 * k, () => bpBlob(hx, hy, 4 * k, 3.4 * k, MTL, false)); for (let j = 0; j < 3; j++) bpAt(27 + 8 * k, () => bpBlob(hx + s * (6 - j * 6), hy + 5 * k, 2.2, 2, MTC, false));
+  }
+};
 // deux tailles de toile : la 3D a besoin de plus de place (le devant descend plus bas)
 const BP_SIZE = [{ W: 128, H: 124, X: 64, Y: 118 }, { W: 168, H: 178, X: 84, Y: 146 }];
 function bpSize(i) {
@@ -11867,6 +12007,7 @@ function monPaint(e, white, back, vol) {
 function drawEnemy(e) {
   if (e.kind === 'boss') return drawBoss(e);
   if (e.pi) return piDraw(e);
+  if (e.mt) return mtRock(e);
   if (e.state === 'spawn') {
     const k = 1 - e.t / 0.7;
     ctx.strokeStyle = tc(e.type).c; ctx.lineWidth = 3; ctx.globalAlpha = 0.4 + k * 0.6;
@@ -12663,7 +12804,7 @@ function render(t) {
   for (const g of ghosts) items.push({ y: g.y, d: () => drawGhost34(g) });
   for (const u of turrets) items.push({ y: u.y, d: () => at34(u.y, () => drawTurret(u)) });
   for (const o of acts) if (NK[o.k].draw) items.push({ y: o.y, d: () => at34(o.y, () => NK[o.k].draw(o)) });
-  items.push(...objItems(), ...xmItems(), ...dgItems(), ...gqItems(), ...bdItems(), ...gsItems(), ...pontCrew());
+  items.push(...objItems(), ...xmItems(), ...mtItems(), ...dgItems(), ...gqItems(), ...bdItems(), ...gsItems(), ...pontCrew());
   if (game.fell) items.push({ y: game.fell.y, d: () => at34(game.fell.y, () => coWreck(game.fell.x, game.fell.y, robot, save.acct.name || 'You', 'moi')) }); else items.push({ y: player.y, d: () => at34(player.y, () => { drawPlayer(); if (obj && obj.held) drawCrate(player.x, player.y - 78 - Math.round(Math.abs(Math.sin(time * 6)) * 3), 0.85); }) });
   items.sort((a, b) => a.y - b.y).forEach(i => i.d());
   ectx.setTransform(1, 0, 0, 1, 0, 0);
@@ -12680,7 +12821,7 @@ function render(t) {
   vieFlush(ctx);
   // 4. sorts, tirs, explosions : directement sur l'écran, par-dessus
   toWorld(ctx, FX_LIFT);
-  drawMirrors(); drawLive4(true); xmDrawTop(); drawShots();
+  drawMirrors(); drawLive4(true); xmDrawTop(); mtFalls(); drawShots();
   gsDraw(drawEffects); drawEffects(); drawAir();
   ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
   // 5. chiffres de dégâts en pleine résolution, pour rester lisibles
@@ -13201,7 +13342,7 @@ function renderSkins() {
   const S = SKIN[skSel], ok = skHas(gKey, S), on = r.skin === S.k, bt = el('button', 'pxb ' + (on ? 'vi' : ok ? 'gr' : 'vi') + (ok && !on ? '' : ' poor'), on ? 'Outfit worn' : ok ? 'Wear' : 'To unlock'); bt.type = 'button';
   onTap(bt, () => { if (on) return; if (!ok) { sfx('deny'); toast(S.ev ? `${S.n}: ${S.t}` : `${S.n}: ${S.t} with ${ROBOTS[gKey].name}`, 2400); return; } r.skin = S.k; persist(); sfx('wave-start'); toast(S.k ? `${ROBOTS[gKey].name} wears ${S.n}` : `${ROBOTS[gKey].name} is back in its original outfit`, 1400); renderSkins(); });
   L.replaceChildren(hd, big, bt); skDraw(big, gKey, skSel, performance.now() / 1000, 3);
-  G.replaceChildren(...SKINS.filter(q => !q.ev || xmOn() || skHas(gKey, q)).map(q => {
+  G.replaceChildren(...SKINS.filter(q => !q.ev || xmOn() && (q.evk === 'mt') === xmMt() || skHas(gKey, q)).map(q => {
     const has = skHas(gKey, q), v = q.k && !q.ev ? Math.min(q.need, skVal(gKey, q)) : 0, c = el('button', 'skC' + (skSel === q.k ? ' on' : '') + (has ? '' : ' no')), cv = el('canvas'); c.type = 'button'; c.style.setProperty('--rc', q.c); skDraw(cv, gKey, q.k, 1);
     c.append(cv, el('b', '', q.n)); if (r.skin === q.k) c.append(el('em', '', '✓'));
     if (!q.k) c.append(el('small', '', 'Its basic outfit')); else { c.append(el('small', '', q.t)); if (has) c.append(el('u', '', 'Unlocked')); else if (!q.ev) { const B = el('div', 'skB'), i = el('i'); i.style.width = 100 * v / q.need + '%'; B.append(i, el('span', '', `${fmtNum(v)} / ${fmtNum(q.need)}`)); c.append(B); } }
@@ -13490,7 +13631,7 @@ function codexTab(tab, box) {
     }
   } else if (tab === 'foes') {
     ARENAS.forEach((A, i) => {
-      const B = A.boss; if (!B) return;
+      const B = A.boss; if (!B || A.ev && Date.now() < XM_MT.from) return;
       const cv = document.createElement('canvas'); cv.width = 162; cv.height = 177; bossPortrait(cv, B, 0.4); cv.className = 'cx-boss';
       const ch = ACTS.flatMap(A => A.chapters).find(c => c.arena === i);
       codexCard(box, { name: B.name, c: tc(B.types[0]).c, c2: '#fff', tag: 'Boss', tagC: '#ff3b5c', sub: ch ? `Chapter ${ch.n} · ${ch.name}` : A.short, img: cv,
@@ -15934,7 +16075,7 @@ function hubRobot(R, x, y, o, alpha = 1) {
   const k = hubIso() ? HISO.bot : 1; // en diagonale, le robot est à l'échelle des meubles
   // on pose d'abord le décor déjà dessiné (ce qui est derrière), puis le robot à la finesse de l'écran ; le décor de devant vient ensuite par-dessus
   if (hubDirty || !o.net) { hubFlush(); hubDirty = false; } // plusieurs robots à la suite : une seule pose
-  if (xmOn()) o.hat = xmNy() ? 'ny' : 'noel';
+  if (xmOn() && !xmMt()) o.hat = xmNy() ? 'ny' : 'noel';
   const g = hubHiG || hb, s = hubHiW / HBW;
   g.save(); g.setTransform(s, 0, 0, s, 0, 0); g.translate(x, y); g.scale(k, k); g.globalAlpha = alpha; if (o.net) drawRobot34Cached(o.net, o.moving ? 18 : 8, g, R, 0, 0, { ...o, noShadow: false, fine: 2 }); else drawRobot34(g, R, 0, 0, { ...o, fine: 2, hold: 'hub' }); g.restore();
 }
@@ -16772,6 +16913,7 @@ const ACHIEVEMENTS = [];
   add('hist', 4, 'Hard-headed', 'Finish all 4 acts in Hard', ...sdA(1), 'Hard-headed');
   add('hist', 4, 'Insomnia', 'Finish act 1 in Nightmare', ...sdA(2, 0), 'Insomniac');
   add('hist', 4, 'End of the nightmare', 'Finish all 4 acts in Nightmare', ...sdA(2), 'Living nightmare');
+  add('pil', 1, 'Meteor shower 2027', 'Buy the title in the meteor shower shop', 1, () => xmBought('mt_titre') ? 1 : 0, 'Star Hunter', 1);
 }
 const ACH_OLD = 17; // rangés dans « a » de la fiche en ligne (anciennes versions du jeu) ; les suivants dans « b »
 const achSave = () => save.ach && typeof save.ach === 'object' ? save.ach : (save.ach = {});
@@ -16949,6 +17091,14 @@ AVATARS.noel = { n: 'Santa', c: '#ff5a5a', ev: 'avatar', sky: ['#1c3a6a', '#0a18
   if (AV_IN(x, y - 0.4, 8, 7)) return x < -3 ? '#aab8cc' : '#76869e';
   if (y > 10 && AV_IN(x, y - 17, 13, 8)) return x < 0 ? '#cf2531' : '#a8141f';
 } };
+AVATARS.pagure = { n: 'Stellar Crab', c: '#46e0f0', ev: 'mt_av', sky: ['#2a1c5a', '#120c30'], f: (x, y) => { // crabe dans son météore
+  const X = Math.abs(x); if (AV_IN(X - 4.5, y - 1.5, 3, 3)) return AV_IN(X - 4.5, y - 1.5, 1, 1.8) ? '#10061a' : '#f0b840';
+  if (AV_IN(X - 4.5, y - 1.5, 4, 4)) return '#d0fff4'; if (X < 1.6 + (y - 8) * 0.2 && y > 8 && y < 11) return '#0a0a20'; if (AV_IN(x, y - 9.5, 8.6, 4.6)) return y < 8 ? '#36c8c0' : '#1fa0a8';
+  if (X > 9 && X < 14.5 && y > 0 && y < 5 && Math.abs(X - 11.7) > (5 - y) * 0.45 && Math.abs(X - 11.7) < 2.9) return '#ff6a70'; if (AV_IN(X - 11.6, y - 7, 3.4, 3.2)) return X > 12 ? '#1fa0a8' : '#36c8c0';
+  if (X > 5 && X < 12 && y > 11 && y < 15 && (X | 0) % 3 === 0) return '#b83050';
+  for (const [a, b, h] of [[-7, -10, 5], [0, -12, 6], [7, -10, 5]]) if (y < b + 3 && y > b - h + 3 && Math.abs(x - a) < (y - b + h - 3) * 0.42) return x < a ? '#e4ffff' : '#46e0f0';
+  if (AV_IN(x, y + 4.5, 10, 7.6)) { const q = Math.sin(x * 1.1 + 1) * Math.cos(y * 1.2); return q > 0.62 ? '#ffa030' : q < -0.35 ? '#4a3c66' : x < -2 ? '#8272a4' : '#5e4e82'; }
+} };
 const avKey = () => AVATARS[save.acct.avatar] ? save.acct.avatar : ''; // rien de choisi : le meilleur robot
 function drawAvatar(cv, key) {
   const A = AVATARS[key], k = 5, N = 32, g = cv.getContext('2d'); cv.width = cv.height = N * k;
@@ -17125,6 +17275,7 @@ async function resetAccount() {
       if (save.guild) await fbTimeout(LB.leaveGuild(), 8000).catch(() => {});
       const F = FB.f, jobs = [F.deleteDoc(clDoc()), F.deleteDoc(fbDoc('players', FB.uid)), F.getDocs(F.query(F.collection(FB.db, 'chat'), F.where('uid', '==', FB.uid), F.limit(200))).then(s => Promise.allSettled(s.docs.map(d => F.deleteDoc(d.ref))))];
       jobs.push(netDirect(() => GQN.leave(NET_CARDS))); save.acct.named = false; // plus de fiche ni de robot dans le vaisseau
+      if (save.mt && save.mt.ms) jobs.push(F.deleteDoc(fbDoc('events', XM_MT.ev, 'm', FB.uid)));
       for (const { B } of rankBosses()) jobs.push(F.deleteDoc(fbDoc('bosses', B.key, 'runs', FB.uid)));
       for (const w of save.tour && save.tour.ws || []) jobs.push(F.deleteDoc(fbDoc('bosses', 'tour_' + w, 'runs', FB.uid)));
       for (const d of save.bdj && save.bdj.ds || []) jobs.push(F.deleteDoc(fbDoc('bosses', 'bdj_' + d, 'runs', FB.uid)));
@@ -20540,7 +20691,7 @@ function bdRewards(win, out) {
 }
 function bdEndText(win, rw) {
   const left = BD.tries - bdR(LV).tries;
-  if (win && LV.bd.xm) return rw.bdDone ? ' You already earned these snowflakes today: try harder, or come back tomorrow.' : '';
+  if (win && LV.bd.xm) return rw.bdDone ? xmMt() ? ' You already earned these shards today: try a harder level, or come back tomorrow.' : ' You already earned these snowflakes today: try harder, or come back tomorrow.' : '';
   if (win) return rw.bdDone ? ' Daily reward already received: your time counts for the ranking.' : ' Daily reward earned!';
   return left > 0 ? ` You have ${left} attempt${left > 1 ? 's' : ''} left today.` : ' No attempts left today: come back tomorrow for a new boss.';
 }
@@ -20726,7 +20877,7 @@ function bdLobbyDraw() {
     if (host) btns.push([l.dg ? 'Enter' : 'Start', 'big ' + (n > 1 && wait.length ? 'gy' : 'gr'), launch]); else btns.push([Q.ok ? 'Ready ✓' : 'Ready?', 'big ' + (Q.ok ? 'gr' : 'or'), () => { Q.ok = !Q.ok; sfx(Q.ok ? 'win' : 'auto'); gqTry(() => GQN.send(C.room, { i: Q.ok ? 1 : 0 })); bdLobbyDraw(); }]);
   }
   const L = (l.bd ? BD : DG).lv[C.lv], N = Math.min(BD.max, n) - 1, k = BD.coopHp[N], fr = v => String(v), sub = `${n} / ${BD.max} players` + (N ? l.dg ? ` · boss ×${fr(DG.coBoss[N])}, +${N} monster${N > 1 ? 's' : ''} per wave` : ` · boss HP ×${fr(k)}, +${N * 25}% rewards` : '');
-  LOB.quit = bdLobbyQuit; lobShow({ tag: l.dg ? 'Dungeon' : l.bd.xm ? 'Mécheux Christmas' : 'Daily boss', title: l.name, lv: L.name, c: L.c, sub, boss: ARENAS[l.ch.arena].boss, max: BD.max, me: lobMe({ hz: host, ok: host || Q.ok }), mates: others.slice(0, BD.max - 1).map(lobRow), txt, go: Q.go, btns, plus: inv });
+  LOB.quit = bdLobbyQuit; lobShow({ tag: l.dg ? 'Dungeon' : l.bd.xm ? xmMt() ? 'Meteor shower' : 'Mécheux Christmas' : 'Daily boss', title: l.name, lv: L.name, c: L.c, sub, boss: ARENAS[l.ch.arena].boss, max: BD.max, me: lobMe({ hz: host, ok: host || Q.ok }), mates: others.slice(0, BD.max - 1).map(lobRow), txt, go: Q.go, btns, plus: inv });
   if (Q.go) { clearTimeout(bdLobbyDraw.r); bdLobbyDraw.r = setTimeout(bdLobbyDraw, 500); }
 }
 function bdLobbyGo(n) {
@@ -20759,7 +20910,7 @@ function bdInvites() {
     unlockAudio(); bdLobbyEnter(I.xm ? xmLevel(I.lv, I.id) : bdLevel(I.lv, I.id));
   });
   const cv = mk('canvas', 'bdinv'); cv.width = 162; cv.height = 177; bossPortrait(cv, BS, 0.4);
-  gqDlg(el('h3', '', 'Invitation'), cv, el('p', 'tw-need', `${p.name} invites you ${I.dj ? 'to a dungeon' : I.xm ? 'to fight the Christmas boss' : 'to fight the Daily boss'}`), el('p', 'gqnt', I.dj ? `${DG.list[I.a].n} · ${L.name} · boss: ${BS.name} · ${DG.cost} energy` : `${BS.name} · ${L.name} · attempts today: ${RC.tries} / ${BD.tries}`), row); row.append(b, x); sfx('warn');
+  gqDlg(el('h3', '', 'Invitation'), cv, el('p', 'tw-need', `${p.name} invites you ${I.dj ? 'to a dungeon' : I.xm ? xmMt() ? 'against the Stellar Crab' : 'to fight the Christmas boss' : 'to fight the Daily boss'}`), el('p', 'gqnt', I.dj ? `${DG.list[I.a].n} · ${L.name} · boss: ${BS.name} · ${DG.cost} energy` : `${BS.name} · ${L.name} · attempts today: ${RC.tries} / ${BD.tries}`), row); row.append(b, x); sfx('warn');
 }
 setInterval(bdInvites, 1500);
 
@@ -20770,9 +20921,10 @@ setInterval(bdInvites, 1500);
 // Les flocons : XM.cap par jour au plus, partout où on gagne. Le boss reprend tout le moteur du Boss du jour (bd.xm = 1), dans la salle rooms/xm_{organisateur}.
 var xmL = null, xmFw = []; // le lutin en cours, et les feux d'artifice
 function xmRec() {
-  const N = (v, m) => Math.max(0, Math.min(m, Math.floor(+v) || 0)), d = dayKey(); let R = save.xm; if (!R || typeof R !== 'object' || Array.isArray(R)) R = save.xm = {};
+  const N = (v, m) => Math.max(0, Math.min(m, Math.floor(+v) || 0)), d = dayKey(); const sv = xmMt() ? 'mt' : 'xm'; let R = save[sv]; if (!R || typeof R !== 'object' || Array.isArray(R)) R = save[sv] = {};
   if (!R.buy || typeof R.buy !== 'object') R.buy = {}; if (!R.bd || typeof R.bd !== 'object') R.bd = { tries: 0, won: -1, sel: 0 };
   if (R.d !== d) { R.d = d; R.g = 0; R.bd.tries = 0; R.bd.won = -1; }
+  if (xmMt()) { R.m = N(R.m, 1e6); R.ms = N(R.ms, 1e6); R.v = N(R.v, 1e8); if (!R.got || typeof R.got !== 'object') R.got = {}; }
   R.f = N(R.f, 1e5); R.g = N(R.g, XM.cap); R.bd.sel = XM.lv[R.bd.sel] ? R.bd.sel : 0; R.bd.tries = N(R.bd.tries, 99); if (!(R.bd.won >= -1)) R.bd.won = -1; return R;
 }
 function xmGain(n) { if (!xmOn() || !(n > 0)) return 0; const R = xmRec(), k = Math.min(Math.round(n), XM.cap - R.g); if (k <= 0) return 0; R.g += k; R.f += k; return k; }
@@ -20780,17 +20932,17 @@ function xmWin(win) { // flocons d'un combat gagné
   const G = XM.gain, l = LV; if (!xmOn() || tuto.on) return 0; if (l.gq && l.gq.boss) return coLived() >= 30 || win ? G.assaut : 0; if (!win) return 0;
   return l.tw ? G.tour : l.dg ? G.dj[l.dg.lv] || G.dj[0] : l.bd ? G.bdj : l.gq ? G.guilde : l.kind === 'boss' ? G.boss : G.mission;
 }
-function xmIcon() { // un flocon
-  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 48; g.translate(24, 24); g.lineCap = 'round';
+function xmIcon(noel) { // un flocon, ou un éclat d'étoile (noel : toujours le flocon)
+  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 48; if (xmMt() && !noel) { mtShard(g, 24, 24, 3); return c; } g.translate(24, 24); g.lineCap = 'round';
   for (const [w, k] of [[9, '#0e3a5c'], [5, '#bfe9ff'], [2, '#ffffff']]) { g.strokeStyle = k; g.lineWidth = w; for (let i = 0; i < 6; i++) { g.save(); g.rotate(i * Math.PI / 3); g.beginPath(); g.moveTo(0, 0); g.lineTo(0, -18); g.moveTo(0, -10); g.lineTo(6, -15); g.moveTo(0, -10); g.lineTo(-6, -15); g.stroke(); g.restore(); } }
   return c;
 }
 const xmDur = ms => { const m = Math.max(0, Math.floor(ms / 6e4)), h = Math.floor(m / 60), j = Math.floor(h / 24); return j ? `${j} d ${h % 24} h` : h ? `${h} h ${m % 60} min` : `${m} min`; };
 const xmLeft = () => `Ends in ${xmDur(XM.to - Date.now())}`;
 // ---- Le boss ----
-function xmLevel(lv, room) { const L = XM.lv[lv]; return { id: 'Christmas', kind: 'boss', name: ARENAS[XM.arena].boss.name, bd: { xm: 1, lv, d: dayKey(), a: XM.arena, room: room || null, n: 1 }, ai: 0, ci: L.ci, li: 0, ch: { n: '', name: 'Mécheux Christmas', arena: XM.arena }, waves: [], power: DIFF[L.ci].p[1] }; }
+function xmLevel(lv, room) { const L = XM.lv[lv]; return { id: xmMt() ? 'Meteors' : 'Christmas', kind: 'boss', name: ARENAS[XM.arena].boss.name, bd: { xm: 1, lv, d: dayKey(), a: XM.arena, room: room || null, n: 1 }, ai: 0, ci: L.ci, li: 0, ch: { n: '', name: xmMt() ? 'Meteor shower' : 'Mécheux Christmas', arena: XM.arena }, waves: [], power: DIFF[L.ci].p[1] }; }
 function xmCan(l) {
-  if (!xmOn()) { sfx('deny'); toast('The Christmas event is over', 2400); return false; } if (l.bd.d !== dayKey()) { sfx('deny'); toast('A new day has started: choose again', 2400); return false; }
+  if (!xmOn()) { sfx('deny'); toast(xmMt() ? 'The meteor shower is over' : 'The Christmas event is over', 2400); return false; } if (l.bd.d !== dayKey()) { sfx('deny'); toast('A new day has started: choose again', 2400); return false; }
   if (xmRec().bd.tries >= BD.tries) { sfx('deny'); toast('No attempts left today: come back tomorrow', 2400); return false; } return true;
 }
 function xmBossRw(out) { // une fois par jour ; en gagnant plus dur ensuite, on reçoit la différence
@@ -20806,18 +20958,18 @@ function xmHost() {
 function showXm() { showActList(); if ($('actList').classList.contains('off')) return; advTab = 'xm'; renderAdvTabs(); }
 function xmPic(q) {
   const c = document.createElement('canvas');
-  if (q.k === 'sk_noel' || q.k === 'sk_ny') { skDraw(c, ROBOTS[pickedRobot] ? pickedRobot : 'feu', q.k.slice(3), 0.6); const z = document.createElement('canvas'); z.width = 170; z.height = 164; z.getContext('2d').drawImage(c, 25, 46, 170, 164, 0, 0, 170, 164); return z; } if (q.it) return itemCanvas(ITEM[q.it]);
-  if (q.k === 'avatar') { drawAvatar(c, 'noel'); return c; }
+  if (q.k.startsWith('sk_')) { skDraw(c, ROBOTS[pickedRobot] ? pickedRobot : 'feu', q.k.slice(3), 0.6); const z = document.createElement('canvas'); z.width = 170; z.height = 164; z.getContext('2d').drawImage(c, 25, 46, 170, 164, 0, 0, 170, 164); return z; } if (q.it) return itemCanvas(ITEM[q.it === 'noy' ? noyKey() : q.it]);
+  if (q.k === 'avatar' || q.k === 'mt_av') { drawAvatar(c, q.k === 'avatar' ? 'noel' : 'pagure'); return c; }
   const g = c.getContext('2d'); c.width = 110; c.height = 88; const P = (p, k) => { g.fillStyle = k; g.beginPath(); p.forEach((a, i) => i ? g.lineTo(...a) : g.moveTo(...a)); g.closePath(); g.fill(); }; // ruban du titre
   P([[2, 34], [28, 34], [28, 66], [2, 66], [12, 50]], '#0c5a30'); P([[108, 34], [82, 34], [82, 66], [108, 66], [98, 50]], '#0c5a30'); P([[16, 24], [94, 24], [94, 56], [16, 56]], '#22b85a'); P([[16, 24], [94, 24], [94, 29], [16, 29]], '#8affb8'); g.fillStyle = '#ffffff'; g.font = '900 17px ' + UI_FONT; g.textAlign = 'center'; g.fillText('TITLE', 55, 48); return c;
 }
 function renderXm() {
-  const B = $('xmBox'); B.innerHTML = ''; if (!xmOn()) return; const R = xmRec(), Q = R.bd, BS = ARENAS[XM.arena].boss, L = XM.lv[Q.sel], left = BD.tries - Q.tries;
+  const B = $('xmBox'); B.innerHTML = ''; B.classList.toggle('mt', xmMt()); if (!xmOn()) return; const R = xmRec(), Q = R.bd, BS = ARENAS[XM.arena].boss, L = XM.lv[Q.sel], left = BD.tries - Q.tries;
   const A = el('div', 'bdl xml'), cv = mk('canvas'), lvs = el('div', 'bdlv'), row = el('div', 'xmr'), solo = el('button', 'pxb gr', 'Solo'), team = el('button', 'pxb', 'Create a lobby'); cv.width = 162; cv.height = 177; bossPortrait(cv, BS, 0.4);
   XM.lv.forEach((V, i) => { const b = el('button', i === Q.sel ? 'on' : ''); b.type = 'button'; b.style.setProperty('--c', V.c); b.append(document.createTextNode(V.name), el('small', '', '⚡ ' + DIFF[V.ci].p[1])); onTap(b, () => { if (Q.sel === i) return; Q.sel = i; persist(); sfx('auto'); renderXm(); }); lvs.append(b); });
   solo.type = team.type = 'button'; team.style.background = '#ff8a2a'; if (left <= 0) solo.classList.add('gy');
   onTap(solo, () => { const l = xmLevel(Q.sel); if (!xmCan(l)) return; unlockAudio(); openPick(l, 'foes'); }); onTap(team, xmHost); row.append(solo, team);
-  A.append(cv, el('b', '', BS.name), lvs, el('small', '', Q.won >= Q.sel ? `Beaten in ${XM.lv[Q.won].name} today ✓` : `${L.fl} snowflakes and ${L.sc} Scopes per day`), row, el('small', '', `Attempts: ${Q.tries} / ${BD.tries}`));
+  A.append(cv, el('b', '', BS.name), lvs, el('small', '', Q.won >= Q.sel ? `Beaten in ${XM.lv[Q.won].name} today ✓` : xmMt() ? `${L.fl} shards and ${L.sc} Scopes a day` : `${L.fl} snowflakes and ${L.sc} Scopes per day`), row, el('small', '', `Attempts: ${Q.tries} / ${BD.tries}`));
   const I = el('div', 'twinf xmr2'), H = el('div', 'xmh'), bar = el('div'), fill = el('i'), q = el('button', 'twq', '?'), G = el('div', 'xmg'); q.type = 'button'; onTap(q, xmHelp);
   fill.style.width = R.g / XM.cap * 100 + '%'; bar.append(fill, el('span', '', `Today ${R.g} / ${XM.cap}`)); H.append(xmIcon(), document.createTextNode(fmtNum(R.f)), bar, q);
   for (const q of XM.shop) {
@@ -20825,19 +20977,20 @@ function renderXm() {
     if (full) e.textContent = 'Bought ✓'; else if (wait) e.textContent = 'From the 31st'; else e.append(xmIcon(), document.createTextNode(q.p)); if (q.max > 1) b.append(el('u', '', `${n}/${q.max}`));
     b.append(xmPic(q), el('b', '', q.n), e); onTap(b, () => xmBuy(q)); G.append(b);
   }
-  I.append(H, G); B.append(A, I);
+  if (xmMt()) I.append(mtGauge()); I.append(H, G); B.append(A, I);
 }
 function xmBuy(q) {
   const n = xmRec().buy[q.k] || 0, wait = q.ny && Date.now() < XM.ny0, c = xmPic(q), row = el('div', 'tw-row'), b = el('button', 'tw-go', 'Buy'), x = el('button', 'tw-x', 'Close'), f = xmRec().f; c.classList.add('xmbig'); b.type = x.type = 'button';
-  const why = n >= q.max ? 'You already have it.' : wait ? 'On sale from 31 December.' : f < q.p ? `You need ${q.p - f} more snowflakes.` : `Price: ${q.p} snowflakes. You will have ${f - q.p} left.`; if (n >= q.max || wait || f < q.p) b.style.display = 'none';
+  const why = n >= q.max ? 'You already have it.' : wait ? 'On sale from 31 December.' : f < q.p ? xmMt() ? `You need ${q.p - f} more shards.` : `You need ${q.p - f} more snowflakes.` : xmMt() ? `Price: ${q.p} shards. You will have ${f - q.p} left.` : `Price: ${q.p} snowflakes. You will have ${f - q.p} left.`; if (n >= q.max || wait || f < q.p) b.style.display = 'none';
   onTap(x, () => $('gqDlg').classList.add('off'));
   onTap(b, () => {
     const R = xmRec(), m = R.buy[q.k] || 0; if (!xmOn() || m >= q.max || R.f < q.p || (q.ny && Date.now() < XM.ny0)) { sfx('deny'); $('gqDlg').classList.add('off'); return; }
-    R.f -= q.p; R.buy[q.k] = m + 1; if (q.it) giveRw({ it: q.it, q: 1 }); persist(); renderTopbar(); sfx('win'); $('gqDlg').classList.add('off'); toast(`${q.n}: it's yours!`, 2400); renderXm();
+    R.f -= q.p; R.buy[q.k] = m + 1; if (q.it) giveRw({ it: q.it === 'noy' ? noyKey() : q.it, q: q.q || 1 }); persist(); renderTopbar(); sfx('win'); $('gqDlg').classList.add('off'); toast(`${q.n}: it's yours!`, 2400); renderXm();
   });
   row.append(b, x); gqDlg(el('h3', '', q.n), c, el('p', 'tw-need', why), el('p', 'gqnt', q.x), row);
 }
 function xmHelp() {
+  if (xmMt()) { mtHelp(); return; }
   const L = el('div', 'gqhow'), G = XM.gain, add = (ic, t, p) => { const d = el('div'); d.append(el('i', '', ic), el('b', '', t), el('span', '', p)); L.append(d); };
   add('❄', 'Snowflakes', `Mission ${G.mission}, boss ${G.boss}, Tower floor ${G.tour}, dungeon ${G.dj[0]} to ${G.dj[2]}, Daily boss ${G.bdj}. ${XM.cap} per day at most, in total.`);
   add('🎅', 'Haywire Santa', `3 attempts a day, no energy needed. ${XM.lv[0].fl} to ${XM.lv[2].fl} snowflakes once a day, solo or with your guild.`);
@@ -20846,8 +20999,9 @@ function xmHelp() {
   const row = el('div', 'tw-row'), b = el('button', 'tw-go', 'Got it'); b.type = 'button'; onTap(b, () => $('gqDlg').classList.add('off')); row.append(b); gqDlg(el('h3', '', 'The Mécheux Christmas'), L, row);
 }
 // ---- Fenêtre du début, puis celle du Nouvel An (une fois chacune, appelées par calAuto) ----
-function xmNews() { if (!xmOn()) return ''; const R = xmRec(); return xmNy() ? (R.hy ? '' : 'ny') : R.hi ? '' : 'noel'; }
+function xmNews() { if (!xmOn()) return ''; const R = xmRec(); return xmMt() ? (R.hi || newbie() ? '' : 'mt') : xmNy() ? (R.hy ? '' : 'ny') : R.hi ? '' : 'noel'; }
 function xmHello(k) {
+  if (k === 'mt') { mtHello(); return; }
   const R = xmRec(), snow = el('div', 'nosn'), row = el('div', 'tw-row'), b = el('button', 'tw-go', 'See the event'), x = el('button', 'tw-x', 'Later'), c = document.createElement('canvas'); b.type = x.type = 'button'; R.hi = 1; if (k === 'ny') R.hy = 1; persist();
   for (let i = 0; i < 40; i++) { const s = el('i'); s.style.cssText = `left:${(i * 37) % 100}%;animation-duration:${4 + (i * 7) % 5}s;animation-delay:${-(i * 1.3) % 8}s;--z:${2 + i % 3}px`; snow.append(s); }
   if (k === 'ny') skDraw(c, ROBOTS[pickedRobot] ? pickedRobot : 'feu', 'ny', 0.6); else { c.width = 162; c.height = 177; bossPortrait(c, ARENAS[XM.arena].boss, 0.4); } c.classList.add('xmbig');
@@ -20855,12 +21009,14 @@ function xmHello(k) {
   gqDlg(el('h3', '', k === 'ny' ? 'Happy New Year 2027!' : 'The Mécheux Christmas'), snow, c, el('p', 'gqnt', k === 'ny' ? 'The ship celebrates the New Year. The New Year outfit is on sale, and the shop closes on 3 January at 23:59.' : 'Earn snowflakes everywhere, beat the Haywire Santa and spend them in the shop. Open until 3 January at 23:59.'), row); sfx('win');
 }
 function xmHub() { // bouton du vaisseau
+  if (!xmMt() && Date.now() >= XM.to) { XM = XM_MT; $('hubXm').firstChild.textContent = ''; } // Noël vient de finir, jeu resté ouvert
   const b = $('hubXm'), on = xmOn() && !newbie(); b.classList.toggle('on', on); if (!on) return; const s = b.firstChild, m = XM.ny - Date.now(), h = m > 0 && m < 36e5 ? Math.ceil(m / 1000) : 0;
-  if (!s.firstChild) s.append(xmIcon()); b.lastChild.textContent = h ? `2027 in ${Math.floor(h / 60)}:${String(h % 60).padStart(2, '0')}` : xmNy() ? 'Happy New Year' : 'Christmas'; b.style.background = xmNy() ? '#8a5a10' : '#c8202c';
+  if (!s.firstChild) s.append(xmIcon()); b.lastChild.textContent = h ? `2027 in ${Math.floor(h / 60)}:${String(h % 60).padStart(2, '0')}` : xmMt() ? 'Meteors' : xmNy() ? 'Happy New Year' : 'Christmas'; b.style.background = xmMt() ? '#5a2a9a' : xmNy() ? '#8a5a10' : '#c8202c';
 }
 setInterval(xmHub, 500); onTap($('hubXm'), () => { unlockAudio(); sfx('auto'); showXm(); });
 // ---- Décor du vaisseau ----
 function xmSky(t) { // derrière le vaisseau : neige lointaine, et feux d'artifice dès le 1er janvier à minuit
+  if (xmMt()) { mtSky(t); return; }
   for (let i = 0; i < 46; i++) { const v = 9 + i % 5 * 4, x = (i * 97.3 + Math.sin(t * 0.5 + i) * 10 + t * 3) % (HBW + 10), y = (i * 61.7 + t * v) % (HBH + 8) - 4; hubRect(x, y, 1, 1, i % 3 ? 'rgba(200,226,250,.5)' : 'rgba(255,255,255,.75)'); }
   if (!xmNy()) return; const first = Date.now() - XM.ny < 9e5;
   if (t >= (xmFw.n || 0)) { xmFw.n = t + (first ? 0.14 : 0.6) * (0.5 + Math.random()); const side = Math.random(); xmFw.push({ x: (side < 0.42 ? Math.random() * 0.27 : side < 0.84 ? 1 - Math.random() * 0.27 : Math.random()) * HBW, y: HBH * (0.16 + Math.random() * 0.42), t0: t, c: ['#ff4fa8', '#29e7ff', '#ffd34d', '#3dff8a', '#c58cff', '#ff8a2a'][Math.floor(Math.random() * 6)], r: 28 + Math.random() * 30, n: 14 + Math.floor(Math.random() * 10) }); }
@@ -20871,6 +21027,7 @@ function xmSky(t) { // derrière le vaisseau : neige lointaine, et feux d'artifi
   }
 }
 function xmShip(t) { // guirlandes le long des deux murs, et neige sur le rebord
+  if (xmMt()) { mtShip(t); return; }
   const H = HISO.wall, ny = xmNy(), C = ny ? ['#ffd34d', '#ffffff', '#ffb52e', '#29e7ff'] : ['#ff3b4c', '#ffd34d', '#3dff8a', '#5ab0ff'];
   for (const [a, b] of [[SHIP.L, SHIP.N], [SHIP.N, SHIP.R]]) {
     const n = 7, m = 8, at = (u, h) => hubUV(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, h); let P = []; for (let i = 0; i <= n * m; i++) { const q = i % m / m; P.push(at(i / n / m, H - 2 - 4 * q * (1 - q) * 10)); }
@@ -20884,9 +21041,11 @@ function xmShip(t) { // guirlandes le long des deux murs, et neige sur le rebord
   }
 }
 function xmFall(t) { // devant tout : la neige (ou les confettis du Nouvel An)
+  if (xmMt()) { mtDust(t); return; }
   const ny = xmNy(), C = ['#ff4fa8', '#29e7ff', '#ffd34d', '#3dff8a']; for (let i = 0; i < 34; i++) { const v = 22 + i % 4 * 9, x = (i * 71.9 + Math.sin(t * 0.9 + i * 2) * 14 + 20) % (HBW + 16) - 8, y = (i * 43.1 + t * v) % (HBH + 10) - 5; if (ny) hubRect(x, y, 2, Math.sin(t * 6 + i) > 0 ? 2 : 1, C[i % 4]); else hubRect(x, y, i % 4 ? 1 : 2, i % 4 ? 1 : 2, 'rgba(255,255,255,.8)'); }
 }
 function xmTree(t) { // le sapin et ses cadeaux, triés avec les meubles
+  if (xmMt()) return mtTree(t);
   const [u, v] = XM.tree, ny = xmNy(); return { S: { fr: { u, v, x: 0, y: 0, a: [1, 0] }, foot: [-16, -8, 16, 8] }, d: () => {
     const [x, y] = hubUV(u, v), g = hb, B = ny ? ['#ffd34d', '#ffffff', '#29e7ff', '#ff4fa8'] : ['#ff3b4c', '#ffd34d', '#5ab0ff', '#ffffff']; hubDirty = true;
     g.fillStyle = 'rgba(0,0,0,.4)'; g.beginPath(); g.ellipse(x, y, 27, 9, 0, 0, 7); g.fill(); hubRect(x - 3, y - 9, 6, 9, '#523620'); hubRect(x - 3, y - 9, 2, 9, '#7e5836');
@@ -20897,7 +21056,7 @@ function xmTree(t) { // le sapin et ses cadeaux, triés avec les meubles
   } };
 }
 // ---- Lutins voleurs : dans les missions de l'histoire, on les attrape en les touchant ----
-function xmStart(l) { xmL = null; if (xmOn() && !tuto.on && !l.tw && !l.bd && !l.dg && !l.gq && Math.random() < 0.35) xmL = { w: 7 + Math.random() * 9 }; }
+function xmStart(l) { xmL = null; if (xmOn() && !xmMt() && !tuto.on && !l.tw && !l.bd && !l.dg && !l.gq && Math.random() < 0.35) xmL = { w: 7 + Math.random() * 9 }; }
 function xmTick(dt) {
   const L = xmL; if (!PLAYING[game.state]) { if (game.state === 'win' || game.state === 'lose') xmL = null; return; }
   if (L.x == null) { if (player.hp <= 0 || (L.w -= dt) > 0) return; const p = spawnPoint(); Object.assign(L, { x: p.x, y: p.y, r: 24, t: 0, a: 0, d: 1, turn: 0 }); burst(L.x, L.y, 14, '#ffffff', 220, 5); toast('A thieving elf! Touch it before it escapes', 2600); sfx('warn'); return; }
@@ -20934,6 +21093,87 @@ function xmDrawTop() {
       shape([[-58, -40], [-44, -40], [-36, -14], [30, -14], [44, -34], [58, -30], [46, 12], [-50, 12]], '#14101c'); shape([[-54, -36], [-47, -36], [-39, -10], [32, -10], [46, -29], [53, -27], [43, 8], [-47, 8]], '#d62c3e'); shape([[-47, 0], [45, 0], [43, 8], [-47, 8]], '#8e121e'); disc(-14, -26, 22, 20, '#7e5836'); ctx.fillStyle = '#2f9a55'; ctx.fillRect(-8, -52, 16, 16); ctx.fillStyle = '#3a70e0'; ctx.fillRect(-32, -50, 15, 15); }); }
   }
   ctx.globalAlpha = 1;
+}
+// ---------- La pluie de météores : ce qui n'existe pas à Noël (réglages dans XM_MT ; boutique, boss et flocons passent par le module « xm ») ----------
+// save.mt : comme save.xm, plus { m: météores cassés, ms: déjà envoyés, v: plus haut total vu, got: cadeaux de la jauge déjà pris }
+var mtG = null, MTN_ = { t: 0, st: '', ts: 0 }; // la mission en cours ; la jauge en ligne
+function mtStart(l) { mtG = null; if (!xmMt() || !xmOn() || tuto.on || l.kind === 'boss' || l.tw || l.bd || l.dg || l.gq || l.pi || newbie()) return; mtG = { t: 0, q: XM.rock.at.map(([a, b]) => a + Math.random() * b), fall: [], rocks: [], sh: [], got: 0 }; }
+function mtTick(dt) {
+  const G = mtG, C = XM.rock; if (!PLAYING[game.state]) { if (game.state === 'lose') { G.sh.length = 0; G.fall.length = 0; } return; } if (game.state === 'intro') return;
+  G.t += dt; if (G.q.length && G.t >= G.q[0] && player.hp > 0) { // un météore arrive près du joueur, jamais dessus
+    G.q.shift(); const a = Math.random() * 6.28, q = 170 + Math.random() * 120, p = { x: player.x + Math.cos(a) * q, y: player.y + Math.sin(a) * q, r: 46 }; keepOut(p); const h = { shape: 'circle', mt: 1, ty: 'roche', x: p.x, y: p.y, r: C.r, life: C.wind, dmg: C.dmg }; addHazard(h); G.fall.push(hazards[hazards.length - 1]);
+  }
+  for (let i = G.fall.length - 1; i >= 0; i--) { const h = G.fall[i]; if (hazards.includes(h)) continue; G.fall.splice(i, 1); if (h.t < h.life) continue;
+    const hp = Math.round(C.hp * CUR.hpMult), e = { kind: 'mtroc', mt: 1, beh: 'mtroc', M: { type: 'roche', r: 34, dmg: 0 }, type: 'roche', x: h.x, y: h.y, hx: h.x, hy: h.y, vx: 0, vy: 0, r: 34, hp, max: hp, state: 'rest', t: 0, angle: 0, flash: 0, dir: 0, step: 0 }; enemies.push(e); G.rocks.push(e); }
+  for (let i = G.rocks.length - 1; i >= 0; i--) { const e = G.rocks[i]; if (!e.dead) continue; G.rocks.splice(i, 1); if (e.hp > 0) continue; // cassé : ses éclats s'envolent
+    xmRec().m++; burst(e.x, e.y, 24, '#ffa030', 300, 7); burst(e.x, e.y, 14, '#46e0f0', 260, 6); sfx('slam'); const b = Math.random() * 6.28; for (let k = 0; k < C.sh; k++) { const a = b + k / C.sh * 6.28; G.sh.push({ x: e.x, y: e.y, vx: Math.cos(a) * 190, vy: Math.sin(a) * 190, z: 10, vz: 190, t: 0 }); } }
+  for (let i = G.sh.length - 1; i >= 0; i--) { const s = G.sh[i]; s.t += dt; s.vz -= 620 * dt; s.z += s.vz * dt; if (s.z < 0) { s.z = 0; s.vz = s.vz < -60 ? -s.vz * 0.4 : 0; } const k = Math.exp(-dt * 3.4); s.vx *= k; s.vy *= k; s.x += s.vx * dt; s.y += s.vy * dt; keepOut(Object.assign(s, { r: 12 }));
+    if (s.t < 0.45 || player.hp <= 0) continue; const dx = player.x - s.x, dy = player.y - s.y, D = Math.hypot(dx, dy) || 1; if (D < 150) { const v = Math.min(D, 460 * dt); s.x += dx / D * v; s.y += dy / D * v; } if (D < player.r + 20) { G.sh.splice(i, 1); mtTake(); } }
+}
+function mtTake() { const n = xmGain(1); mtG.got += n; sfx('auto'); burst(player.x, player.y - 20, 5, '#bfe9ff', 160, 4); if (n) texts.push({ x: player.x + (Math.random() - 0.5) * 30, y: player.y - 56, v: '+1', c: '#8af0ff', t: 0, size: 18 }); else if (!mtG.full) { mtG.full = 1; toast(`Today's shards: ${XM.cap} / ${XM.cap}`, 2000); } }
+function mtEnd(win) { // fin de mission : les éclats encore au sol sont ramassés si on gagne ; rend le total gagné avec les météores
+  const G = mtG; if (!G) return 0; if (win) for (const e of G.rocks) if (e.dead && e.hp <= 0) { xmRec().m++; G.got += xmGain(XM.rock.sh); } if (win) G.got += xmGain(G.sh.length); G.sh.length = G.rocks.length = 0; setTimeout(mtSend, 800); return G.got;
+}
+const foeN = () => { if (!mtG) return enemies.length; let n = 0; for (const e of enemies) if (!e.mt) n++; return n; }; // les météores ne retiennent pas la vague
+function mtItems() { const G = mtG; return G ? G.sh.map(s => ({ y: s.y, d: () => at34(s.y, () => { ctx.save(); ctx.translate(s.x, s.y); disc(0, 2, 15, 5, 'rgba(0,0,0,.45)'); ctx.globalAlpha = 0.28; disc(0, -18 - s.z, 23, 23, '#46e0f0'); ctx.globalAlpha = 1; mtShard(ctx, 0, -18 - s.z + Math.sin(time * 4 + s.t) * 2, 2.4); ctx.restore(); }) })) : []; }
+function mtRock(e) { // un météore posé
+  const k = e.hp / e.max, w = 66, y = -124; ctx.save(); ctx.translate(e.x + (e.flash > 0 ? Math.sin(time * 90) * 3 : 0), e.y); disc(0, 4, 60, 21, 'rgba(0,0,0,.45)'); ctx.globalAlpha = 0.5; disc(0, 4, 50, 17, '#c83a10'); ctx.globalAlpha = 1; mtPut('sol' + (k > 0.7 ? 0 : k > 0.35 ? 1 : 2), 1.6);
+  if (k < 1) { ctx.fillStyle = '#0b0818'; ctx.fillRect(-w / 2 - 3, y - 3, w + 6, 12); ctx.fillStyle = '#2a2240'; ctx.fillRect(-w / 2, y, w, 6); ctx.fillStyle = '#46e0f0'; ctx.fillRect(-w / 2, y, w * Math.max(0, k), 6); } ctx.restore();
+}
+function mtFalls() { // les météores qui tombent, au-dessus de leurs zones rouges (mission et Pagure)
+  for (const v of hazards) { const q = v.life - v.t; if (!v.mt || q > 0.7) continue; stand(v.x, v.y, () => { const h = q / 0.7 * 560, G = 4; ctx.translate(h * 0.55, -h);
+    for (const [K, wk, lk] of [['#7a2a4a', 1.12, 1], ['#ee5018', 0.95, 0.8], ['#ffa030', 0.7, 0.58], ['#fff2b0', 0.42, 0.36]]) { ctx.fillStyle = K; for (let L = 0; L < 190 * lk; L += G * 2) { const w = 36 * wk * (1 - L / (190 * lk)) * (0.8 + 0.4 * skHash((L >> 3) + Math.floor(time * 20), wk * 9)); ctx.save(); ctx.translate(Math.round(L * 0.48 / G) * G, Math.round((-40 - L * 0.87) / G) * G); ctx.transform(0.87, 0.48, 0, 1, 0, 0); ctx.fillRect(-w, 0, w * 2, G * 3.4); ctx.restore(); } }
+    mtPut('vol', 2.1); }); }
+}
+// ---- La jauge commune : chacun écrit seulement son nombre de météores (events/{événement}/m/{joueur}), le total est une addition faite par Firebase ----
+var mtNet = {
+  put: async n => { if (!await fbOk()) throw new Error('hors ligne'); await FB.f.setDoc(FB.f.doc(FB.db, 'events', XM.ev, 'm', FB.uid), { n, t: FB.f.serverTimestamp() }); },
+  sum: async () => { if (!await fbOk()) throw new Error('hors ligne'); const s = await FB.f.getAggregateFromServer(FB.f.collection(FB.db, 'events', XM.ev, 'm'), { n: FB.f.sum('n') }); return s.data().n; },
+};
+async function mtSend() { // au plus une fois toutes les 30 s
+  if (!xmMt() || !xmOn()) return; const R = xmRec(); if (R.m <= R.ms || Date.now() - MTN_.ts < 3e4) return; MTN_.ts = Date.now(); const n = Math.min(1500, R.m); try { await mtNet.put(n); R.ms = R.m; persist(); } catch (e) { console.warn('Olin meteors:', e && (e.code || e.message)); }
+}
+async function mtLoad() { // le total, relu au plus une fois par minute
+  if (MTN_.q || Date.now() - MTN_.t < 6e4) return; MTN_.q = 1; try { await mtSend(); const v = Math.floor(+await mtNet.sum()) || 0, R = xmRec(); if (v > R.v) { R.v = v; persist(); } MTN_.st = 'ok'; } catch (e) { MTN_.st = 'off'; console.warn('Olin meteors:', e && (e.code || e.message)); }
+  MTN_.t = Date.now(); MTN_.q = 0; if (advTab === 'xm' && !$('actList').classList.contains('off')) renderXm();
+}
+const mtTot = () => { const R = xmRec(); return Math.max(R.v, R.m); };
+const mtCan = i => { const R = xmRec(); return R.m > 0 && !R.got[i] && mtTot() >= XM.goal[i]; };
+function mtGauge() { // la jauge et ses 5 cadeaux
+  const R = xmRec(), v = mtTot(), N = XM.goal.length, C = el('div', 'mtg'), p = el('p'), b = el('div', 'b'), f = el('i'); let i = 0; while (i < N && v >= XM.goal[i]) i++; const lo = i ? XM.goal[i - 1] : 0, k = i >= N ? 1 : (i + (v - lo) / (XM.goal[i] - lo)) / N; f.style.width = `calc(${Math.min(1, k) * 97}% - 4px)`;
+  p.append(el('span', '', 'All players together'), el('b', '', MTN_.st === 'off' && !R.v ? 'Offline' : `${fmtNum(v)} / ${fmtNum(XM.goal[Math.min(i, N - 1)])} meteors`)); b.append(f);
+  XM.goal.forEach((g, j) => { const ok = mtCan(j), u = el('button', R.got[j] ? 'ok' : ok ? 'go' : '', R.got[j] ? '✓' : ok ? '!' : String(j + 1)); u.type = 'button'; u.style.left = (j + 1) / N * 97 + '%'; onTap(u, () => mtGift(j)); b.append(u); }); C.append(p, b); mtLoad(); return C;
+}
+function mtGift(i) {
+  const R = xmRec(), G = XM.gift[i], c = G.scopes ? null : itemCanvas(ITEM[G.it === 'noy' ? noyKey() : G.it]), row = el('div', 'tw-row'), x = el('button', 'tw-x', 'Close'), b = el('button', 'tw-go', 'Take'), ok = mtCan(i); x.type = b.type = 'button'; if (c) c.classList.add('xmbig'); onTap(x, () => $('gqDlg').classList.add('off'));
+  onTap(b, () => { $('gqDlg').classList.add('off'); if (!xmOn() || !mtCan(i)) { sfx('deny'); return; } R.got[i] = 1; giveRw(G.scopes ? { scopes: G.scopes } : { it: G.it === 'noy' ? noyKey() : G.it, q: G.q }); persist(); renderTopbar(); sfx('win'); toast('Gift received!', 2200); renderXm(); });
+  if (ok) row.append(b); row.append(x); const L = [el('h3', '', `Gift ${i + 1}`)]; if (c) L.push(c); L.push(el('p', 'tw-need', G.n), el('p', 'gqnt', R.got[i] ? 'You already have it.' : ok ? 'The pilots did it together. Thank you!' : mtTot() >= XM.goal[i] ? 'Break at least one meteor to receive it.' : `All players together must break ${fmtNum(XM.goal[i])} meteors.`), row); gqDlg(...L);
+}
+function mtHelp() {
+  const L = el('div', 'gqhow'), G = XM.gain, add = (ic, t, p) => { const d = el('div'), i = el('i'); i.append(ic); d.append(i, el('b', '', t), el('span', '', p)); L.append(d); };
+  add('☄', 'The meteors', `They fall in the story missions. Avoid the red zone, break the rock and pick up its ${XM.rock.sh} shards.`);
+  add('★', 'The star shards', `Mission ${G.mission}, boss ${G.boss}, Tower floor ${G.tour}, dungeon ${G.dj[0]} to ${G.dj[2]}, Daily boss ${G.bdj}. ${XM.cap} per day at most, in total.`);
+  add('◎', 'The shared gauge', 'Every broken meteor counts for everyone. At each step, tap the gift to take it.');
+  add('♛', 'Stellar Crab', `3 tries a day, no energy needed. ${XM.lv[0].fl} to ${XM.lv[2].fl} shards once a day, alone or with your guild.`);
+  add('⚑', 'The shop', 'It closes on 24 January at 11:59 pm. Leftover shards and gifts are lost, but you keep what you bought.');
+  const row = el('div', 'tw-row'), b = el('button', 'tw-go', 'Got it'); b.type = 'button'; onTap(b, () => $('gqDlg').classList.add('off')); row.append(b); gqDlg(el('h3', '', 'The meteor shower'), L, row);
+}
+function mtHello() {
+  const R = xmRec(), row = el('div', 'tw-row'), b = el('button', 'tw-go', 'See the event'), x = el('button', 'tw-x', 'Later'), c = document.createElement('canvas'); b.type = x.type = 'button'; R.hi = 1; persist(); c.width = 162; c.height = 177; bossPortrait(c, ARENAS[XM.arena].boss, 0.4); c.classList.add('xmbig');
+  onTap(b, () => { $('gqDlg').classList.add('off'); unlockAudio(); showXm(); }); onTap(x, () => $('gqDlg').classList.add('off')); row.append(b, x); gqDlg(el('h3', '', 'The meteor shower'), c, el('p', 'gqnt', 'Meteors are falling in your missions. Break them, pick up the star shards and fill the gauge with all the pilots. Open until 24 January at 11:59 pm.'), row); sfx('win');
+}
+// ---- Décor du vaisseau ----
+function mtSky(t) { // des météores passent au loin
+  for (let i = 0; i < 22; i++) { const v = 60 + i % 5 * 26, P = HBH + 160, y = (i * 83.7 + t * v) % P - 60, x = (i * 131.3) % (HBW + 200) - y * 0.6 + 60, big = i % 4 === 0, n = big ? 22 : 12; for (let k = 0; k < n; k++) { hb.globalAlpha = 1 - k / n; const z = big ? (k < 5 ? 5 : k < 12 ? 4 : 2) : k < 4 ? 2 : 1; hubRect(Math.round(x + k * 2.2), Math.round(y - k * 3.6), z, z, k < 2 ? '#fff2b0' : k < 6 ? '#ffa030' : k < 12 ? '#ee5018' : '#7a3a9a'); } } hb.globalAlpha = 1;
+}
+function mtShip(t) { // des cristaux ont poussé le long des murs
+  const H = HISO.wall; for (const [a, b] of [[SHIP.L, SHIP.N], [SHIP.N, SHIP.R]]) for (let i = 1; i < 12; i++) { const u = i / 12, p = hubUV(a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, H - 1), C = i % 3 === 0 ? ['#ff9a2e', '#fff2b0'] : ['#1a90b8', '#46e0f0'], h = i % 2 ? 11 : 17; hubPoly([[p[0] - 4, p[1]], [p[0] + 4, p[1]], [p[0] + 1, p[1] - h], [p[0] - 1, p[1] - h]], C[0]); if (Math.sin(t * 2 + i * 1.4) > -0.4) hubPoly([[p[0] - 3, p[1]], [p[0] + 1, p[1]], [p[0], p[1] - h + 1]], C[1]); }
+}
+function mtDust(t) { for (let i = 0; i < 24; i++) { const x = (i * 71.9 + Math.sin(t * 0.7 + i) * 10 + 10) % HBW, y = HBH - (i * 43.1 + t * (8 + i % 4 * 4)) % HBH; hb.globalAlpha = 0.5 + 0.5 * Math.sin(t * 3 + i); hubRect(x, y, i % 5 ? 1 : 2, i % 5 ? 1 : 2, i % 3 ? '#46e0f0' : '#ffb040'); } hb.globalAlpha = 1; }
+function mtTree(t) { // un météore a percé le sol, à la place du sapin
+  const [u, v] = XM.tree; return { S: { fr: { u, v, x: 0, y: 0, a: [1, 0] }, foot: [-16, -8, 16, 8] }, d: () => {
+    const [x, y] = hubUV(u, v), s = 0.78; hubDirty = true; hb.fillStyle = 'rgba(0,0,0,.45)'; hb.beginPath(); hb.ellipse(x, y + 2, 34, 11, 0, 0, 7); hb.fill(); hb.globalAlpha = 0.35 + 0.1 * Math.sin(t * 3); hb.fillStyle = '#ff7a20'; hb.beginPath(); hb.ellipse(x, y + 1, 27, 8, 0, 0, 7); hb.fill(); hb.globalAlpha = 1; hb.drawImage(mtSprite('sol1'), x - 84 * s, y - 146 * s, 168 * s, 178 * s);
+    for (let i = 0; i < 5; i++) { const a = t * 0.8 + i * 1.257; hubRect(x + Math.cos(a) * 30, y - 26 + Math.sin(a) * 9 - Math.sin(t * 2 + i) * 3, 2, 2, i % 2 ? '#e4ffff' : '#46e0f0'); } } };
 }
 function renderTower() {
   if (save.tour && save.tour.vie === 2) { delete save.tour.vie; persist(); sfx("win"); toast("Your Tower robots are revived: the floor 30 boss was too strong, it has been toned down!", 5000); }
@@ -20974,6 +21214,9 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 45, d: '31 December · Coming soon: the meteor shower', L: [
+    { ic: () => { const c = mk('canvas'); c.width = c.height = 48; mtShard(c.getContext('2d'), 24, 24, 3); return c; }, t: 'From 15 to 24 January', x: 'Meteors will fall in the story missions. Break them and pick up star shards for the shop.' },
+    { ic: () => { const c = mk('canvas'); c.width = 324; c.height = 354; bossPortrait(c, ARENAS[XM_MT.arena].boss, 1); return c; }, t: 'The Stellar Crab', x: 'A new boss, alone or with your guild, and a gauge that all players fill together.' }] },
   { id: 44, d: 'December 31 · Capsule opening', L: [
     { ic: () => itemCanvas(ITEM.cap_legendaire), t: 'Stars light up one by one', x: 'Capsules now open in full screen, and each kind of capsule opens in its own way.' },
     { ic: () => itemCanvas(ITEM.cap_epique), t: 'Robot arrivals', x: 'From 1 to 5 stars, your robot never arrives the same way.' }] },
@@ -21052,8 +21295,8 @@ const NEWS = [
     { ic: () => iconCv('frag'), t: 'Kata, Rōnin and Monolithe are leaving', x: 'Nothing is lost: Kyudo takes over from Kata and Rōnin, Silex from Monolithe, with their stars, levels, spells and runes. Their items are in your bag.' }] },
 
   { id: 21, d: '24 December · The Mécheux Christmas', L: [
-    { ic: () => xmIcon(), t: 'An event until 3 January', x: 'It starts on 24 December at 6 pm. Earn snowflakes everywhere, 300 a day at most, and spend them in the Christmas shop.' },
-    { ic: () => { const c = document.createElement('canvas'); c.width = 162; c.height = 177; bossPortrait(c, ARENAS[XM.arena].boss, 0.4); return c; }, t: 'The Haywire Santa', x: 'A new boss, solo or with your guild (Adventures, Christmas tab). And watch out for thieving elves in the missions!' },
+    { ic: () => xmIcon(1), t: 'An event until 3 January', x: 'It starts on 24 December at 6 pm. Earn snowflakes everywhere, 300 a day at most, and spend them in the Christmas shop.' },
+    { ic: () => { const c = document.createElement('canvas'); c.width = 162; c.height = 177; bossPortrait(c, ARENAS[25].boss, 0.4); return c; }, t: 'The Haywire Santa', x: 'A new boss, solo or with your guild (Adventures, Christmas tab). And watch out for thieving elves in the missions!' },
     { ic: () => { const c = document.createElement('canvas'); skDraw(c, bestRobot() || 'feu', 'noel', 1); return c; }, t: 'Party outfits', x: 'The Christmas outfit, then the New Year one from the 31st. Once bought, all your robots can wear it.' }] },
   { id: 20, d: '23 December · Group dungeons', L: [
     { ic: () => { const c = document.createElement('canvas'); dgIcon(c, '#ff8a2a', false); return c; }, t: 'Dungeons with your guild, up to 4', x: '“With my guild” button in Dungeons. The more of you there are, the harder it gets. Everyone has their own loot.' }] },
