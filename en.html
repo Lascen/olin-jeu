@@ -23,7 +23,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="1764578121">
+<meta name="olin-build" content="1763375849">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -455,6 +455,14 @@ canvas.px{display:block}
 #bagInfo .bi-eq{display:flex;flex-direction:column;gap:5px;margin-top:6px}
 #bagInfo .bi-eq button{font:800 10.5px var(--mono);text-transform:uppercase;border:0;clip-path:var(--ch);padding:7px 8px;color:#08071a;text-align:left}
 #bagInfo .bi-eq button:disabled{background:#2a2438!important;color:#8a8fa8}
+#gBest{display:none;flex:none;margin-left:auto;min-height:36px;padding:3px 14px;font:900 11px/1.15 var(--mono);text-transform:uppercase;white-space:nowrap} #gBest em{font-style:normal;margin-left:6px} #garage:not(.list):not(.runes):not(.skins):not(.awak) #gBest{display:block} #garage:not(.list):not(.runes):not(.skins):not(.awak) #gsave{display:none} @media (max-height:330px){#gBest{white-space:normal;max-width:118px;padding:3px 9px;font-size:10px}}
+.gdf{font:900 10px var(--mono);font-style:normal;color:#93a4c7;white-space:nowrap} .gdf.up{color:#3dff8a} .gdf.dn{color:#ff6b7d}
+.gc-d{width:100%;display:flex;flex-direction:column;gap:1px;padding:3px 5px;box-sizing:border-box;background:rgba(5,3,12,.55);font:700 10px var(--mono);color:#cfd8ea} .gc-d span{display:flex;justify-content:space-between} .gc-d .gdf{font-size:10px} .gc-d .gdf.big{font-size:13px;text-align:center} .gc-d.now{text-align:center;color:#8fe9ff}
+#gqDlgIn:has(.gbL){max-width:min(680px,calc(96*var(--vw)))} .gbL{display:flex;gap:6px;justify-content:center;margin:6px 0} .gbC{position:relative;width:78px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;box-sizing:border-box;background:linear-gradient(180deg,color-mix(in srgb,var(--rc) 22%,#130d24),#0b0818 75%);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--rc) 45%,transparent);opacity:.62} .gbC.new{opacity:1;box-shadow:inset 0 0 0 2px var(--rc)} .gbC .sicon{width:40px;height:40px} .gbC b{font:900 9px var(--mono);text-transform:uppercase;color:#fff} .gbC small{font:700 9px var(--mono);color:#93a4c7} .gbC small.own{color:#ffb02e;font-size:8px} .gbC .gdf{font-size:11px}
+.gbT{display:flex;flex-wrap:wrap;gap:3px 9px;justify-content:center;align-items:center;font:900 15px var(--mono);color:#cfd8ea} .gbT i{font-style:normal;color:#93a4c7} .gbT .hi{font-size:24px;color:#ffe14a} .gbT>.gdf{font-size:15px} .gbT .top{color:#3dff8a} .gbT>div{width:100%;display:flex;gap:14px;justify-content:center;font:700 10.5px var(--mono);color:#b5c3e0}
+.gbS{display:inline-flex;align-items:center;gap:7px;min-height:34px;border:0;background:none;color:#cfd8ea;font:700 11px var(--mono)} .gbS i{width:17px;height:17px;font:900 13px/17px var(--mono);text-align:center;color:#06210f;background:#1a1430;box-shadow:inset 0 0 0 2px #5a6790} .gbS.on i{background:#3dff8a;box-shadow:none}
+.gcp{display:flex;gap:7px;justify-content:center} .gcb{display:flex;align-items:center;gap:7px;min-height:40px;padding:3px 12px 3px 5px;border:0;background:#2e3650;color:#dfe8ff;font-family:var(--mono);text-align:left;clip-path:var(--ch)} .gcb span{display:flex;flex-direction:column} .gcb b{font:900 11px var(--mono);text-transform:uppercase} .gcb small{font:700 9.5px var(--mono);opacity:.85} .gcb canvas{width:32px;height:32px} .gcb .gdf{font-size:12px} .gcb.up{background:#14532f} .gcb.on{background:#3dff8a;color:#06210f} .rwt .gcp{width:100%} .rwt .gcb{width:100%;min-height:30px;padding:2px 4px;justify-content:center;gap:0;flex-direction:column;text-align:center} .rwt .gcb b{font-size:9px!important;color:inherit!important} .rwt .gcb small{color:inherit!important;font-size:8.5px!important} .rwt .gcb .gdf{font-size:10px}
+.bi-eq .gdf{margin-left:7px;padding:1px 5px;background:rgba(5,3,12,.82)}
 .gslot,.gcard{position:relative}
 .lvt{position:absolute;top:3px;right:3px;z-index:1;font:900 9.5px var(--mono);line-height:1.2;text-transform:uppercase;white-space:nowrap;padding:1px 4px;color:var(--lc);background:#08071a;box-shadow:inset 0 0 0 1px var(--lc)}
 .gcard .lvt{top:27px;right:7px}
@@ -1509,7 +1517,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
 </div></div>
 <div id="over"><div id="card" class="pxp mg dmg"><div id="ohero"></div><div id="omain"><h1 id="otitle">Defeat</h1><p id="otext"></p><div id="ostars"></div><div id="ocols"><div id="rewards"></div><div id="stats"></div></div><div id="obtns"><button id="again" class="pxb mg" type="button">Play again</button><button id="onext" class="pxb" type="button">Next ›</button><button id="ogarage" class="btn2 pxb vi" type="button">Garage</button><button id="menu" class="btn2 pxb vi" type="button">Map</button></div></div></div></div>
 <div id="garage" class="off">
-  <div id="gtop"><button id="gback" class="btn2 pxb vi" type="button">‹ Back</button><div id="gtitle"><span class="pxl glx" data-t="GARAGE" data-s="3" data-c="cy"></span></div><div id="gTabs"><button id="gtG" type="button">Gear</button><button id="gtR" type="button">Runes</button><button id="gtS" type="button">Skins</button><button id="gtE" type="button">Awakening</button></div><span id="gcount"></span><div id="gsave"></div></div>
+  <div id="gtop"><button id="gback" class="btn2 pxb vi" type="button">‹ Back</button><div id="gtitle"><span class="pxl glx" data-t="GARAGE" data-s="3" data-c="cy"></span></div><div id="gTabs"><button id="gtG" type="button">Gear</button><button id="gtR" type="button">Runes</button><button id="gtS" type="button">Skins</button><button id="gtE" type="button">Awakening</button></div><span id="gcount"></span><div id="gsave"></div><button id="gBest" class="pxb" type="button"></button></div>
   <div id="glFlt" class="fbar"></div>
   <div id="glist"></div>
   <div id="gbody">
@@ -13263,6 +13271,43 @@ function slotBetter(key, slot) {
   const cur = itemById(save.robots[key].gear[slot]), p = cur ? itemPower(cur) : -1, worn = new Set(Object.values(save.robots).flatMap(r => Object.values(r.gear)));
   return save.inv.some(i => i.slot === slot && !worn.has(i.id) && canWear(i, key) && itemPower(i) > p);
 }
+// ---------- Équiper au mieux : compare avec la vraie puissance du robot, panoplie comprise ----------
+function wearIt(key, it) { for (const k in save.robots) for (const s in save.robots[k].gear) if (save.robots[k].gear[s] === it.id) delete save.robots[k].gear[s]; save.robots[key].gear[it.slot] = it.id; } // enlève la pièce à l'ancien porteur, puis la met
+function gearStats(key, gear) { const r = save.robots[key], old = r.gear; r.gear = gear; try { return robotStats(key); } finally { r.gear = old; } } // les stats du robot avec un autre équipement, sans rien changer
+const gearGain = (key, it) => { const g = save.robots[key].gear; return powerOf(gearStats(key, { ...g, [it.slot]: it.id })) - powerOf(gearStats(key, g)); };
+// Le meilleur équipement possible avec les pièces libres (share : aussi celles des autres robots). Rend { gear, gain, n }
+function bestGear(key, share) {
+  const now = save.robots[key].gear, mine = new Set(Object.values(now)), worn = new Set(Object.values(save.robots).flatMap(r => Object.values(r.gear))), C = {}, types = robotTypes(key), P = g => powerOf(gearStats(key, g));
+  for (const S of SLOTS) C[S.key] = save.inv.filter(i => i.slot === S.key && canWear(i, key) && (mine.has(i.id) || share || !worn.has(i.id))).sort((a, b) => itemPower(b) - itemPower(a)).slice(0, 12);
+  const starts = [{ ...now }]; // départs : l'équipement actuel, les plus fortes, et pour chaque type de quoi faire une panoplie
+  starts.push(Object.fromEntries(SLOTS.filter(S => C[S.key][0]).map(S => [S.key, C[S.key][0].id])));
+  for (const t of types) starts.push(Object.fromEntries(SLOTS.map(S => [S.key, C[S.key].find(i => i.type === t) || C[S.key][0]]).filter(a => a[1]).map(([s, i]) => [s, i.id])));
+  let best = now, top = P(now); const p0 = top;
+  for (const g0 of starts) { let g = g0, p = P(g), up = true; for (let n = 0; up && n < 4; n++) { up = false; for (const S of SLOTS) for (const i of C[S.key]) { if (g[S.key] === i.id) continue; const h = { ...g, [S.key]: i.id }, q = P(h); if (q > p) { g = h; p = q; up = true; } } } if (p > top) { top = p; best = g; } }
+  return { gear: best, gain: top - p0, n: SLOTS.filter(S => best[S.key] !== now[S.key]).length };
+}
+const gDiff = (d, u = '') => el('em', 'gdf ' + (d > 0 ? 'up' : d < 0 ? 'dn' : ''), d ? `${d > 0 ? '▲ +' : '▼ −'}${frNum(Math.abs(Math.round(d * 10) / 10))}${u}` : '= same');
+const G_ST = [['hp', 'HP', ''], ['atk', 'Attack', '%'], ['spd', 'Speed', ''], ['crit', 'Critical', '%']];
+function gBestDlg(share) { // avant de changer : ce qui bouge, pièce par pièce
+  const key = gKey, B = bestGear(key, share), now = save.robots[key].gear, a = gearStats(key, now), b = gearStats(key, B.gear), L = el('div', 'gbL'), T = el('div', 'gbT'), row = el('div', 'tw-row'), x = el('button', 'tw-x', B.n ? 'Cancel' : 'Close'), ok = el('button', 'tw-go', 'Equip'), sw = el('button', 'gbS' + (share ? ' on' : '')); x.type = ok.type = sw.type = 'button';
+  for (const S of SLOTS) {
+    const o = itemById(now[S.key]), n = itemById(B.gear[S.key]), c = el('div', 'gbC' + (o !== n ? ' new' : '')); c.style.setProperty('--rc', n ? RARITY[n.rarity].c : '#4a5878'); c.append(n ? gearIcon(n) : slotIcon(S.key, '#4a5878', 0, '#4a5878', roleOf(key)), el('b', '', S.short || S.name)); if (n) c.append(gearType(n));
+    c.append(o === n ? el('small', '', n ? 'Kept' : 'Empty') : gDiff(itemPower(n) - (o ? itemPower(o) : 0))); const own = n && ownerOf(n.id); if (own && own !== key) c.append(el('small', 'own', 'Taken from ' + ROBOTS[own].name)); L.append(c);
+  }
+  T.append(el('b', '', fmtNum(powerOf(a)))); if (B.n) { T.append(el('i', '', '›'), el('b', 'hi', fmtNum(powerOf(b))), gDiff(B.gain)); const s = el('div'); for (const [k, n, u] of G_ST) if (b[k] !== a[k]) { const q = el('span', '', n + ' '); q.append(gDiff(b[k] - a[k], u)); s.append(q); } T.append(s); } else T.append(el('span', 'top', 'Already the best ✓'));
+  sw.append(el('i', '', share ? '✓' : ''), 'Also take from my other robots'); onTap(sw, () => { sfx('auto'); gBestDlg(!share); }); onTap(x, () => $('gqDlg').classList.add('off'));
+  onTap(ok, () => { if (save.robots[key].gear !== now) return; for (const S of SLOTS) { const i = itemById(B.gear[S.key]); if (i && now[S.key] !== i.id) wearIt(key, i); } ecDid('wear'); persist(); sfx('wave-start'); sfx('win'); $('gqDlg').classList.add('off'); renderGarage(); toast(`${ROBOTS[key].name}: +${fmtNum(B.gain)} power`, 2000); });
+  row.append(x); if (B.n) row.append(ok); gqDlg(el('h3', '', `Equip best · ${ROBOTS[key].name}`), T, L, sw, row);
+}
+onTap($('gBest'), () => { unlockAudio(); sfx('auto'); gBestDlg(false); });
+// Après un coffre : une touche pour mettre la pièce sur un robot. L : boutons à refaire quand une autre pièce est mise
+function gearChips(it, max) {
+  const B = el('div', 'gcp'), draw = () => B.replaceChildren(...ownedKeys().filter(k => canWear(it, k)).map(k => [k, ownerOf(it.id) === k ? 0 : gearGain(k, it)]).sort((a, b) => (ownerOf(it.id) === b[0]) - (ownerOf(it.id) === a[0]) || b[1] - a[1]).slice(0, max).filter(([k, d]) => max > 1 || d > 0 || ownerOf(it.id) === k).map(([k, d]) => {
+    const on = ownerOf(it.id) === k, b = el('button', 'gcb' + (on ? ' on' : d > 0 ? ' up' : '')); b.type = 'button'; if (max > 1) b.append(avCv('r:' + k, ROBOTS[k].name, 'sm')); const w = el('span'); w.append(el('b', '', on ? 'Equipped ✓' : max > 1 ? 'Equip' : ROBOTS[k].name), on || max > 1 ? el('small', '', ROBOTS[k].name) : ''); b.append(w); if (!on) b.append(gDiff(d));
+    onTap(b, () => { if (on) return; wearIt(k, it); ecDid('wear'); persist(); sfx('wave-start'); gearChips.all.forEach(f => f()); }); return b;
+  })); draw(); gearChips.all.push(draw); return B;
+}
+gearChips.all = [];
 const gearTodo = key => SLOTS.some(s => slotBetter(key, s.key));
 function renderGarage() {
   $('gtG').classList.toggle('new', gearTodo(gKey) || spTodo(gKey));
@@ -13271,7 +13316,7 @@ function renderGarage() {
   $('garage').classList.toggle('awak', gTab === 'awak'); $('gtE').classList.toggle('on', gTab === 'awak'); $('gtE').classList.toggle('new', awTodo(gKey)); if (gTab === 'awak') { renderAwak(); return; }
   if (gTab === 'runes') { renderRunes(); return; } if (gTab === 'skins') { renderSkins(); return; }
   const R = ROBOTS[gKey], r = save.robots[gKey], st = robotStats(gKey), T = tc(R.type);
-  $('gsave').textContent = 'Save: ' + storeMode;
+  $('gsave').textContent = 'Save: ' + storeMode; { const B = bestGear(gKey), b = $('gBest'); b.className = 'pxb ' + (B.n ? 'gr' : 'gy'); b.replaceChildren(B.n ? 'Equip best' : 'Best gear on ✓'); if (B.n) b.append(el('em', '', '+' + fmtNum(B.gain))); }
   // sorts
   const sp = $('gspells'), duo = !!spTwin(gKey); sp.innerHTML = ''; sp.previousElementSibling.textContent = duo ? 'Spells · your choice' : 'Spells';
   for (const id of SPELL_IDS) { // image, nom, résumé ; un appui ouvre la fiche du sort
@@ -13447,6 +13492,7 @@ function openSlot(slotKey, keep) {
     const top = el('div', 'gc-top'); top.append(gearType(it), el('span', 'gc-r', R2.name), el('b', 'gc-p', '⚡ ' + itemPower(it)));
     const nm = el('b', 'gc-n', itemName(it)); nm.style.color = R2.c;
     c.append(top, lvMini(it), gearIcon(it), nm, gearTags(it), el('small', 'gc-s', itemText(it)));
+    if (it !== cur) { const a = gearStats(gKey, r.gear), b = gearStats(gKey, { ...r.gear, [slotKey]: it.id }), d = el('div', 'gc-d'), q = gDiff(powerOf(b) - powerOf(a)); q.classList.add('big'); d.append(q); for (const [k, n, u] of G_ST) if (b[k] !== a[k]) { const s = el('span', '', n); s.append(gDiff(b[k] - a[k], u)); d.append(s); } c.append(d); } else c.append(el('div', 'gc-d now', 'Currently worn'));
     const own = ownerOf(it.id);
     if (own && own !== gKey) c.appendChild(el('div', 'gown', `Worn by ${ROBOTS[own].name}`));
     const btn = el('button', 'gc-b' + (btnCls ? ' ' + btnCls : ''), label); btn.type = 'button';
@@ -13595,7 +13641,7 @@ function renderBagInfo() {
   const wear = ownedKeys().filter(k => canWear(it, k)); // seulement les robots de la classe de la pièce
   if (!wear.length) eq.appendChild(el('div', 'bi-own', `For a ${typeName(it.type)} robot of the ${CLS_LABEL[it.cls]} class: you don't have one yet.`));
   for (const k of wear) {
-    const b = el('button', '', own === k ? `${ROBOTS[k].name}: equipped` : `Equip on ${ROBOTS[k].name}`); b.type = 'button';
+    const b = el('button', '', own === k ? `${ROBOTS[k].name}: equipped` : `Equip on ${ROBOTS[k].name}`); b.type = 'button'; if (own !== k) b.append(gDiff(gearGain(k, it)));
     b.style.background = tc(ROBOTS[k].type).c2; b.disabled = own === k;
     onTap(b, () => {
       if (own === k) return;
@@ -18351,8 +18397,8 @@ function bxEnd() { // la pièce en couleurs, son nom et les boutons
   const row = el('div'), x = el('button', 'tw-x', 'Close'); row.id = 'bxRow'; x.type = 'button'; onTap(x, bxClose); row.append(x);
   const left = A.free ? itemN(A.box.key) : 0, again = A.M ? 0 : A.free ? Math.min(left, A.n) : openBoxOk(A.box, false) ? 1 : 0;
   if (again) { const b = el('button', 'tw-go'); b.type = 'button'; if (A.free) b.textContent = again > 1 ? `Again ×${again}` : `Again · ×${left}`; else b.append(iconCv('scope', 'scoin'), `Again · ${A.box.price}`); onTap(b, () => openBox(A.box, A.free, A.free ? again : 1)); row.append(b); }
-  if (A.many) { const G = el('div', 'bxG'), L = A.many, st = Math.min(0.12, 1.4 / L.length); L.forEach((it, i) => { const d = el('div', 'rwt gear r' + it.rarity); d.style.setProperty('--rc', RARITY[it.rarity].c); d.style.setProperty('--d', i * st + 's'); d.append(bxGear(it)[0], el('b', '', itemName(it)), el('small', '', typeName(it.type)), gearFoot(it), gearType(it)); G.append(d); }); O.replaceChildren(el('div', 'nm', `${L.length} items in your bag!`), G, row); return; }
-  const it = A.it, who = ownedKeys().filter(k => canWear(it, k)).map(k => ROBOTS[k].name), t = el('p', who.length ? 'go' : '', who.length ? 'Goes on: ' + who.join(', ') : `None of your robots can wear it for now.`), g = gearTags(it); g.append(gearFoot(it));
+  gearChips.all = []; if (A.many) { const G = el('div', 'bxG'), L = A.many, st = Math.min(0.12, 1.4 / L.length); L.forEach((it, i) => { const d = el('div', 'rwt gear r' + it.rarity); d.style.setProperty('--rc', RARITY[it.rarity].c); d.style.setProperty('--d', i * st + 's'); d.append(bxGear(it)[0], el('b', '', itemName(it)), el('small', '', typeName(it.type)), gearFoot(it), gearType(it), gearChips(it, 1)); G.append(d); }); O.replaceChildren(el('div', 'nm', `${L.length} items in your bag!`), G, row); return; }
+  const it = A.it, t = ownedKeys().some(k => canWear(it, k)) ? gearChips(it, 3) : el('p', '', `None of your robots can wear it for now.`), g = gearTags(it); g.append(gearFoot(it));
   O.replaceChildren(el('div', 'rar', RARITY[it.rarity].name), el('div', 'nm', itemName(it)), g, el('p', '', itemText(it)), t, row);
 }
 function bxClose() { $('bxDlg').classList.remove('on', 'fin'); BX.A = null; if (!$('caps').classList.contains('off')) renderCapsules(); }
@@ -21470,6 +21516,10 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 47, d: 'January 1 · Equip best', L: [
+    { ic: () => slotIcon('torse', RARITY[4].c, 34, tc('feu').c, 'tireur'), t: 'Equip best', x: 'In the Garage, one button finds the best gear in your bag. You see the gain before you confirm.' },
+    { ic: () => slotIcon('casque', RARITY[3].c, 34, tc('eau').c, 'tank'), t: 'Green or red', x: 'Each piece shows what your robot gains or loses. After a chest, one tap is enough to equip it.' },
+    { ic: () => itemCanvas(ITEM.cap_legendaire), t: 'More suspense', x: 'In capsules, the robot arrives first, then its stars light up.' }] },
   { id: 46, d: 'December 31 · Your guild has style', L: [
     { ic: () => gdCopy(gdCrest({ f: 0, s: 4, m: 3, c: '#9b5cff', c2: '#ffd34d' }), 'gdpx'), t: 'Your guild\'s style', x: 'The leader picks the crest, the colors, a motto and a tag shown before your name. Your ship gets bigger, in your colors.' },
     { ic: () => gdCopy(gdBanner({ s: 0, m: 2, c: '#29e7ff', c2: '#5c8bff' }), 'gdpx'), t: 'Guild chat', x: 'A “Guild” tab in the chat, only read by its members.' },
