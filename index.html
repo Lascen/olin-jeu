@@ -23,7 +23,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="698070100">
+<meta name="olin-build" content="1906262763">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -785,6 +785,7 @@ canvas.scoin{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5
 .skC b{font:900 11.5px/14px var(--mono);text-transform:uppercase;color:var(--rc)} .skC small{font:700 10px/12px var(--mono);color:#cfd8ea;text-align:center} .skC u{font:900 10px/15px var(--mono);text-decoration:none;color:#3dff8a;text-transform:uppercase} .skC em{position:absolute;top:6px;right:8px;font:900 13px/18px var(--mono);width:18px;height:18px;text-align:center;color:#06120a;background:#3dff8a}
 .skB{position:relative;align-self:stretch;height:14px;margin-top:1px;background:#0c0818;box-shadow:inset 0 0 0 1px #3a2a55} .skB i{position:absolute;left:0;top:0;bottom:0;background:var(--rc);opacity:.55} .skB span{position:absolute;inset:0;font:900 9.5px/14px var(--mono);text-align:center;color:#fff}
 #rnL{width:min(210px,29%);flex:none;display:flex;flex-direction:column;gap:6px}
+.spW{flex:1;min-height:0;position:relative;display:flex} .spB{position:absolute;bottom:0;width:54px;height:50px;padding:8px 10px;border:0;background:none;color:var(--ncy);touch-action:none;-webkit-touch-callout:none;user-select:none;-webkit-user-select:none} .spB.g{left:0} .spB.d{right:0;transform:scaleX(-1)} .spB svg{width:100%;height:100%;display:block;fill:none;stroke:currentColor;stroke-width:3.4;filter:drop-shadow(0 0 3px #000)} .spB:active{color:#fff}
 .rnH{display:flex;align-items:center;gap:6px;flex:none} .rnH button{flex:none;width:34px;min-height:36px;border:0;background:none;color:var(--ncy);font:900 22px var(--mono)} .rnH canvas{width:30px;height:30px;flex:none} .rnH b{flex:1;min-width:0;font:900 10.5px var(--mono);text-transform:uppercase;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rnS{display:flex;align-items:center;gap:9px;flex:1 1 0;min-height:50px;max-height:76px;padding:4px 9px;border:0;clip-path:var(--ch);text-align:left;color:#fff;background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 20%,#130d24),#0b0818);box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--rc) 55%,transparent)} .rnS.on{box-shadow:inset 0 0 0 2px #fff} .rnS.lock{opacity:.55}
 .rnS>i{width:40px;height:40px;flex:none;display:grid;place-items:center;font:900 20px var(--mono);color:#8f9cc4;box-shadow:inset 0 0 0 2px #39446a} .rnS b{display:block;font:900 11.5px/14px var(--mono);text-transform:uppercase} .rnS small{display:block;font:700 10px/13px var(--mono);color:#a9b4da}
@@ -3816,10 +3817,10 @@ function xmHat(k, r, poly, disc, t) { // chapeau posé sur la tête du robot (0,
 SKINS.push(
   { k: 'noel', n: 'Noël', c: '#ff5a5a', ev: 'sk_noel', hat: 'noel', t: 'Boutique de Noël', spark: '#ffffff',
     mk: () => ({ body: '#c8202c', paint: '#f4f8ff', shoulder: '#1d6a3c', edge: '#ffffff', core: '#ffe14a', metal: 'white' }),
-    pat: (x, y) => { const v = y % 16, u = x % 8; if (v < 2) return [250, 252, 255]; if (v === 3 || v === 4) return skRgb((u + v) % 4 < 2 ? '#2f9a55' : '#c8202c'); if (v >= 7 && v <= 11) { const a = Math.abs(u - 4), b = Math.abs(v - 9); if ((a === 0 && b < 3) || (b === 0 && a < 3) || (a === b && a < 2)) return [255, 255, 255]; } if (v === 14) return skRgb('#8e121e'); return skRgb('#cf2531'); } },
+    pat: (x, y) => { const v = y % 16, u = (x + (Math.floor(y / 16) % 2) * 8) % 16; if (v < 3) return skRgb(v === 2 ? '#d4e2f0' : '#ffffff'); if (v === 3) return skRgb('#8e121e'); const a = Math.abs(u - 8), b = Math.abs(v - 9); if ((a === 0 && b < 4) || (b === 0 && a < 4) || (a === b && a < 3)) return [255, 255, 255]; return skRgb(v > 12 ? '#b81e2a' : '#d42a36'); } },
   { k: 'ny', n: 'Nouvel An', c: '#ffd34d', ev: 'sk_ny', hat: 'ny', t: 'Boutique, dès le 31 décembre', glow: () => '#ffd34d', ga: 0.08, spark: '#fff2b0',
     mk: () => ({ body: '#1c2450', paint: '#ffd34d', shoulder: '#0c1028', edge: '#ffe9a0', core: '#ffffff', metal: 'gold' }),
-    pat: (x, y) => { const h = skHash(x >> 1, (y >> 1) + 7); if (h > 0.95) return skRgb(['#ff4fa8', '#29e7ff', '#3dff8a', '#ffffff'][Math.floor(skHash(y >> 1, x >> 1) * 4)]); if (h > 0.84) return skRgb('#ffd34d'); return skShine(x, y, '#141a40', '#34418a', '#5a6ad0', '#161c46', '#2a3470'); } });
+    pat: (x, y) => { const u = x % 8; if (u === 0) return skRgb('#ffd34d'); if (u === 1) return skRgb('#a8781c'); if (skHash(x >> 1, (y >> 1) + 7) > 0.985) return skRgb('#fff2b0'); return skShine(x, y, '#141a40', '#34418a', '#5a6ad0', '#161c46', '#2a3470'); } });
 SKINS.push({ k: 'cosmos', n: 'Cosmique', c: '#46e0f0', ev: 'sk_cosmos', evk: 'mt', hat: 'cosmos', t: 'Pluie de météores', spark: '#e4ffff', glow: () => '#2ab8e8', ga: 0.1,
   mk: () => ({ body: '#1a2a5c', paint: '#e8f6ff', shoulder: '#101634', edge: '#7af0ff', core: '#ffb040', metal: 'white' }),
   pat: (x, y) => { // nuit étoilée et veines de lave
@@ -6215,10 +6216,10 @@ function withPortrait(t, f) {
   try { f(); } finally { ctx = c0; time = t0; BOSS = b0; fx.length = n; }
 }
 function monPortrait(cv, kind, elite, t, hd = 0) { // le même volume qu'en combat, vu de face
-  const e = { kind, elite, hd, type: MONSTERS[kind].type, angle: 0.25, state: 'walk', step: t * 7, x: kind.length * 37, y: 0, r: 20 }, q = 4, dir = MON_PROF.has(kind) ? 1 : -1;
-  withPortrait(t, () => { monSeed = 0; monVol(e, false, q, dir, MON3.depth[kind] || 12); });
+  const e = { kind, elite, hd, type: MONSTERS[kind].type, angle: 0.25, state: 'walk', step: t * 7, x: kind.length * 37, y: 0, r: 20 }, q = 4, V = monView(0.5, MON_PROF.has(kind) ? 1 : -1, MON_PROF.has(kind));
+  withPortrait(t, () => { monSeed = 0; monVol(e, false, q, V, MON3.depth[kind] || 12); });
   const P = MV3.p || (MV3.p = document.createElement('canvas')), w = MON3.W * q, h = MON3.H * q; if (P.width !== w) { P.width = w; P.height = h; }
-  monSkew(P.getContext('2d'), w, h, q, dir);
+  monSkew(P.getContext('2d'), w, h, q, V);
   const g = cv.getContext('2d'), s = Math.min(cv.width, cv.height), c = hd ? 92 : 78, y0 = hd ? 7 : 16; g.imageSmoothingEnabled = true; g.clearRect(0, 0, cv.width, cv.height);
   g.drawImage(P, (MON3.X - c / 2) * q, y0 * q, c * q, c * q, (cv.width - s) / 2, (cv.height - s) / 2, s, s);
 }
@@ -10884,6 +10885,12 @@ function bp3Px(x, y, w, h, col) { // petits détails peints sur la surface
 const bpDz = z => { if (BV) BV.dz = z; }; // avance ou recule les formes suivantes (sans effet de face)
 // place un morceau à une profondeur exacte (z > 0 : devant), sans tenir compte de ce qui est déjà dessiné
 function bpAt(z, f) { if (!BV) return f(); const L = BV.L, o = BV.dz; BV.L = []; BV.dz = z; f(); BV.L = L.concat(BV.L); BV.dz = o; }
+// un boss dessiné de profil et vu de face : ses deux yeux (rz = demi-épaisseur de la tête), rien sous les autres angles
+const bpFace = d => BV && -d * BV.s > 0.3;
+function bpYeux(x, y, rz, d, r, A, cast) {
+  if (!bpFace(d)) return; const f = bp3Front(x, y), z = f === null ? 0 : f - rz, W = cast || BP.lid ? null : ['#0c0610', '#0c0610', '#0c0610', '#2a1e30'];
+  for (const q of [-1, 1]) { bpAt(z + q * rz * 0.72, () => bpBlob(x + d * 6.5, y - 3, r, r, BP.lid ? ['#1a1220', '#2e2236', '#463650', '#6a5676'] : cast ? ['#ffffff', '#ffffff', '#ffffff', '#ffffff'] : [A[2], A[3], '#ffffff', '#ffffff'])); if (W) bpAt(z + q * rz * 0.72, () => bpBlob(x + d * (6.5 + r * 0.75), y - 2.6, r * 0.45, r * 0.6, W, false)); }
+}
 const bpDisk = (x, y, rx, ry, rz, pal) => BV ? bp3Blob(x, y, rx, ry, pal, true, rz) : bpBlob(x, y, rx, ry, pal); // boule aplatie : bouclier, cape
 // les boss dessinés de profil tournent autrement que ceux dessinés de face
 const BOSS_YAW = { leviathan: -0.65, wyverne: -0.65, hydre: -0.6, harpie: 0.4, mammouth: -0.65, scorpion: -0.65, veuve: 0.45, sphinx: -0.65, cerbere: -0.65 };
@@ -10999,7 +11006,7 @@ const bossDraw = {
       bpBlob(hx, hy, 11, 8, TEAL); bpLimb(hx, hy + 1, hx + d * 14, hy + 2, 6, 4, TEAL); // tête et museau
       bpSpike(hx - d * 6, hy - 5, hx - d * 15, hy - 13, 3, A); bpSpike(hx - d * 2, hy - 7, hx - d * 6, hy - 17, 3, A); // nageoires
       if (cast) { bpPx(hx + (d > 0 ? 3 : -15), hy + 3, 12, 4, '#0c0610'); for (let k = 0; k < 4; k++) bpPx(hx + d * (5 + k * 3) - (d < 0 ? 1 : 0), hy + 3, 1, 2, '#ffffff'); }
-      bpEye(hx + d * 3, hy - 2, 3.2, A[2], 1, cast);
+      bpYeux(hx, hy, 8, d, 3.4, A, cast); bpEye(hx + d * 3, hy - 2, 3.2, A[2], 1, cast);
     }
   },
   // Colosse Écorce : arbre-géant, visage creusé dans l'écorce, couronne de feuilles (ou de flammes)
@@ -11029,16 +11036,17 @@ const bossDraw = {
   },
   // Léviathan Vapeur : serpent cuirassé qui sort du sol en anneaux, crête de nageoires, mâchoires à crocs
   leviathan(e, A, t, cast, d, f) {
-    for (const [hx, w] of [[-36, 11], [-9, 13]]) { // anneaux qui sortent du sol
+    const D = BV ? d : 1; // en vue isométrique, tout le corps se retourne avec la tête
+    for (const [hx, w] of [[-36 * D, 11], [-9 * D, 13]]) { // anneaux qui sortent du sol
       bpBlob(hx, -2, w + 6, 5, ['#0c0610', '#140c18', '#1c1424', '#241a2e'], false);
       for (let a = 0; a <= Math.PI; a += 0.22) { const x = hx + Math.cos(Math.PI - a) * w, y = -2 - Math.sin(a) * (w * 1.6); bpAt(0, () => bpBlob(x, y, 7, 7, SCALE)); if (a > 0.6 && a < 2.6) bpAt(0, () => bpSpike(x, y - 5, x - 2, y - 12, 2.5, A)); }
     }
-    bpBlob(26, -2, 20, 6, ['#0c0610', '#140c18', '#1c1424', '#241a2e'], false);
+    bpBlob(26 * D, -2, 20, 6, ['#0c0610', '#140c18', '#1c1424', '#241a2e'], false);
     const sw = Math.round(Math.sin(f * 0.6) * 4);
-    let lx = 26, ly = -4;
+    let lx = 26 * D, ly = -4;
     for (let s = 0.1; s <= 1.001; s += 0.1) { // cou qui se dresse
-      const x = 26 + Math.sin(s * 2.4) * 18 * -d + sw * s - d * s * 6, y = -4 - s * 80;
-      bpLimb(lx, ly, x, y, 12 - s * 3, 12 - s * 3.3, SCALE); bpLimb(lx + d * 4, ly, x + d * 4, y, 5, 5, BONE, false);
+      const x = 26 * D + Math.sin(s * 2.4) * 18 * -d + sw * s - d * s * 6, y = -4 - s * 80;
+      bpLimb(lx, ly, x, y, 12 - s * 3, 12 - s * 3.3, SCALE); bpLimb(lx + d * 4, ly, x + d * 4, y, 5, 5, BONE, false); if (bpFace(d)) { const X = lx, Y = ly; bpAt(0, () => bpLimb(X + d * (8 - s * 3), Y, x + d * (7.5 - s * 3), y, 6.5, 6.3, BONE, false)); }
       if (s > 0.2) bpSpike(x - d * 6, y, x - d * 16, y - 6, 3, A);
       lx = x; ly = y;
     }
@@ -11047,7 +11055,7 @@ const bossDraw = {
     bpLimb(hx + d * 2, hy + 6 + jaw, hx + d * 22, hy + 6 + jaw, 6, 4, SCALE); // mâchoire du bas
     for (let k = 0; k < 5; k++) { const x = hx + d * (8 + k * 4); bpSpike(x, hy + 6, x + d, hy + 10, 1.4, BONE, false); bpSpike(x, hy + 5 + jaw, x + d, hy + 1 + jaw, 1.4, BONE, false); }
     for (let k = 0; k < 4; k++) bpSpike(hx - d * (2 + k * 5), hy - 8 + k, hx - d * (10 + k * 7), hy - 22 + k * 3, 3, A); // crête
-    bpEye(hx + d * 6, hy - 3, 3.4, A[2], 1, cast);
+    bpYeux(hx + d, hy, 10, d, 3.8, A, cast); bpEye(hx + d * 6, hy - 3, 3.4, A[2], 1, cast);
     if (f % 6 < 3) for (let k = 0; k < 3; k++) bpPx(-36 + k * 30 + ((f * 3 + k * 5) % 7), -30 - ((f * 4 + k * 9) % 20), 2, 2, e.type === 'feu' ? '#ffd0a0' : '#dff2ff'); // vapeur
   },
   // Mère Spore : énorme champignon vivant, chapeau constellé de taches qui brillent, rangée d'yeux, bouche à crocs
@@ -11158,7 +11166,7 @@ const bossDraw = {
     bpBlob(hx, hy, 11, 9, SLATE); bpLimb(hx, hy + 1, hx + d * 20, hy + 3, 7, 4, SLATE); bpLimb(hx + d * 2, hy + 7 + jaw, hx + d * 18, hy + 7 + jaw, 4, 3, SLATE);
     for (let k = 0; k < 4; k++) bpSpike(hx + d * (6 + k * 4), hy + 7, hx + d * (7 + k * 4), hy + 10, 1.3, BONE, false);
     bpSpike(hx - d * 4, hy - 6, hx - d * 14, hy - 18, 3, A); bpSpike(hx + d * 2, hy - 7, hx - d * 2, hy - 19, 3, A); // cornes de cristal
-    bpEye(hx + d * 5, hy - 2, 3, A[2], 1, cast);
+    bpYeux(hx, hy, 9, d, 3.4, A, cast); bpEye(hx + d * 5, hy - 2, 3, A[2], 1, cast);
   },
   // Méduse Ion : méduse géante qui flotte, cloche lumineuse, tentacules qui crépitent, trois yeux
   meduse(e, A, t, cast, d, f) {
@@ -11538,7 +11546,7 @@ bossDraw.pagure = (e, A, t, cast, d, f) => {
   }
 };
 // deux tailles de toile : la 3D a besoin de plus de place (le devant descend plus bas)
-const BP_SIZE = [{ W: 128, H: 124, X: 64, Y: 118 }, { W: 168, H: 178, X: 84, Y: 146 }];
+const BP_SIZE = [{ W: 128, H: 124, X: 64, Y: 118 }, { W: 200, H: 204, X: 100, Y: 162 }];
 function bpSize(i) {
   const z = BP_SIZE[i]; if (BP.size === i) return; BP.size = i;
   if (!z.cv) { z.cv = document.createElement('canvas'); z.cv.width = z.W; z.cv.height = z.H; z.img = z.cv.getContext('2d').createImageData(z.W, z.H); z.buf = new Uint32Array(z.W * z.H); }
@@ -11546,16 +11554,17 @@ function bpSize(i) {
 }
 function drawBoss34(e) {
   const iso = ISO && ctx !== portraitCtx; bpSize(iso ? 1 : 0);
-  const bk = iso && Math.sin(e.angle) * K34 < -0.12;
-  const t = time, key = BOSS.key, cast = e.state === 'cast', d = Math.cos(e.angle) < 0 ? -1 : 1, fade = bossFade(e), white = bossWhite(e);
+  if (iso && BP.hm !== e) { BP.hm = e; BP.ho = {}; } // il pivote lourdement vers sa cible
+  const ha = iso ? Math.round(mvHead(BP.ho, e.angle, time, false, 7) / Math.PI * 16) / 16 * Math.PI : e.angle, bk = iso && Math.sin(ha) < -0.01;
+  const t = time, key = BOSS.key, cast = e.state === 'cast', d = Math.cos(ha) < -0.01 ? -1 : 1, fade = bossFade(e), white = bossWhite(e);
   const f = Math.floor(t * (e.stage === 3 ? 14 : 9)); // le dessin change 9 fois par seconde (animation en pixel art)
-  const ck = key + e.type + f + (cast ? 'c' : '') + (white ? 'w' : '') + d + e.stage + bk;
-  if (BP.key !== ck) {
-    BP.key = ck; BP.buf.fill(0);
+  const ck = key + e.type + f + (cast ? 'c' : '') + (white ? 'w' : '') + e.stage + (iso ? '' : d), hk = Math.round(ha / Math.PI * 16) & 31, now = performance.now();
+  if (BP.key !== ck || iso && BP.hk !== hk && now - BP.hat > 48) { // en tournant : 20 images par seconde au plus
+    BP.key = ck; BP.hk = hk; BP.hat = now; BP.buf.fill(0);
     BP.lid = f % 34 < 2 || f % 34 === 4; BP.look = Math.round(Math.sin(f * 0.11) * 1.4); // paupières, regard
     const yw = BOSS_YAW[key] || 0.65, prof = yw < 0;
-    if (iso) bp3On(prof ? (bk ? -yw : yw) * d : (bk ? Math.PI - yw : yw) * d);
-    (bossDraw[key] || bossDraw.titan)(e, bpPal(tc(e.type).c), t, cast, bk && !prof ? -d : d, f);
+    if (iso) bp3On(prof ? (d < 0 ? Math.PI - ha : -ha) : Math.PI / 2 - ha); // dessiné de profil : le côté peint est toujours celui qu'on voit
+    (bossDraw[key] || bossDraw.titan)(e, bpPal(tc(e.type).c), t, cast, iso && !prof ? 1 : d, f);
     bp3Off();
     bpFinish(white);
     BP.lid = false; BP.look = 0; // seulement en combat : les portraits et le décor gardent les yeux ouverts
@@ -11718,14 +11727,23 @@ const MON3 = { W: 104, H: 104, X: 52, Y: 84, pool: [], depth: { drone: 11, liane
 // Vrai volume : chaque pièce du dessin devient un bloc avec un devant, un côté et un dessus. Une pièce posée sur une plus grande est collée dessus, en relief.
 // Tout est dessiné droit, puis penché en une seule copie (l'arrière part vers le haut et le côté visible : dir = -1 à gauche, 1 à droite).
 const MON_PROF = new Set(['rafale', 'loup', 'crapaud']); // dessinés de profil
+const MON_TETE = { rafale: [9, 9, 0.3, '#ffe14a'], loup: [12, 10, 0.3, '#9ff0ff'], crapaud: [12, 9, 0.2, '#ffe14a'] }; // tête des animaux : largeur, hauteur, place des yeux, couleur
 const MV3 = { W: 136, H: 112, X: 68, Y: 92, cv: document.createElement('canvas'), c: {} };
 function volC(c, k) { // k > 0 : plus clair (dessus), k < 0 : plus sombre (côté)
   const id = c + k; if (MV3.c[id]) return MV3.c[id];
   const o = c[0] === '#' ? hexRgb(c) : c.match(/[\d.]+/g).slice(0, 3).map(Number); return MV3.c[id] = rgbCss(k > 0 ? mixRgb(o, [255, 255, 255], k) : mixRgb(o, [14, 6, 40], -k));
 }
-function monSkew(g, w, h, q, dir) { // copie penchée du volume, dans une image de MON3.W x MON3.H
-  const sl = dir / 4, a = Math.ceil(MV3.W * q), b = Math.ceil(MV3.H * q); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.imageSmoothingEnabled = false;
-  g.setTransform(0.88, sl, 0, 1, (MON3.X - MV3.X * 0.88) * q, (MON3.Y - MV3.Y - MV3.X * sl) * q); g.drawImage(MV3.cv, 0, 0, a, b, 0, 0, a, b); g.setTransform(1, 0, 0, 1, 0, 0);
+// orientation d'un monstre : yw 0 de face ou de dos, 0.5 de trois quarts, 1 de profil (comme les robots). fx : largeur, sl : pente, ux et uy : où part l'épaisseur
+// un monstre dessiné de profil (prof) fait l'inverse : large de profil, étroit de face
+function monView(yw, dir, prof) {
+  const F0 = Math.max(0, 1 - 2 * yw), P0 = Math.max(0, 2 * yw - 1); let fx, sl, dx, dy;
+  if (prof) { fx = 0.88 * (1 - F0 * 0.5 + P0 * 0.16); sl = 0.25 * (1 + F0 * 0.3 - P0); dx = (1 - P0) * (1 + F0 * 0.5); dy = 0.45 * (1 - F0 * 0.55 + P0 * 0.3); }
+  else { fx = 0.88 * (1 + F0 * 0.15 - P0 * 0.4); sl = 0.25 * (1 - F0); const k = 1 + P0 * 0.55; dx = (1 - F0) * k; dy = 0.45 * (1 + F0 * 0.4 - P0 * 0.55) * k; }
+  return { fx, sl: sl * dir, ux: dir * dx / fx, uy: -(dy + dx / fx * sl), dir };
+}
+function monSkew(g, w, h, q, V) { // copie penchée du volume, dans une image de MON3.W x MON3.H
+  const sl = V.sl, a = Math.ceil(MV3.W * q), b = Math.ceil(MV3.H * q); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, w, h); g.imageSmoothingEnabled = false;
+  g.setTransform(V.fx, sl, 0, 1, (MON3.X - MV3.X * V.fx) * q, (MON3.Y - MV3.Y - MV3.X * sl) * q); g.drawImage(MV3.cv, 0, 0, a, b, 0, 0, a, b); g.setTransform(1, 0, 0, 1, 0, 0);
 }
 // de dos : trappe d'aération et voyants (les espèces qui ont déjà leur dos dessiné sont dans monPaint)
 function monBack(r, e, col, t) {
@@ -11735,8 +11753,8 @@ function monBack(r, e, col, t) {
   if (e.kind === 'roc') { for (const [a, b, c, d] of [[-7, -36, 5, 12], [0, -39, 6, 16], [8, -34, 4, 9]]) { r(a, b, c, d, '#e0701a'); r(a, b, 1.4, d, '#ffe0a8'); r(a + c - 1.2, b + 1, 1.2, d - 1, '#a8501a'); } return; }
   r(x, Y, w, h, '#1b2234'); r(x + 1, Y + 1, w - 2, h - 2, '#39445e'); for (let i = 0; i < Math.floor((h - 3) / 2.4); i++) { r(x + 2, Y + 2 + i * 2.4, w - 8, 1.2, '#121826'); } for (let i = 0; i < 3; i++) if (i * 3.4 < h - 4) r(x + w - 4, Y + 2 + i * 3.4, 2, 2, Math.floor(t * 4) % 3 === i ? '#ffffff' : col);
 }
-function monVol(e, back, q, dir, dep) {
-  const L = [], S = [], g = hiCv(MV3.cv, MV3.W, MV3.H, q), ux = dir * 1.136, uy = -0.734, glow = MON_GLOW[e.hd || 0] || tc(e.type).c, sn = v => Math.round(v * q) / q, full = c => c[3] !== 'a'; monPaint(e, false, back, L);
+function monVol(e, back, q, V, dep) {
+  const dir = V.dir, L = [], S = [], g = hiCv(MV3.cv, MV3.W, MV3.H, q), ux = V.ux, uy = V.uy, glow = MON_GLOW[e.hd || 0] || tc(e.type).c, sn = v => Math.round(v * q) / q, full = c => c[3] !== 'a'; monPaint(e, false, back, L);
   for (const p of L) {
     const a = p.w * p.h; let on = null, nf = 0;
     for (let i = S.length - 1; i >= 0; i--) { const s = S[i], ox = Math.min(p.x + p.w, s.x + s.w) - Math.max(p.x, s.x); if (ox <= 0) continue; const oy = Math.min(p.y + p.h, s.y + s.h) - Math.max(p.y, s.y); if (oy <= 0) continue; const k = ox * oy / a; if (k >= 0.6 && s.zp * p.zp >= 0) { on = s; break; } if (k > 0.12) nf = Math.max(nf, s.f); }
@@ -11761,21 +11779,24 @@ function monVol(e, back, q, dir, dep) {
     if (p.on && p.d) hull(p); g.fillStyle = p.c; g.fillRect(p.X, p.Y, p.w, p.h);
     if (p.w > 5 && p.h > 4) { g.fillStyle = 'rgba(255,255,255,.2)'; g.fillRect(p.X, p.Y, p.w, 0.5); g.fillStyle = 'rgba(6,2,20,.28)'; g.fillRect(p.X, p.Y + p.h - 0.5, p.w, 0.5); g.fillRect(p.X + p.w - 0.5, p.Y, 0.5, p.h); }
   }
+  if (V.yeux) { // un animal dessiné de profil, vu de face : ses deux yeux, sur l'avant de la tête
+    const H = MON_TETE[e.kind], p = L.filter(p => p.w === H[0] && p.h === H[1] && p.d).pop(); if (p) for (const u of [0.14, 0.62]) { const x = p.X + p.w + ux * p.d * u, y = p.Y + uy * p.d * u + p.h * H[2], i = ux * p.d * 0.26, j = uy * p.d * 0.26; g.fillStyle = '#0c1018'; quad(x, y - 0.8, x, y + 3.6, i, j); g.fillStyle = e.state === 'wind' ? '#ffffff' : e.hd === 2 ? '#ff2f55' : H[3]; quad(x + i * 0.2, y + j * 0.2, x + i * 0.2, y + j * 0.2 + 2.6, i * 0.6, j * 0.6); }
+  }
   g.globalCompositeOperation = 'source-atop'; const gr = g.createLinearGradient(0, MV3.Y - 62, 0, MV3.Y); gr.addColorStop(0, 'rgba(255,255,255,.12)'); gr.addColorStop(0.5, 'rgba(255,255,255,0)'); gr.addColorStop(1, 'rgba(10,0,30,.3)'); g.fillStyle = gr; g.fillRect(0, 0, MV3.W, MV3.H); g.globalCompositeOperation = 'source-over';
 }
 function drawMonster3(e, white) {
-  const s0 = Math.sin(e.angle) * K34, back = s0 < -0.12, wind = e.state === 'wind', d = Math.cos(e.angle) < 0 ? -1 : 1, S = MON34.S * (MON3.size[e.kind] || 1);
-  const q = hiQ(ctx, S), k = e.kind + back + wind + q + (e.hd || 0), now = performance.now() / 1000;
-  let m = MON3.pool.find(p => p.e === e);
-  if (!m) { m = MON3.pool.find(p => p.e.dead || (!p.e.ally && !enemies.includes(p.e))); if (m) m.k = ''; else MON3.pool.push(m = { cv: document.createElement('canvas'), wv: document.createElement('canvas') }); m.e = e; m.sd = Math.random() * 20; }
+  const S = MON34.S * (MON3.size[e.kind] || 1);
+  const now = performance.now() / 1000; let m = MON3.pool.find(p => p.e === e);
+  if (!m) { m = MON3.pool.find(p => p.e.dead || (!p.e.ally && !enemies.includes(p.e))); if (m) m.k = ''; else MON3.pool.push(m = { cv: document.createElement('canvas'), wv: document.createElement('canvas') }); m.e = e; m.sd = Math.random() * 20; m.ya = null; m.hy = null; }
+  const wind = e.state === 'wind', ya = mvHead(m, e.angle, time, false, 11), back = Math.sin(ya) * K34 < -0.06, d = Math.cos(ya) < 0 ? -1 : 1, q = hiQ(ctx, S), k = e.kind + back + wind + q + (e.hd || 0);
   monSeed = m.sd;
   if (MON3.t !== time) { MON3.t = time; MON3.n = 0; }
   if (!m.k || (m.k !== k || now - m.at > 1 / 12) && MON3.n < 2) { // 2 monstres redessinés par image au plus : les autres attendent leur tour, au lieu de tous tomber sur la même image
     m.k = k; m.at = now; MON3.n++; m.w = 0;
-    const { W, H } = MON3, w = Math.ceil(W * q), h = Math.ceil(H * q), dir = (back ? 1 : -1) * (MON_PROF.has(e.kind) ? -1 : 1);
-    monVol(e, back, q, dir, MON3.depth[e.kind] || 12);
+    const { W, H } = MON3, w = Math.ceil(W * q), h = Math.ceil(H * q), pr = MON_PROF.has(e.kind), yw = yaw34(ya), V = monView(yw, (back ? 1 : -1) * (pr ? -1 : 1), pr); V.yeux = pr && !back && yw < 0.45;
+    monVol(e, back, q, V, MON3.depth[e.kind] || 12);
     if (m.cv.width !== w || m.cv.height !== h) { m.cv.width = w; m.cv.height = h; }
-    const g = m.cv.getContext('2d'); monSkew(g, w, h, q, dir);
+    const g = m.cv.getContext('2d'); monSkew(g, w, h, q, V);
     rimLight(g, m.cv, w, h, q, MON_GLOW[e.hd || 0] || tc(e.type).c);
   }
   if (white && !m.w) { // touché : sa silhouette blanche, tirée du dessin déjà fait
@@ -12148,6 +12169,7 @@ function blitRobot34(x, y, R, o, alpha = 1, S = SPR34) {
   ctx.restore();
 }
 // sens du regard : de dos quand il vise vers le fond, penché à gauche ou à droite
+function vue34(a) { const s = Math.sin(a), c = Math.cos(a); return { diag: true, back: s < 0, lean: c < 0 ? -1 : 1, yw: yaw34(a), aim: Math.max(-1.3, Math.min(1.3, Math.atan2(s * 0.58, Math.abs(c)))) }; } // robot qui tourne sur lui-même dans les menus, même en vue classique
 function facing34(a) { return { back: Math.sin(a) < -0.35, lean: Math.cos(a) }; }
 // vue isométrique : robot de trois quarts, en diagonale ; aim = inclinaison de l'arme à feu à l'écran
 function diagOpts(a) {
@@ -12159,9 +12181,9 @@ function diagOpts(a) {
 function yaw34(a) { return Math.round(Math.atan2(Math.abs(Math.cos(a)), Math.abs(Math.sin(a))) / Math.PI * 16) / 8; }
 var mvHd = (id, a, snap) => MV[id] && time - MV[id].t < 0.4 ? mvHead(MV[id], a, time, snap) : a;
 // le robot pivote vers sa direction au lieu d'y sauter ; un tir le met tout de suite en face
-function mvHead(m, a, now, snap) {
+function mvHead(m, a, now, snap, k = 16) {
   const dt = Math.min(0.05, now - (m.hy == null ? now : m.hy)); m.hy = now; if (m.ya == null || snap) return m.ya = a;
-  const d = Math.atan2(Math.sin(a - m.ya), Math.cos(a - m.ya)); return m.ya += d * (1 - Math.exp(-dt * 16));
+  const d = Math.atan2(Math.sin(a - m.ya), Math.cos(a - m.ya)); return m.ya += d * (1 - Math.exp(-dt * k));
 }
 function drawGhost34(g) {
   at34(g.y, () => { const f = { ...facing34(g.a), ...diagOpts(g.a) }; blitRobot34(g.x, g.y + 8, robot, { t: time, diag: f.diag, yw: f.yw, aim: f.aim, back: f.back, lean: f.lean, cacheKey: 'ghost' + f.back + (f.lean < -0.15) }, 0.35 * (1 - g.t / 0.22)); });
@@ -13542,18 +13564,18 @@ function skCount(win, stars) {
   const out = SKINS.filter((S, i) => !had[i] && skHas(pickedRobot, S)); if (out.length) r.skN = 1; return out;
 }
 const fitK = (key, room, k) => Math.min(k, room / (['soigneur', 'mage'].includes(roleOf(key)) ? 85 : 74)); // taille du robot pour que son arme tienne dans l'image
-function skDraw(c, key, skin, t, D = 2, aw = 0) { // robot sur son socle, avec la tenue demandée
+function skDraw(c, key, skin, t, D = 2, aw = 0, vue = null) { // robot sur son socle, avec la tenue demandée
   const g = c.getContext('2d'), R = ROBOTS[key], T = tc(R.type), W = 110; if (c.width !== W * D) c.width = c.height = W * D;
   g.setTransform(D, 0, 0, D, 0, 0); g.clearRect(0, 0, W, W);
   const rgb = skin ? skRgb(SKIN[skin].c).join(',') : T.rgb, gl = g.createRadialGradient(55, 58, 5, 55, 58, 54); gl.addColorStop(0, `rgba(${rgb},.42)`); gl.addColorStop(1, `rgba(${rgb},0)`); g.fillStyle = gl; g.fillRect(0, 0, W, W);
   g.fillStyle = 'rgba(6,4,16,.65)'; g.beginPath(); g.ellipse(55, 95, 34, 9, 0, 0, Math.PI * 2); g.fill(); g.strokeStyle = `rgba(${rgb},.9)`; g.lineWidth = 1.5; g.stroke();
-  { const k = Math.min(fitK(key, 96, 1.2), aw > 2 ? 0.82 : 9); g.translate(53, 97); g.scale(k, k); } drawRobot34(g, R, 0, 0, { t, lean: 1, diag: true, noShadow: true, skin, aw });
+  { const k = Math.min(fitK(key, 96, 1.2), aw > 2 ? 0.82 : 9); g.translate(53, 97); g.scale(k, k); } drawRobot34(g, R, 0, 0, { t, lean: 1, diag: true, noShadow: true, skin, aw, ...vue });
 }
 let skSel = null, skLoop = 0, skAt = 0; // skSel : la tenue touchée (null : celle qu'il porte)
 const skShown = () => gTab === 'skins' && gView === 'detail' && !$('garage').classList.contains('off');
 function skTick(now) { // le grand robot bouge, 24 images par seconde, seulement quand l'onglet est à l'écran
   if (!skShown()) { skLoop = 0; return; }
-  if (now - skAt > 40 && !document.hidden) { skAt = now; const c = $('skBig'); if (c) skDraw(c, gKey, skSel, now / 1000, 3); }
+  if (now - skAt > 40 && !document.hidden) { skAt = now; const c = $('skBig'); if (c) skDraw(c, gKey, skSel, now / 1000, 3, 0, spin34(gKey, now / 1000)); }
   skLoop = requestAnimationFrame(skTick);
 }
 function renderSkins() {
@@ -13562,7 +13584,7 @@ function renderSkins() {
   hd.append(a, nm, b); const big = el('canvas'); big.id = 'skBig';
   const S = SKIN[skSel], ok = skHas(gKey, S), on = r.skin === S.k, bt = el('button', 'pxb ' + (on ? 'vi' : ok ? 'gr' : 'vi') + (ok && !on ? '' : ' poor'), on ? 'Tenue portée' : ok ? 'Porter' : 'À débloquer'); bt.type = 'button';
   onTap(bt, () => { if (on) return; if (!ok) { sfx('deny'); toast(S.ev ? `${S.n} : ${S.t}` : `${S.n} : ${S.t} avec ${ROBOTS[gKey].name}`, 2400); return; } r.skin = S.k; persist(); sfx('wave-start'); toast(S.k ? `${ROBOTS[gKey].name} porte ${S.n}` : `${ROBOTS[gKey].name} reprend sa tenue d'origine`, 1400); renderSkins(); });
-  L.replaceChildren(hd, big, bt); skDraw(big, gKey, skSel, performance.now() / 1000, 3);
+  L.replaceChildren(hd, spinBox(big), bt); skDraw(big, gKey, skSel, performance.now() / 1000, 3, 0, spin34(gKey, performance.now() / 1000));
   G.replaceChildren(...SKINS.filter(q => !q.ev || xmOn() && (q.evk === 'mt') === xmMt() || skHas(gKey, q)).map(q => {
     const has = skHas(gKey, q), v = q.k && !q.ev ? Math.min(q.need, skVal(gKey, q)) : 0, c = el('button', 'skC' + (skSel === q.k ? ' on' : '') + (has ? '' : ' no')), cv = el('canvas'); c.type = 'button'; c.style.setProperty('--rc', q.c); skDraw(cv, gKey, q.k, 1);
     c.append(cv, el('b', '', q.n)); if (r.skin === q.k) c.append(el('em', '', '✓'));
@@ -14502,12 +14524,12 @@ function vieRobot(g, R, x, y, o) {
   vieAt(g, x, y, 1, R.type, o.t || 0, vieSeed(robotKeyOf(R) || R.type), 44, 64, 5, 1.35);
 }
 // Le robot est dessiné sur une image à part, à la finesse de l'écran, puis entouré d'un fin contour sombre
-const RB_W = 180, RB_H = 140, RB_X = 90, RB_Y = 126;
+const RB_W = 180, RB_H = 148, RB_X = 90, RB_Y = 126;
 const RT_W = 152, RT_H = 110, RT_X = 76, RT_Y = 93; // toile de travail : au plus près du robot (repeindre du vide coûtait cher). Un robot, son arme et sa coiffe doivent tenir dedans
 const rbA = document.createElement('canvas'), rbB = document.createElement('canvas');
 const rbAg = rbA.getContext('2d'), rbBg = rbB.getContext('2d');
 function drawRobot34(g, R, x, y, o = {}) {
-  const sk = R.skin ? R.skin.k : skOf(R, o), SKN = sk && !o.white ? SKIN[sk] : null; if (sk && !R.skin) R = skinnedR(R, sk); if (SKN && SKN.hat && !o.hat) o = { ...o, hat: SKN.hat };
+  const sk = R.skin ? R.skin.k : skOf(R, o), SKN = sk && !o.white ? SKIN[sk] : null; if (sk && !R.skin) R = skinnedR(R, sk); if (SKN && !o.hat && SK3[sk] && SK3[sk].hat) o = { ...o, hat: sk };
   if (!o.noShadow) { g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(x, y, 15, 4, 0, 0, Math.PI * 2); g.fill(); }
   // finesse : combien de pixels de l'écran pour un pixel du robot (plafonnée pour rester fluide)
   const awN = awSeen(R, o), T = g.getTransform(), sc = Math.hypot(T.a, T.b);
@@ -14531,14 +14553,14 @@ function drawRobot34(g, R, x, y, o = {}) {
   const dirs = [[-1, 0], [1, 0], [0, -1], [0, 1]]; // 4 poses suffisent (8 avant)
   for (const [dx, dy] of dirs) rbBg.drawImage(rbA, 0, 0, w, h, Math.round(dx * ow), Math.round(dy * ow), w, h);
   if (SKN && SKN.glow) skGlow(g, SKN, R, x, y, w, h);
-  if (awN) awDraw(g, R, awN, x, y, o, false);
+  const v3 = !o.white && (awN || o.hat || sk && SK3[sk]); if (v3) awDraw(g, R, awN, x, y, o, false, sk);
   rbBg.globalCompositeOperation = 'source-in'; rbBg.fillStyle = o.white ? '#ffffff' : '#0b0812'; rbBg.fillRect(0, 0, w, h);
   rbBg.globalCompositeOperation = 'source-over';
   const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = res > 1;
   if (res > 1) { g.drawImage(rbB, 0, 0, w, h, x - RT_X, y - RT_Y, RT_W, RT_H); g.drawImage(rbA, 0, 0, w, h, x - RT_X, y - RT_Y, RT_W, RT_H); }
   else { x = Math.round(x); y = Math.round(y); g.drawImage(rbB, 0, 0, w, h, x - RT_X, y - RT_Y, w, h); g.drawImage(rbA, 0, 0, w, h, x - RT_X, y - RT_Y, w, h); }
   g.imageSmoothingEnabled = sm;
-  if (awN) awDraw(g, R, awN, x, y, o, true);
+  if (v3) awDraw(g, R, awN, x, y, o, true);
   if (SKN && SKN.spark && !o.held) skSparks(g, SKN, x, y, o.t || 0);
   vieRobot(g, R, x, y, o);
 }
@@ -14687,6 +14709,7 @@ function pose34(R, o = {}) {
 // toiles pour les pièces vues de trois quarts (face avant penchée + épaisseur plus sombre)
 const PT_W = 120, PT_H = 120, PT_X = 60, PT_Y = 104;
 const ptC = [0, 1, 2].map(() => { const c = document.createElement('canvas'); c.width = c.height = 8; return c; }), ptG = ptC.map(c => c.getContext('2d'));
+var RBH = { hx: 0, hy: -62, hr: 0, sx: 14, sy: -48, ty: -50, yb: -26, tw: 9 }; // mesures du dernier robot dessiné (haut du crâne, épaules, bassin), pour poser dessus chapeaux et pièces en volume
 function drawRobotBody(g, R, x, y, o = {}) {
   const t = o.t || 0, back = !!o.back, side = (o.lean || 0) < -0.15 ? -1 : 1, sw = o.swing || 0;
   const C = c => o.white ? '#ffffff' : c;
@@ -14718,7 +14741,7 @@ function drawRobotBody(g, R, x, y, o = {}) {
   const vs = vieSeed(robotKeyOf(R) || ''), vt = t + vs * 0.61, lid = (vt * 0.29) % 1 < 0.035 || (vt * 0.29) % 1 > 0.05 && (vt * 0.29) % 1 < 0.075, lookA = Math.sin(vt * 0.7) > 0.45 ? 1 : Math.sin(vt * 0.7) < -0.6 ? -1 : 0;
   const blink = Math.sin(t * 6) > 0;
   const yw = o.yw ?? 0.5, F0 = Math.max(0, 1 - 2 * yw), P0 = Math.max(0, 2 * yw - 1), yS = Math.sin(yw * Math.PI / 2) * Math.SQRT2, yC = Math.cos(yw * Math.PI / 2) * Math.SQRT2; // F0 : part de face, P0 : part de profil
-  const { gs, cx: tcx, yc, LEG_H, tw, th, hov, hipY, yb, ty, lean, cw, shX, shY, B, gun, W, fists, wh, oh, wa, offFront, sR, sL, ga, both, hit, mw } = pose34(R, o), mo = o.mo, d3 = mo ? mo.dr * side : 0;
+  const { gs, cx: tcx, yc, LEG_H, tw, th, hov, hipY, yb, ty, lean, cw, shX, shY, B, gun, W, fists, wh, oh, wa, offFront, sR, sL, ga, both, hit, mw } = pose34(R, o), mo = o.mo, d3 = mo ? mo.dr * side : 0; Object.assign(RBH, { sx: shX, sy: shY, ty, yb, tw });
   // ---- pièce vue de trois quarts : dessinée à plat, penchée en escalier (pixels nets), puis épaissie vers l'arrière ----
   const dg = !!o.diag, D3 = (back ? 1 : -1) * (1 - F0 + P0 * 0.25), RISE = 0.42 * (1 + F0 * 0.5 - P0 * 0.6); // D3 : côté où part l'épaisseur
   let ext = false; // vrai pendant le dessin de l'épaisseur : sans les détails fins (antennes, plumes, visage)
@@ -15313,9 +15336,12 @@ function drawRobotBody(g, R, x, y, o = {}) {
   };
   // ---- tête ----
   const headTilt = Math.max(-0.7, Math.min(0.7, o.aim || 0)) * 0.3 + Math.sin(t * 0.9) * 0.05 + (o.moving ? 0 : lookA * 0.07) + (sw > 0 ? 0.1 * Math.sin(sw * Math.PI) : 0) + (mo ? mo.hx * 0.05 + (mo.gk === 0 ? Math.sin(mo.gu * Math.PI * 2) * 0.12 : mo.gk === 1 ? 0.12 : 0) * mo.ge : 0), headX = mo ? mo.hx + (mo.gk === 0 ? Math.sin(mo.gu * Math.PI * 2) * 2.2 * mo.ge : 0) : 0; // la tête suit la visée
+  const ov0 = fine && K.head !== 'sensor'; // la tête penche
   const head = () => {
     if (K.head !== 'sensor') { r(tcx + lean - 3, ty - 3, 6, 5, FD); r(tcx + lean - 3, ty - 2, 6, 0.8, FL); } // cou à anneaux
-    g.save(); g.translate(tcx + lean + headX, ty + 1); if (fine && K.head !== 'sensor') { g.rotate(headTilt); ov = 0.3; } g.translate(-lean, -ty - 1); skull(); ov = 0; if (!ext) { const H = K.head, hh = { sensor: -1, mono: 10, dome: 11, knight: 10, beak: 8, skull: 10, antenna: 7 }[H] || 9; g.translate((Math.abs(o.lean || 0) > 0.5 ? 1 : 0) + lean, H === 'sensor' ? ty - 4 : ty - 1 + (lean ? 2 : 0) - hh); if (o.hat) xmHat(o.hat, r, poly, disc, t); else hat(); } g.restore();
+    g.save(); g.translate(tcx + lean + headX, ty + 1); if (fine && K.head !== 'sensor') { g.rotate(headTilt); ov = 0.3; } g.translate(-lean, -ty - 1); skull(); ov = 0; if (!ext) { const H = K.head, hh = { sensor: -1, mono: 10, dome: 11, knight: 10, beak: 8, skull: 10, antenna: 7 }[H] || 9; g.translate((Math.abs(o.lean || 0) > 0.5 ? 1 : 0) + lean, H === 'sensor' ? ty - 4 : ty - 1 + (lean ? 2 : 0) - hh); // haut du crâne et inclinaison de la tête, tels qu'on les voit : le chapeau s'y accroche
+      const th3 = ov0 ? headTilt : 0, cs = Math.cos(th3), sn = Math.sin(th3), rx = Math.abs(o.lean || 0) > 0.5 ? 1 : 0, ry = (H === 'sensor' ? ty - 4 : ty - 1 + (lean ? 2 : 0) - hh) - ty - 1, X = tcx + lean + headX + rx * cs - ry * sn, Y = ty + 1 + rx * sn + ry * cs, s3 = SL3 * (1 - F0), sl = dg && s3 ? Math.sign(s3) / Math.max(2, Math.round(1 / Math.abs(s3))) : 0, sq = dg ? 0.86 * (1 + F0 * 0.17 - P0 * 0.36) : 1;
+      RBH.hx = side * X * sq; RBH.hy = Y + sl * X; RBH.hr = side * Math.atan2(sq * sn, cs - sl * sn); if (!o.hat) hat(); } g.restore();
   };
   const skull = () => {
     const hx = (Math.abs(o.lean || 0) > 0.5 ? 1 : 0) + lean, hb = ty - 1 + (lean ? 2 : 0), H = K.head, face = !back && !ext, EY = lid && fine ? FD : G, lk = fine && !o.moving ? lookA * 0.7 : 0, gl = (vt * 0.35) % 1;
@@ -21733,6 +21759,10 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 53, d: '1er janvier · Éveils et tenues en volume', L: [
+    { ic: () => { const c = document.createElement('canvas'); skDraw(c, 'rempart', '', 1, 2, 5); return c; }, t: '60 Éveils différents', x: 'Chaque Éveil change selon la classe et le type du robot : canons, éventails, remparts de boucliers, ailes, cercles magiques.' },
+    { ic: () => { const c = document.createElement('canvas'); skDraw(c, 'feu', 'or', 1, 2); return c; }, t: 'Des tenues en volume', x: 'Ailerons, couronne, hotte, fusées… Au Garage, les deux flèches font tourner le robot.' },
+    { ic: () => { const c = document.createElement('canvas'); skDraw(c, 'marteau', '', 1, 2); return c; }, t: 'Monstres et boss aussi', x: 'Comme les robots, ils pivotent vraiment vers toi.' }] },
   { id: 52, d: '1er janvier · Les robots tournent', L: [
     { ic: () => piCv('trident', -1, 0.9), t: '32 directions', x: 'De face, de profil, de dos : les robots pivotent vraiment vers l\'endroit où ils vont, au lieu de 4 vues.' },
     { ic: () => piCv('nox', -1, 0.9), t: 'Partout dans le jeu', x: 'En combat, dans le vaisseau, avec tes amis et contre les pirates.' }] },
@@ -23275,78 +23305,232 @@ function ultArt(key) {
   if (ultArts[key]) return ultArts[key]; const type = ROBOTS[key].type, dup = Object.keys(ULT).find(k => ROBOTS[k] && ROBOTS[k].type === type && ULT[k][1] === ULT[key][1]) !== key, [a, b] = dup ? [ULT[key][2], ULT[key][1]] : ULT[key].slice(1); // même type et même figure qu'un autre : on met la 2e devant
   return ultArts[key] = artMake(type, k => { const u = (x, y, s, r) => ULT_U[type](k, x, y, s, r); k.al(0.45, () => k.at(0, 0, 0, 1.2, () => ULT_FIG[b](k, () => { }))); k.at(0, 0, 0, 0.9, () => ULT_FIG[a](k, u)); }, true);
 }
+// ---------- Petit moteur 3D pour l'Éveil et les tenues ----------
+// Repère du robot : [s, y, f] = côté, hauteur (négatif : vers le haut), avant. Tout tourne avec lui (k3Set), chaque pièce est triée par profondeur :
+// ce qui est derrière lui est dessiné avant le robot, le reste après. Une pièce = un contour plat avec une épaisseur (k3Plate) ; boules, anneaux et flammes à part.
+var K3 = { L: [], rot: 0, ca: 0, sa: 1, k: 1, cy: 0, ox: 0, oy: 0, top: false }, K3K = '#0b0812';
+function k3Set(o) { const a = (o.yw != null ? o.yw : o.diag ? 0.5 : 0) * Math.PI / 2; K3.ca = ((o.lean || 0) < -0.15 ? -1 : 1) * Math.sin(a); K3.sa = (o.back ? -1 : 1) * Math.cos(a); K3.L = []; K3.k = 1; K3.cy = K3.ox = K3.oy = 0; K3.top = false; }
+function k3In(k, cy, fn) { const a = K3.k, b = K3.cy; K3.k = k; K3.cy = cy; fn(); K3.k = a; K3.cy = b; } // fn en plus petit, autour de la hauteur cy
+function k3World(fn) { const { ca, sa } = K3; K3.ca = 0; K3.sa = 1; fn(); K3.ca = ca; K3.sa = sa; } // ne tourne pas avec le robot
+var k3P = p => { const D = (p[2] * K3.sa + p[0] * K3.ca) * K3.k; return [(p[2] * K3.ca - p[0] * K3.sa) * K3.k + K3.ox, K3.cy + (p[1] - K3.cy) * K3.k + 0.38 * D + K3.oy, D]; };
+var k3Add = (D, y, fn) => { const a = K3.rot, x0 = K3.ox, y0 = RBH.hy; K3.L.push([K3.top || D >= 0, D - 0.38 * y, a ? g => { g.save(); g.translate(x0, y0); g.rotate(a); g.translate(-x0, -y0); fn(g); g.restore(); } : fn]); }; // K3.rot : pièce accrochée à la tête, qui penche avec elle
+var k3Sh = (c, l) => { const k = Math.max(-0.5, Math.min(0.3, Math.round((l - 0.5) * 7) / 10)); return k ? volC(c, k) : c; };
+var k3X = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]], k3U = v => { const m = Math.hypot(v[0], v[1], v[2]) || 1; return [v[0] / m, v[1] / m, v[2] / m]; };
+var k3F = (V, h) => { const v = k3U(V), u = k3U(k3X(v, h)); return [u, v, k3X(u, v)]; }; // repère d'une plaque qui part vers V, à plat face à h
+var k3Path = (g, P) => { P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); };
+var k3Area = P => { let a = 0; for (let i = 0, j = P.length - 1; i < P.length; j = i++) a += P[j][0] * P[i][1] - P[i][0] * P[j][1]; return a; };
+// P : contour [[u, v]…] ; O : centre ; [U, V, N] : repère ; th : épaisseur ; o.tp : taille de la face arrière ; o.d : dessins sur les faces [[contour, couleur]…] ; o.w : trait ; o.al : transparence
+function k3Plate(P, O, [U, V, N], th, c, o = {}) {
+  const { ca, sa, k } = K3, cam = v => [(v[2] * ca - v[0] * sa) * k, v[1] * k, (v[2] * sa + v[0] * ca) * k], u = cam(U), v = cam(V), n = cam(N), q = k3P(O), tp = o.tp == null ? 1 : o.tp, h = th / 2;
+  const at = (a, b, z, s) => { const A = a * s, B = b * s, D = A * u[2] + B * v[2] + z * n[2]; return [q[0] + A * u[0] + B * v[0] + z * n[0], q[1] + A * u[1] + B * v[1] + z * n[1] + 0.38 * D]; };
+  const aP = P.a || (P.a = Math.sign(k3Area(P)) || 1), det = Math.sign(U[0] * (V[1] * N[2] - V[2] * N[1]) - U[1] * (V[0] * N[2] - V[2] * N[0]) + U[2] * (V[0] * N[1] - V[1] * N[0])) || 1, sg = -det * aP;
+  const lit = (a, b, d) => { const m = Math.hypot(a, b, d) || 1; return (-0.46 * a - 0.62 * b + 0.64 * d) / m; }, A = P.map(p => at(p[0], p[1], h, 1)), B = tp === 1 && !th ? A : P.map(p => at(p[0], p[1], -h, tp)), F = [];
+  if (th) for (let i = 0, m = P.length; i < m; i++) { const j = (i + 1) % m, Q = [A[j], A[i], B[i], B[j]]; if (k3Area(Q) * sg <= 0.02) continue; const a = (P[j][1] - P[i][1]) * aP, b = -(P[j][0] - P[i][0]) * aP; const cc = k3Sh(o.cs || c, lit(u[0] * a + v[0] * b, u[1] * a + v[1] * b, u[2] * a + v[2] * b)), e = F.find(f => f[0] === cc); if (e) e.push(Q); else F.push([cc, Q]); } // les côtés de même teinte sont peints d'un seul coup
+  const fr = n[2] - 0.38 * n[1] > 0, s = fr ? 1 : tp, z = fr ? h : -h, l = lit(n[0], n[1], n[2]) * (fr ? 1 : -1); if (s > 0.05) { F.push([k3Sh(c, l), fr ? A : B]); for (const [p, cc] of o.d || []) F.push([k3Sh(cc, l + 0.1), p.map(([a, b]) => at(a, b, z, s))]); }
+  const w = o.w == null ? 1.5 : o.w; k3Add(q[2] + (o.z || 0), q[1], g => { const ga = g.globalAlpha; if (o.al) g.globalAlpha = ga * o.al; if (w) { g.strokeStyle = K3K; g.lineWidth = w * 2; g.beginPath(); for (const f of F) for (let i = 1; i < f.length; i++) k3Path(g, f[i]); g.stroke(); } for (const f of F) { g.fillStyle = f[0]; g.beginPath(); for (let i = 1; i < f.length; i++) k3Path(g, f[i]); g.fill(); } g.globalAlpha = ga; });
+}
+var K3N = {}, k3Gon = (n, r, a = 0, r2) => K3N[[n, r, a, r2]] || (K3N[[n, r, a, r2]] = Array.from({ length: r2 ? n * 2 : n }, (_, i) => { const b = a + i / (r2 ? n * 2 : n) * 6.28319, q = r2 && i % 2 ? r2 : r; return [Math.cos(b) * q, Math.sin(b) * q]; })); // polygone, ou étoile si r2
+// cylindre ou cône de A (rayon ra) à B (rayon rb)
+function k3Cyl(A, B, ra, rb, c, o = {}) { const V = [A[0] - B[0], A[1] - B[1], A[2] - B[2]], L = Math.hypot(...V), N = k3U(V), U = k3U(k3X(N, Math.abs(N[1]) > 0.8 ? [0, 0, 1] : [0, 1, 0])), W = k3X(N, U), big = Math.max(ra, rb, 0.1), n = o.n || 8; ra = Math.max(ra, 0.1);
+  k3Plate(k3Gon(n, Math.round(ra * 10) / 10, n === 4 ? 0.785 : 0.2), [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2, (A[2] + B[2]) / 2], [U, W, N], L, c, { ...o, tp: rb / ra, big }); }
+var k3Box = (O, w, h, d, c, o) => k3Plate([[-w / 2, -h / 2], [w / 2, -h / 2], [w / 2, h / 2], [-w / 2, h / 2]], O, [[1, 0, 0], [0, 1, 0], [0, 0, 1]], d, c, o);
+function k3Ball(O, r, c, o = {}) { const p = k3P(O), R = r * K3.k; k3Add(p[2] + (o.z || 0), p[1], g => { const C = (x, y, q, f) => { g.fillStyle = f; g.beginPath(); g.arc(p[0] + x * R, p[1] + y * R, q, 0, 7); g.fill(); }; if (o.w !== 0) C(0, 0, R + 1.4, K3K); C(0, 0, R, volC(c, -0.32)); C(-0.12, -0.14, R * 0.84, c); C(-0.28, -0.32, R * 0.48, volC(c, 0.3)); if (R > 1.8) C(-0.38, -0.44, R * 0.17, '#ffffff'); }); }
+// anneau de centre O dans le plan (U, V) : la moitié du fond et celle de devant sont triées à part
+function k3Ring(O, U, V, r, w, c, o = {}) { const n = o.n || 28, P = Array.from({ length: n + 1 }, (_, i) => { const a = (o.a || 0) + i / n * 6.28319, x = Math.cos(a) * r, y = Math.sin(a) * r; return k3P([O[0] + U[0] * x + V[0] * y, O[1] + U[1] * x + V[1] * y, O[2] + U[2] * x + V[2] * y]); }), m = k3P(O), runs = []; let R = null;
+  for (let i = 0; i < n; i++) { const f = (P[i][2] + P[i + 1][2]) / 2 - m[2] >= 0, z = (K3.top || (P[i][2] + P[i + 1][2]) / 2 >= 0) + (f ? 2 : 0); if (!R || R.z !== z) runs.push(R = { z, f, p: [P[i]] }); R.p.push(P[i + 1]); }
+  for (const q of runs) k3Add((q.p.reduce((s, p) => s + p[2], 0) / q.p.length) * 0.999 + (q.f ? 0.01 : -0.01), m[1], g => { const ga = g.globalAlpha; if (o.al) g.globalAlpha = ga * o.al; g.lineCap = 'butt'; for (const [W, f, d] of o.w === 0 ? [[w, c, 0]] : [[w + 2.8, K3K, 0], [w, volC(c, -0.3), 0], [w * 0.62, c, -w * 0.14], [w * 0.2, volC(c, 0.3), -w * 0.24]]) { g.strokeStyle = f; g.lineWidth = W * K3.kk; g.beginPath(); q.p.forEach((p, i) => i ? g.lineTo(p[0], p[1] + d) : g.moveTo(p[0], p[1] + d)); g.stroke(); } g.globalAlpha = ga; }); }
+K3.kk = 1;
+function k3Line(A, B, w, c, o = {}) { const a = k3P(A), b = k3P(B); k3Add((a[2] + b[2]) / 2 + (o.z || 0), (a[1] + b[1]) / 2, g => { g.lineCap = 'round'; for (const [W, f] of o.w === 0 ? [[w, c]] : [[w + 2.6, K3K], [w, c], [w * 0.35, volC(c, 0.3)]]) { g.strokeStyle = f; g.lineWidth = W; g.beginPath(); g.moveTo(a[0], a[1]); g.lineTo(b[0], b[1]); g.stroke(); } }); }
+function k3Flame(O, V, l, w, c, c2, o = {}) { const a = k3P(O), b = k3P([O[0] + V[0] * l, O[1] + V[1] * l, O[2] + V[2] * l]), dx = b[0] - a[0], dy = b[1] - a[1], m = Math.hypot(dx, dy) || 1, nx = -dy / m * w * K3.k, ny = dx / m * w * K3.k; // flamme : trois couches, sans contour
+  k3Add(a[2] + (o.z || -0.5), a[1], g => { for (const [q, f] of [[1, c], [0.68, c2], [0.36, '#ffffff']]) { g.fillStyle = f; g.beginPath(); g.moveTo(a[0] + nx * q, a[1] + ny * q); g.quadraticCurveTo(a[0] + nx * q * 1.3 + dx * 0.4 * q, a[1] + ny * q * 1.3 + dy * 0.4 * q, a[0] + dx * q, a[1] + dy * q); g.quadraticCurveTo(a[0] - nx * q * 1.3 + dx * 0.4 * q, a[1] - ny * q * 1.3 + dy * 0.4 * q, a[0] - nx * q, a[1] - ny * q); g.fill(); } }); }
+function k3Flush(g, x, y, front) { if (front == null || !front) K3.L.sort((a, b) => a[1] - b[1]); g.save(); g.translate(x, y); g.lineJoin = 'round'; for (const q of K3.L) if (front == null || q[0] === front) q[2](g); g.restore(); }
+
 // ---------- l'allure du robot éveillé ----------
 function awSeen(R, o) { if (o.white) return 0; if (o.aw != null) return o.aw; if (o.skin != null || o.noAw) return 0; const r = save && save.robots && save.robots[robotKeyOf(R)]; return awOf(r); } // le robot d'un autre n'affiche que ce qu'il envoie
-// une allure par classe, aux couleurs du type du robot :
-// tireur : réacteurs et viseur ; guerrier : éventail d'épées et cornes ; tank : éventail de boucliers ; soigneur : ailes d'ange et auréole ; mage : cercle magique et étoile
-var AW_LOOK = { tireur: 'Réacteurs', guerrier: 'Éventail d\'épées', tank: 'Éventail de boucliers', soigneur: 'Ailes d\'ange', mage: 'Cercle magique' };
+// La classe donne la forme (AWL), le type donne la matière (AWT) : 5 x 12 = 60 allures différentes.
+// tireur : deux canons sur un propulseur ; guerrier : éventail d'armes ; tank : éventail de boucliers ; soigneur : ailes ; mage : grand cercle et ses rayons
 var AW_G = { K: '#0b0812', au: '#ffd34d', auL: '#fff0b0', auD: '#b87a10', st: '#dfe6f2', stM: '#8f9bb2', stD: '#3c465c' };
+// n : noms (tireur, guerrier, tank, soigneur, mage) ; c : couleurs de la matière [bord, cœur] ; m : métal [sombre, clair] ; lame [largeur, longueur 0 à 1] ; ecu : bouclier ; mot : emblème
+// aile : fan [plumes, angle, écart, longueur, perte, largeur] ou mem [contours], dec [dessins sur le 1er contour] ; cer : cercle du mage [pointes de l'étoile, pas, rayons]
+var AWT = {
+  feu: { n: ['Lance-flammes', 'Lames de flammes', 'Boucliers de braise', 'Ailes de phénix', 'Cercle solaire'], c: ['#f0441e', '#ffd24a'], m: ['#4a2a30', '#9a6a5c'],
+    lame: [[-4, 0], [-5.5, 0.25], [-3, 0.38], [-6.2, 0.55], [-2.5, 0.68], [-3.5, 0.85], [0, 1.05], [2, 0.82], [5.5, 0.7], [3, 0.55], [6.2, 0.35], [4, 0.2], [4, 0]], ecu: [[-10, 4], [-11, -3], [-7, -7], [-7, -13], [-2.5, -9], [0, -17], [3, -9.5], [8, -13], [7.5, -6.5], [11, -3], [10, 5], [5, 12], [0, 15], [-5, 12]],
+    mot: [[0, -6], [2, -2.5], [4, -3.5], [4.5, 1.5], [2, 5], [-2, 5], [-4.5, 1.5], [-3, -1.5], [-1.5, -0.5]], aile: { fan: [6, -1.15, 0.3, 50, 5, 1.15] }, cer: [3, 1, 12] },
+  eau: { n: ['Lance-torpilles', 'Éventail de tridents', 'Boucliers de nacre', 'Nageoires royales', 'Cercle des marées'], c: ['#2f8cff', '#c8efff'], m: ['#1d4a86', '#7ab8e8'],
+    lame: [[-1.8, 0], [-1.8, 0.55], [-6, 0.6], [-7.4, 0.96], [-4.2, 0.74], [-1.8, 0.74], [0, 1.08], [1.8, 0.74], [4.2, 0.74], [7.4, 0.96], [6, 0.6], [1.8, 0.55], [1.8, 0]], ecu: [[-3, 13], [-11, 5], [-13.5, -3], [-10, -8], [-7, -7.5], [-5, -12.5], [-2, -10.5], [0, -15], [2, -10.5], [5, -12.5], [7, -7.5], [10, -8], [13.5, -3], [11, 5], [3, 13]],
+    mot: [[0, -6.5], [3, -1.5], [4.2, 1.5], [2.6, 4.6], [0, 5.6], [-2.6, 4.6], [-4.2, 1.5], [-3, -1.5]], aile: { mem: [[[0, -4], [12, -22], [34, -38], [31, -25], [48, -22], [38, -10], [47, 3], [30, 3], [28, 15], [12, 8], [0, 4]]], dec: [[[4, -4], [30, -32], [31, -29]], [[5, -1], [43, -19], [42, -16]], [[4, 1], [40, 1], [39, 3]]] }, cer: [5, 1, 6] },
+  plante: { n: ['Canons à graines', 'Éventail de feuilles', 'Boucliers de pétales', 'Ailes de feuillage', 'Cercle fleuri'], c: ['#3da644', '#c8f08a'], m: ['#5a3a22', '#a87848'],
+    lame: [[-1.5, 0], [-5, 0.2], [-4.2, 0.28], [-6.5, 0.42], [-5, 0.5], [-5.5, 0.66], [-3.2, 0.74], [0, 1.05], [3.2, 0.74], [5.5, 0.66], [5, 0.5], [6.5, 0.42], [4.2, 0.28], [5, 0.2], [1.5, 0]], ecu: k3Gon(6, 15, 0.5236, 9.5),
+    mot: [[0, -6], [3.5, -3], [4, 1], [1, 4], [0.8, 6.5], [-0.8, 6.5], [-1, 4], [-4, 1], [-3.5, -3]], aile: { fan: [4, -1.05, 0.46, 46, 6, 1.75] }, cer: [5, 2, 8] },
+  electrique: { n: ['Canons Tesla', 'Éventail d\'éclairs', 'Boucliers de foudre', 'Ailes d\'éclairs', 'Cercle d\'orage'], c: ['#ffd400', '#fffbd0'], m: ['#34384e', '#8a92b8'],
+    lame: [[-3, 0], [-5.5, 0.42], [-1, 0.4], [-4, 0.72], [-0.5, 0.68], [1, 1.08], [5, 0.55], [1.4, 0.57], [5.5, 0.24], [1.5, 0.25], [3, 0]], ecu: [[-9, -13], [2, -13], [0, -8], [11, -10], [8, 1], [11, 2], [0, 16], [2, 7], [-10, 9], [-7, 0], [-11, -1]],
+    mot: [[1.5, -6.5], [-4, 0.8], [-0.6, 0.8], [-2, 6.5], [4, -1.2], [0.6, -1.2]], aile: { fan: [4, -1.1, 0.42, 52, 7, 1.35] }, cer: [4, 1, 5] },
+  roche: { n: ['Mortiers de lave', 'Éventail de stèles', 'Boucliers de granit', 'Ailes de pierre', 'Cercle de menhirs'], c: ['#a88850', '#ff9a3d'], m: ['#5e4a30', '#b89c70'],
+    lame: [[-4, 0], [-6, 0.15], [-5, 0.5], [-6.5, 0.7], [-3, 1], [2, 1.02], [6, 0.8], [5, 0.45], [6, 0.2], [4, 0]], ecu: [[-8, -12], [3, -14], [11, -8], [13, 2], [8, 11], [-2, 14], [-11, 9], [-13, -2]],
+    mot: [[-6, 5], [-2.5, -3], [-0.8, -1], [1.8, -5.5], [6, 5]], aile: { fan: [4, -1, 0.44, 42, 5, 1.45] }, cer: [6, 1, 6] },
+  vol: { n: ['Turbines jumelles', 'Éventail de plumes', 'Boucliers ailés', 'Ailes d\'ange', 'Cercle des vents'], c: ['#eefaff', '#7fe4f0'], m: ['#4a8aa0', '#cfeef5'],
+    lame: [[-1.5, 0], [-3, 0.25], [-5.5, 0.4], [-5, 0.6], [-6.3, 0.68], [-4, 0.85], [1.5, 1.06], [3.8, 0.75], [3.5, 0.35], [1.5, 0]], ecu: [[0, -12], [5, -8], [15, -12], [13, -4], [15, -2], [11, 3], [12, 6], [5, 9], [0, 14], [-5, 9], [-12, 6], [-11, 3], [-15, -2], [-13, -4], [-15, -12], [-5, -8]],
+    mot: [[-7, -3.5], [-3, -3.2], [0, 0], [3, -3.2], [7, -3.5], [3.5, 1], [0, 4.5], [-3.5, 1]], aile: { fan: [7, -1.2, 0.27, 54, 5, 1.05] }, cer: [3, 1, 4] },
+  psy: { n: ['Paraboles mentales', 'Éventail de cristaux', 'Boucliers de l\'esprit', 'Ailes de papillon', 'Cercle du troisième œil'], c: ['#ff4fa8', '#ffe0f2'], m: ['#5a2a8a', '#b48af0'],
+    lame: [[-2, 0], [-3, 0.3], [-6.8, 0.62], [0, 1.06], [6.8, 0.62], [3, 0.3], [2, 0]], ecu: [[0, -16], [8, -7], [12, 0], [8, 7], [0, 16], [-8, 7], [-12, 0], [-8, -7]],
+    mot: [[-6.5, 0], [-3, -3.4], [0, -4.2], [3, -3.4], [6.5, 0], [3, 3.4], [0, 4.2], [-3, 3.4]], aile: { mem: [[[0, -4], [8, -24], [24, -40], [41, -41], [49, -28], [40, -12], [20, -3], [2, 1]], [[1, 1], [20, 1], [34, 9], [35, 24], [24, 32], [12, 21], [2, 7]]], dec: [[[27, -35], [37, -36], [43, -28], [38, -18], [27, -17], [21, -25]], [[30, -31], [36, -31], [38, -26], [34, -22], [29, -23], [27, -27], '#5a2a8a']], dec2: [[[16, 7], [25, 10], [27, 20], [22, 25], [15, 17]]] }, cer: [6, 2, 3] },
+  tenebres: { n: ['Griffes du vide', 'Éventail de faux', 'Boucliers de minuit', 'Ailes de chauve-souris', 'Cercle d\'éclipse'], c: ['#5a34a8', '#c79aff'], m: ['#1e1238', '#6a50a8'],
+    lame: [[-1.5, 0], [-1.5, 0.7], [-7, 0.68], [-13, 0.56], [-18, 0.36], [-17.5, 0.62], [-13, 0.84], [-6, 0.98], [1, 1.03], [3.4, 0.94], [1.5, 0.86], [1.5, 0]], cut: [[0.4, 0.95], [-6, 0.9], [-12, 0.77], [-16, 0.56], [-11.6, 0.68], [-6, 0.78], [0, 0.8]], ecu: [[0, -8], [4, -13], [7, -8], [13, -12], [12, 0], [8, 8], [0, 17], [-8, 8], [-12, 0], [-13, -12], [-7, -8], [-4, -13]],
+    mot: [[2, -6], [-3, -4.6], [-5.2, 0], [-3, 4.6], [2, 6], [-0.6, 2.6], [-1.4, 0], [-0.6, -2.6]], aile: { mem: [[[0, -6], [10, -28], [27, -45], [31, -32], [50, -37], [45, -20], [54, -7], [40, -7], [38, 8], [27, 0], [20, 13], [12, 3], [1, 7]]], dec: [[[3, -6], [26, -41], [28, -36], [6, -5]], [[5, -4], [46, -34], [45, -31], [6, -2]], [[5, -2], [50, -8], [48, -7], [6, 0]], [[4, 0], [36, 5], [34, 4], [6, 2]]] }, cer: [7, 3, 7] },
+  acier: { n: ['Mitrailleuses', 'Éventail de scies', 'Boucliers d\'engrenage', 'Ailes mécaniques', 'Cercle d\'engrenages'], c: ['#c4cfe2', '#ffb35a'], m: ['#4a566c', '#9aa8c2'],
+    lame: [[-4, 0], [-4, 0.12], [-6.4, 0.18], [-4, 0.28], [-6.4, 0.36], [-4, 0.46], [-6.4, 0.54], [-4, 0.64], [-6.4, 0.72], [-3.5, 0.85], [0, 1.04], [4, 0.85], [4, 0]], ecu: Array.from({ length: 32 }, (_, i) => { const a = (i + 0.5) / 32 * 6.28319, r = i % 4 < 2 ? 15 : 11.6; return [Math.cos(a) * r, Math.sin(a) * r]; }),
+    mot: Array.from({ length: 24 }, (_, i) => { const a = (i + 0.5) / 24 * 6.28319, r = i % 4 < 2 ? 6.4 : 4.5; return [Math.cos(a) * r, Math.sin(a) * r]; }), aile: { fan: [5, -1.05, 0.36, 50, 6, 1.1], plat: [[-3, 0], [-4.6, 0.55], [-4, 0.92], [2, 1.05], [4.6, 0.85], [3.4, 0.4], [3, 0]] }, cer: [8, 3, 10] },
+  glace: { n: ['Canons de givre', 'Éventail de glace', 'Boucliers de cristal', 'Ailes de givre', 'Cercle de neige'], c: ['#9cd8ff', '#ffffff'], m: ['#4a8ab8', '#c4e8fa'],
+    lame: [[-3, 0], [-6, 0.22], [-4.5, 0.4], [-6.5, 0.6], [-1.5, 1.06], [2, 0.92], [5.5, 0.5], [4.5, 0.3], [5.5, 0.15], [3, 0]], ecu: k3Gon(6, 16, 0.5236, 10.5),
+    mot: k3Gon(6, 6.8, 0.5236, 2.3), aile: { fan: [5, -1.15, 0.36, 50, 6, 1.1] }, cer: [6, 3, 6] },
+  poison: { n: ['Lance-venin', 'Éventail de crocs', 'Boucliers fioles', 'Ailes d\'insecte', 'Cercle toxique'], c: ['#7ab81c', '#f0ffa0'], m: ['#4a2a5a', '#a868c8'],
+    lame: [[-4.5, 0], [-6.5, 0.3], [-5.5, 0.65], [-1, 0.95], [4.5, 1.08], [1.5, 0.8], [2.6, 0.5], [4.5, 0.25], [4.5, 0]], ecu: [[-4, -15], [4, -15], [4, -9], [12, 2], [12, 9], [7, 14], [-7, 14], [-12, 9], [-12, 2], [-4, -9]],
+    mot: [[-4.5, -3], [-2.5, -5.5], [2.5, -5.5], [4.5, -3], [4.5, 1], [2.6, 2.5], [2.6, 5.5], [-2.6, 5.5], [-2.6, 2.5], [-4.5, 1]], yeux: 1, aile: { mem: [[[0, -4], [14, -19], [34, -36], [50, -39], [54, -31], [43, -17], [20, -4], [3, 1]], [[1, 1], [18, 0], [39, 6], [47, 15], [38, 21], [17, 13], [2, 7]]], dec: [[[3, -4], [48, -35], [49, -33]], [[16, -15], [30, -29], [30, -14], [20, -8]], [[34, -31], [42, -34], [44, -23], [36, -18]]], dec2: [[[14, 4], [28, 7], [30, 14], [18, 10]]], al: 0.86 }, cer: [7, 2, 5] },
+  combat: { n: ['Poings-fusées', 'Éventail de marteaux', 'Pavois de gladiateur', 'Ailes de guerre', 'Cercle des champions'], c: ['#d86e24', '#ffd9a0'], m: ['#5a3428', '#c08a68'],
+    lame: [[-1.8, 0], [-1.8, 0.62], [-7.5, 0.62], [-8.8, 0.68], [-8.8, 0.94], [-7.5, 1], [7.5, 1], [8.8, 0.94], [8.8, 0.68], [7.5, 0.62], [1.8, 0.62], [1.8, 0]], ecu: [[-9, -14], [0, -16], [9, -14], [10.5, 0], [9, 13], [0, 16], [-9, 13], [-10.5, 0]],
+    mot: k3Gon(5, 6.6, -1.5708, 2.9), aile: { fan: [4, -1, 0.42, 42, 5, 1.2], plat: [[-4, 0], [-8, 0.5], [-7, 0.8], [0, 1.06], [7, 0.8], [8, 0.5], [4, 0]] }, cer: [5, 2, 8] },
+};
+var awP = {}, awLame = (k, P, L, w, off = 0) => { const id = [k, L, w, off].join(); return awP[id] || (awP[id] = P.map(([x, d]) => [x * w, off + d * (L - off)])); }; // contour mis à la bonne taille, gardé en mémoire
+var awK = (k, P, s) => { const id = k + s; return awP[id] || (awP[id] = P.map(([x, y]) => [x * s, y * s])); };
+var awCut = (k, P, L, w, off, C) => { const id = ['c', k, L, w, off].join(); return awP[id] || (awP[id] = C ? C.map(([x, d]) => [x * w, off + d * (L - off)]) : P.map(([x, d]) => [x * w * 0.46, off + (0.1 + d * 0.8) * (L - off)])); }; // le cœur clair de la lame
+function awBlade(q, O, V, h, L, w = 1, o = {}) { const B = q.B, k = q.k + (o.p ? 'p' : '') + (w < 0 ? '-' : ''), P = o.p || B.lame, off = o.off || 0; k3Plate(awLame(k, P, L, w, off), O, k3F(V, h), o.th || 2.6, o.c || B.c[0], { d: [[awCut(k, P, L, w, off, !o.p && B.cut), o.c2 || B.c[1]]], w: o.w == null ? 1.4 : o.w, z: o.z }); }
+function awMot(q, O, F, s, th = 2.4, c, o = {}) { const B = q.B; k3Plate(awK(q.k + 'mo', B.mot, s), O, F, th, c || B.c[1], { w: 1.2, ...o, d: B.yeux ? [[awK('yeA', [[-3, -2.5], [-0.8, -2], [-1.2, 0.4], [-3, 0]], s), '#2a1236'], [awK('yeB', [[3, -2.5], [0.8, -2], [1.2, 0.4], [3, 0]], s), '#2a1236']] : o.d }); }
+function awEcu(q, O, F, s, rim, o = {}) { const B = q.B, k = q.k + 'e', w = q.k === 'glace' || q.k === 'plante' ? 0.9 : 0.8; k3Plate(awK(k, B.ecu, s), O, F, 3.4 * s, rim, { w: 1.5, z: o.z, d: [[awK(k + 'i', B.ecu, s * 0.76), B.c[0]], [awK(q.k + 'mo', B.mot, s * w), B.c[1]]] }); }
+var awSpin = (a, tilt = 0) => [[Math.cos(a), 0, Math.sin(a)], [0, 1, tilt], [-Math.sin(a), -tilt, Math.cos(a)]]; // plaque debout qui tourne sur elle-même
+// canons du tireur : O = milieu du tube, r = grosseur, tube vers l'avant
+var AWC = {
+  feu(q, [s, y, f], r) { k3Cyl([s, y, f + 7 * r], [s, y, f - 8 * r], 5 * r, 6 * r, q.B.m[1]); k3Cyl([s, y, f + 15 * r], [s, y, f + 7 * r], 7 * r, 3.6 * r, q.B.c[0], { d: [[k3Gon(8, 5 * r), '#3a1410']] }); k3Flame([s, y, f + 15 * r], [0, -0.15, 1], (9 + Math.sin(q.t * 21 + s) * 3) * r, 4 * r, '#ff7a1c', '#ffe45c', { z: 1 }); },
+  eau(q, [s, y, f], r) { k3Cyl([s, y, f + 4 * r], [s, y, f - 8 * r], 7 * r, 7 * r, q.B.m[1]); for (const [a, b] of [[-3.4, 2.4], [3.4, 2.4], [0, -3.4]]) { k3Cyl([s + a * r, y + b * r, f + 9 * r], [s + a * r, y + b * r, f + 3 * r], 2.8 * r, 2.8 * r, q.B.c[0], { w: 1 }); k3Cyl([s + a * r, y + b * r, f + 15 * r], [s + a * r, y + b * r, f + 9 * r], 0.2, 2.8 * r, q.B.c[1], { w: 1 }); } },
+  plante(q, [s, y, f], r) { k3Cyl([s, y, f + 4 * r], [s, y, f - 9 * r], 4 * r, 3 * r, q.B.m[1]); k3Ball([s, y, f + 1 * r], 7 * r, q.B.c[0]); k3Cyl([s, y, f + 14 * r], [s, y, f + 6 * r], 7.5 * r, 3 * r, '#ff7ab8', { n: 6, d: [[k3Gon(6, 4.4 * r), '#7a1440'], [k3Gon(6, 2 * r), '#ffe14a']] }); for (const a of [0.6, 2.5]) awBlade(q, [s, y, f - 4 * r], [Math.cos(a), -Math.sin(a), -0.5], [0, 0, 1], 15 * r, 0.7 * r); },
+  electrique(q, [s, y, f], r) { k3Cyl([s, y, f + 12 * r], [s, y, f - 8 * r], 2.6 * r, 4 * r, q.B.m[0]); for (const [a, b] of [[-4, 7], [1, 6.2], [6, 5.2]]) k3Cyl([s, y, f + (a + 2.2) * r], [s, y, f + a * r], b * r, b * r, q.B.c[0], { w: 1.2 }); k3Ball([s, y, f + 14 * r], 4.4 * r, '#fff3a0'); const j = Math.floor(q.t * 14), h = n => (skHash(j, n + s) - 0.5) * 12 * r; for (let i = 0; i < 2; i++) { const p = [s + h(i), y + h(i + 4), f + 20 * r]; k3Line([s, y, f + 14 * r], p, 1.2, '#ffffff', { w: 0, z: 2 }); } },
+  roche(q, [s, y, f], r) { k3Cyl([s, y - 2 * r, f + 11 * r], [s, y, f - 8 * r], 8.6 * r, 7 * r, q.B.c[0], { n: 5, d: [[k3Gon(5, 5.8 * r, 0.2), '#3a1c10'], [k3Gon(5, 3.8 * r, 0.2), Math.sin(q.t * 5 + s) > 0 ? '#ffd24a' : '#ff8a2a']] }); k3Cyl([s, y, f + 1 * r], [s, y, f - 3 * r], 9.4 * r, 9.4 * r, q.B.m[0], { n: 6 }); },
+  vol(q, [s, y, f], r) { const a = q.t * 9, D = [[k3Gon(10, 6.6 * r), '#1c3a4a']]; for (let i = 0; i < 4; i++) { const b = a + i * 1.5708, c = Math.cos(b), d = Math.sin(b), R = 6.2 * r; D.push([[[0, 0], [c * R, d * R], [(c - d * 0.5) * R * 0.9, (d + c * 0.5) * R * 0.9]], '#b8f6ff']); } D.push([k3Gon(6, 1.8 * r), '#ffffff']); k3Cyl([s, y, f + 9 * r], [s, y, f - 9 * r], 8.2 * r, 5.4 * r, '#f2fbff', { n: 10, d: D }); k3Cyl([s, y, f + 4 * r], [s, y, f + 1 * r], 8.4 * r, 8.4 * r, q.B.c[1], { n: 10, w: 1 }); k3Flame([s, y, f - 9 * r], [0, 0, -1], (10 + Math.sin(q.t * 25 + s) * 3) * r, 3.4 * r, '#2fd3e0', '#d8fbff'); },
+  psy(q, [s, y, f], r) { k3Cyl([s, y, f + 5 * r], [s, y, f - 8 * r], 3 * r, 4.4 * r, q.B.m[1]); k3Cyl([s, y, f + 10 * r], [s, y, f + 4 * r], 9.4 * r, 3 * r, q.B.c[0], { n: 10, d: [[k3Gon(10, 7.6 * r), '#5a2a8a']] }); k3Line([s, y, f + 9 * r], [s, y, f + 15 * r], 1.4, '#ffffff', { z: 1 }); k3Ball([s, y, f + 16 * r], 2.8 * r, '#ff9ad0', { z: 2 }); const u = (q.t * 1.1 + (s > 0 ? 0.5 : 0)) % 1; k3Ring([s, y, f + (14 + u * 12) * r], [1, 0, 0], [0, 1, 0], (3 + u * 7) * r, 1.5, '#ffb3dc', { w: 0, al: 1 - u, n: 14 }); },
+  tenebres(q, [s, y, f], r) { k3Cyl([s, y, f + 4 * r], [s, y, f - 8 * r], 5.6 * r, 4 * r, q.B.m[1]); k3Ball([s, y, f + 9 * r], (3.6 + Math.sin(q.t * 7) * 0.6) * r, '#b07cff', { z: 1 }); for (let i = 0; i < 4; i++) { const a = i * 1.5708 + 0.785, c = Math.cos(a), d = Math.sin(a); k3Cyl([s + c * 7.5 * r, y + d * 7.5 * r, f + 9 * r], [s + c * 4 * r, y + d * 4 * r, f + 3 * r], 2.3 * r, 2.8 * r, q.B.c[0], { n: 5, w: 1.1 }); k3Cyl([s + c * 2.6 * r, y + d * 2.6 * r, f + 18 * r], [s + c * 7.5 * r, y + d * 7.5 * r, f + 9 * r], 0.2, 2.3 * r, '#ecdcff', { n: 5, w: 1.1 }); } },
+  acier(q, [s, y, f], r) { k3Cyl([s, y, f + 2 * r], [s, y, f - 9 * r], 7.4 * r, 6.4 * r, q.B.m[1]); for (let i = 0; i < 6; i++) { const a = i * 1.0472 + q.t * 4, c = Math.cos(a) * 4 * r, d = Math.sin(a) * 4 * r; k3Cyl([s + c, y + d, f + 16 * r], [s + c, y + d, f + 2 * r], 1.6 * r, 1.6 * r, '#dfe8f5', { n: 5, w: 1 }); } k3Cyl([s, y, f + 12 * r], [s, y, f + 9.6 * r], 6.4 * r, 6.4 * r, q.B.c[1], { w: 1.2, z: 0.4 }); },
+  glace(q, [s, y, f], r) { k3Cyl([s, y, f + 3 * r], [s, y, f - 8 * r], 6.4 * r, 5 * r, q.B.m[1], { n: 6 }); k3Cyl([s, y, f + 23 * r], [s, y, f + 3 * r], 0.2, 4.6 * r, '#d8f4ff', { n: 5 }); for (const a of [0.5, 2.6, 4.7]) k3Cyl([s + Math.cos(a) * 7.5 * r, y + Math.sin(a) * 7.5 * r, f + 12 * r], [s + Math.cos(a) * 4.6 * r, y + Math.sin(a) * 4.6 * r, f + 1 * r], 0.2, 2.6 * r, q.B.c[0], { n: 5, w: 1.1 }); },
+  poison(q, [s, y, f], r) { k3Cyl([s, y, f + 6 * r], [s, y, f - 8 * r], 6.2 * r, 6.2 * r, '#b6ea3c', { n: 9 }); for (const a of [-8, 4]) k3Cyl([s, y, f + (a + 3) * r], [s, y, f + a * r], 7 * r, 7 * r, q.B.m[1], { n: 9, w: 1.1 }); k3Cyl([s, y, f + 11 * r], [s, y, f + 7 * r], 2 * r, 4.6 * r, q.B.m[0]); k3Cyl([s, y, f + 21 * r], [s, y, f + 11 * r], 0.2, 1.5 * r, '#f4ffe0', { n: 5, w: 1 }); const u = (q.t * 1.3 + (s > 0 ? 0.4 : 0)) % 1; k3Ball([s, y + u * 9, f + 21 * r], 1.7 * r * (1 - u * 0.6), '#c4f04a', { w: 0 }); },
+  combat(q, [s, y, f], r) { k3Cyl([s, y, f + 4 * r], [s, y, f - 8 * r], 4.6 * r, 5.6 * r, q.B.m[1]); k3Box([s, y, f + 9 * r], 13 * r, 12 * r, 10 * r, q.B.c[0], { d: [-4.6, -1.5, 1.6, 4.7].map(x => [[[(x - 1.1) * r, -5 * r], [(x + 1.1) * r, -5 * r], [(x + 1.1) * r, 2.6 * r], [(x - 1.1) * r, 2.6 * r]], q.B.c[1]]) }); k3Cyl([s, y, f + 4.6 * r], [s, y, f + 2 * r], 7.4 * r, 7.4 * r, AW_G.au, { w: 1.1 }); k3Flame([s, y, f - 8 * r], [0, 0, -1], (10 + Math.sin(q.t * 25 + s) * 3) * r, 4 * r, '#ff7a1c', '#ffe45c'); },
+};
+var awFr = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
 var AWL = {
   tireur: {
-    sol(q) { const { g, T, t } = q; q.ell(26, 9.5, T.c2, 1.6); for (let i = 0; i < 4; i++) { const a = i * 1.571 + t * 0.5, c = Math.cos(a), s = Math.sin(a); q.line([[c * 20, 1 + s * 7.3], [c * 34, 1 + s * 12.4]], AW_G.au, 2.6); g.strokeStyle = AW_G.au; g.lineWidth = 2.2; g.beginPath(); g.ellipse(0, 1, 31, 11.3, 0, a + 0.5, a + 1.07); g.stroke(); } },
-    vol(q, X, Y, i, a) { const { T, t } = q, d = X < 0 ? 1 : -1; q.poly([[X - 6, Y - 3], [X, Y - 6], [X + 6, Y - 3], [X + 6, Y + 2], [X, Y + 5], [X - 6, Y + 2]], AW_G.stM); q.poly([[X - 4, Y - 3], [X, Y - 5], [X + 4, Y - 3], [X, Y - 1]], AW_G.st, 0); q.poly([[X - d * 5, Y], [X - d * 11, Y], [X - d * 11, Y + 2.4], [X - d * 5, Y + 2.4]], AW_G.stD, 1); q.dot(X, Y + 1, 2.2, Math.sin(t * 6 + i) > -0.6 ? T.c2 : '#fff'); }, // petits drones armés
-    dos(q, big) { const { g, T, t } = q;
-      if (big) { g.globalAlpha = 0.85; g.save(); g.translate(0, -50); g.rotate(t * 0.35); g.strokeStyle = AW_G.au; g.lineWidth = 2; g.beginPath(); g.arc(0, 0, 41, 0, 7); g.stroke(); for (let i = 0; i < 4; i++) { g.rotate(1.5708); q.line([[33, 0], [50, 0]], AW_G.au, 3); g.strokeStyle = T.c2; g.lineWidth = 3; g.beginPath(); g.arc(0, 0, 46, 0.35, 1.2); g.stroke(); } g.restore(); g.globalAlpha = 1; }
-      for (const s of [-1, 1]) { const M = P => P.map(([x, y]) => [s * x, y]), fl = 9 + Math.sin(t * 23 + s) * 3 + (big ? 5 : 0);
-        for (const [x, y] of big ? [[25, -36], [39, -45]] : [[25, -36]]) { q.poly(M([[x - 4, y + 12], [x + 4, y + 12], [x, y + 14 + fl]]), T.c, 0); q.poly(M([[x - 2, y + 12], [x + 2, y + 12], [x, y + 13 + fl * 0.6]]), '#fff', 0); } // flammes
-        q.poly(M([[6, -46], [big ? 52 : 38, big ? -78 : -66], [big ? 56 : 42, big ? -70 : -59], [big ? 44 : 32, big ? -46 : -42], [8, -32]]), AW_G.stD); q.poly(M([[9, -45], [big ? 50 : 37, big ? -75 : -63], [big ? 49 : 36, big ? -68 : -57], [10, -39]]), AW_G.st, 0); q.poly(M([[12, -38], [big ? 48 : 35, big ? -65 : -54], [big ? 43 : 31, big ? -50 : -45], [12, -34]]), T.c, 0);
-        for (const [x, y] of big ? [[25, -36], [39, -45]] : [[25, -36]]) { q.poly(M([[x - 5, y - 3], [x + 5, y - 3], [x + 6, y + 9], [x + 4, y + 13], [x - 4, y + 13], [x - 6, y + 9]]), AW_G.stM); q.poly(M([[x - 5, y + 3], [x + 5, y + 3], [x + 5.5, y + 6], [x - 5.5, y + 6]]), T.c2, 0); }
-        if (big) { q.poly(M([[13, -56], [19, -56], [19, -96], [13, -96]]), AW_G.stM); q.poly(M([[14, -56], [16, -56], [16, -95], [14, -95]]), AW_G.st, 0); q.poly(M([[11, -88], [21, -88], [21, -98], [11, -98]]), T.c); } // canons d'épaule
-      } },
-    tete(q, Y) { const { g, T, t } = q; g.strokeStyle = AW_G.K; g.lineWidth = 5; g.beginPath(); g.arc(0, Y, 7.5, 0, 7); g.stroke(); g.strokeStyle = AW_G.au; g.lineWidth = 2.4; g.beginPath(); g.arc(0, Y, 7.5, 0, 7); g.stroke(); for (let i = 0; i < 4; i++) { const a = i * 1.571 + t * 1.2, c = Math.cos(a), s = Math.sin(a); q.line([[c * 5, Y + s * 5], [c * 12, Y + s * 12]], AW_G.K, 5); q.line([[c * 5, Y + s * 5], [c * 12, Y + s * 12]], AW_G.au, 2.4); } q.dot(0, Y, 2.2, T.c2); },
+    sol(q) { q.ell(26, 9.5, q.T.c2, 1.6); for (let i = 0; i < 4; i++) { const { g, t } = q, a = i * 1.571 + t * 0.5; g.strokeStyle = AW_G.au; g.lineWidth = 2.2; g.beginPath(); g.ellipse(0, 1, 31, 11.8, 0, a + 0.35, a + 1.22); g.stroke(); } q.sym(4, 31, 0.5, 0.95, q.B.c[0]); },
+    vol(q, O, i) { const [s, y, f] = O; k3Cyl([s, y, f + 5], [s, y, f - 5], 4, 5, q.B.m[1], { n: 6 }); k3Cyl([s, y, f + 11], [s, y, f + 5], 1.7, 2.2, q.B.m[0], { n: 6, w: 1.1 }); k3Ball([s, y - 4.6, f + 1], 2.3, Math.sin(q.t * 6 + i) > -0.6 ? q.B.c[1] : '#ffffff'); for (const d of [-1, 1]) awBlade(q, [s + d * 4, y, f - 2], [d, -0.5, -0.5], [0, 0, 1], 11, 0.55, { th: 1.6, w: 1.1 }); }, // drones armés
+    dos(q, big) { const { B, t, T } = q; k3Box([0, -42, -11], 15, 20, 8, B.m[0], { d: [[[[-5, -7], [5, -7], [5, -1], [-5, -1]], B.c[0]], [awK(q.k + 'mo', B.mot, 0.62).map(([x, y]) => [x, y + 4.5]), B.c[1]]] });
+      for (const s of [-1, 1]) { k3Cyl([s * 7, -31, -12], [s * 7, -36, -12], 4.2, 3, B.m[1], { w: 1.2 }); k3Flame([s * 7, -31, -12], [s * 0.1, 1, -0.2], (big ? 17 : 12) + Math.sin(t * 23 + s) * 3, 3.2, T.c, T.c2);
+        k3Cyl([s * (big ? 21 : 18), big ? -58 : -54, -7], [s * 5, -47, -11], 2.4, 3, B.m[1], { n: 6, w: 1.2 }); AWC[q.k](q, [s * (big ? 23 : 19), big ? -60 : -55, -5], big ? 1.08 : 0.92);
+        awBlade(q, [s * 8, -48, -14], [s * 0.9, -0.75, -0.55], [0, 0.2, 1], big ? 44 : 30, 0.95 * s, { th: 2.2 }); awBlade(q, [s * 8, -40, -14], [s, 0.05, -0.55], [0, 0.2, 1], big ? 34 : 23, 0.8 * s, { th: 2.2 });
+        if (big) { AWC[q.k](q, [s * 36, -45, -8], 0.74); k3Cyl([s * 34, -45, -9], [s * 20, -56, -8], 1.8, 2.2, B.m[1], { n: 6, w: 1.1 }); } } },
+    tete(q, Y) { const { B, t } = q; k3Ring([0, Y, 0], [1, 0, 0], [0, 0.35, 0.94], 10, 2.4, AW_G.au, { n: 18 }); for (let i = 0; i < 4; i++) { const a = i * 1.5708 + t * 1.2, c = Math.cos(a), d = Math.sin(a), p = r => [c * r, Y + d * r * 0.35, d * r * 0.94]; k3Line(p(7), p(14), 2, B.c[0]); } awMot(q, [0, Y - 8 + Math.sin(t * 3), 0], awSpin(t * 1.4), 0.9); }, // viseur
   },
   guerrier: {
-    sol(q) { const { g, T, t } = q; for (let i = 0; i < 10; i++) { const a = i * 0.6283 + t * 0.6, p = (r, d) => [Math.cos(a + d) * r, 1 + Math.sin(a + d) * r * 0.37]; q.poly([p(24, -0.13), p(i % 2 ? 33 : 38, 0), p(24, 0.13)], i % 2 ? T.c : AW_G.au, 0.8); } q.ell(24, 9, T.c2, 2); },
-    vol(q, X, Y, i) { q.blade(X, Y - 13, Math.PI / 2, 26, 0.85); }, // épées qui flottent, pointe en bas
-    dos(q, big) { const { T, t } = q, L = big ? [-1.72, 1.72, -1.32, 1.32, -0.92, 0.92, -0.52, 0.52, 0] : [-1.2, 1.2, -0.7, 0.7];
-      if (big) for (let i = 0; i < 9; i++) { const a = -2.75 + i * 0.295, r = 44 + Math.sin(t * 9 + i * 2.1) * 6 + (i % 2) * 8, p = (d, r) => [Math.cos(a + d) * r, -40 + Math.sin(a + d) * r]; q.poly([p(-0.17, 16), p(-0.1, 32), p(0, r), p(0.12, 30), p(0.17, 16)], T.c, 0); } // flammes
-      for (const d of L) q.blade(0, -38, d - 1.5708 + Math.sin(t * 2) * 0.03 * Math.sign(d), big ? 58 - Math.abs(d) * 3 : 46, 1, 11); },
-    tete(q, Y) { for (const s of [-1, 1]) { const M = P => P.map(([x, y]) => [s * x, Y + y]); q.poly(M([[3, 5], [11, 3], [18, -3], [20, -13], [14, -6], [8, -3], [3, -2]]), AW_G.auL); q.poly(M([[5, 5], [12, 3], [18, -3], [19.5, -10], [16, -2], [10, 2]]), AW_G.auD, 0); } q.poly([[-6, Y + 6], [-7, Y - 3], [0, Y - 9], [7, Y - 3], [6, Y + 6]], AW_G.au); q.poly([[0, Y - 6], [3, Y - 1], [0, Y + 4], [-3, Y - 1]], q.T.c, 0); }, // casque à cornes
+    sol(q) { const { T, t } = q; for (let i = 0; i < 12; i++) { const a = i * 0.5236 + t * 0.6, p = (r, d) => [Math.cos(a + d) * r, 1 + Math.sin(a + d) * r * 0.38]; if (i % 2) q.poly([p(24, -0.13), p(36, 0), p(24, 0.13)], AW_G.au, 0.8); } q.sym(6, 31, 0.6, 1, q.B.c[0]); q.ell(23, 8.7, T.c2, 2); },
+    vol(q, O, i) { const a = q.t * 1.6 + i, O2 = [O[0], O[1] - 12, O[2]]; k3Plate([[-6, -1.4], [6, -1.4], [6, 1.4], [-6, 1.4]], [O2[0], O2[1] + 4, O2[2]], awSpin(a), 3, AW_G.au, { w: 1.2 }); awBlade(q, O2, [0, 1, 0], [-Math.sin(a), 0, Math.cos(a)], 30, 0.75, { off: 6 }); k3Cyl([O2[0], O2[1] + 3, O2[2]], [O2[0], O2[1] - 3, O2[2]], 1.5, 1.7, '#6a3a22', { n: 6, w: 1.1, z: 0.2 }); }, // armes qui flottent, pointe en bas
+    dos(q, big) { const { B, t } = q, L = big ? [-2.02, 2.02, -1.4, 1.4, -0.74, 0.74, 0] : [-1.45, 1.45, -0.75, 0.75, 0]; if (big) k3Ring([0, -40, -13], [1, 0, 0], [0, 1, 0], 21, 3, AW_G.au, { n: 22 });
+      L.forEach((d, i) => { const a = d + Math.sin(t * 2 + i) * 0.03 * Math.sign(d), V = [Math.sin(a), -Math.cos(a), -0.2], f = -9 - (i >> 1) * 1.6, at = r => [V[0] * r, -39 + V[1] * r, f + V[2] * r], w = (d < 0 ? -1 : 1) * (big ? 1.18 : 1.05), F = k3F(V, [0, 0, 1]), l = (big ? 62 : 48) - Math.abs(d) * 4;
+        k3Cyl(at(11), at(2), 1.7, 1.9, '#6a3a22', { n: 6, w: 1.1 }); awBlade(q, at(0), V, [0, 0, 1], l, w, { off: 13, th: 3 }); k3Plate([[-7, 11], [7, 11], [5.6, 14.4], [-5.6, 14.4]], at(0), F, 4.4, AW_G.au, { w: 1.3, z: 0.3 }); k3Ball(at(1.4), 2.4, B.c[1]); });
+      k3Cyl([0, -39, -6], [0, -39, -13], 6.5, 7.5, B.m[1], { d: [[k3Gon(8, 4.4), B.c[0]]] }); },
+    tete(q, Y) { const { B } = q; for (const s of [-1, 1]) { const A = [s * 5, Y + 5, -1], M = [s * 14, Y + 1, -2], E = [s * 19, Y - 8, -1]; k3Cyl(M, A, 2.8, 3.8, AW_G.auL, { n: 6, w: 1.2 }); k3Cyl(E, M, 2, 2.8, AW_G.auL, { n: 6, w: 1.2 }); awBlade(q, [s * 18.6, Y - 6, -1], [s * 0.15, -1, 0.1], [0, 0, 1], 17, 0.55 * s, { th: 2, w: 1.1 }); } k3Cyl([0, Y + 2, 0], [0, Y + 7, 0], 6, 8, AW_G.au, { w: 1.2 }); awMot(q, [0, Y + 1, 7.5], awFr, 0.85, 2); }, // casque à cornes de la matière
   },
-  tank: { fond: 1,
-    sol(q) { const { T, t } = q, H = (r, d = 0) => Array.from({ length: 6 }, (_, i) => { const a = i * 1.0472 + d; return [Math.cos(a) * r, 1 + Math.sin(a) * r * 0.38]; }); const A = H(35), B = H(27); for (let i = 0; i < 6; i++) { const j = (i + 1) % 6, m = (p, r, k) => [p[0] + (r[0] - p[0]) * k, p[1] + (r[1] - p[1]) * k]; q.poly([m(A[i], A[j], 0.1), m(A[i], A[j], 0.9), m(B[i], B[j], 0.9), m(B[i], B[j], 0.1)], (i + Math.floor(t * 2)) % 6 ? T.c : AW_G.au, 0.9); } },
-    vol(q, X, Y) { const H = k => Array.from({ length: 6 }, (_, i) => [X + Math.cos(i * 1.0472 + 0.5236) * 9 * k, Y + Math.sin(i * 1.0472 + 0.5236) * 10 * k]); q.poly(H(1), AW_G.au); q.poly(H(0.74), q.T.c, 0); q.poly([[X - 1.5, Y - 5], [X + 1.5, Y - 5], [X + 1.5, Y + 5], [X - 1.5, Y + 5]], '#fff', 0); q.poly([[X - 5, Y - 1.5], [X + 5, Y - 1.5], [X + 5, Y + 1.5], [X - 5, Y + 1.5]], '#fff', 0); }, // boucliers hexagonaux
-    dos(q, big) { const { g, T, t } = q, cy = big ? -46 : -44, R = big ? 45 : 37;
-      const sh = (d, r, z) => { const X = Math.sin(d) * r, Y = cy - Math.cos(d) * r + Math.sin(t * 2.2 + Math.abs(d) * 2) * 1.2, a = d * 0.42, c = Math.cos(a), s = Math.sin(a), P = (L, k) => L.map(([x, y]) => { x *= z * k; y = (y * k) * z; return [X + x * c - y * s, Y + x * s + y * c]; }), F = [[-11, -12], [-5, -11], [0, -15], [5, -11], [11, -12], [11, 1], [7, 10], [0, 17], [-7, 10], [-11, 1]];
-        q.poly(P(F, 1), AW_G.au, 1.7); q.poly(P(F, 0.76), T.c, 0); q.poly(P([[0, -15], [5, -11], [11, -12], [11, 1], [7, 10], [0, 17]], 0.76), 'rgba(0,0,0,.26)', 0); q.poly(P([[-1.8, -9], [1.8, -9], [1.8, -3], [7, -3], [7, 0.6], [1.8, 0.6], [1.8, 10], [-1.8, 10], [-1.8, 0.6], [-7, 0.6], [-7, -3], [-1.8, -3]], 1), T.c2, 0); }; // écu à bord doré et croix
-      if (big) { g.save(); g.translate(0, cy); for (let i = 0; i < 9; i++) { const d = -2.24 + i * 0.56, p = (e, r) => [Math.sin(d + e) * r, -Math.cos(d + e) * r]; q.poly([p(-0.09, 40), p(0, 64), p(0.09, 40)], AW_G.st, 1.4); q.poly([p(0, 40), p(0, 64), p(0.09, 40)], AW_G.stM, 0); } for (const [c, w] of [[AW_G.K, 7], [AW_G.au, 4], [AW_G.auL, 1.2]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, 0, 41, 2.3, 7.125); g.stroke(); } g.restore(); } // anneau et pointes d'acier
-      for (const d of big ? [-2.04, 2.04, -1.48, 1.48, -0.92, 0.92, -0.38, 0.38] : [-1.55, 1.55, -0.85, 0.85]) sh(d, big && Math.abs(d) < 0.5 ? R + 3 : R, big ? 0.98 : 1.02); },
-    tete(q, Y) { const { T } = q, P = [[-9, Y + 1]]; for (let i = 0; i <= 8; i++) { const a = -2.95 + i * 0.345, r = i % 2 ? 15 : 12.5; P.push([Math.cos(a) * r, Y + 1 + Math.sin(a) * r]); } P.push([9, Y + 1]); q.poly(P, T.c); q.poly([[-6, Y], [-5, Y - 7], [0, Y - 9], [5, Y - 7], [6, Y]], T.c2, 0); q.poly([[-11, Y + 7], [-10, Y - 1], [0, Y - 5], [10, Y - 1], [11, Y + 7], [5, Y + 7], [0, Y + 2], [-5, Y + 7]], AW_G.au); q.poly([[-9, Y + 1], [0, Y - 3], [9, Y + 1], [0, Y - 0.5]], AW_G.auL, 0); }, // casque à crête
+  tank: {
+    sol(q) { const { T, t } = q, H = r => Array.from({ length: 6 }, (_, i) => { const a = i * 1.0472; return [Math.cos(a) * r, 1 + Math.sin(a) * r * 0.38]; }), A = H(36), C = H(29), m = (p, r, k) => [p[0] + (r[0] - p[0]) * k, p[1] + (r[1] - p[1]) * k]; for (let i = 0; i < 6; i++) { const j = (i + 1) % 6; q.poly([m(A[i], A[j], 0.1), m(A[i], A[j], 0.9), m(C[i], C[j], 0.9), m(C[i], C[j], 0.1)], (i + Math.floor(t * 2)) % 6 ? T.c : AW_G.au, 0.9); } q.sym(3, 20, 0.5, 1, q.B.c[1]); },
+    vol(q, O) { const a = Math.atan2(O[0], O[2]); awEcu(q, O, [[Math.cos(a), 0, -Math.sin(a)], [0, 1, 0], [Math.sin(a), 0, Math.cos(a)]], 0.78, AW_G.au); }, // petits boucliers tournés vers l'extérieur
+    dos(q, big) { // rempart arrondi, collé au dos : deux rangs de boucliers qui se chevauchent sur un fond plein, sans aucun vide ; le haut dessine un arc de cercle
+      const { B, t } = q, R = big ? 32 : 29, y0 = -33, H = big ? 47 : 30, rim = big ? AW_G.au : B.m[1], F = d => [[Math.cos(d), 0, Math.sin(d)], [0, 1, 0], [Math.sin(d), 0, -Math.cos(d)]], at = (d, y, r = R) => [Math.sin(d) * r, y, 3 - Math.cos(d) * r], top = d => y0 - H * Math.sqrt(Math.max(0, 1 - (d / 1.36) ** 2));
+      const M = big ? 11 : 9, st = 2.56 / M, hw = R * Math.tan(st / 2) * 1.12; for (let i = 0; i < M; i++) { const d = -1.28 + (i + 0.5) * st, a = top(d - st / 2), b = top(d + st / 2); k3Plate([[-hw, a], [hw, b], [hw, y0 + 11], [-hw, y0 + 11]], at(d, 0), F(d), 1.6, i % 2 ? B.m[0] : B.m[1], { w: 1.2, z: -2 }); }
+      if (big) for (let i = 0; i < 7; i++) { const d = -1.14 + i * 0.38, s = Math.sin(d); awBlade(q, at(d, top(d) + 9), [s * 0.75, -1, -Math.cos(d) * 0.3], F(d)[2], 25 - Math.abs(d) * 3, d < 0 ? -0.8 : 0.8, { th: 2.2, z: -1 }); } // pointes du type, plantées dans le haut du rempart
+      const row = (n, w, yy, s, z) => { for (let i = 0; i < n; i++) { const d = n > 1 ? -w + i * 2 * w / (n - 1) : 0; awEcu(q, at(d, yy(d) + Math.sin(t * 2.2 + Math.abs(d) * 2) * 0.6, R + 1), F(d), s, rim, { z }); } };
+      row(big ? 6 : 5, big ? 1.02 : 0.96, d => top(d) + 9, 0.82, 1); if (big) row(5, 0.84, d => (top(d) + 9 + y0) / 2 + 1, 0.82, 1.5); row(6, 1.2, () => y0 + 2, 0.82, 2);
+      for (const s of [-1, 1]) k3Cyl([s * 9, -42, -28], [s * 7, -42, -8], 2, 3, B.m[1], { n: 6, w: 1.1 }); },
+    tete(q, Y) { const { B } = q; k3Cyl([0, Y + 1, 0], [0, Y + 6, 0], 7, 9.5, AW_G.au, { w: 1.3 }); for (let i = 0; i < 5; i++) { const a = -0.95 + i * 0.475; awBlade(q, [0, Y + 2, Math.sin(-a) * 5], [0, -Math.cos(a), -Math.sin(a) * 1.1], [1, 0, 0], 20 - Math.abs(a) * 4, 0.72, { th: 2.6, w: 1.2 }); } awMot(q, [0, Y + 2.5, 9], awFr, 0.7, 2); }, // crête
   },
   soigneur: {
-    sol(q) { const { g, T, t } = q; for (let i = 0; i < 8; i++) { const a = i * 0.7854 + t * 0.35, c = Math.cos(a), s = Math.sin(a), p = (r, d) => [Math.cos(a + d) * r, 1 + Math.sin(a + d) * r * 0.38]; q.poly([p(15, 0), p(25, -0.27), p(33, -0.13), p(37, 0), p(33, 0.13), p(25, 0.27)], i % 2 ? T.c2 : '#ffffff', 0.9); } q.ell(14, 5.3, AW_G.au, 2); },
-    vol(q, X, Y) { const k = 6.5, w = 2.3; q.poly([[X - w, Y - k], [X + w, Y - k], [X + w, Y - w], [X + k, Y - w], [X + k, Y + w], [X + w, Y + w], [X + w, Y + k], [X - w, Y + k], [X - w, Y + w], [X - k, Y + w], [X - k, Y - w], [X - w, Y - w]], '#ffffff', 1.8); q.dot(X, Y, 1.8, '#3dff8a'); }, // croix de soin
-    dos(q, big) { const { g, T, t } = q, fl = Math.sin(t * 2.4) * 0.07;
-      if (big) { g.globalAlpha = 0.75; for (let i = 0; i < 14; i++) { const a = i * 0.4488 + t * 0.15, r = i % 2 ? 54 : 44; q.poly([[Math.cos(a - 0.05) * 20, -56 + Math.sin(a - 0.05) * 20], [Math.cos(a) * r, -56 + Math.sin(a) * r], [Math.cos(a + 0.05) * 20, -56 + Math.sin(a + 0.05) * 20]], AW_G.auL, 0); } g.globalAlpha = 1; } // rayons
-      const plume = (s, bx, by, a, l, c) => { const p = (d, w) => [s * (bx + Math.cos(a) * d - Math.sin(a) * w), by + Math.sin(a) * d + Math.cos(a) * w]; g.beginPath(); g.moveTo(...p(0, -2)); g.bezierCurveTo(...p(l * 0.4, -7), ...p(l * 0.95, -6), ...p(l, 1)); g.bezierCurveTo(...p(l * 0.8, 6), ...p(l * 0.35, 5), ...p(0, 3)); g.closePath(); g.strokeStyle = AW_G.K; g.lineWidth = 3; g.stroke(); g.fillStyle = c; g.fill(); q.poly([p(l * 0.62, -4.2), p(l * 0.95, -2.5), p(l, 1), p(l * 0.75, 3.6)], T.c2, 0); };
-      for (const s of [-1, 1]) { if (big) for (let i = 4; i >= 0; i--) plume(s, 9, -31 + i * 1.5, 0.15 + i * 0.25 - fl, 38 - i * 4, '#dfe8f4'); // 2e paire, en bas
-        const m = big ? 7 : 6; for (let i = m - 1; i >= 0; i--) plume(s, 9 + (m - i) * 0.6, -44 + i * 2.2, (big ? -1.15 : -0.95) + i * 0.27 + fl, (big ? 56 : 42) - i * (big ? 5 : 4), i % 2 ? '#eef4fc' : '#ffffff'); q.dot(s * 10, -40, 4, AW_G.au, 1.5); } },
-    tete(q, Y) { const { g } = q; for (const [c, w] of [[AW_G.K, 7], [AW_G.au, 4], [AW_G.auL, 1.6]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.ellipse(0, Y + 2, 14, 4.8, 0, 0, 7); g.stroke(); } }, // auréole
+    sol(q) { const { t } = q; for (let i = 0; i < 8; i++) { const a = i * 0.7854 + t * 0.35, p = (r, d) => [Math.cos(a + d) * r, 1 + Math.sin(a + d) * r * 0.38]; q.poly([p(15, 0), p(25, -0.27), p(33, -0.13), p(37, 0), p(33, 0.13), p(25, 0.27)], i % 2 ? q.B.c[0] : '#ffffff', 0.9); } q.sym(4, 27, 0.35, 0.8, q.B.c[1]); q.ell(14, 5.3, AW_G.au, 2); },
+    vol(q, O, i) { const a = q.t * 1.5 + i; if (i % 2) return awMot(q, O, awSpin(a), 1.25, 3, q.B.c[0]); const k = 6.8, w = 2.4; k3Plate([[-w, -k], [w, -k], [w, -w], [k, -w], [k, w], [w, w], [w, k], [-w, k], [-w, w], [-k, w], [-k, -w], [-w, -w]], O, awSpin(a), 3.6, '#ffffff', { d: [[k3Gon(6, 2), q.B.c[0]]] }); }, // croix de soin et emblème
+    dos(q, big) { const { B, t } = q, A = B.aile, fl = Math.sin(t * 2.4) * 0.1, k = big ? 1.12 : 0.86; k3Cyl([0, -42, -6], [0, -42, -12], 5, 6.5, AW_G.au, { d: [[k3Gon(8, 3.4), B.c[0]]] });
+      for (const s of [-1, 1]) {
+        if (A.fan) { const [m, a0, da, l, dl, w] = A.fan, go = (n, b0, L, y0, sw) => { for (let i = n - 1; i >= 0; i--) { const a = b0 + i * da + fl * (1 - i / n); awBlade(q, [s * (6 + (n - i) * 0.5), y0 + i * 2, -9 - i * 0.9], [s * Math.cos(a), Math.sin(a), -sw - fl], [0, 0, 1], (L - i * dl) * k, w * s * (big ? 1.15 : 1), { th: 2.4, p: A.plat, c: i % 2 ? volC(B.c[0], 0.2) : B.c[0] }); } }; if (big) go(3, 0.35, l * 0.66, -36, 0.5); go(m, a0, l, -46, 0.38); }
+        else { const c = Math.cos(0.42 + fl), d = -Math.sin(0.42 + fl), F = [[s * c, 0, d], [0, 1, 0], k3X([s * c, 0, d], [0, 1, 0])], go = (z, y, K) => A.mem.forEach((P, i) => { const sc = p => awK(q.k + 'w' + i, p, K); k3Plate(sc(P), [s * 4, y + i * 2, -9 - i - z], F, 2.2, i ? volC(B.c[0], 0.15) : B.c[0], { al: A.al, d: ((i ? A.dec2 : A.dec) || []).map((D, j) => { const cc = typeof D[D.length - 1] === 'string' ? D[D.length - 1] : B.c[1]; return [awK(q.k + 'd' + i + j, D.filter(p => typeof p !== 'string'), K), cc]; }) }); }); if (big) go(3, -33, 0.72); go(0, -45, k); } } },
+    tete(q, Y) { const { t } = q; k3Ring([0, Y + 1, 0], [1, 0, 0], [0, 0.1, 1], 13.5, 3.6, AW_G.au, { n: 24 }); for (let i = 0; i < 3; i++) { const a = i * 2.0944 + t * 0.9; awMot(q, [Math.cos(a) * 13.5, Y + 1 - 5, Math.sin(a) * 13.5], awSpin(a + 1.57), 0.72, 2, q.B.c[0]); } }, // auréole et ses emblèmes
   },
-  mage: { fond: 1,
-    sol(q) { const { T, t } = q, p = (i, r) => { const a = i * 1.2566 + t * 0.5; return [Math.cos(a) * r, 1 + Math.sin(a) * r * 0.38]; }; q.ell(35, 13, T.c2, 2); q.ell(30, 11, AW_G.au, 1.2); for (let i = 0; i < 5; i++) q.line([p(i, 30), p(i + 2, 30)], T.c2, 1.8); for (let i = 0; i < 5; i++) { const [x, y] = p(i, 34); q.dot(x, y, 2.6, AW_G.au, 1); } }, // étoile à 5 branches
-    vol(q, X, Y, i) { const { g, T, t } = q; for (let j = 3; j > 0; j--) { g.globalAlpha = 0.5 - j * 0.12; q.dot(X, Y + j * 5, 5 - j, T.c); } g.globalAlpha = 1; q.dot(X, Y, 5.4, T.c, 1.6); q.dot(X - 1.2, Y - 1.4, 2.6, T.c2); q.dot(X - 1.8, Y - 2, 1.1, '#fff'); }, // orbes
-    dos(q, big) { const { g, T, t } = q, R = big ? 45 : 35, star = (n, st, r, a0, c, w) => { for (let i = 0; i < n; i++) { const a = i / n * 6.2832 + a0, b = (i + st) / n * 6.2832 + a0; q.line([[Math.cos(a) * r, Math.sin(a) * r], [Math.cos(b) * r, Math.sin(b) * r]], c, w); } };
-      g.save(); g.translate(0, -50); g.globalAlpha = 0.5; q.dot(0, 0, R, AW_G.K); g.globalAlpha = 1; for (const [r, c, w] of [[R, AW_G.K, 6], [R, T.c2, 3], [R - 6, AW_G.au, 1.4]]) { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.arc(0, 0, r, 0, 7); g.stroke(); }
-      star(6, 2, R - 6, t * 0.4, T.c2, 2); if (big) { star(8, 3, R - 6, -t * 0.3, AW_G.au, 1.2); for (let i = 0; i < 16; i++) { const a = i * 0.3927 - t * 0.4, c = Math.cos(a), s = Math.sin(a); q.line([[c * (R + 2), s * (R + 2)], [c * (R + (i % 2 ? 5 : 8)), s * (R + (i % 2 ? 5 : 8))]], AW_G.au, 2); } }
-      const m = big ? 6 : 5; for (let i = 0; i < m; i++) { const a = big ? i * 1.0472 + t * 0.4 : -2.75 + i * 0.59, r = R + (big ? 9 : 5) + Math.sin(t * 2.5 + i) * 1.5, x = Math.cos(a) * r, y = Math.sin(a) * r, k = big ? 1.15 : 1; q.poly([[x, y - 9 * k], [x + 4.5 * k, y - 1], [x, y + 9 * k], [x - 4.5 * k, y - 1]], T.c, 1.6); q.poly([[x, y - 9 * k], [x, y + 9 * k], [x - 4.5 * k, y - 1]], T.c2, 0); } g.restore(); }, // cristaux autour du cercle
-    tete(q, Y) { const { g, t } = q; for (const [c, w] of [[AW_G.K, 3.2], [AW_G.au, 0]]) { g.beginPath(); g.arc(0, Y - 3, 11, 0.25, 2.9); g.quadraticCurveTo(0, Y + 7, 10.6, Y - 0.3); g.closePath(); if (w) { g.strokeStyle = c; g.lineWidth = w; g.lineJoin = 'round'; g.stroke(); } else { g.fillStyle = c; g.fill(); } } const k = 1 + Math.sin(t * 4) * 0.08, P = []; for (let i = 0; i < 8; i++) { const a = i * 0.7854 - 1.5708, r = (i % 2 ? 2.8 : 8.5) * k; P.push([Math.cos(a) * r, Y - 7 + Math.sin(a) * r]); } q.poly(P, q.T.c2, 1.4); }, // croissant et étoile
+  mage: {
+    sol(q) { const { T, t } = q, n = q.B.cer[0], st = q.B.cer[1], p = (i, r) => { const a = i / n * 6.2832 + t * 0.5; return [Math.cos(a) * r, 1 + Math.sin(a) * r * 0.38]; }; q.ell(36, 13.7, T.c2, 2); q.ell(30, 11.4, AW_G.au, 1.2); for (let i = 0; i < n; i++) q.line([p(i, 30), p(i + st, 30)], T.c2, 1.8); q.sym(n, 34, 0.5, 0.9, q.B.c[0]); },
+    vol(q, O, i) { const { t, B } = q, [s, y, f] = O; k3Cyl([s, y - 8, f], [s, y, f], 0.2, 5, B.c[0], { n: 5, w: 1.3 }); k3Cyl([s, y + 8, f], [s, y, f], 0.2, 5, B.c[0], { n: 5, w: 1.3 }); const a = t * 2 + i; k3Ring(O, [1, 0, 0], [0, 0.4, 0.92], 8.5, 1.5, B.c[1], { n: 14 }); awMot(q, [s + Math.cos(a) * 8.5, y + Math.sin(a) * 3.4, f + Math.sin(a) * 7.8], awSpin(a), 0.45, 1.4); }, // cristal et son anneau
+    dos(q, big) { const { B, t } = q, [n, st, m] = B.cer, R = big ? 42 : 33, O = [0, -50, -13], at = (a, r, z = 0) => [Math.cos(a) * r, O[1] + Math.sin(a) * r, O[2] + z];
+      k3Ring([0, O[1], O[2] - 2.5], [1, 0, 0], [0, 1, 0], R, 3.4, B.m[0], { n: 30 }); k3Ring(O, [1, 0, 0], [0, 1, 0], R, 3, B.c[0], { n: 30 }); k3Ring(O, [1, 0, 0], [0, 1, 0], R - 6, 1.3, AW_G.au, { n: 26, w: 0 });
+      if (K3.sa > -0.3) for (let i = 0; i < n; i++) { const a = i / n * 6.2832 + t * 0.4, b = (i + st) / n * 6.2832 + t * 0.4; k3Line(at(a, R - 6), at(b, R - 6), 1.8, B.c[1], { w: 0 }); }
+      for (let i = 0; i < m; i++) { const a = i / m * 6.2832 - t * 0.25, V = [Math.cos(a), Math.sin(a), 0.12]; awBlade(q, at(a, R), V, [0, 0, 1], big ? 20 : 15, m > 9 ? 0.55 : 0.8, { th: 2.4, w: 1.2 }); } // rayons
+      const e = big ? 5 : 3; for (let i = 0; i < e; i++) { const a = i / e * 6.2832 + t * 0.55; awMot(q, at(a, R - 6, 2), [[1, 0, 0], [0, 1, 0], [0, 0, 1]], big ? 1.1 : 0.95, 3, B.c[1]); }
+      if (big) { const w = t * 0.5, U = [Math.cos(w), 0, Math.sin(w)], V = [-Math.sin(w) * 0.35, 0.94, Math.cos(w) * 0.35]; k3World(() => { k3Ring([0, -44, 0], [1, 0, 0], [0, 0.32, 0.95], 34, 2, AW_G.au, { n: 30 }); for (let i = 0; i < 3; i++) { const a = -t * 0.9 + i * 2.0944; k3Ball([Math.cos(a) * 34, -44 + Math.sin(a) * 10.9, Math.sin(a) * 32.3], 3.4, B.c[0]); } }); } }, // 2e anneau, qui fait le tour du robot
+    tete(q, Y) { const { t, B } = q; k3Cyl([0, Y + 4, 0], [0, Y + 7, 0], 8.6, 8.6, AW_G.au, { n: 10, w: 1.2 }); for (let i = 0; i < 6; i++) { const a = i * 1.0472 + 0.52, c = Math.cos(a), s = Math.sin(a); awBlade(q, [c * 8, Y + 5, s * 8], [c * 0.35, -1, s * 0.35], [c, 0, s], 13, 0.48, { th: 1.8, w: 1.1 }); } awMot(q, [0, Y - 11 + Math.sin(t * 3), 0], awSpin(t * 1.3), 1.1, 2.6, B.c[1]); }, // couronne et emblème
   },
 };
+var AW_LOOK = key => AWT[ROBOTS[key].type].n[Math.max(0, ['tireur', 'guerrier', 'tank', 'soigneur', 'mage'].indexOf(roleOf(key)))];
 // en combat (o.fight), l'allure est réduite pour laisser voir l'arène et les esquives ; taille entière dans les menus et le vaisseau
 var AW_FIGHT = { sol: 0.74, dos: 0.58, vol: 0.7, tete: 0.68 };
 var AW_GAR = { sol: 0.78, dos: 0.68, vol: 0.75, tete: 0.62 }, AW_CARD = { sol: 0.58, dos: 0.54, vol: 0.6, tete: 0.46 }; // fiche du Garage et onglet Éveil ; cartes des robots (o.awf)
-function awDraw(g, R, n, x, y, o, front) { // appelé avant (front = false) et après le dessin du robot : cercle (I), objets qui flottent (II), dos (III), coiffe (IV), grande forme (V)
-  const T = tc(R.type), t = o.t || 0, back = !!o.back, L = AWL[R.role] || AWL.tireur, big = n >= 5; g.save(); g.translate(x, y); g.lineJoin = 'round';
-  const poly = (P, f, w = 1.5) => { g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); if (w) { g.strokeStyle = AW_G.K; g.lineWidth = w * 2; g.stroke(); } g.fillStyle = f; g.fill(); };
-  const q = { g, T, t, poly, line: (P, c, w) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); },
-    dot: (X, Y, r, c, w = 0) => { g.beginPath(); g.arc(X, Y, r, 0, 7); if (w) { g.strokeStyle = AW_G.K; g.lineWidth = w * 2; g.stroke(); } g.fillStyle = c; g.fill(); }, ell: (rx, ry, c, w) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.ellipse(0, 1, rx, ry, 0, 0, 7); g.stroke(); },
-    blade: (X, Y, a, l, k = 1, off = 0) => { const c = Math.cos(a), s = Math.sin(a), p = (d, w) => [X + c * (d + off) - s * w * k, Y + s * (d + off) + c * w * k], e = l - off; poly([p(0, -1.6), p(6, -1.6), p(6, 1.6), p(0, 1.6)], '#6a3a22'); poly([p(9, -4), p(e - 9, -3.4), p(e, 0), p(e - 9, 3.4), p(9, 4)], AW_G.st); poly([p(9, 0), p(e, 0), p(e - 9, 3.4), p(9, 4)], T.c, 0); poly([p(6, -7), p(9.5, -7), p(9.5, 7), p(6, 7)], AW_G.au, 1.2); } };
-  const F = o.awf || (o.fight ? AW_FIGHT : null), at = (k, cy, fn) => { if (!F) return fn(); g.save(); g.translate(0, cy); g.scale(F[k], F[k]); g.translate(0, -cy); fn(); g.restore(); };
-  if (!front) at('sol', 1, () => L.sol(q)); if (n >= 3 && front === (back && !L.fond)) at('dos', -42, () => L.dos(q, big)); // fond : toujours derrière le robot, même de dos
-  if (n >= 2) for (let i = 0, m = big ? 3 : 2; i < m; i++) { const a = t * 1.1 + i / m * 6.2832, s = Math.sin(a); if (s >= 0 === front) at('vol', -30, () => L.vol(q, Math.cos(a) * 33, -32 + s * 8 + Math.sin(t * 3 + i) * 2, i)); }
-  if (n >= 4 && front) at('tete', -76, () => L.tete(q, -84 + Math.sin(t * 2.4) * 1.5)); g.restore();
+// Batterie : pour le robot du joueur (o.held), cercle, dos et objets sont gardés sur deux images (derrière, devant), refaites 12 fois par seconde, 20 quand il tourne ; coiffe et tenue suivent la tête à chaque dessin.
+var AWH = { on: false, k: '', h: '', at: 0, b: null, f: null };
+function awDraw(g, R, n, x, y, o, front, sk) { // appelé avant (front = false) et après le dessin du robot : cercle (I), objets qui flottent (II), dos (III), coiffe (IV), grande forme (V)
+  if (front) { if (AWH.on) { g.drawImage(AWH.f, x - RB_X, y - RB_Y, RB_W, RB_H); AWH.on = false; } return k3Flush(g, x, y, true); }
+  const t = o.t || 0, L = AWL[R.role] || AWL.tireur, big = n >= 5, F = o.awf || (o.fight ? AW_FIGHT : null), q = { g, T: tc(R.type), t, B: AWT[R.type] || AWT.feu, k: AWT[R.type] ? R.type : 'feu' }; AWH.on = false; k3Set(o);
+  if (n && o.held) {
+    const res = o.fine || 1, k = [robotKeyOf(R), n, res, !!o.fight, F && F.dos].join(), h = [o.yw, o.back, o.lean < -0.15].join(), now = performance.now(), age = now - AWH.at, W = Math.ceil(RB_W * res), H = Math.ceil(RB_H * res);
+    if (AWH.k !== k || age > 82 || AWH.h !== h && age > 48) {
+      Object.assign(AWH, { k, h, at: now }); for (const c of ['b', 'f']) { const C = AWH[c] || (AWH[c] = document.createElement('canvas')); if (C.width !== W || C.height !== H) { C.width = W; C.height = H; } const G = C.getContext('2d'); G.setTransform(1, 0, 0, 1, 0, 0); G.clearRect(0, 0, W, H); G.setTransform(res, 0, 0, res, 0, 0); }
+      const G = AWH.b.getContext('2d'); awBuild({ ...q, g: G }, L, n, big, F, RB_X, RB_Y); k3Flush(G, RB_X, RB_Y, false); k3Flush(AWH.f.getContext('2d'), RB_X, RB_Y, true); k3Set(o);
+    }
+    g.drawImage(AWH.b, x - RB_X, y - RB_Y, RB_W, RB_H); AWH.on = true;
+  } else if (n) awBuild(q, L, n, big, F, x, y);
+  if (sk) sk3Draw(sk, R, t, n); if (o.hat) sk3Hat(o.hat, t);
+  if (n >= 4) { const pose = R.role === 'guerrier' || R.role === 'tank', k = F ? F.tete : 1, H = RBH.hy; K3.kk = F ? 0.72 : 1; K3.top = true; K3.ox = RBH.hx; K3.rot = RBH.hr; k3In(pose ? Math.max(0.8, k) : k, H, () => L.tete(q, pose ? H - 5.5 : Math.min(-78, H - 17) + Math.sin(t * 2.4) * 1.5)); K3.rot = 0; K3.ox = 0; K3.top = false; }
+  k3Flush(g, x, y, false);
 }
+function awBuild(q, L, n, big, F, x, y) { // cercle au sol (dessiné tout de suite), puis dos et objets (mis dans la liste)
+  const { g, t, B } = q, z = k => F ? F[k] : 1; g.save(); g.translate(x, y); g.lineJoin = 'round'; if (F) { g.translate(0, 1); g.scale(F.sol, F.sol); g.translate(0, -1); }
+  const poly = q.poly = (P, f, w = 1.5) => { g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.closePath(); if (w) { g.strokeStyle = AW_G.K; g.lineWidth = w * 2; g.stroke(); } g.fillStyle = f; g.fill(); };
+  q.line = (P, c, w) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); P.forEach((p, i) => i ? g.lineTo(p[0], p[1]) : g.moveTo(p[0], p[1])); g.stroke(); }; q.ell = (rx, ry, c, w) => { g.strokeStyle = c; g.lineWidth = w; g.beginPath(); g.ellipse(0, 1, rx, ry, 0, 0, 7); g.stroke(); };
+  q.sym = (m, r, v, s, c) => { for (let i = 0; i < m; i++) { const a = i / m * 6.2832 + t * v, C = Math.cos(a), S = Math.sin(a); poly(B.mot.map(([u, w]) => { const X = C * r - S * u * s - C * w * s, Z = S * r + C * u * s - S * w * s; return [X, 1 + Z * 0.38]; }), c, 0.9); } }; // emblèmes du type, à plat sur le sol
+  L.sol(q); g.restore(); K3.kk = F ? 0.72 : 1;
+  if (n >= 3) k3In(z('dos'), -42, () => L.dos(q, big));
+  if (n >= 2) k3In(z('vol'), -30, () => k3World(() => { for (let i = 0, m = big ? 3 : 2; i < m; i++) { const a = t * 1.1 + i / m * 6.2832; L.vol(q, [-Math.cos(a) * 34, -32 + Math.sin(t * 3 + i) * 2, Math.sin(a) * 24], i); } }));
+}
+// ---------- Tenues en volume : chapeau, épaules, dos et petits objets, avec le moteur 3D ci-dessus ----------
+// q : { t, T, B : mesures du robot (RBH) } ; dos : pièces du dos, cachées dès l'Éveil III (qui prend la place) ; corps : épaules et taille ; tete : chapeau (0, 0 = haut du crâne)
+var skGift = (O, s, c, r, a = 0) => { const F = [[Math.cos(a), 0, Math.sin(a)], [0, 1, 0], [-Math.sin(a), 0, Math.cos(a)]], h = s / 2, w = s * 0.13; k3Plate([[-h, -h], [h, -h], [h, h], [-h, h]], O, F, s, c, { w: 1.2, d: [[[[-w, -h], [w, -h], [w, h], [-w, h]], r], [[[-h, -w], [h, -w], [h, w], [-h, w]], r]] }); k3Ball([O[0], O[1] - h - 1, O[2]], s * 0.2, r, { z: 0.5 }); };
+var SK3 = {
+  camo: { // barda de soldat : sac, duvet, antenne, feuillage aux épaules
+    dos(q) { const y = q.B.sy + 9, f = -13; k3Box([0, y, f], 17, 19, 9, '#6d7440', { d: [[[[-5.5, 1], [5.5, 1], [5.5, 7], [-5.5, 7]], '#4c5530'], [[[-8.5, -5], [8.5, -5], [8.5, -3.4], [-8.5, -3.4]], '#2c3320']] }); for (const s of [-1, 1]) k3Box([s * 9.6, y + 4, f], 4, 9, 7, '#565f34', { w: 1.2 }); k3Cyl([-10.5, y - 12, f], [10.5, y - 12, f], 4, 4, '#a89a66'); for (const s of [-5.5, 5.5]) k3Cyl([s - 1, y - 12, f], [s + 1, y - 12, f], 4.5, 4.5, '#3a3220', { w: 0.8 }); const w = Math.sin(q.t * 3) * 1.5; k3Line([7, y - 14, f - 2], [8 + w, y - 36, f - 4], 1.1, '#2a2f22'); k3Ball([8 + w, y - 36, f - 4], 1.8, '#ff5a4a'); },
+    corps(q) { const P = AWT.plante.lame; for (const s of [-1, 1]) for (const [a, L, c] of [[0.5, 13, '#5f7a34'], [1.1, 12, '#8a9a4a'], [1.9, 11, '#44582a']]) k3Plate(awLame('cm', P, L, 0.62), [s * q.B.sx, q.B.sy - 2, -1], k3F([s * Math.cos(a), -Math.sin(a), 0.35 - a * 0.3], [0, 0, 1]), 1.6, c, { w: 1.1 }); } },
+  neon: { // tubes de lumière : disque au dos, cercles à la taille et aux épaules
+    dos(q) { const y = q.B.sy + 6, f = -11, c = q.T.c, l = q.T.c2; k3Cyl([0, y, f], [0, y, f - 4], 13, 13, '#1a1430', { n: 14, d: [[k3Gon(14, 8, 0.2), '#0c0818'], [k3Gon(6, 4, q.t), l]] }); k3Ring([0, y, f + 0.5], [1, 0, 0], [0, 1, 0], 13, 2.2, c, { n: 24 }); k3Ring([0, y, f - 5], [1, 0, 0], [0, 1, 0], 13, 2.2, c, { n: 24 }); k3Ring([0, y, f - 5], [1, 0, 0], [0, 1, 0], 7, 1.6, l, { n: 18 }); for (const s of [-1, 1]) k3Line([s * 13, y, f - 2], [s * 21, y - 11, f - 5], 2, l); },
+    corps(q) { const { c, c2 } = q.T, B = q.B; k3Ring([0, B.yb - 1, 0], [1, 0, 0], [0, 0, 1], B.tw + 4, 2.4, c, { n: 24 }); for (const s of [-1, 1]) { k3Ring([s * B.sx, B.sy + 1, 0], [0, 1, 0], [0.35 * s, 0, 0.94], 6.2, 1.9, c2, { n: 16 }); } const u = (q.t * 0.9) % 1; k3Ring([0, -2 - u * 60, 0], [1, 0, 0], [0, 0, 1], 19, 1.3, c2, { n: 22, w: 0, al: Math.sin(u * Math.PI) * 0.8 }); } },
+  chrome: { // ailerons polis, pointes et échappements
+    dos(q) { const y = q.B.sy + 4, f = -10; k3Box([0, y + 3, f], 11, 14, 6, '#8ba5cc', { d: [[[[-3.6, -5], [3.6, -5], [3.6, -3], [-3.6, -3]], '#ffffff']] }); [[-0.95, 32], [-0.5, 27], [-0.05, 21]].forEach(([a, L], i) => { for (const s of [-1, 1]) k3Plate(awLame('ch' + s, [[-2.6, 0], [-4.6, 0.45], [-1, 1.05], [3.6, 0.7], [3, 0]], L, s), [s * 5, y + i * 4 - 2, f], k3F([s * Math.cos(a), Math.sin(a), -0.55], [0, 0, 1]), 2.2, i % 2 ? '#b4c8e6' : '#e6f0fc', { d: [[awCut('ch' + s, [[-2.6, 0], [-4.6, 0.45], [-1, 1.05], [3.6, 0.7], [3, 0]], L, s, 0), '#7f9ac6']] }); }); for (const s of [-1, 1]) { k3Cyl([s * 4, y + 17, f - 5], [s * 4, y + 8, f - 1], 3, 2.2, '#4c6189', { w: 1.1 }); k3Flame([s * 4, y + 17, f - 5], [0, 0.9, -0.5], 7 + Math.sin(q.t * 24 + s) * 2, 2, '#5ab8ff', '#dff4ff'); } },
+    corps(q) { for (const s of [-1, 1]) { k3Ball([s * (q.B.sx + 1), q.B.sy - 1, 0], 5, '#dce8f8'); k3Cyl([s * (q.B.sx + 9), q.B.sy - 9, 0], [s * (q.B.sx + 3), q.B.sy - 3, 0], 0.2, 2.6, '#ffffff', { n: 6, w: 1.1 }); } } },
+  or: { hat: 1, // couronne, soleil au dos, lingots aux épaules, médaille
+    dos(q) { const y = q.B.sy + 2, f = -12; k3Ring([0, y, f], [1, 0, 0], [0, 1, 0], 16, 3.4, '#ffc83c', { n: 26 }); k3Ring([0, y, f - 2], [1, 0, 0], [0, 1, 0], 16, 2.6, '#b87812', { n: 26 }); for (let i = 0; i < 12; i++) { const a = i * 0.5236 + q.t * 0.15, V = [Math.cos(a), Math.sin(a), 0.1]; k3Plate(awLame('or', [[-3, 0], [-1.8, 0.55], [0, 1], [1.8, 0.55], [3, 0]], i % 2 ? 9 : 14, 1), [V[0] * 17, y + V[1] * 17, f], k3F(V, [0, 0, 1]), 2.2, i % 2 ? '#ffe67a' : '#ffbe2e', { w: 1.1 }); } },
+    corps(q) { for (const s of [-1, 1]) k3Plate([[-5, 3], [5, 3], [3.6, -3], [-3.6, -3]], [s * (q.B.sx + 1), q.B.sy - 4, 0], k3F([0, 1, 0], [s, 0, 0]), 8, '#ffcc3a', { w: 1.3, d: [[[[-2.4, 1.4], [2.4, 1.4], [1.8, -1.4], [-1.8, -1.4]], '#fff2b0']] }); k3Cyl([0, q.B.sy + 8, 10.5], [0, q.B.sy + 8, 8.5], 4, 4, '#ffd34d', { n: 10, w: 1.1, d: [[k3Gon(5, 2.8, -1.57, 1.2), '#b87812']] }); },
+    tete(q) { k3Cyl([0, -4, 0], [0, 1.4, 0], 8, 7.4, '#ffc62e', { n: 10, w: 1.3 }); k3Cyl([0, -0.6, 0], [0, 1.8, 0], 8.2, 8, '#fff0a8', { n: 10, w: 1, z: 0.1 }); for (let i = 0; i < 6; i++) { const a = i * 1.0472 + 0.52, c = Math.cos(a), s = Math.sin(a); k3Cyl([c * 9.4, -11, s * 9.4], [c * 7.4, -3, s * 7.4], 0.2, 3, '#ffd34d', { n: 5, w: 1.1 }); k3Ball([c * 9.6, -11.6, s * 9.6], 1.5, ['#ff4f6a', '#5ad0ff'][i % 2], { w: 0.9 }); } } },
+  galaxie: { // anneau incliné, planète et étoiles en orbite, croissant au dos
+    dos(q) { const y = q.B.sy + 4; k3Plate([[3, -17], [-7, -13], [-13, -4], [-13, 5], [-7, 13], [3, 17], [-3, 9], [-5.5, 0], [-3, -9]], [0, y, -12], k3F([0, 1, 0], [0, 0, 1]), 4, '#8a4ad8', { d: [[[[0, -14], [-6, -10.5], [-10.5, -3], [-10.5, 4], [-6, 10.5], [0, 14], [-5, 8], [-7.5, 0], [-5, -8]], '#f04ac8']] }); k3Plate(k3Gon(5, 7.5, -1.57 + Math.sin(q.t) * 0.2, 3.4), [6, y, -12], awFr, 3, '#ffe9a0'); },
+    corps(q) { const t = q.t, y = q.B.yb - 10, c = Math.cos(0.38), s = Math.sin(0.38), at = (a, r) => [Math.cos(a) * r * c, y + Math.cos(a) * r * s, Math.sin(a) * r]; k3World(() => { k3Ring([0, y, 0], [c, s, 0], [0, 0, 1], 27, 2.2, '#b98cff', { n: 32 }); k3Ring([0, y, 0], [c, s, 0], [0, 0, 1], 30.5, 1, '#38c8ff', { n: 32, w: 0 }); const O = at(t * 0.9, 27); k3Ball(O, 5, '#ff8a4a'); k3Ring(O, [0.95, -0.3, 0], [0, 0.3, 0.95], 7.8, 1.5, '#ffe0a8', { n: 16 }); for (let i = 0; i < 4; i++) k3Plate(k3Gon(4, 4, 0, 1.3), at(t * 0.9 + 1.4 + i * 1.15, 27 + (i % 2) * 4), awSpin(t * 2 + i), 1.6, i % 2 ? '#7ff4ff' : '#ffffff', { w: 1 }); }); for (const e of [-1, 1]) k3Plate(k3Gon(5, 5.6, -1.57, 2.5), [e * (q.B.sx + 1), q.B.sy - 4, 1], awSpin(e * 0.5), 2.4, '#ffe9a0', { w: 1.1 }); } },
+  noel: { hat: 1, // bonnet, hotte pleine de cadeaux, grelots
+    dos(q) { const y = q.B.sy + 12, f = -16; skGift([-6, y - 15, f - 1], 9, '#2f9a55', '#ffd34d', 0.5); skGift([5, y - 17, f - 3], 8, '#3a8ae0', '#ffffff', 0.2); skGift([1, y - 14, f + 4], 7, '#ffd34d', '#c8202c', 0.9); for (let i = 0; i < 5; i++) { const a = i / 5; k3Line([11, y - 10 - a * 15, f], [11, y - 13 - a * 15, f], 2.8, i % 2 ? '#ff3b4c' : '#ffffff'); } k3Line([11, y - 27, f], [6, y - 29, f], 2.8, '#ff3b4c'); k3Ball([0, y, f], 12.5, '#a4623a'); k3Cyl([0, y - 12, f], [0, y - 7, f], 10.5, 9.5, '#c88a54', { n: 12 }); k3Cyl([0, y - 9.5, f], [0, y - 7.5, f], 10.4, 10.4, '#ffd34d', { n: 12, w: 0.8, z: 0.2 }); },
+    corps(q) { const B = q.B; for (const s of [-1, 1]) { k3Cyl([s * (B.sx + 0.5), B.sy - 5, 0], [s * (B.sx + 0.5), B.sy - 1.5, 0], 6, 7, '#ffffff', { n: 10, w: 1.2 }); k3Ball([s * (B.sx + 1), B.sy - 7.4, 0], 2.6, '#ffd34d'); } },
+    tete(q) { const w = Math.sin(q.t * 3) * 0.8; k3Cyl([0, -6.5, -0.5], [0, 0, 0], 5.4, 7.6, '#e0303c', { n: 10 }); k3Cyl([-1.5, -11.5, -4], [0, -6, -0.5], 3.4, 5.4, '#e0303c', { n: 9 }); k3Cyl([-3, -10.5 + w, -10], [-1.5, -11, -4], 1.8, 3.5, '#c8202c', { n: 8 }); k3Ball([-3.4, -8.6 + w, -12], 3.2, '#ffffff'); k3Cyl([0, -1.6, 0], [0, 2.2, 0], 8.8, 8.8, '#f4f8ff', { n: 12 }); } },
+  ny: { hat: 1, // haut-de-forme, fusées au dos, nœud papillon, confettis
+    dos(q) { const y = q.B.sy + 8, f = -13; [[-8, '#ff4fa8', -3], [8, '#29e7ff', -3], [0, '#ffd34d', 3]].forEach(([s, c, d], i) => { const u = -14 - (i === 2 ? 6 : 0); k3Line([s, y + 14, f], [s, y + 4, f], 1.4, '#d8b88a'); k3Cyl([s, y + u, f], [s, y + 7, f], 4, 4, c, { n: 9 }); for (const e of [0.3, 0.62]) k3Cyl([s, y + 7 + (u - 7) * e - 1.2, f], [s, y + 7 + (u - 7) * e + 1.2, f], 4.3, 4.3, '#ffffff', { n: 9, w: 0.7, z: 0.1 }); k3Cyl([s, y + u - 8, f], [s, y + u, f], 0.2, 5.6, '#fff0b0', { n: 9 }); k3Flame([s, y + 14, f], [0, 1, 0], 4 + Math.sin(q.t * 27 + i) * 2, 1.6, '#ffb52e', '#fff2b0'); }); },
+    corps(q) { const B = q.B, y = B.ty + 3; for (const s of [-1, 1]) k3Plate([[0, -1.2], [6.4, -3.8], [6.4, 3.8], [0, 1.2]], [0, y, 9.5], [[s, 0, 0], [0, 1, 0], [0, 0, 1]], 2.4, '#ffd34d', { w: 1.1 }); k3Ball([0, y, 11], 1.9, '#fff2b0'); k3World(() => { for (let i = 0; i < 7; i++) { const u = (q.t * 0.35 + i / 7) % 1, a = i * 2.4; k3Plate([[-1.3, -1.8], [1.3, -1.8], [1.3, 1.8], [-1.3, 1.8]], [Math.cos(a) * 24, -74 + u * 72, Math.sin(a) * 14], awSpin(q.t * 4 + i, 0.5), 0, ['#ff4fa8', '#29e7ff', '#ffd34d', '#3dff8a'][i % 4], { w: 0 }); } }); },
+    tete(q) { k3Cyl([0, -1, 0], [0, 1.2, 0], 10.5, 10.5, '#2a3470', { n: 14 }); k3Cyl([0, -14, -0.6], [0, -1, 0], 7.4, 6.4, '#34418a', { n: 12 }); k3Cyl([0, -4.6, 0], [0, -1, 0], 6.9, 6.8, '#ffd34d', { n: 12, w: 1, z: 0.3 }); k3Plate(k3Gon(5, 3.4, -1.57, 1.5), [0, -7.4, 7.4], awFr, 1.6, '#ffffff', { w: 1 }); } },
+  cosmos: { hat: 1, // petite planète à anneau, réacteur dorsal, cailloux en orbite
+    dos(q) { const y = q.B.sy + 7, f = -12; k3Box([0, y, f + 1], 9, 12, 5, '#101634', { d: [[k3Gon(6, 3.2), '#ffb040']] }); for (const s of [-1, 1]) { k3Cyl([s * 7, y - 9, f], [s * 7, y + 8, f], 4.8, 4.8, '#e8f6ff', { n: 10 }); k3Cyl([s * 7, y - 2, f], [s * 7, y + 1, f], 5.1, 5.1, '#2ab8e8', { n: 10, w: 0.9, z: 0.1 }); k3Cyl([s * 7, y - 15, f], [s * 7, y - 9, f], 1, 4.8, '#ff8a2a', { n: 10 }); k3Cyl([s * 7, y + 12, f], [s * 7, y + 8, f], 4.4, 2.6, '#24408c', { w: 1.1 }); k3Flame([s * 7, y + 12, f], [0, 1, -0.1], 11 + Math.sin(q.t * 22 + s) * 3, 3, '#2ab8e8', '#b8f6ff'); k3Plate([[0, -4], [10, 5], [10, 9], [0, 6]], [s * 11, y + 2, f], k3F([0, 1, 0], [0, 0, 1]).map((v, i) => i === 0 ? [s, 0, 0] : v), 1.8, '#ff8a2a', { w: 1.1 }); } },
+    corps(q) { const B = q.B; for (const s of [-1, 1]) { k3Ball([s * (B.sx + 1), B.sy - 1.5, 0], 5.4, '#e8f6ff'); k3Ring([s * (B.sx + 1), B.sy - 1.5, 0], [1, 0, 0], [0, 0.2, 0.98], 5.8, 1.4, '#2ab8e8', { n: 14 }); } k3World(() => { for (let i = 0; i < 3; i++) { const a = q.t * 1.2 + i * 2.094, r = 27; k3Plate(k3Gon(5, 3.4 - i * 0.6, i), [Math.cos(a) * r, -30 + Math.sin(a * 2) * 4 - i * 7, Math.sin(a) * r], awSpin(q.t * 2 + i, 0.4), 3.6, '#6a5a8a', { w: 1.1, d: [[k3Gon(5, 1.5, i), '#ffb040']] }); } }); },
+    tete(q) { const b = Math.sin(q.t * 2.4) * 0.8, O = [0, -14.5 + b, 0]; k3Cyl([0, -4.5, 0], [0, 1.4, 0], 6, 8.6, '#4a78d8', { n: 12 }); k3Cyl([0, -0.6, 0], [0, 1.8, 0], 8.9, 8.9, '#7af0ff', { n: 12, w: 1, z: 0.1 }); k3Line([0, -5, 0], [0, -9, 0], 1.6, '#c8d8f0'); k3Ball(O, 6, '#ff8a2a'); k3Ring(O, [0.96, -0.28, 0], [0, 0.34, 0.94], 11, 2.6, '#c8a8ff', { n: 24 }); } },
+};
+function sk3Draw(k, R, t, aw) { const S = SK3[k]; if (!S) return; const q = { t, T: tc(R.type), B: RBH }; K3.kk = 1; if (S.dos && aw < 3) S.dos(q); if (S.corps) S.corps(q); }
+function sk3Hat(k, t) { const S = SK3[k]; if (!S || !S.tete) return; K3.ox = RBH.hx; K3.oy = RBH.hy; K3.top = true; K3.rot = RBH.hr; k3In(k === 'cosmos' ? 1 : 0.77, 0, () => S.tete({ t, B: RBH })); K3.rot = 0; K3.top = false; K3.ox = K3.oy = 0; }
 // ---------- Onglet Éveil du Garage ----------
 var AW_TAL = { 2: { a: ['Frappe lourde', '+8 % d\'attaque'], d: ['Blindage', '−8 % de dégâts reçus'], s: ['Surcharge', 'Sorts 1, 2 et 3 : recharge 8 % plus rapide'] },
   4: { a: ['Coup de grâce', '+20 % de dégâts aux ennemis sous 30 % de vie'], d: ['Second souffle', 'Sous 30 % de vie : bouclier de 25 %, une fois par combat'], s: ['Résonance', 'Chaque sort lancé avance le sort ultime d\'une seconde'] } };
@@ -23364,12 +23548,25 @@ function awake(key) {
   if (key === pickedRobot) selectRobot(key); persist(); renderTopbar(); return true;
 }
 function awPick(key, q, v) { const r = save.robots[key]; if (!r.tal || typeof r.tal !== 'object') r.tal = {}; const had = r.tal[q]; if (had === v || awOf(r) < q) return false; if (had) { if (save.acct.scopes < AW.swap) return false; save.acct.scopes -= AW.swap; renderTopbar(); } r.tal[q] = v; if (key === pickedRobot) selectRobot(key); persist(); return true; }
-function awBig(c, key, n, t) { const D = 3; if (c.width !== 170 * D) { c.width = 170 * D; c.height = 150 * D; } const g = c.getContext('2d'), T = tc(ROBOTS[key].type); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(D, 0, 0, D, 0, 0); const G = g.createRadialGradient(85, 75, 5, 85, 75, 80); G.addColorStop(0, `rgba(${T.rgb},.4)`); G.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = G; g.fillRect(0, 0, 170, 150); g.save(); g.translate(85, 130); g.scale(1.33, 1.33); drawRobot34(g, ROBOTS[key], 0, 0, { t, aw: n, fine: D, awf: AW_GAR }); g.restore(); }
+var spinA = { k: '', a: 0.75, to: 0.75, at: 0, hold: 0 }; // grands aperçus du Garage : le robot reste de trois quarts, le joueur le tourne avec les deux flèches (un appui : un huitième de tour ; doigt posé : il continue)
+function spin34(k, t) { const S = spinA, dt = Math.max(0, Math.min(0.1, t - S.at)); if (S.k !== k) { S.k = k; S.a = S.to = 0.75; S.hold = 0; } S.at = t; if (S.hold && performance.now() - S.h0 > 350) S.to += S.hold * dt * 2.4; S.a += (S.to - S.a) * Math.min(1, dt * 10); return vue34(S.a); }
+function spinBox(c) { // l'aperçu et ses deux flèches
+  const w = el('div', 'spW'); w.append(c);
+  for (const [d, n, ti] of [[1, 'g', 'Tourner à gauche'], [-1, 'd', 'Tourner à droite']]) {
+    const b = el('button', 'spB ' + n); b.type = 'button'; b.title = ti; b.setAttribute('aria-label', ti); b.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 15c0-4-4-6-8.5-6H6M10.5 4 5 9l5.5 5"/></svg>';
+    const go = () => { spinA.to = Math.round((spinA.to + d * 0.7854 - 0.75) / 0.7854) * 0.7854 + 0.75; }, off = () => { spinA.hold = 0; }; let last = -9999;
+    b.addEventListener('pointerdown', e => { e.preventDefault(); last = performance.now(); try { b.setPointerCapture(e.pointerId); } catch (x) {} go(); spinA.hold = d; spinA.h0 = last; sfx('auto'); });
+    for (const v of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(v, () => { last = performance.now(); off(); });
+    b.addEventListener('click', () => { if (performance.now() - last > 700) go(); }); b.addEventListener('contextmenu', e => e.preventDefault()); w.append(b);
+  }
+  return w;
+}
+function awBig(c, key, n, t) { const D = 3; if (c.width !== 170 * D) { c.width = 170 * D; c.height = 150 * D; } const g = c.getContext('2d'), T = tc(ROBOTS[key].type); g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, c.width, c.height); g.setTransform(D, 0, 0, D, 0, 0); const G = g.createRadialGradient(85, 75, 5, 85, 75, 80); G.addColorStop(0, `rgba(${T.rgb},.4)`); G.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = G; g.fillRect(0, 0, 170, 150); g.save(); g.translate(85, 130); g.scale(1.33, 1.33); drawRobot34(g, ROBOTS[key], 0, 0, { t, aw: n, fine: D, awf: AW_GAR, ...(t === 1 ? vue34(0.75) : spin34(key, t)) }); g.restore(); }
 function awTick() { const c = $('awBig'); if (gTab !== 'awak' || $('garage').classList.contains('off') || $('garage').classList.contains('list') || !c) { awLoop = 0; return; } awLoop = requestAnimationFrame(awTick); const now = performance.now(); if (now - (awTick.at || 0) < 45 || document.hidden) return; awTick.at = now; awBig(c, gKey, awSel, now / 1000); }
 function renderAwak() {
   const key = gKey, r = save.robots[key], n = awOf(r), T = tc(ROBOTS[key].type), L = $('awL'), B = $('awR'), y = B.scrollTop, hd = el('div', 'rnH'); if (awSel == null) awSel = Math.min(AW.max, Math.max(1, n));
   const go = d => { const k = gOrder(); gKey = k[(k.indexOf(gKey) + k.length + d) % k.length]; awSel = null; renderGarage(); }, a = el('button', '', '‹'), b = el('button', '', '›'), nm = el('b', '', ROBOTS[key].name); a.type = b.type = 'button'; a.title = 'Robot précédent'; b.title = 'Robot suivant'; nm.style.color = T.c2; onTap(a, () => go(-1)); onTap(b, () => go(1)); hd.append(a, nm, b);
-  const big = el('canvas'); big.id = 'awBig'; L.replaceChildren(hd, big, el('p', 'awP', awSel > n ? `Aperçu : Éveil ${AW_R[awSel]}` : `Éveil ${AW_R[awSel]}`), el('p', 'awP2', `${CLS_LABEL[roleOf(key)]} · ${AW_LOOK[roleOf(key)]}`)); awBig(big, key, awSel, performance.now() / 1000);
+  const big = el('canvas'); big.id = 'awBig'; L.replaceChildren(hd, spinBox(big), el('p', 'awP', awSel > n ? `Aperçu : Éveil ${AW_R[awSel]}` : `Éveil ${AW_R[awSel]}`), el('p', 'awP2', `${CLS_LABEL[roleOf(key)]} · ${AW_LOOK(key)}`)); awBig(big, key, awSel, performance.now() / 1000);
   const rk = el('div', 'awK'); AW_GET.forEach((q, i) => { const c = el('button', (i < n ? 'ok' : i === n ? 'nx' : '') + (awSel === i + 1 ? ' on' : '')); c.type = 'button'; c.append(el('b', '', AW_R[i + 1]), el('span', '', q[0]), el('small', '', q[1])); if (i < n) c.append(el('em', '', '✓')); onTap(c, () => { awSel = i + 1; sfx('auto'); renderAwak(); }); rk.append(c); });
   const C = AW.cost[n], out = [rk];
   if (C) { // le prix du prochain rang
