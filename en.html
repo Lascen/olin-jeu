@@ -23,7 +23,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2445390236">
+<meta name="olin-build" content="2099153801">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -1317,6 +1317,7 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 #gqInfo{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;align-content:safe center;gap:10px;padding:6px 0} #gqInfo .advcard{max-width:470px;padding:12px 16px;gap:8px}
 #gqInfo .pxb{min-height:38px;padding:8px 18px} .gqres{display:flex;gap:14px;font:900 14px var(--mono);color:#fff} .gqrow{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
 .gqlv{display:flex;gap:6px} .gqlv button{flex:1;min-width:100px;border:0;padding:8px 6px;border-radius:7px;background:rgba(10,7,22,.9);box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--kc) 45%,transparent);display:flex;flex-direction:column;align-items:center;gap:3px;color:#cfd8ea} .gqlv button.on{background:color-mix(in srgb,var(--kc) 26%,#0a0716);box-shadow:inset 0 0 0 2.5px var(--kc)} .gqlv b{font-size:13px!important} .gqlv small{font:700 9.5px var(--mono)}
+#invDlg{position:fixed;inset:0;z-index:997;display:none;align-items:center;justify-content:center;background:rgba(4,2,12,.78)} #invDlg.on{display:flex} #invIn{min-width:min(400px,calc(90*var(--vw)));max-width:min(560px,calc(94*var(--vw)));max-height:calc(calc(100*var(--vh)) - 16px);box-sizing:border-box;overflow-y:auto;touch-action:pan-y;padding:12px 16px;text-align:center;color:#dfe8ff;font-family:var(--mono)} #invIn h3{font:900 14px var(--mono);text-transform:uppercase;margin:0 0 2px;color:#fff} #invIn .tw-need{font:900 12px var(--mono);color:var(--nye);margin:0 0 6px} #invIn .bdinv{width:110px;height:auto;display:block;margin:0 auto} #invIn .tw-row{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:8px} #invIn .tw-row button{min-height:38px;padding:0 18px;border:0;clip-path:var(--ch);font:900 12px var(--mono);text-transform:uppercase} #invIn .tw-go{background:linear-gradient(180deg,#ffe14a,#ff9f1a);color:#1a0f00} #invIn .tw-x{background:#2e3650;color:#dfe8ff}
 #gqDlg{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(4,2,12,.74)}
 #gqDlgIn{min-width:min(400px,calc(90*var(--vw)));max-width:min(560px,calc(94*var(--vw)));max-height:calc(calc(100*var(--vh)) - 16px);overflow-y:auto;touch-action:pan-y;padding:12px 16px;text-align:center;color:#dfe8ff;font-family:var(--mono)}
 #gqDlgIn h3{font:900 14px var(--mono);text-transform:uppercase;margin:0 0 2px;color:#fff} #gqDlgIn .tw-need{font:900 12px var(--mono);color:var(--nye);margin:0 0 6px} #gqDlgIn .rwtiles{justify-content:center} #gqDlgIn .rwt{animation:none;min-width:96px} #gqDlgIn .rwt canvas{width:38px;height:38px}
@@ -1748,6 +1749,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
 <!-- Le lobby : salle d'attente à plusieurs -->
 <div id="lobScr" class="off"><div id="lobSt"><canvas id="lobCv"></canvas><div id="lobPads"></div></div><div id="lobL"></div><div id="lobTop"><button id="lobX" class="pxb vi" type="button">‹ Quit</button><h3>Lobby</h3><div id="lobTxt"></div></div><div id="lobBar"></div></div>
 <div id="bxDlg"><canvas id="bxCv"></canvas><div id="bxTtl"></div><button id="bxSkip" type="button">Skip</button><div id="bxOut"></div></div>
+<div id="invDlg"><div id="invIn" class="pxp cy"></div></div>
 <div id="gqDlg" class="off"><div id="gqDlgIn" class="pxp cy"></div></div>
 <!-- Carte de l'acte : îles flottantes reliées par un chemin qui passe par tous les niveaux -->
 <div id="acts" class="scr off">
@@ -16040,7 +16042,7 @@ function hubDrawLabel(S, t, g, k) {
 }
 
 const hubGate = fpsGate();
-const hubDlgOn = () => ['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'nameDlg', 'ppDlg', 'pbDlg', 'calDlg', 'ecDlg', 'bxDlg', 'qstDlg', 'nwDlg', 'clDlg', 'infDlg', 'netDlg'].some(d => $(d).classList.contains('on')) || !$('gqDlg').classList.contains('off'); // pas setDlg : on y voit le zoom changer
+const hubDlgOn = () => ['invDlg', 'profDlg', 'avDlg', 'soDlg', 'chatDlg', 'nameDlg', 'ppDlg', 'pbDlg', 'calDlg', 'ecDlg', 'bxDlg', 'qstDlg', 'nwDlg', 'clDlg', 'infDlg', 'netDlg'].some(d => $(d).classList.contains('on')) || !$('gqDlg').classList.contains('off'); // pas setDlg : on y voit le zoom changer
 function hubFrame(now) {
   if ($('title').classList.contains('off')) { hubLoopId = 0; return; }
   hubLoopId = requestAnimationFrame(hubFrame);
@@ -19649,6 +19651,7 @@ var GQN = {
   unroom(keep) { GQN.subs.forEach(f => f()); GQN.subs = []; if (!keep && !NET.on && GQN.rdb && GQN.D) GQN.D.goOffline(GQN.rdb); },
   at(id, p) { return GQN.D.ref(GQN.rdb, `rooms/${id}/${p}`); },
   join(id, o) { const r = GQN.at(id, 'p/' + FB.uid); GQN.D.onDisconnect(r).remove(); return GQN.D.set(r, { ...o, t: GQN.D.serverTimestamp() }); },
+  note(id, o) { return GQN.D.set(GQN.at(id, 'p/' + FB.uid), { ...o, t: GQN.D.serverTimestamp() }); }, // comme join, mais reste en ligne si la connexion se coupe
   send(id, o) { return GQN.D.update(GQN.at(id, 'p/' + FB.uid), { ...o, t: GQN.D.serverTimestamp() }); },
   set(id, k, o) { return GQN.D.set(GQN.at(id, k), o); },
   leave(id) { return GQN.D.remove(GQN.at(id, 'p/' + FB.uid)); },
@@ -20890,6 +20893,7 @@ function bdTick(dt) {
   }
   if ((F.send -= dt) <= 0) {
     F.send = 0.16; gqTry(() => GQN.send(F.rid, { ...coXY(), a: Math.round(player.angle * 100) || 0, h: coHp(), b: coDmg(), s: 'f', hl: thOut(F), cs: gsOut(F), ab: player.absorb > 0 ? 1 : 0, ...(dg ? dgCoRow(F) : {}) }));
+    if (!dg && !((BD.room.p || {})[FB.uid] || {}).n && gqNow() - (F.back || F.j) > 2500) { F.back = gqNow(); gqTry(() => GQN.join(F.rid, bdMe(LV, { ...coXY(), s: 'f', j: F.j, h: coHp(), b: coDmg() }))); } // connexion coupée un instant : on remet sa ligne
     if (F.host && boss && Object.keys(F.mates).length) gqTry(() => GQN.set(F.rid, 'b', [Math.round(boss.x), Math.round(boss.y)]));
   }
 }
@@ -20986,7 +20990,7 @@ function bdHelp() {
 // =====================================================================
 // Une plateforme dans l'espace, un socle lumineux par joueur. Chacun change de robot, coche « Prêt » (i: 1 dans sa ligne), et l'organisateur lance.
 // M (ce qu'on affiche) = { tag, title, sub, c, boss, max, me: {n, r, k, aw, hz, ok, sub}, mates: [idem + id], txt, btns: [[texte, classe, action]], plus: action des socles vides }
-var LOB = { M: null, on: false, pick: false, raf: 0, at: 0, iv: null, sent: {}, seen: {}, q: [] };
+var LOB = { M: null, on: false, pick: false, raf: 0, at: 0, iv: null, sent: {}, seen: {}, q: [], wait: 12e4 };
 var LOB_P = [[.40, .80, 1.06], [.68, .80, 1.06], [.16, .69, .88], [.90, .69, .88], [.54, .55, .66], [.30, .53, .62], [.76, .53, .62]]; // place et taille de chaque socle (moi en premier)
 // Les socles restent toujours au-dessus des boutons du bas : LOB.d = de combien on remonte la première rangée (les rangées du fond remontent moins) ; LOB.k = robots un peu réduits si l'écran est trop bas pour les noms
 var lobY = (i, H) => Math.max(LOB_P[i][1] * H - (LOB.d || 0) * (i < 2 ? 1 : i < 4 ? .8 : .35), 90 + .395 * H * LOB_P[i][2] * (LOB.k || 1));
@@ -21039,13 +21043,14 @@ var lobRow = p => ({ id: p.id, n: String(p.n || 'Pilot').slice(0, 16), r: Object
 var lobMe = o => ({ n: save.acct.name.slice(0, 16) || 'You', r: pickedRobot, k: save.robots[pickedRobot].skin || '', aw: awOf(save.robots[pickedRobot]), ...o });
 // ---- Invitations : une petite ligne chez l'invité, rooms/inv_{joueur}/p/{moi}, retirée quand on part. Marche sans guilde. ----
 var INV = { ref: null, id: '', at: 0, busy: false, ms: 5 * 60e3 };
-function lobInvite(p, bi) { LOB.sent[p.id] = performance.now(); gqTry(() => GQN.join('inv_' + p.id, { n: save.acct.name.slice(0, 16) || 'Pilot', r: pickedRobot, s: 'i', v: myAv(), bi: { ...bi, t: Math.round(gqNow()) } })); sfx('win'); }
+// L'invitation reste même si l'organisateur sort un instant du jeu (pour prévenir son pote par message) ; elle périme toute seule (INV.ms).
+function lobInvite(p, bi) { LOB.sent[p.id] = performance.now(); gqTry(() => GQN.note('inv_' + p.id, { n: save.acct.name.slice(0, 16) || 'Pilot', r: pickedRobot, s: 'i', v: myAv(), bi: { ...bi, t: Math.round(gqNow()) } }).catch(e => { sfx('deny'); toast('The invitation was not sent: try again', 2600); throw e; })); sfx('win'); }
 function lobUninvite() { for (const u in LOB.sent) gqTry(() => GQN.leave('inv_' + u)); LOB.sent = {}; }
 async function lobInvDlg(bi, title) { // qui inviter ? les membres de ma guilde, puis mes amis
   const L = el('div', 'gqvL lb-iv'), row = el('div', 'tw-row'), x = el('button', 'tw-x', 'Close'); x.type = 'button'; onTap(x, () => $('gqDlg').classList.add('off')); row.append(x);
   const here = () => new Set(bdThere().map(p => p.id)), on = new Set(netList().map(p => p.id));
   const draw = M => {
-    L.replaceChildren(); const add = (p, sub) => { const d = el('div', 'lb-r'), w = el('div'), b = el('button', 'pxb gr', 'Invite'), st = () => { const s = LOB.sent[p.id], h = here().has(p.id); b.className = 'pxb ' + (h || s ? 'gy' : 'gr'); b.textContent = h ? 'Here' : s ? 'Invited ✓' : 'Invite'; }; b.type = 'button'; w.append(el('b', '', p.name), el('small', on.has(p.id) ? 'on' : '', on.has(p.id) ? '● En ligne' : sub)); st(); d.append(avCv(p.av, p.name, 'sm'), w, b); L.append(d); onTap(b, () => { if (here().has(p.id) || performance.now() - (LOB.sent[p.id] || -1e9) < 15000) return; lobInvite(p, bi); st(); toast(`Invitation sent to ${p.name}`); }); };
+    L.replaceChildren(); const add = (p, sub) => { const d = el('div', 'lb-r'), w = el('div'), b = el('button', 'pxb gr', 'Invite'), st = () => { const s = performance.now() - (LOB.sent[p.id] || -1e9) < 15000, h = here().has(p.id); b.className = 'pxb ' + (h || s ? 'gy' : 'gr'); b.textContent = h ? 'Here' : s ? 'Invited ✓' : 'Invite'; }; b.type = 'button'; w.append(el('b', '', p.name), el('small', on.has(p.id) ? 'on' : '', on.has(p.id) ? '● En ligne' : sub)); st(); d.append(avCv(p.av, p.name, 'sm'), w, b); L.append(d); onTap(b, () => { if (here().has(p.id) || performance.now() - (LOB.sent[p.id] || -1e9) < 15000) return; lobInvite(p, bi); st(); setTimeout(st, 15200); toast(`Invitation sent to ${p.name}`); }); };
     const G = M.sort((a, b) => on.has(b.id) - on.has(a.id)); if (G.length) L.append(el('h5', '', 'Ma guilde')); for (const p of G) add(p, 'Guild member');
     const F = friends().filter(f => !G.some(p => p.id === f.id)); L.append(el('h5', '', 'My friends')); for (const f of F) add(f, f.guild ? 'Guild ' + f.guild : 'Friend'); if (!F.length) L.append(el('p', 'gqnt', 'Add friends from your profile, Social button: you can invite them even without a guild.'));
   };
@@ -21061,7 +21066,7 @@ function invTick() {
   if (!FB.uid || document.hidden || BD.lob || gqLob || bdF || PLAYING[game.state]) return;
   if (NET.live) { if (INV.ref && INV.id === FB.uid) return; INV.id = FB.uid; INV.ref = GQN.D.onValue(GQN.at('inv_' + FB.uid, 'p'), s => invGot(s.val()), () => { INV.ref = null; }); return; }
   if (INV.ref) { try { INV.ref(); } catch (_) {} INV.ref = null; }
-  if (INV.busy || performance.now() - INV.at < (friends().length || save.guild ? 12e3 : 45e3)) return; INV.busy = true; INV.at = performance.now(); invRead().then(invGot).catch(() => {}).finally(() => { INV.busy = false; });
+  if (INV.busy || performance.now() - INV.at < (friends().length || save.guild ? 12e3 : 20e3)) return; INV.busy = true; INV.at = performance.now(); invRead().then(invGot).catch(() => {}).finally(() => { INV.busy = false; });
 }
 setInterval(invTick, 2000);
 // le direct ouvert seulement pour un lobby est refermé quand il ne sert plus
@@ -21084,8 +21089,16 @@ function bdHost() { // l'organisateur : il crée le lobby, invite ses potes, cha
   if (R.tries >= BD.tries) { sfx('deny'); toast('No attempts left today: come back tomorrow', 2400); return; }
   lobOpen(() => { const l = bdLevel(R.sel, 'bdj_' + dayKey().replace(/-/g, '') + '_' + String(FB.uid).slice(0, 12)); l.bd.host = true; return l; });
 }
+function bdMe(l, o) { const C = l.bd || l.dg, R = save.robots[pickedRobot]; return { n: save.acct.name.slice(0, 16) || 'Pilot', v: myAv(), r: pickedRobot, k: R.skin || '', aw: awOf(R), b: 0, ...(l.dg ? { g: Math.round(dgGrow(l) * 100) / 100 } : {}), ...(C.host ? { hz: 1 } : {}), ...o }; }
+// La connexion s'est coupée (appli quittée un instant, réseau perdu) : la base a effacé ma ligne, on la remet.
+function bdKeep() {
+  const Q = BD.lob; if (!Q || !Q.in || Q.go || Q.went || document.hidden || !BD.rid) return; if (Q.gone) bdLobbyDraw(); if (BD.lob !== Q || Q.go) return;
+  if (((BD.room.p || {})[FB.uid] || {}).n || performance.now() - Q.back < 2500) return; Q.back = performance.now(); gqTry(() => GQN.join(BD.rid, bdMe(Q.l, { s: 'l', j: Q.in, i: Q.ok ? 1 : 0 })));
+}
+setInterval(bdKeep, 1500);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && BD.rid && GQN.rdb && GQN.D) GQN.D.goOnline(GQN.rdb); });
 async function bdLobbyEnter(l) {
-  const C = l.bd || l.dg, me = { n: save.acct.name.slice(0, 16) || 'Pilot', v: myAv(), r: pickedRobot, k: save.robots[pickedRobot].skin || '', aw: awOf(save.robots[pickedRobot]), s: 'l', j: gqNow(), b: 0 }; if (l.dg) me.g = Math.round(dgGrow(l) * 100) / 100;
+  const C = l.bd || l.dg;
   if (!ownedKeys().includes(pickedRobot)) pickRobot(ownedKeys()[0]); BD.lob = { l, go: 0, ok: false }; gqDlg(el('h3', '', 'Lobby'), el('p', 'gqnt', 'Connecting…'));
   if (!await bdListen(C.room)) { BD.lob = null; $('gqDlg').classList.add('off'); sfx('deny'); toast('No connection: play solo', 2400); lvBack(l); return; }
   if (!C.host) {
@@ -21093,19 +21106,21 @@ async function bdLobbyEnter(l) {
     if (started) { bdLobbyQuit(); toast('The fight has already started', 2400); return; }
     if (n >= BD.max) { bdLobbyQuit(); toast('The group is full', 2400); return; }
   }
-  if (C.host) me.hz = 1;
-  gqTry(() => GQN.join(C.room, me));
+  const Q = BD.lob; if (!Q || Q.l !== l) return; Q.in = gqNow(); Q.back = performance.now(); gqTry(() => GQN.join(C.room, bdMe(l, { s: 'l', j: Q.in })));
   $('gqDlg').classList.add('off'); bdLobbyDraw();
 }
 var lobBi = l => l.dg ? dgInv(l) : { id: l.bd.room, lv: l.bd.lv, d: l.bd.d, t: Math.round(gqNow()), ...(l.bd.xm ? { xm: 1 } : {}) }; // l'invitation envoyée
-function bdLobbyQuit() { const l = BD.lob ? BD.lob.l : null; if (LOB.pick) closePick(); lobHide(); lobUninvite(); BD.lob = null; BD.inv = null; clearTimeout(bdLobbyDraw.t); const id = BD.rid; if (id) gqTry(() => GQN.leave(id)); bdUnlisten(); $('gqDlg').classList.add('off'); if (l) lvBack(l); else showBossDay(); }
+function bdLobbyQuit() { const l = BD.lob ? BD.lob.l : null; if (LOB.pick) closePick(); lobHide(); lobUninvite(); BD.lob = null; BD.inv = null; clearTimeout(bdLobbyDraw.t); const id = BD.rid; if (id) { if (l && (l.bd || l.dg).host) gqTry(() => GQN.send(id, { s: 'q' })); gqTry(() => GQN.leave(id)); } bdUnlisten(); $('gqDlg').classList.add('off'); if (l) lvBack(l); else showBossDay(); }
 function bdLobbyDraw() {
   const Q = BD.lob; if (!Q) return; const l = Q.l, C = l.bd || l.dg, P = BD.room.p || {}, others = bdThere().filter(p => p.s === 'l'), host = C.host, hz = others.find(p => p.hz);
-  if (!host && BD.rid && Object.keys(P).length && !hz && !Q.go) { bdLobbyQuit(); toast('The host has left', 2400); return; }
+  if (!host && BD.rid && Object.keys(P).length && !Q.go) { // organisateur absent : parti pour de bon (s: 'q'), ou sorti du jeu un instant (on l'attend LOB.wait)
+    if (hz) Q.gone = 0; else if (!Q.gone) Q.gone = performance.now();
+    if (Q.gone && (performance.now() - Q.gone > LOB.wait || bdThere().some(p => p.hz && p.s !== 'l'))) { bdLobbyQuit(); toast('The host has left', 2400); return; }
+  }
   const go = +BD.room.go || 0, T = go - gqNow();
   if (go && T > -2000 && T < 6000 && !Q.go) { Q.go = go; clearTimeout(bdLobbyDraw.t); const all = Object.keys(P).length, hp = host ? P[FB.uid] : hz; if (!host && !Q.ok) { bdLobbyQuit(); toast('The group left: you were not ready', 2800); return; } if (hp) { Q.pl = hp.pl; Q.gg = +hp.gg || 1; } bdLobbyDraw.t = setTimeout(() => bdLobbyGo(Math.max(1, Math.min(BD.max, +(hp && hp.nn) || all))), Math.max(0, T)); sfx('warn'); }
   const n = others.length + 1, rd = others.filter(p => p.i || p.hz), wait = others.filter(p => !p.i && !p.hz).map(p => String(p.n).slice(0, 16)), left = Math.max(1, Math.ceil((Q.go - gqNow()) / 1000));
-  const txt = Q.go ? `Starting in ${left}…` : host ? (n < 2 ? 'Tap an empty pad to invite' : wait.length ? `On attend ${wait.join(', ')}` : 'Everyone is ready: start!') : Q.ok ? `Waiting for ${hz ? String(hz.n).slice(0, 16) : 'l\'organisateur'}…` : 'Choose your robot, then tap Ready';
+  const txt = Q.go ? `Starting in ${left}…` : host ? (n < 2 ? 'Tap an empty pad to invite' : wait.length ? `On attend ${wait.join(', ')}` : 'Everyone is ready: start!') : Q.gone ? 'The host is coming back…' : Q.ok ? `Waiting for ${hz ? String(hz.n).slice(0, 16) : 'l\'organisateur'}…` : 'Choose your robot, then tap Ready';
   const launch = b => {
     if (Q.go || Q.went) return; if (wait.length && b.dataset.sure !== '1') { b.dataset.sure = '1'; b.textContent = 'Leave without them?'; sfx('deny'); return; } Q.went = true;
     const pl = rd.slice(0, BD.max - 1), c = pl.length + 1, x = { nn: c, s: 'l' }; BD.inv = null; if (l.dg && c > 1) { x.pl = dgPack(l, c); x.gg = Math.round(pl.reduce((a, p) => a + Math.max(1, Math.min(20, +p.g || 1)), dgGrow(l)) / c * 100) / 100; }
@@ -21136,20 +21151,20 @@ function bdInvOk(v) {
 }
 function bdInvites() {
   if (BD.lob || gqLob || bdF || PLAYING[game.state] || document.hidden || newbie()) return;
-  if (!$('gqDlg').classList.contains('off') || ['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'nameDlg', 'ppDlg', 'calDlg', 'ecDlg', 'bxDlg', 'qstDlg', 'nwDlg', 'clDlg', 'infDlg'].some(d => $(d).classList.contains('on'))) return;
+  if ($('invDlg').classList.contains('on') || $('gqDlgIn').querySelector('.gbx') && !$('gqDlg').classList.contains('off') || ['nameDlg', 'ppDlg', 'ecDlg', 'bxDlg', 'clDlg'].some(d => $(d).classList.contains('on'))) return; // seulement les fenêtres à ne pas interrompre : l'invitation passe par-dessus les autres
   const gid = save.guild ? String(save.guild.id).slice(0, 40) : '', p = [...LOB.q, ...netList().filter(q => gid && q.gi === gid)].find(q => q.bi && (q.bi.dj ? dgOpen(q.bi.a) : (q.bi.xm ? xmOn() : bdOpen()) && q.bi.d === dayKey()) && Math.abs(gqNow() - q.bi.t) < INV.ms && !BD.seen[q.bi.id + q.bi.t]); if (!p) return;
   const I = p.bi; BD.seen[I.id + I.t] = 1; const L = (I.dj ? DG : BD).lv[I.lv], BS = ARENAS[I.dj ? I.ar : I.xm ? XM.arena : bdArena()].boss, RC = I.xm ? xmRec().bd : bdRec();
   const row = el('div', 'tw-row'), b = el('button', 'tw-go', 'Join'), x = el('button', 'tw-x', 'No thanks'); b.type = x.type = 'button';
-  onTap(x, () => $('gqDlg').classList.add('off'));
+  const off = () => $('invDlg').classList.remove('on'); onTap(x, off);
   onTap(b, () => {
-    $('gqDlg').classList.add('off');
+    off(); $('gqDlg').classList.add('off'); if (document.activeElement) document.activeElement.blur(); for (const d of ['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'calDlg', 'qstDlg', 'nwDlg', 'infDlg', 'netDlg', 'pbDlg', 'fltDlg', 'gdDlg']) if ($(d)) $(d).classList.remove('on');
     if (I.dj) { const l = dgInvLevel(I); unlockAudio(); regenEnergy(); if (save.acct.en < levelCost(l)) { spendEnergy(l, () => bdLobbyEnter(l)); return; } bdLobbyEnter(l); return; }
     if (RC.tries >= BD.tries) { sfx('deny'); toast('No attempts left today: come back tomorrow', 2400); return; }
     if (I.d !== dayKey()) { sfx('deny'); toast('This invitation has expired'); return; }
     unlockAudio(); bdLobbyEnter(I.xm ? xmLevel(I.lv, I.id) : bdLevel(I.lv, I.id));
   });
   const cv = mk('canvas', 'bdinv'); cv.width = 162; cv.height = 177; bossPortrait(cv, BS, 0.4);
-  gqDlg(el('h3', '', 'Invitation'), cv, el('p', 'tw-need', `${p.name} invites you ${I.dj ? 'to a dungeon' : I.xm ? xmMt() ? 'against the Stellar Crab' : 'to fight the Christmas boss' : 'to fight the Daily boss'}`), el('p', 'gqnt', I.dj ? `${DG.list[I.a].n} · ${L.name} · boss: ${BS.name} · ${DG.cost} energy` : `${BS.name} · ${L.name} · attempts today: ${RC.tries} / ${BD.tries}`), row); row.append(b, x); sfx('warn');
+  $('invIn').replaceChildren(el('h3', '', 'Invitation'), cv, el('p', 'tw-need', `${p.name} invites you ${I.dj ? 'to a dungeon' : I.xm ? xmMt() ? 'against the Stellar Crab' : 'to fight the Christmas boss' : 'to fight the Daily boss'}`), el('p', 'gqnt', I.dj ? `${DG.list[I.a].n} · ${L.name} · boss: ${BS.name} · ${DG.cost} energy` : `${BS.name} · ${L.name} · attempts today: ${RC.tries} / ${BD.tries}`), row); row.append(b, x); $('invDlg').classList.add('on'); sfx('warn');
 }
 setInterval(bdInvites, 1500);
 
@@ -21915,7 +21930,7 @@ async function netStart() {
 function netJoin() { const m = netMe(); NET.sent = JSON.stringify(m); NET.pos = [hubP.x, hubP.y]; NET.at = performance.now(); netTry(() => GQN.join(NET.room, { ...m, ...netPos() })); }
 function netStop() { // appli cachée : on quitte le vaisseau (on y revient en rouvrant le jeu)
   NET.seq++; NET.busy = false; if (!NET.on) return; netDeaf(); NET.subs.forEach(f => f()); NET.subs = []; NET.on = NET.live = false; NET.sent = '';
-  if (GQ.rid) netTry(() => GQN.leave(NET.room)); else GQN.D.goOffline(GQN.rdb); // la base efface sa ligne dès que la connexion se ferme
+  if (GQ.rid || BD.rid) netTry(() => GQN.leave(NET.room)); else GQN.D.goOffline(GQN.rdb); // la base efface sa ligne dès que la connexion se ferme
   netCount();
 }
 // écoute des autres : coupée pendant les combats (batterie)
