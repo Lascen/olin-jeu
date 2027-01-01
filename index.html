@@ -23,7 +23,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="1763375849">
+<meta name="olin-build" content="1754349387">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -739,8 +739,8 @@ canvas.scoin{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5
 /* ---------- Profil d'un autre joueur ---------- */
 #pfRight,#pfAchList,#ppLeft,#ppRight,#avCard{touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .toP{cursor:pointer}
-#ppDlg,#calDlg,#qstDlg,#nwDlg,#netDlg,#pbDlg{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:rgba(6,4,16,.85);padding:max(8px,var(--sat)) max(10px,var(--sar)) max(8px,var(--sab)) max(10px,var(--sal));font-family:var(--mono)}
-#ppDlg.on,#calDlg.on,#qstDlg.on,#nwDlg.on,#netDlg.on,#pbDlg.on{display:flex} #netDlg{z-index:7} #pbDlg{z-index:9}
+#ppDlg,#tdDlg,#calDlg,#qstDlg,#nwDlg,#netDlg,#pbDlg{position:fixed;inset:0;z-index:8;display:none;align-items:center;justify-content:center;background:rgba(6,4,16,.85);padding:max(8px,var(--sat)) max(10px,var(--sar)) max(8px,var(--sab)) max(10px,var(--sal));font-family:var(--mono)}
+#ppDlg.on,#tdDlg.on,#calDlg.on,#qstDlg.on,#nwDlg.on,#netDlg.on,#pbDlg.on{display:flex} #netDlg{z-index:7} #pbDlg{z-index:9}
 #ppCard{width:min(720px,100%);height:100%;max-height:420px;display:flex;flex-direction:column;gap:8px;padding:10px 14px 12px;box-sizing:border-box}
 #ppBody{display:flex;gap:12px;flex:1;min-height:0}
 #ppLeft{width:32%;flex:none;touch-action:pan-y;display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;overflow:auto}
@@ -793,6 +793,13 @@ canvas.scoin{width:18px;height:18px;flex:none;vertical-align:-4px;margin-right:5
 #nwList{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start;padding-right:6px} #nwList h5{grid-column:1/-1;margin:2px 0 0;font:900 11px var(--mono);color:#ffe14a;text-transform:uppercase;letter-spacing:.06em}
 .nwR{display:flex;align-items:center;gap:9px;min-width:0;padding:7px 9px;background:#140c28;box-shadow:inset 0 0 0 2px #35264f} .nwR b{display:block;font:900 12px/15px var(--mono);color:#fff} .nwR div>span{display:block;font:700 10.5px/14px var(--mono);color:#a9b4da}
 .nwI{width:36px;height:36px;flex:none;display:flex;align-items:center;justify-content:center} .nwI canvas{width:36px;height:36px;image-rendering:pixelated} .nwI svg{width:28px;height:28px;color:#29e7ff} .nwR .nwI .nwS{font:900 32px/36px var(--mono);color:#ff2a3d;text-shadow:0 0 8px rgba(255,42,61,.8)} .nwR .nwI .sicon{display:block}
+#title #hubTd{display:none;align-items:center;gap:7px;margin:0;padding:0 12px 0 9px!important;min-height:36px!important;background:#2b2358;font-size:12px;white-space:nowrap} #title #hubTd.on{display:flex} #hubTd svg{width:22px;height:20px;display:block} #hubTd b{min-width:18px;height:18px;padding:0 4px;box-sizing:border-box;background:#ff3b5c;color:#fff;font:900 12px/18px var(--mono);text-align:center} #hubTd b:empty{display:none}
+#tdCard{width:min(720px,100%);height:100%;max-height:440px;display:flex;flex-direction:column;gap:8px;padding:10px 14px 12px;box-sizing:border-box} #tdAll{display:none} #tdAll.on{display:block}
+#tdList{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start;padding-right:6px}
+#tdList h5{grid-column:1/-1;margin:4px 0 0;font:900 11px/14px var(--mono);color:var(--c);text-transform:uppercase;letter-spacing:.05em} #tdList h5:first-child{margin-top:0} #tdList>p{grid-column:1/-1;margin:0;padding:8px 10px;background:#12301f;font:800 11px/15px var(--mono);color:#9dffc4}
+.tdR{display:flex;align-items:center;gap:9px;min-width:0;min-height:48px;padding:5px 10px 5px 12px;box-sizing:border-box;border:0;text-align:left;background:#140c28;box-shadow:inset 0 0 0 2px #35264f,inset 4px 0 0 var(--c);font-family:var(--mono);color:#fff;cursor:pointer;text-transform:none;letter-spacing:0} .tdR.rdy{background:#12301f;box-shadow:inset 0 0 0 2px #3dff8a} .tdR.ok{opacity:.55} .tdR:active{filter:brightness(1.3)}
+.tdR>i{flex:none;width:34px;height:34px;display:flex;align-items:center;justify-content:center;overflow:hidden} .tdR>i canvas,.tdR>i svg{width:34px;height:34px;display:block;image-rendering:pixelated}
+.tdR>div{flex:1;min-width:0} .tdR b{display:block;font:800 12px/15px var(--mono);color:#fff} .tdR small{display:block;font:700 10px/13px var(--mono);color:#b9c6de} .tdR>em{flex:none;font:900 11px/14px var(--mono);font-style:normal;color:var(--c);white-space:nowrap} .tdR.rdy>em{padding:8px 10px;background:#3dff8a;color:#08140c;clip-path:var(--ch)}
 #qstCard{width:min(700px,100%);height:100%;max-height:430px;display:flex;flex-direction:column;gap:6px;padding:10px 14px 12px;box-sizing:border-box} #qstP{margin:0;font:700 11px/14px var(--mono);color:#cfd8ea}
 #qstList{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start;padding-right:6px}
 .qsR{display:flex;align-items:center;gap:8px;min-width:0;padding:5px 8px;background:#140c28;box-shadow:inset 0 0 0 2px #35264f,inset 4px 0 0 var(--c);font-family:var(--mono)} .qsR.all{grid-column:1/-1} .qsR.rdy{background:#12301f;box-shadow:inset 0 0 0 2px #3dff8a} .qsR.ok{opacity:.5}
@@ -1565,6 +1572,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
   <button id="hubCal" class="pxb vi" type="button" aria-label="Récompenses de la semaine" title="Récompenses"><svg viewBox="0 0 20 20" fill="currentColor"><path d="M5 1h2v2h6V1h2v2h3v15H2V3h3zM4 8v8h12V8zM6 10h2v2H6zm3 0h2v2H9zm3 0h2v2h-2zM6 13h2v2H6zm3 0h2v2H9z"/></svg><i></i></button>
   <button id="hubQst" class="pxb vi" type="button" aria-label="Quêtes de la semaine" title="Quêtes de la semaine"><svg viewBox="0 0 20 20" fill="currentColor" fill-rule="evenodd"><path d="M3 1h14v18H3zM5 3v14h10V3zM6 5h2v2H6zm3 0h5v2H9zM6 9h2v2H6zm3 0h5v2H9zM6 13h2v2H6zm3 0h5v2H9z"/></svg><i></i></button>
   <div id="hubEvs">
+  <button id="hubTd" class="pxb" type="button"><svg viewBox="0 0 11 10" shape-rendering="crispEdges"><path fill="#fff" d="M4 1h7v2H4zM4 5h7v2H4zM4 9h5v1H4z"/><path fill="#3dff8a" d="M0 1h3v2H0zM0 5h3v2H0zM0 9h3v1H0z"/></svg><span>À faire</span><b></b></button>
   <button id="hubXm" class="pxb" type="button"><span></span><b></b></button>
   <button id="hubMk" class="pxb" type="button" aria-label="Aller voir le marchand"><svg viewBox="0 0 11 10" shape-rendering="crispEdges"><path fill="#f4e6cc" d="M1 0h9v3H1zM1 3h1v1H1zM5 3h1v1H5zM9 3h1v1H9z"/><path fill="#3fd0b4" d="M3 0h2v4H3zM7 0h2v4H7zM0 1h1v3H0zM10 1h1v3h-1z"/><path fill="#ffc83d" d="M1 6h9v2H1z"/><path fill="#a8700e" d="M1 8h9v2H1z"/></svg><b></b></button>
   <button id="hubEc" class="pxb" type="button"><svg viewBox="0 0 12 10" shape-rendering="crispEdges"><path fill="#fff" d="M5 0h2v1h2v1h2v1h1v1h-1v1H9v1H7v1H5V6H3V5H1V4H0V3h1V2h2V1h2z"/><path fill="#ffe14a" d="M3 7h2v1h2V7h2v2H8v1H4V9H3zM11 5h1v4h-1z"/></svg><span>École</span><b></b></button>
@@ -1635,6 +1643,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
 <div id="netDlg"><div id="netCard" class="pxp cy"><div class="dlgHd"><b id="netT">En ligne</b><button id="netX" class="pxb vi" type="button">✕</button></div><div id="netList"></div></div></div>
 <div id="pbDlg"><div id="pbCard" class="pxp cy"><div class="dlgHd"><b id="pbT"></b><button id="pbX" class="pxb vi" type="button">✕</button></div><div id="pbB"><div id="pbL"></div><div id="pbG"></div><div id="pbR"></div></div></div></div>
 <div id="qstDlg"><div id="qstCard" class="pxp cy"><div class="dlgHd"><b>Quêtes de la semaine</b><button id="qstX" class="pxb vi" type="button">✕</button></div><p id="qstP"></p><div id="qstList"></div></div></div>
+<div id="tdDlg"><div id="tdCard" class="pxp cy"><div class="dlgHd"><b>À faire</b><button id="tdAll" class="pxb gr" type="button"></button><button id="tdX" class="pxb vi" type="button">✕</button></div><div id="tdList"></div></div></div>
 <div id="calDlg"><div id="calCard" class="pxp cy"><div class="dlgHd"><b>Récompenses de la semaine</b><button id="calX" class="pxb vi" type="button">✕</button></div><p id="calP"></p><div id="calGrid"></div><button id="calGo" class="pxb gr" type="button"></button></div></div>
 <!-- Social : chercher un joueur, liste d'amis -->
 <div id="soDlg"><div id="soCard" class="pxp cy"><div class="dlgHd"><b>Social</b><button id="soX" class="pxb vi" type="button">✕</button></div>
@@ -4776,7 +4785,7 @@ function resetInputs() {
 addEventListener('blur', resetInputs);
 document.addEventListener('visibilitychange', () => { if (document.hidden) resetInputs(); });
 // on bloque le défilement de la page (joystick, zoom), sauf dans les listes qui défilent au doigt
-const TOUCH_SCROLL = '#gdOpts,#fltBody,#infBody, #awR,#acL,#acG,#ocols,.twcol,.twinf,.fbar,#gleft,#gright,#rnL,#rnGrid,#rnInfo,#skGrid,#spellCard .sw-s,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gwMap,#gwInfo,#gwList,#gpGrid,#gqInfo,#gqDlgIn,.cmG,.bxG,.gqvL,#shopGrid,#qstList,#nwList,#netList,#pbL,#pbG,#pbR,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
+const TOUCH_SCROLL = '#gdOpts,#fltBody,#infBody, #awR,#acL,#acG,#ocols,.twcol,.twinf,.fbar,#gleft,#gright,#rnL,#rnGrid,#rnInfo,#skGrid,#spellCard .sw-s,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gwMap,#gwInfo,#gwList,#gpGrid,#gqInfo,#gqDlgIn,.cmG,.bxG,.gqvL,#shopGrid,#tdList,#qstList,#nwList,#netList,#pbL,#pbG,#pbR,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
 // Champs de texte : un seul appui suffit pour ouvrir le clavier, même si le doigt glisse un peu
 const textField = t => t && t.closest ? t.closest('input:not([type=range])') : null;
 let tapField = null;
@@ -16088,7 +16097,7 @@ function hubDrawLabel(S, t, g, k) {
 }
 
 const hubGate = fpsGate();
-const hubDlgOn = () => ['invDlg', 'profDlg', 'avDlg', 'soDlg', 'chatDlg', 'nameDlg', 'ppDlg', 'pbDlg', 'calDlg', 'ecDlg', 'bxDlg', 'qstDlg', 'nwDlg', 'clDlg', 'infDlg', 'netDlg'].some(d => $(d).classList.contains('on')) || !$('gqDlg').classList.contains('off'); // pas setDlg : on y voit le zoom changer
+const hubDlgOn = () => ['invDlg', 'profDlg', 'avDlg', 'soDlg', 'chatDlg', 'nameDlg', 'ppDlg', 'pbDlg', 'calDlg', 'tdDlg', 'ecDlg', 'bxDlg', 'qstDlg', 'nwDlg', 'clDlg', 'infDlg', 'netDlg'].some(d => $(d).classList.contains('on')) || !$('gqDlg').classList.contains('off'); // pas setDlg : on y voit le zoom changer
 function hubFrame(now) {
   if ($('title').classList.contains('off')) { hubLoopId = 0; return; }
   hubLoopId = requestAnimationFrame(hubFrame);
@@ -21205,7 +21214,7 @@ function bdInvites() {
   const row = el('div', 'tw-row'), b = el('button', 'tw-go', 'Rejoindre'), x = el('button', 'tw-x', 'Non merci'); b.type = x.type = 'button';
   const off = () => $('invDlg').classList.remove('on'); onTap(x, off);
   onTap(b, () => {
-    off(); $('gqDlg').classList.add('off'); if (document.activeElement) document.activeElement.blur(); for (const d of ['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'calDlg', 'qstDlg', 'nwDlg', 'infDlg', 'netDlg', 'pbDlg', 'fltDlg', 'gdDlg']) if ($(d)) $(d).classList.remove('on');
+    off(); $('gqDlg').classList.add('off'); if (document.activeElement) document.activeElement.blur(); for (const d of ['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'calDlg', 'tdDlg', 'qstDlg', 'nwDlg', 'infDlg', 'netDlg', 'pbDlg', 'fltDlg', 'gdDlg']) if ($(d)) $(d).classList.remove('on');
     if (I.dj) { const l = dgInvLevel(I); unlockAudio(); regenEnergy(); if (save.acct.en < levelCost(l)) { spendEnergy(l, () => bdLobbyEnter(l)); return; } bdLobbyEnter(l); return; }
     if (RC.tries >= BD.tries) { sfx('deny'); toast('Plus d\'essai aujourd\'hui : reviens demain', 2400); return; }
     if (I.d !== dayKey()) { sfx('deny'); toast('Cette invitation est périmée'); return; }
@@ -21516,6 +21525,9 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 48, d: '1er janvier · À faire', L: [
+    { ic: () => tdIc('hubTd'), t: 'L\'écran « À faire »', x: 'Un nouveau bouton dans le vaisseau montre tout ce qui t\'attend. Touche une ligne pour y aller.' },
+    { ic: () => itemCanvas(ITEM.gb_epique), t: 'Tout prendre', x: 'Cadeau du jour, quêtes et étoiles des chapitres : récupère tout d\'un coup.' }] },
   { id: 47, d: '1er janvier · Équiper au mieux', L: [
     { ic: () => slotIcon('torse', RARITY[4].c, 34, tc('feu').c, 'tireur'), t: 'Équiper au mieux', x: 'Au Garage, un bouton trouve le meilleur équipement de ton sac. Tu vois le gain avant de valider.' },
     { ic: () => slotIcon('casque', RARITY[3].c, 34, tc('eau').c, 'tank'), t: 'Vert ou rouge', x: 'Chaque pièce montre ce que ton robot gagne ou perd. Après un coffre, une touche suffit pour l\'équiper.' },
@@ -21683,7 +21695,7 @@ function closeNews() { $('nwDlg').classList.remove('on'); if (newsNew().length) 
 function calAuto() {
   const ok = dailyReady(), news = newsNew().length > 0; $('hubCal').classList.toggle('new', ok);
   const xm = xmNews(), cl = CL.st.code && CL.st.n && !CL.st.seen; if (!(news || cl || xm || (ok && calSeen !== dayKey())) || document.hidden || newbie() || !ownedKeys().length || $('title').classList.contains('off') || $('intro').style.display !== 'none') return;
-  if (['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'nameDlg', 'ppDlg', 'calDlg', 'ecDlg', 'bxDlg', 'qstDlg', 'nwDlg', 'clDlg', 'infDlg'].some(d => $(d).classList.contains('on'))) return;
+  if (['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'nameDlg', 'ppDlg', 'calDlg', 'tdDlg', 'ecDlg', 'bxDlg', 'qstDlg', 'nwDlg', 'clDlg', 'infDlg'].some(d => $(d).classList.contains('on'))) return;
   if (!$('gqDlg').classList.contains('off') || PI.st === 'in' || PI.card) return;
   if (news) { openNews(); return; } // d'abord les nouveautés, le calendrier vient quand la fenêtre est fermée
   if (cl) { openCl('code'); return; } // le code de récupération, montré une fois
@@ -21767,6 +21779,81 @@ onTap($('hubQst'), () => { wkTick(); wkDraw(); $('qstList').scrollTop = 0; $('qs
 onTap($('qstX'), () => $('qstDlg').classList.remove('on'));
 $('qstDlg').addEventListener('pointerdown', e => { if (e.target === $('qstDlg')) $('qstDlg').classList.remove('on'); });
 addEventListener('keydown', e => { if (e.key === 'Escape' && $('qstDlg').classList.contains('on')) { e.stopPropagation(); $('qstDlg').classList.remove('on'); } }, true);
+
+// ---------- À faire : une seule liste de ce qui attend le joueur (vaisseau, bouton #hubTd) ----------
+// td...Rows() : les lignes { g: groupe, c, ic, t, s, go, e, take, ok }. take : ce que « Tout prendre » récupère d'un coup ; n : combien.
+// Rien n'est lu en ligne ici : une quête de guilde n'est annoncée que si le jeu la connaît déjà.
+var TD_G = [['get', 'À prendre', '#3dff8a'], ['day', 'Aujourd\'hui', '#ffd34d'], ['week', 'Cette semaine', '#29e7ff'], ['up', 'Pour progresser', '#c58cff']];
+function tdIn(A, fn) { const a = ACT, l = allLevels; ACT = A; allLevels = A.levels; try { return fn(); } finally { ACT = a; allLevels = l; } } // les étoiles et paliers se lisent dans l'acte choisi
+function tdTiers() { const L = []; ACTS_D.forEach(As => As.forEach(A => tdIn(A, () => A.chapters.forEach((c, ci) => { for (const t of [1, 2, 3]) if (tierReady(ci, t)) L.push([A, ci, t]); })))); return L; }
+var tdOld = () => wkList().filter(wkReady).length + (wkReady(WK_ALL) ? 1 : 0);
+var tdGift = () => xmOn() && xmMt() ? XM.goal.filter((g, i) => mtCan(i)).length : 0;
+var tdGq = () => save.guild && GQ.q && GQ.ready && GQ.gid === save.guild.id ? [1, 2, 3, 'b'].filter(t => gqReady(t)).length : 0;
+var tdCount = () => (dailyReady() ? 1 : 0) + tdOld() + tdTiers().length + tdGift() + tdGq() + (capAll() + bxAll() > 0 ? 1 : 0);
+function tdRows() {
+  const L = [], put = (g, c, ic, t, s, go, o) => L.push({ g, c, ic, t, s, go, ...o }), left = ms => { const h = Math.floor(ms / 36e5); return h >= 24 ? `${Math.floor(h / 24)} j ${h % 24} h` : h ? `${h} h` : `${Math.max(1, Math.ceil(ms / 6e4))} min`; };
+  const nc = capAll(), nb = bxAll(), T = tdTiers(), nq = tdOld(), D = save.daily, done = { ok: 1, e: '✓' };
+  // à prendre
+  if (dailyReady()) { const R = dailySet(D.n)[D.n % 7]; put('get', '#3dff8a', R.scopes ? iconCv('scope') : itemCanvas(ITEM[R.it]), 'Cadeau du jour', dailyName(R), openCal, { take: 'd', e: 'Prendre' }); }
+  if (nq) put('get', '#3dff8a', itemCanvas(ITEM.gb_epique), 'Quêtes de la semaine', nq > 1 ? `${nq} récompenses` : '1 récompense', () => { wkTick(); wkDraw(); $('qstList').scrollTop = 0; $('qstDlg').classList.add('on'); }, { take: 'q', e: 'Prendre' });
+  if (T.length) put('get', '#3dff8a', iconCv('xp'), 'Étoiles des chapitres', T.length > 1 ? `${T.length} paliers atteints` : '1 palier atteint', () => { const [A, ci] = T[0]; tdAct(A, A.chapters[ci].levels[0]); }, { take: 't', e: 'Prendre' });
+  if (tdGift()) put('get', '#3dff8a', xmIcon(), 'Jauge des météores', 'Un cadeau t\'attend', showXm, { e: 'Voir' });
+  if (tdGq()) put('get', '#3dff8a', itemCanvas(ITEM.cap_epique), 'Quête de guilde', 'Une récompense t\'attend', showGQ, { e: 'Voir' });
+  if (nc) put('get', '#3dff8a', itemCanvas(ITEM.cap_rare), nc > 1 ? `${nc} capsules` : '1 capsule', 'À ouvrir au menu Butin', () => showCapsules('cap'), { e: 'Ouvrir' });
+  if (nb) put('get', '#3dff8a', itemCanvas(ITEM.gb_epique), nb > 1 ? `${nb} coffres` : '1 coffre', 'À ouvrir au menu Butin', () => showCapsules('box'), { e: 'Ouvrir' });
+  // aujourd'hui
+  if (PI.st === 'on') put('day', '#ff5a68', tdIc('hubPi'), 'Pirates !', 'Défends ton vaisseau', () => piCard(true));
+  else if (piRevOn()) put('day', '#ff5a68', tdIc('hubPi'), 'Revanche contre les pirates', `Encore ${piLeft(piRec().r)}`, piRevDlg);
+  if (MK.st === 'on') put('day', '#3fd0b4', tdIc('hubMk'), 'Le marchand est là', `Encore ${mkLeft()}`, mkShop);
+  if (bdOpen()) { const R = bdRec(), n = BD.tries - R.tries, cv = mk('canvas'); cv.width = 162; cv.height = 177; bossPortrait(cv, ARENAS[bdArena()].boss, 0.4);
+    put('day', '#ff8a2a', cv, 'Boss du jour', R.won >= 0 ? 'Récompense du jour reçue' : n > 0 ? (n > 1 ? `${n} essais` : '1 essai') + ` · semaine ${Math.min(7, R.days.length)} / 7` : 'Plus d\'essai aujourd\'hui', showBossDay, R.won >= 0 || n <= 0 ? done : {}); }
+  if (xmOn()) { const R = xmRec(), n = BD.tries - R.bd.tries, full = R.g >= XM.cap; put('day', '#7fd4ff', xmIcon(), xmMt() ? 'Pluie de météores' : 'Événement de Noël', `${n > 0 && R.bd.won < 0 ? 'Boss à battre · ' : ''}` + (xmMt() ? `${R.g} / ${XM.cap} éclats` : `${R.g} / ${XM.cap} flocons`), showXm, full && (n <= 0 || R.bd.won >= 0) ? done : {}); }
+  { const A = ACTS_D[sdNow()].filter(A => actOpen(A)), l = A.map(A => A.levels.find(l => !l.opt && lvOpen(l) && !lvWon(l))).find(Boolean); if (l) put('day', '#ff2fd0', iconCv('energy'), `Histoire : mission ${l.id}`, `${save.acct.en} / ${ACCT.enMax} d'énergie`, () => tdAct(A.find(A => A.levels.includes(l)), l)); }
+  if (dgOpen(0)) put('day', '#9b5cff', itemCanvas(ITEM.gb_legendaire), 'Donjons', save.acct.en >= 25 ? save.acct.en >= 50 ? `Assez d'énergie pour ${Math.floor(save.acct.en / 25)} donjons` : 'Assez d\'énergie pour 1 donjon' : 'Il faut 25 d\'énergie', showDungeon);
+  // cette semaine
+  { const g = wkList().filter(q => wkRec().got[q.id]).length; put('week', '#29e7ff', tdIc('hubQst'), 'Quêtes de la semaine', `${g} / 10 terminées · encore ${left(wkMon(7) - Date.now())}`, () => { wkTick(); wkDraw(); $('qstList').scrollTop = 0; $('qstDlg').classList.add('on'); }, wkRec().got.all ? done : {}); }
+  if (twOpen()) { const R = twRec(); put('week', '#29e7ff', tdTower(), 'Tour infinie', (R.f ? 'Étage ' + R.f : 'Pas encore commencée') + (Math.max(R.best, R.f) ? ` · record ${Math.max(R.best, R.f)}` : ''), showTower); }
+  if (save.guild) { const on = GQ.ready && GQ.gid === save.guild.id && gqOn(); put('week', '#ffe14a', itemCanvas(ITEM.ares), 'Quête de guilde', on ? `Encore ${gqLeft(gqEnd() - gqNow())}` : 'Aide ta guilde à battre le boss', showGQ); }
+  else if (save.acct.lvl >= 3) put('week', '#ffe14a', itemCanvas(ITEM.ares), 'Rejoins une guilde', 'Quêtes, guerres et vaisseau à plusieurs', showGuild);
+  // pour progresser
+  const own = [pickedRobot, ...ownedKeys().filter(k => k !== pickedRobot)].filter(owns), add = (test, tab, c, t, s) => { const K = own.filter(test); if (K.length) put('up', c, avCv('r:' + K[0], ROBOTS[K[0]].name, 'sm'), t, K.length > 2 ? `${ROBOTS[K[0]].name} et ${K.length - 1} autres` : K.length > 1 ? `${ROBOTS[K[0]].name} et 1 autre` : ROBOTS[K[0]].name, () => { gTab = tab; openGarage(K[0]); }, { k: K[0] }); };
+  add(k => starUp(save.robots[k]), 'gear', '#ffe14a', 'Étoile à débloquer', 0); add(gearTodo, 'gear', '#3dff8a', 'Meilleur équipement', 0);
+  add(awTodo, 'awak', '#ffd34d', 'Éveil possible', 0); add(runeTodo, 'runes', '#29e7ff', 'Rune à poser', 0); add(spMark, 'gear', '#ff8a2a', 'Sort à améliorer', 0);
+  if ($('hubEc').classList.contains('on')) put('up', '#c58cff', tdIc('hubEc'), 'École du pilote', `${EC_L.length - ecLeft()} / ${EC_L.length} leçons`, () => openEc());
+  return L;
+}
+function tdTower() { const c = mk('canvas'), g = c.getContext('2d'); c.width = c.height = 16; for (const [k, x, y, w, h] of [['#5b3fa0', 4, 4, 8, 12], ['#7d5bd6', 4, 4, 3, 12], ['#29e7ff', 3, 3, 10, 1], ['#29e7ff', 3, 8, 10, 1], ['#29e7ff', 3, 13, 10, 1], ['#ffe14a', 6, 5, 2, 2], ['#ffe14a', 9, 10, 2, 2], ['#ffe14a', 6, 10, 2, 2], ['#c58cff', 6, 1, 4, 2], ['#ff3b5c', 7, 0, 2, 1]]) { g.fillStyle = k; g.fillRect(x, y, w, h); } return c; }
+var tdIc = id => $(id).querySelector('svg').cloneNode(true);
+function tdAct(A, l) { const hd = Math.max(0, ACTS_D.findIndex(As => As.includes(A))); save.sd = hd; setAct(ACTS_D[hd].indexOf(A), hd); showActs(l); }
+function tdDraw() {
+  const R = tdRows(), B = $('tdList'), top = B.scrollTop, n = R.filter(r => r.take).length; B.replaceChildren();
+  for (const [g, name, c] of TD_G) {
+    const L = R.filter(r => r.g === g).sort((a, b) => !!a.ok - !!b.ok); if (!L.length) { if (g === 'get') B.append(mk('p', '', 'Tu as déjà tout pris. Bravo !')); continue; }
+    const h = mk('h5', '', name); h.style.setProperty('--c', c); B.append(h);
+    for (const r of L) { const b = mk('button', 'tdR' + (r.ok ? ' ok' : g === 'get' ? ' rdy' : '')), i = mk('i'), d = mk('div'); b.type = 'button'; b.style.setProperty('--c', r.c); i.append(r.ic); d.append(mk('b', '', r.t), mk('small', '', r.s)); b.append(i, d, mk('em', '', r.e || '›')); onTap(b, () => { if (r.take) { tdTake(r.take); return; } sfx('auto'); tdClose(); r.go(); }); B.append(b); }
+  }
+  B.scrollTop = top; $('tdAll').textContent = 'Tout prendre'; $('tdAll').classList.toggle('on', n > 1);
+}
+// prend les récompenses d'une ligne (d : jour, q : quêtes, t : étoiles), ou toutes ; puis montre ce qu'on a gagné
+function tdTake(what) {
+  const snap = () => ({ s: save.acct.scopes, c: { ...save.caps }, i: { ...save.items } }), a = snap(), all = !what;
+  if ((all || what === 'd') && dailyReady()) { const D = save.daily, R = dailySet(D.n)[D.n % 7]; D.n++; D.last = dayKey(); giveRw(R); }
+  if (all || what === 'q') for (const Q of [...wkList(), WK_ALL]) if (wkReady(Q)) { wkRec().got[Q.id] = 1; cntAdd(Q.id === 'all' ? 'qsw' : 'qst'); giveRw(Q.r); }
+  if (all || what === 't') for (const [A, ci, t] of tdTiers()) tdIn(A, () => claimTier(ci, t));
+  persist(); renderTopbar(); calDraw(); wkTick(); tdHub();
+  const b = snap(), G = el('div', 'rwtiles'), tile = (ic, v, n, c) => { const d = el('div', 'rwt'); d.style.setProperty('--rc', c); d.append(ic, el('b', '', v), el('small', '', n)); G.append(d); }; G.style.justifyContent = 'center';
+  if (b.s > a.s) tile(iconCv('scope'), '+' + fmtNum(b.s - a.s), 'Scopes', '#ffd34d');
+  for (const k in b.c) { const n = b.c[k] - (a.c[k] || 0), I = ITEM['cap_' + k]; if (n > 0 && I) tile(itemCanvas(I), '×' + n, I.name, I.c); }
+  for (const k in b.i) { const n = b.i[k] - (a.i[k] || 0), I = ITEM[k]; if (n > 0 && I) tile(itemCanvas(I), '×' + n, I.name, I.c); }
+  tdDraw(); if (!G.children.length) return; sfx('win'); gqDlg(el('h3', '', 'Tu as reçu'), G, mkRow(['Super !', mkOff, 1]));
+}
+function openTd() { if (needRobot()) return; unlockAudio(); sfx('auto'); tdDraw(); $('tdDlg').classList.add('on'); $('tdList').scrollTop = 0; }
+function tdClose() { $('tdDlg').classList.remove('on'); }
+function tdHub() { const b = $('hubTd'), on = !newbie() && ownedKeys().length > 0; b.classList.toggle('on', on); if (!on) return; const n = tdCount(); b.lastChild.textContent = n ? String(Math.min(99, n)) : ''; }
+setInterval(() => { if (!document.hidden && !$('title').classList.contains('off')) tdHub(); }, 1000);
+onTap($('hubTd'), openTd); onTap($('tdX'), tdClose); onTap($('tdAll'), () => tdTake());
+$('tdDlg').addEventListener('pointerdown', e => { if (e.target === $('tdDlg')) tdClose(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && $('tdDlg').classList.contains('on')) { e.stopPropagation(); tdClose(); } }, true);
 
 // ---------- Tchat général ----------
 const CHAT = { max: 120, n: 40, wait: 4000 }; // longueur d'un message, messages affichés, attente entre 2 messages
