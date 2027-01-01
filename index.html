@@ -23,7 +23,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="1754349387">
+<meta name="olin-build" content="1700569609">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -850,6 +850,11 @@ canvas.avS.sm{width:28px;height:28px} canvas.avS.lg{width:38px;height:38px;margi
 #title #snd{padding:0!important;min-width:40px;min-height:36px!important;display:flex;align-items:center;justify-content:center}
 #snd svg{width:20px;height:20px;display:block;transition:transform .3s}
 #snd:hover svg{transform:rotate(45deg)}
+#pause .prow .btn2{margin:0;min-height:42px} #btDlg{position:fixed;inset:0;z-index:20;display:none;font-family:var(--mono);touch-action:none} #btDlg.on{display:block} body.bted :is(#pause,#setDlg,#hud){visibility:hidden!important} #btCv{position:absolute;left:0;top:0;width:100%;height:100%;touch-action:none}
+#btBar{position:absolute;left:50%;top:max(6px,var(--sat));transform:translateX(-50%);width:318px;padding:8px 10px 9px;box-sizing:border-box;display:grid;grid-template-columns:1fr auto;gap:7px 8px;align-items:center;transition:opacity .12s} #btBar.mv{opacity:.18;pointer-events:none}
+#btT{min-width:0} #btT b{display:block;font:900 13px/16px var(--mono);color:#fff} #btT small{display:block;font:700 10px/12px var(--mono);color:#b9c6de;min-height:24px} #btT small.ko{color:#ff8a9a}
+#btZ{display:flex;align-items:center;gap:4px} #btZ .pxb{min-width:42px;min-height:38px;padding:0;margin:0;font-size:20px} #btP{min-width:48px;text-align:center;font:900 13px var(--mono);color:#ffe14a}
+#btR{grid-column:1/-1;display:flex;gap:5px} #btR .pxb{flex:1 1 auto;min-height:34px;padding:0 6px;margin:0;font-size:10.5px;white-space:nowrap}
 #setDlg{position:fixed;inset:0;z-index:7;display:none;align-items:center;justify-content:center;background:rgba(6,4,16,.82);padding:max(8px,var(--sat)) max(10px,var(--sar)) max(8px,var(--sab)) max(10px,var(--sal))}
 #setDlg.on{display:flex}
 #setCard{width:min(640px,100%);max-height:100%;display:flex;flex-direction:column;padding:10px 14px 12px;box-sizing:border-box}
@@ -1518,7 +1523,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
 <div id="pause"><div class="pcard pxp cy dmg">
   <h1><span class="pxl glx" data-t="PAUSE" data-s="4" data-c="cy"></span></h1><p id="ptext"></p>
   <button id="presume" class="pxb" type="button">Reprendre</button>
-  <button id="psettings" class="btn2 pxb vi" type="button">⚙ Paramètres</button>
+  <div class="prow"><button id="psettings" class="btn2 pxb vi" type="button">⚙ Paramètres</button><button id="pbtns" class="btn2 pxb vi" type="button">Boutons</button></div>
   <div class="prow"><button id="prestart" class="btn2 pxb vi" type="button">Recommencer le niveau</button><button id="pquit" class="btn2 pxb vi" type="button">Quitter le niveau</button></div>
   <small>Quitter ou recommencer : aucune récompense pour cette partie.</small>
 </div></div>
@@ -1665,6 +1670,8 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
   <div id="setBody"></div>
   <div id="setFoot"><small id="setVer"></small><button id="setNews" class="pxb vi" type="button">Nouveautés</button><button id="setReset" class="pxb vi" type="button">Valeurs par défaut</button></div>
 </div></div>
+<!-- Place et taille des boutons de combat -->
+<div id="btDlg"><canvas id="btCv"></canvas><div id="btBar" class="pxp cy"><div id="btT"><b></b><small></small></div><div id="btZ"><button id="btM" class="pxb" type="button">−</button><output id="btP"></output><button id="btL" class="pxb" type="button">+</button></div><div id="btR"><button id="btMir" class="pxb vi" type="button"></button><button id="btRst" class="pxb vi" type="button">Remettre</button><button id="btNo" class="pxb vi" type="button">Annuler</button><button id="btOk" class="pxb gr" type="button">Valider</button></div></div></div>
 <div id="fpsBox"></div>
 <div id="toast"></div>
 <!-- en portrait sur téléphone : le jeu se joue en paysage -->
@@ -4410,7 +4417,7 @@ function refreshProgressUI() {
 
 // ---------- Sons (fabriqués par le navigateur, aucun fichier) ----------
 // ---------- Réglages du joueur (enregistrés sur cet appareil) ----------
-const SET_DEF = { sfx: 80, music: 45, zoom: 100, hzoom: 100, shake: 100, eco: false, scan: true, iso: true, dmg: true, joy: 100, btn: 100, fps: false };
+const SET_DEF = { sfx: 80, music: 45, zoom: 100, hzoom: 100, shake: 100, eco: false, scan: true, iso: true, dmg: true, joy: 100, btn: 100, left: false, pos: null, fps: false }; // pos : boutons de combat déplacés (voir btFix) ; left : gaucher
 const SET = Object.assign({}, SET_DEF);
 try { Object.assign(SET, JSON.parse(localStorage.getItem('olin-settings') || '{}')); if (localStorage.getItem('olin-sound') === 'off' && !localStorage.getItem('olin-settings')) SET.sfx = SET.music = 0; } catch (_) {}
 isoOn = () => !!SET.iso;
@@ -4661,11 +4668,19 @@ function resize() {
 }
 turnSync(); addEventListener('resize', resize); resize();
 
-function joyHome() { return { x: Math.max(90, W * 0.12), y: H - Math.max(90, H * 0.17) }; }
+// Place choisie par le joueur : SET.pos[id] = [écart au coin, écart au bas, taille], en part du petit côté de l'écran ; le coin est à gauche pour le joystick, à droite pour les boutons.
+// Gaucher (SET.left) : tout est retourné à la fin, comme dans un miroir.
+function btFix(b) {
+  const p = SET.pos && SET.pos[b.id], U = Math.min(W, H), j = b.id === 'joy', ok = Array.isArray(p) && p.length === 3 && p.every(Number.isFinite);
+  if (ok) { b.r *= Math.max(0.6, Math.min(2, p[2])); b.x = j ? p[0] * U : W - p[0] * U; b.y = H - p[1] * U; }
+  if (ok) { const m = b.r + 6; b.x = Math.max(m, Math.min(j ? W / 2 - b.r : W - m, b.x)); b.y = Math.max(m, Math.min(H - m, b.y)); } // toujours entier à l'écran
+  if (SET.left) b.x = W - b.x; return b;
+}
+function joyHome() { return btFix({ id: 'joy', x: Math.max(90, W * 0.12), y: H - Math.max(90, H * 0.17), r: joy.R + 10 }); }
 function hideHint() {}
 
 // Dash dans le coin, les 3 sorts en arc de cercle autour, tous de la même taille
-function buttons() {
+function buttons(all) {
   const R = Math.min(42, Math.min(W, H) * 0.095) * SET.btn / 100, m = 24;
   const ox = W - m - R, oy = H - m - R, D = R * 3.4; // assez écartés pour ne pas se toucher
   const arc = deg => ({ x: ox + Math.cos(deg * Math.PI / 180) * D, y: oy + Math.sin(deg * Math.PI / 180) * D });
@@ -4673,14 +4688,16 @@ function buttons() {
     { id: 's1', ...arc(180), r: R, c: tc(SPELLS.s1.type).c, l: '1' },
     { id: 's2', ...arc(225), r: R, c: tc(SPELLS.s2.type).c, l: '2' },
     { id: 's3', ...arc(270), r: R, c: tc(SPELLS.s3.type).c, l: '3' },
-    ...(SPELLS.ult && !tuto.on ? [{ id: 'ult', x: ox - R * 4, y: oy - R * 4, r: R, c: '#ffd76a', l: '4' }] : []), // sort ultime, au-dessus du sort 2
+    ...(all || SPELLS.ult && !tuto.on ? [{ id: 'ult', x: ox - R * 4, y: oy - R * 4, r: R, c: '#ffd76a', l: '4' }] : []), // sort ultime, au-dessus du sort 2
     { id: 'dash', x: ox, y: oy, r: R, c: '#cfd8ea', l: 'Dash' },
-  ];
+  ].map(btFix);
 }
 // Bouton Annuler : n'apparaît que pendant la visée, presque dans le coin en haut à droite
 function cancelButton() {
-  const s3 = buttons().find(b => b.id === 's3'), r = s3.r * 0.85;
-  return { x: s3.x, y: 30 + r, r };
+  const r = Math.min(42, Math.min(W, H) * 0.095) * SET.btn / 100 * 0.85, c = { x: W - 24 - r / 0.85, y: 30 + r, r }; if (SET.left) c.x = W - c.x;
+  const b = aim.spell && SET.pos && buttons().find(b => b.id === aim.spell), d = b ? b.r + r + 24 : 0; // le sort visé a été déplacé tout près : on s'écarte vers le milieu
+  if (b && Math.hypot(b.x - c.x, b.y - c.y) < d) c.x = b.x + (b.x > W / 2 ? -d : d);
+  return c;
 }
 function overCancel(x, y) {
   const c = cancelButton();
@@ -4689,17 +4706,17 @@ function overCancel(x, y) {
 // potions : 3 petits boutons en arc, juste au-dessus de l'arc des sorts
 const POTS = ['pv', 'def', 'vit'], potKey = id => LV && LV.gq ? 'a' + id : id; // dans la quête de guilde : les potions de guilde
 function potButtons() {
-  const R = Math.min(42, Math.min(W, H) * 0.095), m = 24, ox = W - m - R, oy = H - m - R;
+  const R = Math.min(42, Math.min(W, H) * 0.095) * SET.btn / 100, m = 24, ox = W - m - R, oy = H - m - R;
   const s1x = ox - R * 3.4, at = (deg, d) => ({ x: ox + Math.cos(deg * Math.PI / 180) * d, y: oy + Math.sin(deg * Math.PI / 180) * d });
   return [
     { id: 'pv', x: s1x - R * 1.95, y: oy + R * 0.45, r: R / 2 },   // en bas à gauche, à côté du sort 1
     { id: 'def', ...at(202.5, R * 4.45), r: R / 2 },             // entre les sorts 1 et 2
     { id: 'vit', ...at(247.5, R * 4.45), r: R / 2 },             // entre les sorts 2 et 3
-  ];
+  ].map(btFix);
 }
 function potAt(x, y) {
-  for (const b of potButtons()) if (Math.hypot(x - b.x, y - b.y) < b.r * 1.35) return b.id;
-  return null;
+  const near = (L, k) => L.map(b => [Math.hypot(x - b.x, y - b.y) / b.r, b.id]).filter(q => q[0] < k).sort((a, b) => a[0] - b[0])[0], p = near(potButtons(), 1.35), b = p && near(buttons(), 1.25);
+  return p && !(b && b[0] < p[0]) ? p[1] : null; // deux boutons serrés : le plus proche du doigt
 }
 const potIcons = {}, potPressT = {};
 function drawPotButtons() {
@@ -4717,8 +4734,8 @@ function drawPotButtons() {
   }
 }
 function buttonAt(x, y) {
-  for (const b of buttons()) if (Math.hypot(x - b.x, y - b.y) < b.r * 1.25) return b.id;
-  return null;
+  let id = null, k = 1.25; for (const b of buttons()) { const d = Math.hypot(x - b.x, y - b.y) / b.r; if (d < k) { k = d; id = b.id; } }
+  return id;
 }
 
 cv.addEventListener('pointerdown', e => {
@@ -4736,7 +4753,7 @@ cv.addEventListener('pointerdown', e => {
     return;
   }
   if (id) { cast(id); return; }
-  if (evX(e) < W * 0.5 && joy.id === null) {
+  if (evX(e) < W * 0.5 === !SET.left && joy.id === null) {
     joy.id = e.pointerId;
     joy.bx = evX(e); joy.by = evY(e); joy.kx = evX(e); joy.ky = evY(e);
     joy.dx = 0; joy.dy = 0;
@@ -5499,7 +5516,7 @@ function tutoSteps() {
   const k = typeMult(robot.type, 'feu'), types = mk('span', 'tu-ty');
   ['feu', 'plante', 'eau', 'feu'].forEach((t, i) => { if (i) types.append(' bat '); types.append(typeIcon(t)); });
   return [
-    { id: 'move', txt: pc ? 'Glisse à gauche de l\'écran pour bouger' : 'Glisse ton pouce à gauche pour bouger', sub: 'Le joystick suit ton doigt' },
+    { id: 'move', txt: SET.left ? 'Glisse à droite de l\'écran pour bouger' : pc ? 'Glisse à gauche de l\'écran pour bouger' : 'Glisse ton pouce à gauche pour bouger', sub: 'Le joystick suit ton doigt' },
     { id: 'auto', txt: near ? 'Colle-toi aux monstres' : 'Approche-toi des monstres', sub: near ? 'Ton robot frappe tout seul' : 'Ton robot tire tout seul', max: 12 },
     { id: 'cast', txt: 'Touche un de tes 3 sorts', sub: 'Il vise tout seul le monstre le plus proche' },
     { id: 'aim', txt: 'Maintiens un sort, glisse pour viser, puis lâche', sub: 'Plus précis que la visée automatique', max: 14 },
@@ -12911,7 +12928,7 @@ function render(t) {
   // voile rouge quand le robot prend un coup
   if (player.hurtT > 0) { ctx.fillStyle = `rgba(255,30,30,${player.hurtT * 0.6})`; ctx.fillRect(0, 0, W, H); }
   drawOffscreen(); drawObjArrows(); xmArrow(); if (dg) { dgDrawTop(); dgHud(); }
-  if (!game.fell) { drawJoystick(); drawButtons(); }
+  if (!game.fell && !btOn()) { drawJoystick(); drawButtons(); }
   drawTuto();
 }
 
@@ -13143,6 +13160,74 @@ onTap(pauseBtn, () => { unlockAudio(); pauseGame(); });
 onTap($('presume'), closePause);
 onTap($('tuSkip'), () => tutoEnd(true));
 onTap($('psettings'), () => openSettings());
+// ---------- Place des boutons de combat : on les glisse, on change leur taille ; ouvert depuis la Pause ou les Paramètres ----------
+// BT.sel : bouton choisi ('' : tous). BT.was : réglages d'avant, pour Annuler. Le combat en pause reste visible derrière ; au vaisseau, un sol simple.
+var BT = { sel: '', d: null, was: null }, BT_N = { joy: 'Joystick', s1: 'Sort 1', s2: 'Sort 2', s3: 'Sort 3', ult: 'Sort ultime', dash: 'Dash', pv: 'Potion de PV', def: 'Potion de défense', vit: 'Potion de vitesse' };
+function btOn() { return $('btDlg').classList.contains('on'); }
+var btAll = () => [{ ...joyHome(), r: joy.R + 10 }, ...buttons(true), ...potButtons()];
+function btPut(id, x, y, k) { // x, y : à l'écran
+  const U = Math.min(W, H), rx = SET.left ? W - x : x; SET.pos = { ...SET.pos, [id]: [(id === 'joy' ? rx : W - rx) / U, (H - y) / U, k] };
+}
+var btK = id => { const p = SET.pos && SET.pos[id]; return p ? p[2] : 1; };
+function btOpen() {
+  BT.was = JSON.stringify([SET.pos, SET.btn, SET.joy, SET.left]); BT.sel = ''; BT.d = null; BT.bg = !PLAYING[game.state]; BT.auto = false; $('btDlg').classList.add('on'); document.body.classList.add('bted'); btDraw();
+}
+function btClose(ok) {
+  if (!ok) [SET.pos, SET.btn, SET.joy, SET.left] = JSON.parse(BT.was); joy.R = 50 * SET.joy / 100; saveSet();
+  $('btDlg').classList.remove('on'); document.body.classList.remove('bted'); if ($('setDlg').classList.contains('on')) renderSettings(); if (ok) toast('Boutons enregistrés', 1800);
+}
+function btHits() { // les boutons qui se touchent
+  const L = btAll(), S = new Set(); L.forEach((a, i) => L.forEach((b, j) => { if (j > i && Math.hypot(a.x - b.x, a.y - b.y) < a.r + b.r - 2) { S.add(a.id); S.add(b.id); } })); return S;
+}
+function btDraw() {
+  const c = $('btCv'), w = Math.round(W * DPR), h = Math.round(H * DPR), old = ctx, bad = btHits(), key = robotKeyOf(robot); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+  ctx = c.getContext('2d'); ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.clearRect(0, 0, W, H);
+  if (BT.bg) { ctx.fillStyle = '#0d0820'; ctx.fillRect(0, 0, W, H); ctx.strokeStyle = 'rgba(122,92,214,.28)'; ctx.lineWidth = 1; ctx.beginPath(); for (let i = -H * 2; i < W + H * 2; i += 52) { ctx.moveTo(i, 0); ctx.lineTo(i + H * 1.7, H); ctx.moveTo(i, 0); ctx.lineTo(i - H * 1.7, H); } ctx.stroke(); }
+  else { ctx.fillStyle = 'rgba(6,4,16,.45)'; ctx.fillRect(0, 0, W, H); }
+  drawJoystick(); ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  for (const b of btAll()) {
+    const on = BT.sel === b.id, all = !BT.sel && b.id !== 'joy';
+    if (b.id !== 'joy') {
+      ctx.fillStyle = 'rgba(8,5,16,.95)'; octPath(b.x, b.y, b.r); ctx.fill(); const pot = POTS.includes(b.id);
+      const art = pot ? potIcons[b.id] || (potIcons[b.id] = itemCanvas(ITEM[b.id])) : b.id === 'ult' ? ultArt(key) : spellArt(key, b.id), z = pot ? b.r * 0.75 : b.r;
+      ctx.save(); octPath(b.x, b.y, b.r); ctx.clip(); ctx.imageSmoothingEnabled = !pot; ctx.drawImage(art, b.x - z, b.y - z, z * 2, z * 2); ctx.restore();
+      ctx.strokeStyle = pot ? ITEM[b.id].c : b.c; ctx.lineWidth = pot ? 3 : 4; octPath(b.x, b.y, b.r); ctx.stroke();
+    }
+    if (bad.has(b.id) || on || all) { ctx.strokeStyle = bad.has(b.id) ? '#ff3b5c' : on ? '#ffffff' : 'rgba(255,255,255,.35)'; ctx.lineWidth = on ? 4 : 2; ctx.setLineDash(on ? [] : [5, 5]); octPath(b.x, b.y, b.r + 6); ctx.stroke(); ctx.setLineDash([]); }
+  }
+  ctx = old;
+  const T = $('btT'), s = BT.sel, ko = bad.size > 0; T.firstChild.textContent = s ? BT_N[s] : 'Tous les boutons'; T.lastChild.textContent = ko ? 'En rouge : ces boutons se touchent, écarte-les' : s ? 'Glisse-le, ou change sa taille' : 'Glisse un bouton, ou change la taille de tous'; T.lastChild.className = ko ? 'ko' : '';
+  $('btP').textContent = (s === 'joy' ? SET.joy : Math.round(s ? btK(s) * 100 : SET.btn)) + ' %'; $('btMir').textContent = SET.left ? 'Droitier' : 'Gaucher';
+}
+function btSize(d) {
+  const s = BT.sel, lim = (v, a, b) => Math.max(a, Math.min(b, v)); if (s === 'joy') { SET.joy = lim(SET.joy + d * 10, 70, 140); joy.R = 50 * SET.joy / 100; }
+  else if (!s) { // les très gros boutons poussent le sort ultime sous le panneau : on le décale, et il revient si on les réduit
+    if (BT.auto && SET.pos) { const { ult, ...p } = SET.pos; SET.pos = Object.keys(p).length ? p : null; } BT.auto = false; SET.btn = lim(SET.btn + d * 5, 70, 140);
+    if (!(SET.pos && SET.pos.ult)) BT.auto = btSpot('ult');
+  } else { const b = btAll().find(b => b.id === s); btPut(s, b.x, b.y, lim(Math.round(btK(s) * 10 + d) / 10, 0.6, 2)); btFree(s); }
+  sfx('auto'); btDraw();
+}
+var btZones = () => [boxOf($('btBar')), { left: W - 62, right: W, top: 0, bottom: 56 }, { left: W / 2 - 110, right: W / 2 + 110, top: H - 34, bottom: H }];
+function btSpot(id) { // bouton à moitié caché par le panneau : la place libre la plus proche
+  const L = btAll(), b = L.find(b => b.id === id), Z = btZones(), P = Z[0]; if (b.y - b.r * 0.2 > P.bottom || b.x + b.r * 0.6 < P.left || b.x - b.r * 0.6 > P.right) return false; let best = null;
+  for (let x = b.r + 6; x < W - b.r; x += 6) for (let y = b.r + 6; y < H - b.r - 6; y += 6) { const d = Math.hypot(x - b.x, y - b.y); if (best && d >= best[0]) continue; if (L.some(o => o.id !== id && Math.hypot(o.x - x, o.y - y) < o.r + b.r + 3) || Z.some(r => x > r.left - b.r && x < r.right + b.r && y > r.top - b.r && y < r.bottom + b.r)) continue; best = [d, x, y]; }
+  if (best) btPut(id, best[1], best[2], btK(id)); return !!best;
+}
+function btFree(id) { // jamais sous le panneau (c'est la place des vagues et de la vie du boss), sous le bouton Pause ou sur la barre de vie du robot
+  for (const Z of btZones()) {
+    const b = btAll().find(b => b.id === id), r = Z, m = b.r + 4; if (b.x < r.left - m || b.x > r.right + m || b.y > r.bottom + m || b.y < r.top - m) continue;
+    const L = [[r.left - m - 1, b.y], [r.right + m + 1, b.y], [b.x, r.bottom + m + 1], [b.x, r.top - m - 1]].filter(([x, y]) => y >= b.r + 6 && x >= b.r + 6 && x <= W - b.r - 6 && y <= H - b.r - 6).sort((p, q) => Math.hypot(p[0] - b.x, p[1] - b.y) - Math.hypot(q[0] - b.x, q[1] - b.y)); if (L[0]) btPut(id, L[0][0], L[0][1], btK(id));
+  }
+}
+{ const c = $('btCv');
+  c.addEventListener('pointerdown', e => { e.preventDefault(); if (BT.d) return; const x = evX(e), y = evY(e), b = btAll().map(b => [Math.hypot(x - b.x, y - b.y) / (b.r + 8), b]).filter(q => q[0] < 1.15).sort((a, b) => a[0] - b[0])[0]; BT.sel = b ? b[1].id : ''; if (b) { BT.d = { p: e.pointerId, x, y, ox: b[1].x - x, oy: b[1].y - y, go: false }; try { c.setPointerCapture(e.pointerId); } catch (_) {} } btDraw(); });
+  c.addEventListener('pointermove', e => { const d = BT.d; if (!d || e.pointerId !== d.p) return; e.preventDefault(); const x = evX(e), y = evY(e); if (!d.go && Math.hypot(x - d.x, y - d.y) < 5) return; d.go = true; if (BT.sel === 'ult') BT.auto = false; $('btBar').classList.add('mv'); btPut(BT.sel, x + d.ox, y + d.oy, btK(BT.sel)); btDraw(); });
+  const up = e => { const d = BT.d; if (!d || e.pointerId !== d.p) return; BT.d = null; $('btBar').classList.remove('mv'); if (d.go) { const b = btAll().find(b => b.id === BT.sel); btPut(BT.sel, b.x, b.y, btK(BT.sel)); btFree(BT.sel); } btDraw(); }; c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up); }
+onTap($('btM'), () => btSize(-1)); onTap($('btL'), () => btSize(1)); onTap($('btMir'), () => { SET.left = !SET.left; sfx('auto'); btDraw(); });
+onTap($('btRst'), () => { SET.pos = null; SET.btn = SET.joy = 100; SET.left = false; joy.R = 50; BT.sel = ''; sfx('auto'); btDraw(); });
+onTap($('btNo'), () => btClose(false)); onTap($('btOk'), () => btClose(true)); onTap($('pbtns'), btOpen);
+addEventListener('resize', () => { if (btOn()) btDraw(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && btOn()) { e.stopPropagation(); btClose(false); } }, true);
 const prestartGo = () => { if (LV.pi) return; if (LV.dg && LV.dg.room) { closePause(); showDungeon(); return; } if (LV.bd) { closePause(); bdAgain(); return; } if (LV.tw && !twLive(LV)) { closePause(); showTower(); return; } if (LV.gq && !gqBot(LV)) { closePause(); return; } if (LV.gq && LV.gq.boss) { closePause(); gqEnter(); return; } if (!gqFree(LV)) { closePause(); return; } if (spendEnergy(LV, prestartGo)) { closePause(); startLevel(LV); } };
 onTap($('prestart'), prestartGo);
 onTap($('pquit'), () => { closePause(); if (LV.pi) piQuit(); else lvBack(LV); });
@@ -16097,7 +16182,7 @@ function hubDrawLabel(S, t, g, k) {
 }
 
 const hubGate = fpsGate();
-const hubDlgOn = () => ['invDlg', 'profDlg', 'avDlg', 'soDlg', 'chatDlg', 'nameDlg', 'ppDlg', 'pbDlg', 'calDlg', 'tdDlg', 'ecDlg', 'bxDlg', 'qstDlg', 'nwDlg', 'clDlg', 'infDlg', 'netDlg'].some(d => $(d).classList.contains('on')) || !$('gqDlg').classList.contains('off'); // pas setDlg : on y voit le zoom changer
+const hubDlgOn = () => ['invDlg', 'profDlg', 'avDlg', 'soDlg', 'chatDlg', 'nameDlg', 'ppDlg', 'pbDlg', 'calDlg', 'tdDlg', 'btDlg', 'ecDlg', 'bxDlg', 'qstDlg', 'nwDlg', 'clDlg', 'infDlg', 'netDlg'].some(d => $(d).classList.contains('on')) || !$('gqDlg').classList.contains('off'); // pas setDlg : on y voit le zoom changer
 function hubFrame(now) {
   if ($('title').classList.contains('off')) { hubLoopId = 0; return; }
   hubLoopId = requestAnimationFrame(hubFrame);
@@ -17345,7 +17430,8 @@ const SET_ROWS = [
   { sec: 'Combat' },
   { k: 'dmg', l: 'Chiffres', d: 'de dégâts', opts: [[true, 'Oui'], [false, 'Non']] },
   { k: 'joy', l: 'Joystick', d: 'taille', min: 70, max: 140, step: 5, apply: () => { joy.R = 50 * SET.joy / 100; } },
-  { k: 'btn', l: 'Boutons', d: 'taille des sorts', min: 70, max: 130, step: 5 },
+  { k: 'btn', l: 'Boutons', d: 'taille des sorts', min: 70, max: 140, step: 5 },
+  { btn: 1 },
   { k: 'fps', l: 'Afficher FPS', d: 'images par seconde', opts: [[false, 'Non'], [true, 'Oui']], apply: () => $('fpsBox').classList.toggle('on', SET.fps) },
 ];
 const TEST_CODE = 1255374113; // empreinte du code d'accès de test
@@ -17366,6 +17452,7 @@ function renderSettings() {
       const row = mk('div', 'setRow setReset'), lab = mk('label', '', 'Morceau'), nm = mk('small', '', MUS.tr ? MUS.tr.n : ''), b = mk('button', 'pxb vi', 'Suivant'); nm.id = 'setTrk'; b.type = 'button'; lab.append(nm); row.append(lab, b); B.appendChild(row);
       onTap(b, () => { if (!SET.music) { sfx('deny'); toast('La musique est coupée : monte son volume'); return; } unlockAudio(); MUS.skip = true; musSchedule(); }); continue;
     }
+    if (R.btn) { const row = mk('div', 'setRow setReset'), lab = mk('label', '', 'Place des boutons'), b = mk('button', 'pxb ye', 'Régler'); b.type = 'button'; lab.append(mk('small', '', 'les déplacer et les agrandir un par un')); onTap(b, btOpen); row.append(lab, b); B.append(row); continue; }
     const row = mk('div', 'setRow'), lab = mk('label', '', R.l);
     if (R.d) lab.appendChild(mk('small', '', R.d));
     row.appendChild(lab);
@@ -21214,7 +21301,7 @@ function bdInvites() {
   const row = el('div', 'tw-row'), b = el('button', 'tw-go', 'Rejoindre'), x = el('button', 'tw-x', 'Non merci'); b.type = x.type = 'button';
   const off = () => $('invDlg').classList.remove('on'); onTap(x, off);
   onTap(b, () => {
-    off(); $('gqDlg').classList.add('off'); if (document.activeElement) document.activeElement.blur(); for (const d of ['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'calDlg', 'tdDlg', 'qstDlg', 'nwDlg', 'infDlg', 'netDlg', 'pbDlg', 'fltDlg', 'gdDlg']) if ($(d)) $(d).classList.remove('on');
+    off(); $('gqDlg').classList.add('off'); if (document.activeElement) document.activeElement.blur(); for (const d of ['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'calDlg', 'tdDlg', 'btDlg', 'qstDlg', 'nwDlg', 'infDlg', 'netDlg', 'pbDlg', 'fltDlg', 'gdDlg']) if ($(d)) $(d).classList.remove('on');
     if (I.dj) { const l = dgInvLevel(I); unlockAudio(); regenEnergy(); if (save.acct.en < levelCost(l)) { spendEnergy(l, () => bdLobbyEnter(l)); return; } bdLobbyEnter(l); return; }
     if (RC.tries >= BD.tries) { sfx('deny'); toast('Plus d\'essai aujourd\'hui : reviens demain', 2400); return; }
     if (I.d !== dayKey()) { sfx('deny'); toast('Cette invitation est périmée'); return; }
@@ -21525,6 +21612,9 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 49, d: '1er janvier · Tes boutons, à ta façon', L: [
+    { ic: () => spellArt('feu', 's1'), t: 'Déplace et agrandis', x: 'En combat : Pause, puis « Boutons ». Glisse chaque bouton où tu veux et choisis sa taille.' },
+    { ic: () => spellArt('feu', 'dash'), t: 'Mode gaucher', x: 'Une touche suffit pour passer les sorts à gauche et le joystick à droite.' }] },
   { id: 48, d: '1er janvier · À faire', L: [
     { ic: () => tdIc('hubTd'), t: 'L\'écran « À faire »', x: 'Un nouveau bouton dans le vaisseau montre tout ce qui t\'attend. Touche une ligne pour y aller.' },
     { ic: () => itemCanvas(ITEM.gb_epique), t: 'Tout prendre', x: 'Cadeau du jour, quêtes et étoiles des chapitres : récupère tout d\'un coup.' }] },
@@ -21695,7 +21785,7 @@ function closeNews() { $('nwDlg').classList.remove('on'); if (newsNew().length) 
 function calAuto() {
   const ok = dailyReady(), news = newsNew().length > 0; $('hubCal').classList.toggle('new', ok);
   const xm = xmNews(), cl = CL.st.code && CL.st.n && !CL.st.seen; if (!(news || cl || xm || (ok && calSeen !== dayKey())) || document.hidden || newbie() || !ownedKeys().length || $('title').classList.contains('off') || $('intro').style.display !== 'none') return;
-  if (['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'nameDlg', 'ppDlg', 'calDlg', 'tdDlg', 'ecDlg', 'bxDlg', 'qstDlg', 'nwDlg', 'clDlg', 'infDlg'].some(d => $(d).classList.contains('on'))) return;
+  if (['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'nameDlg', 'ppDlg', 'calDlg', 'tdDlg', 'btDlg', 'ecDlg', 'bxDlg', 'qstDlg', 'nwDlg', 'clDlg', 'infDlg'].some(d => $(d).classList.contains('on'))) return;
   if (!$('gqDlg').classList.contains('off') || PI.st === 'in' || PI.card) return;
   if (news) { openNews(); return; } // d'abord les nouveautés, le calendrier vient quand la fenêtre est fermée
   if (cl) { openCl('code'); return; } // le code de récupération, montré une fois
