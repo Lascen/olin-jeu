@@ -23,7 +23,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="857456628">
+<meta name="olin-build" content="234379401">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -7050,10 +7050,10 @@ let kickAt = -9; // dernier tir : l'arme recule un court instant
 function muzzle(a) {
   kickAt = time;
   const R = robot, ang = a == null ? player.angle : a, side = Math.cos(ang) < -0.15 ? -1 : 1;
-  const moving = Math.hypot(player.vx, player.vy) > 20 && player.dashT <= 0 && !player.z;
-  const [px, py] = weaponTip(R, { t: time, moving, step: player.step, swing: player.swingT > 0 ? 1 - player.swingT / 0.22 : 0, ...diagOpts(ang) }, R.gun === 'dual' && (dualK++ & 1));
-  const ox = side * px * SPR34;
-  return { x: player.x + ox, y: player.y, ox, h: Math.max(1, -py * SPR34 - 8 - FX_LIFT + (player.z || 0)) };
+  const moving = Math.hypot(player.vx, player.vy) > 20 && player.dashT <= 0 && !player.z, mo = mvOf();
+  const [px, py] = weaponTip(R, { t: time, moving, step: player.step, swing: player.swingT > 0 ? 1 - player.swingT / 0.22 : 0, mo, snap: true, ...diagOpts(ang) }, R.gun === 'dual' && (dualK++ & 1));
+  const ox = (side * px * (mo ? mvTx(mo) : 1) - (mo ? mo.le * py : 0)) * SPR34;
+  return { x: player.x + ox, y: player.y, ox, h: Math.max(1, -py * (mo ? 1 - mo.sq : 1) * SPR34 - 8 - FX_LIFT + (player.z || 0)) };
 }
 // angle depuis le canon vers le point visé (le canon n'est pas au centre du robot)
 function fromMuzzle(m, a, d) { return m.ox ? Math.atan2(player.y + Math.sin(a) * d - m.y, player.x + Math.cos(a) * d - m.x) : a; }
@@ -12169,8 +12169,8 @@ function drawPlayer() {
   ctx.fillStyle = 'rgba(0,0,0,.45)';
   ctx.beginPath(); ctx.ellipse(p.x, p.y + 8, p.r, p.r * .6, 0, 0, Math.PI * 2); ctx.fill();
   const f = p.spin ? { back: Math.sin(time * 28) > 0, lean: Math.cos(time * 28), diag: ISO } : { ...facing34(p.angle), ...diagOpts(p.angle) }; // tourbillon : il tourne sur lui-même
-  const z = p.z || 0, sw = p.swingT > 0 ? 1 - p.swingT / 0.22 : 0;
-  blitRobot34(p.x, p.y + 8 - z, robot, { hold: 'moi', t: time, back: f.back, lean: f.lean, diag: f.diag, aim: f.aim, moving: moving && p.dashT <= 0 && !z, step: p.step, white: p.hurtT > 0, swing: sw, spin: !!p.spin, kick: Math.max(0, 1 - (time - kickAt) / 0.14) }, p.buf.stealth > 0 ? 0.4 : 1);
+  const z = p.z || 0, sw = p.swingT > 0 ? 1 - p.swingT / 0.22 : 0, mo = !gsOn && !p.spin ? mvTick('moi', robot, { t: time, vx: p.vx, moving: moving && p.dashT <= 0 && !z, step: p.step, side: f.lean < -0.15 ? -1 : 1, back: f.back, swing: sw, kick: Math.max(0, 1 - (time - kickAt) / 0.14), hurt: p.hurtT > 0 }) : null;
+  blitRobot34(p.x, p.y + 8 - z, robot, { hold: 'moi', mo, t: time, back: f.back, lean: f.lean, diag: f.diag, aim: f.aim, moving: moving && p.dashT <= 0 && !z, step: p.step, white: p.hurtT > 0, swing: sw, spin: !!p.spin, kick: Math.max(0, 1 - (time - kickAt) / 0.14) }, p.buf.stealth > 0 ? 0.4 : 1);
   drawBuffs34(p);
   if (player.shieldT > 0) { // bouclier autour du robot
     ctx.save(); ctx.strokeStyle = tc(robot.type).c2; ctx.lineWidth = 4; ctx.globalAlpha = 0.5 + 0.4 * Math.sin(time * 20);
@@ -14538,15 +14538,16 @@ function drawRobot34(g, R, x, y, o = {}) {
 const rbHolds = {};
 function rbHeld(g, R, x, y, o, res, sk) {
   const H = rbHolds[o.hold] || (rbHolds[o.hold] = { cv: document.createElement('canvas'), k: '', at: 0 }), w = Math.ceil(RB_W * res), h = Math.ceil(RB_H * res), now = performance.now();
-  const k = [robotKeyOf(R), sk, o.hat || '', res, !!o.back, !!o.diag, !!o.white, o.lean < 0, awSeen(R, o)].join(), busy = o.moving || o.swing > 0 || o.kick > 0 || o.spin;
+  const k = [robotKeyOf(R), sk, o.hat || '', res, !!o.back, !!o.diag, !!o.white, o.lean < 0, awSeen(R, o)].join(), busy = o.moving || o.swing > 0 || o.kick > 0 || o.spin || o.mo && (o.mo.w > 0.05 || o.mo.ge > 0 || Math.abs(o.mo.dv) > 6);
   if (H.k !== k || now - H.at > (busy && !SET.eco ? 29 : 46)) {
     H.k = k; H.at = now; if (H.cv.width !== w || H.cv.height !== h) { H.cv.width = w; H.cv.height = h; }
     const c = H.cv.getContext('2d'); c.setTransform(1, 0, 0, 1, 0, 0); c.clearRect(0, 0, w, h); c.setTransform(res, 0, 0, res, 0, 0);
     drawRobot34(c, R, RB_X, RB_Y, { ...o, hold: '', held: true, noShadow: true, fine: res });
   }
+  if (o.mo) { g.save(); mvPut(g, o.mo, x, y); }
   const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = res > 1;
   if (res > 1) g.drawImage(H.cv, x - RB_X, y - RB_Y, RB_W, RB_H); else g.drawImage(H.cv, Math.round(x) - RB_X, Math.round(y) - RB_Y);
-  g.imageSmoothingEnabled = sm;
+  g.imageSmoothingEnabled = sm; if (o.mo) g.restore();
 }
 // Robots décoratifs (capsules du Codex, traînées du dash) : redessinés quelques fois par seconde seulement, puis réutilisés.
 // Un robot complet coûte cher à dessiner ; inutile de le refaire 60 fois par seconde quand il bouge à peine.
@@ -14563,20 +14564,65 @@ function drawRobot34Cached(key, fps, g, R, x, y, o = {}) {
     Object.assign(C, { R, sk, aw, sc, at: now });
   }
   if (!o.noShadow) { g.fillStyle = 'rgba(0,0,0,.45)'; g.beginPath(); g.ellipse(x, y, 15, 4, 0, 0, Math.PI * 2); g.fill(); }
+  if (o.mo) { g.save(); mvPut(g, o.mo, x, y); }
   const sm = g.imageSmoothingEnabled; g.imageSmoothingEnabled = sc >= 1.5;
   g.drawImage(C.cv, x - RB_X, y - RB_Y, RB_W, RB_H);
-  g.imageSmoothingEnabled = sm;
+  g.imageSmoothingEnabled = sm; if (o.mo) g.restore();
 }
+// ---------- Mouvements souples ----------
+// Un état par robot affiché (o.mo) : ce qui dépend de l'instant d'avant (élan, poids, retard des capes). Sans o.mo, le robot bouge comme avant.
+// Deux étages : le penché, le tassement et le demi-tour sont une simple transformation de l'image, à 60 images par seconde et presque gratuits (mvPut) ; la pose, elle, est refaite par rbHeld.
+var MV = {}, MV_STOMP = { heavy: 1.1, biped: 1, digi: 0.9, quad: 0.5, spider: 0.35, tread: 0.12, wheel: 0.08, hover: 0 }; // poids des pas selon les jambes
+// up, dn : vitesse pour se lancer et s'arrêter ; k, c : raideur et frein du balancement ; lean : penché en courant ; brake : élan à l'arrêt ; stomp : poids des pas ; ta, tr : main pendant le coup, puis au retour
+var MVP = {
+  tank:     { up: 5,  dn: 6,  k: 70,  c: 8,  lean: 0.04, brake: 0.6, stomp: 1.5,  sway: 0.03, bob: 1.5, ta: 0.034, tr: 0.17 },
+  guerrier: { up: 10, dn: 9,  k: 130, c: 11, lean: 0.065, brake: 0.9, stomp: 0.6,  sway: 0.01, bob: 1.2, ta: 0.02,  tr: 0.12 },
+  tireur:   { up: 15, dn: 12, k: 220, c: 15, lean: 0.055, brake: 1, stomp: 0.3,  sway: 0,    bob: 1,   ta: 0.02,  tr: 0.07 },
+  soigneur: { up: 8,  dn: 7,  k: 90,  c: 9,  lean: 0.045, brake: 0.6, stomp: 0.25, sway: 0.01, bob: 0.9, ta: 0.026, tr: 0.14 },
+  mage:     { up: 7,  dn: 5,  k: 60,  c: 7,  lean: 0.05, brake: 0.6, stomp: 0.15, sway: 0.02, bob: 0.8, ta: 0.03,  tr: 0.18 } };
+function mvTick(id, R, i) { // i : t, vx (vitesse à l'écran), moving, step, side, back, swing, kick, hurt
+  let m = MV[id]; if (!m && Object.keys(MV).length > 60) for (const k in MV) delete MV[k];
+  if (!m || m.R !== R || i.t < m.t || i.t - m.t > 0.4) m = MV[id] = { R, P: MVP[R.role] || MVP.tireur, t: i.t, w: i.moving ? 1 : 0, le: 0, lv: 0, sq: 0, sv: 0, dr: 0, dv: 0, hx: 0, tn: 0, x: i.x, sx: 0, st: MV_STOMP[(R.ch || CH_DEF).legs] ?? 1, side: i.side, back: i.back, mv: i.moving, ft: Math.floor(i.step / Math.PI), kk: 0, hu: false, sw: 0, idle: 0, gn: Math.floor(Math.random() * 3), gk: 0, gu: 0, ge: 0, h: null, ht: i.t, vx: i.vx || 0 };
+  const P = m.P, dt = Math.min(0.05, i.t - m.t); m.t = i.t; if (dt <= 0) return m;
+  if (i.x != null) { m.sx += (Math.max(-420, Math.min(420, (i.x - m.x) / dt)) - m.sx) * (1 - Math.exp(-dt * 10)); m.x = i.x; i.vx = i.moving ? m.sx : 0; } // copains, pirates, vaisseau : la vitesse se lit sur le trajet
+  m.w += ((i.moving ? 1 : 0) - m.w) * (1 - Math.exp(-dt * (i.moving ? P.up : P.dn))); if (m.w < 0.004) m.w = 0;
+  const V = Math.max(-1.4, Math.min(1.4, i.vx / 300)), dir = Math.sign(Math.abs(m.vx) > 15 ? m.vx : i.vx) || i.side;
+  if (m.mv && !i.moving) { m.lv += dir * P.brake * Math.min(1, Math.abs(m.vx) / 200); m.sv += 0.9; } // il freine : le haut continue, les jambes plient
+  if (!m.mv && i.moving) { m.lv -= dir * P.brake * 0.5; m.sv += 0.5; } // il prend son élan
+  m.mv = i.moving; m.vx += (i.vx - m.vx) * (1 - Math.exp(-dt * 20));
+  const ft = Math.floor(i.step / Math.PI); if (ft !== m.ft) { m.ft = ft; if (i.moving) m.sv += P.stomp * m.st; } // un pied se pose
+  if (i.side !== m.side || i.back !== m.back) { if (i.side !== m.side) { m.tn = 1; m.h = null; } m.side = i.side; m.back = i.back; }
+  if (i.kick > m.kk + 0.3) { m.lv -= i.side * 0.7; m.sv += 0.25; } m.kk = i.kick;
+  if (i.hurt && !m.hu) { m.lv -= i.side * 1.9; m.sv += 1.5; } m.hu = i.hurt;
+  const sw = i.swing > 0 ? i.swing : 0, lunge = sw > 0 ? (sw < 0.22 ? -0.07 : 0.16 * Math.sin((sw - 0.22) / 0.78 * Math.PI)) * i.side : 0; m.sw = sw;
+  for (let n = Math.max(1, Math.ceil(dt * 120)), h = dt / n; n > 0; n--) { // ressorts
+    m.lv += ((V * P.lean + lunge + Math.sin(i.step) * P.sway * m.w - m.le) * P.k - m.lv * P.c) * h; m.le += m.lv * h;
+    m.sv += (-m.sq * 420 - m.sv * 22) * h; m.sq += m.sv * h;
+    m.dv += ((-V * 9 - m.lv * 2.2 - m.dr) * 75 - m.dv * 8) * h; m.dr += m.dv * h;
+  }
+  m.le = Math.max(-0.3, Math.min(0.3, m.le)); m.sq = Math.max(-0.08, Math.min(0.14, m.sq)); m.dr = Math.max(-13, Math.min(13, m.dr)); m.tn = Math.max(0, m.tn - dt / 0.13);
+  m.hx += (Math.max(-1.6, Math.min(1.6, -m.lv * 1.5 * i.side)) - m.hx) * (1 - Math.exp(-dt * 12)); // la tête arrive un peu après le corps
+  // petits gestes quand rien ne se passe : 0 regarde autour de lui, 1 vérifie son arme, 2 roule des épaules
+  if (i.moving || sw > 0 || i.kick > 0 || i.hurt) { m.idle = 0; m.gu = 0; } else m.idle += dt;
+  if (!m.gu && m.idle > 2.2) { m.gk = m.gn++ % 3; m.gu = 0.001; } if (m.gu) { m.gu += dt / 1.7; if (m.gu >= 1) { m.gu = 0; m.idle = -1.5 - Math.random() * 2; } }
+  const g = m.gu ? Math.min(1, Math.sin(m.gu * Math.PI) * 1.5) : 0; m.ge += (g - m.ge) * (1 - Math.exp(-dt * 13)); if (m.ge < 0.01) m.ge = 0;
+  return m;
+}
+var mvTx = m => (1 - 0.38 * m.tn * m.tn) * (1 + m.sq * 0.7); // largeur : demi-tour, tassement
+function mvPut(g, m, x, y) { g.translate(x, y); g.transform(mvTx(m), 0, -m.le, 1 - m.sq, 0, 0); g.translate(-x, -y); } // les pieds ne bougent pas
+var mvOf = () => !gsOn && MV.moi && MV.moi.R === robot && time - MV.moi.t < 0.2 ? MV.moi : null;
+// un robot vu de l'extérieur : son état se déduit de ce qu'on dessine (x : sa place, en unités de l'arène)
+var mvSee = (id, R, o, x) => mvTick(id, R, { t: o.t || 0, x, moving: !!o.moving, step: o.step || 0, side: (o.lean || 0) < -0.15 ? -1 : 1, back: !!o.back, swing: o.swing || 0, kick: o.kick || 0, hurt: !!o.white });
 // Pose du robot : châssis, mains, angle de l'arme. Sert au dessin ET au départ des tirs (voir muzzle).
 function pose34(R, o = {}) {
-  const t = o.t || 0, sw = o.swing || 0, st = o.step || 0, rs = Math.max(1, o.res || 1), Q = v => Math.round(v * rs) / rs, bob = o.moving ? Q(Math.abs(Math.sin(st)) * 1.6) : 0, K = R.ch || CH_DEF;
+  const t = o.t || 0, sw = o.swing || 0, st = o.step || 0, rs = Math.max(1, o.res || 1), Q = v => Math.round(v * rs) / rs, mo = o.mo, mw = mo ? mo.w : o.moving ? 1 : 0, bob = Q(Math.abs(Math.sin(st)) * 1.6 * mw * (mo ? mo.P.bob : 1)), K = R.ch || CH_DEF;
   const role = R.role || 'tireur', tank = role === 'tank', mage = role === 'mage', heal = role === 'soigneur' || mage;
   // gabarit du châssis : hauteur des jambes, taille du torse
   const LEG_H = { biped: 22, heavy: 16, digi: 24, spider: 21, quad: 19, tread: 12, hover: 17, wheel: 15 }[K.legs] || 22;
   const [tw, th] = { slim: [7, 14], block: [11, 14], barrel: [12, 16], hunch: [10, 13], core: [9, 15] }[K.torso] || [9, 14];
   const hov = K.legs === 'hover' ? Q(Math.sin(t * 3) * 2) - 2 : 0;
   // yb : bassin ; yc : bas du torse (la taille articulée est entre les deux) ; br : respiration ; cx : le torse part vers l'avant quand il marche ou frappe
-  const br = o.moving ? 0 : Q(Math.sin(t * 2.2) * 0.9), cx = Q((o.moving ? 1.2 : Math.sin(t * 0.8) * 0.6) + (sw > 0 ? Math.sin(sw * Math.PI) * 2.6 : 0));
+  const br = Q(Math.sin(t * 2.2) * 0.9 * (1 - mw)), cx = Q(1.2 * mw + Math.sin(t * 0.8) * 0.6 * (1 - mw) + (sw > 0 ? Math.sin(sw * Math.PI) * 2.6 : 0));
   const ez = sw <= 0 ? 0 : sw < 0.22 ? -0.18 * Math.sin(sw / 0.22 * Math.PI / 2) : -0.18 + 1.18 * (1 - Math.pow(1 - (sw - 0.22) / 0.78, 2.4)); // élan, puis coup qui claque
   const hipY = -LEG_H - bob + hov, yb = hipY - 4, yc = yb - 3, ty = yc - th - br, lean = K.torso === 'hunch' ? 3 : 0;
   const cw = tw, shX = tw + (K.sh === 'big' ? 5 : 3), shY = ty + 3, B = shY + 37; // B : repère des armes (mêmes positions qu'avant, par rapport à l'épaule)
@@ -14617,10 +14663,18 @@ function pose34(R, o = {}) {
     else oh = [o0[0] + shX - nx + fx, o0[1] - e + fy];
   }
   // l'autre bras balance en marchant ; tout le haut suit le torse ; recul de l'arme quand il tire (kick, de 1 à 0)
-  if (o.moving && !(twoGun || twoMelee)) oh = [oh[0] + Q(Math.cos(st) * (tank || heal || gun === 'dual' ? 1 : 3)), oh[1]];
+  if (mw && !(twoGun || twoMelee)) oh = [oh[0] + Q(Math.cos(st) * mw * (tank || heal || gun === 'dual' ? 1 : 3)), oh[1]];
   const kk = gun ? o.kick || 0 : 0, k3 = Math.cos(ga) * 3 * kk, k4 = Math.sin(ga) * 3 * kk; ga -= 0.1 * kk;
   wh = [wh[0] + cx - k3, wh[1] - k4]; oh = twoGun ? [oh[0] + cx - k3, oh[1] - k4] : [oh[0] + cx, oh[1]]; sR = [sR[0] + cx, sR[1]]; sL = [sL[0] + cx, sL[1]];
-  return { cx, yc, LEG_H, tw, th, hov, hipY, yb, ty, lean, cw, shX, shY, B, gun, W, fists, wh, oh, wa, offFront, sR, sL, ga, both: twoGun || twoMelee };
+  let hit = false;
+  if (mo) {
+    const both = twoGun || twoMelee, e = mo.ge, turn = (a, dy) => { const c = Math.cos(a), s = Math.sin(a); if (both) { const dx = oh[0] - wh[0], d2 = oh[1] - wh[1]; oh = [wh[0] + dx * c - d2 * s, wh[1] + dx * s + d2 * c + dy]; } wh = [wh[0], wh[1] + dy]; ga += a; wa += a; };
+    if (e && mo.gk === 1) turn(-0.42 * e, -3 * e); // il lève son arme et la regarde
+    if (e && mo.gk === 2) { const k = Math.sin(mo.gu * Math.PI * 4) * 1.2 * e; sR = [sR[0], sR[1] - 1.6 * e - k]; sL = [sL[0], sL[1] - 1.6 * e + k]; } // il roule des épaules
+    const H = mo.h, snap = !H || o.snap || gun && o.kick > 0, a = snap ? 1 : 1 - Math.exp(-Math.max(0, t - mo.ht) / (sw > 0 ? mo.P.ta : mo.P.tr)), mix = (p, q) => p + (q - p) * a;
+    if (o.spin) mo.h = null; else { hit = !gun && !fists && H && Math.abs(H.wa - wa) > 0.35; if (!snap) { wh = [mix(H.wh[0], wh[0]), mix(H.wh[1], wh[1])]; oh = [mix(H.oh[0], oh[0]), mix(H.oh[1], oh[1])]; wa = mix(H.wa, wa); ga = mix(H.ga, ga); } mo.h = { wh, oh, wa, ga }; mo.ht = t; } // mains et arme rejoignent leur place au lieu d'y sauter
+  }
+  return { cx, yc, LEG_H, tw, th, hov, hipY, yb, ty, lean, cw, shX, shY, B, gun, W, fists, wh, oh, wa, offFront, sR, sL, ga, hit, mw, both: twoGun || twoMelee };
 }
 // toiles pour les pièces vues de trois quarts (face avant penchée + épaisseur plus sombre)
 const PT_W = 120, PT_H = 120, PT_X = 60, PT_Y = 104;
@@ -14655,7 +14709,7 @@ function drawRobotBody(g, R, x, y, o = {}) {
   // vie : graine propre au robot, paupières qui clignent, regard qui se promène, énergie qui circule dans les membres
   const vs = vieSeed(robotKeyOf(R) || ''), vt = t + vs * 0.61, lid = (vt * 0.29) % 1 < 0.035 || (vt * 0.29) % 1 > 0.05 && (vt * 0.29) % 1 < 0.075, lookA = Math.sin(vt * 0.7) > 0.45 ? 1 : Math.sin(vt * 0.7) < -0.6 ? -1 : 0;
   const blink = Math.sin(t * 6) > 0;
-  const { cx: tcx, yc, LEG_H, tw, th, hov, hipY, yb, ty, lean, cw, shX, shY, B, gun, W, fists, wh, oh, wa, offFront, sR, sL, ga, both } = pose34(R, o);
+  const { cx: tcx, yc, LEG_H, tw, th, hov, hipY, yb, ty, lean, cw, shX, shY, B, gun, W, fists, wh, oh, wa, offFront, sR, sL, ga, both, hit, mw } = pose34(R, o), mo = o.mo, d3 = mo ? mo.dr * side : 0;
   // ---- pièce vue de trois quarts : dessinée à plat, penchée en escalier (pixels nets), puis épaissie vers l'arrière ----
   const dg = !!o.diag, D3 = back ? 1 : -1, RISE = 0.42; // D3 : côté où part l'épaisseur
   let ext = false; // vrai pendant le dessin de l'épaisseur : sans les détails fins (antennes, plumes, visage)
@@ -15055,11 +15109,11 @@ function drawRobotBody(g, R, x, y, o = {}) {
   };
   // ---- jambes (ou ce qui en tient lieu) ----
   const legs = () => {
-    const L = K.legs, mv = !!o.moving, sy = dg ? (back ? -0.5 : 0.5) : 0;
+    const L = K.legs, mv = mw > 0.03, sy = dg ? (back ? -0.5 : 0.5) : 0;
     // cycle de marche d'un pied : [avance, hauteur] ; le pied se lève pendant qu'il revient vers l'avant
-    const walk = (ph, a, up) => mv ? [Math.cos(ph) * a, Math.max(0, -Math.sin(ph)) * up] : [0, 0];
+    const walk = (ph, a, up) => mv ? [Math.cos(ph) * a * mw, Math.max(0, -Math.sin(ph)) * up * mw] : [0, 0];
     if (L === 'hover') { // réacteur sous le corps, deux tuyères sur rotule qui s'inclinent quand il avance
-      const an = mv ? 0.38 : Math.sin(t * 1.7) * 0.07;
+      const an = 0.38 * mw + Math.sin(t * 1.7) * 0.07 * (1 - mw);
       poly([[-tw + 3, yb + 4], [tw - 3, yb + 4], [4, yb + 11], [-4, yb + 11]], F); r(-tw + 3, yb + 4, (tw - 3) * 2, 1, FL); r(-3, yb + 8, 6, 1, P);
       const fl = 3 + Math.abs(Math.sin(t * 17)) * 3;
       const jet = (X, Y, w, l) => { g.save(); g.translate(X, Y); g.rotate(an); r(-w - 1, -1, w * 2 + 2, 3, FD); r(-w - 1, -1, w * 2 + 2, 1, FL); if (!ext) { poly([[-w, 2], [w, 2], [0, 2 + l]], G); poly([[-w / 2, 2], [w / 2, 2], [0, 2 + l * 0.7]], '#ffffff'); } g.restore(); };
@@ -15110,8 +15164,8 @@ function drawRobotBody(g, R, x, y, o = {}) {
     }
     const heavy = L === 'heavy', digi = L === 'digi';
     for (const s of [-1, 1]) {
-      const [w, up] = walk(st + (s < 0 ? 0 : Math.PI), heavy ? 3.5 : 5.5, heavy ? 3 : 4.5), lx = s * (heavy ? 7 : 5) - (mv || !dg ? 0 : s * -0.5), hy = hipY + 1;
-      const fx = lx + w + (mv ? 0 : s * 0.8), fy = -4 - up + w * sy, push = mv && Math.sin(st + (s < 0 ? 0 : Math.PI)) > 0.35 && w < 0 ? 0.35 : 0; // l'arrière du pied se lève quand il pousse
+      const [w, up] = walk(st + (s < 0 ? 0 : Math.PI), heavy ? 3.5 : 5.5, heavy ? 3 : 4.5), lx = s * (heavy ? 7 : 5) + (dg ? s * 0.5 * (1 - mw) : 0), hy = hipY + 1;
+      const fx = lx + w + s * 0.8 * (1 - mw), fy = -4 - up + w * sy, push = mv && Math.sin(st + (s < 0 ? 0 : Math.PI)) > 0.35 && w < 0 ? 0.35 : 0; // l'arrière du pied se lève quand il pousse
       const foot = (W2, H) => { // pied en deux parties : talon et orteils
         g.save(); g.translate(fx, fy); g.rotate(up > 0.5 ? 0.16 : push);
         poly([[-W2, 0], [W2 - 1, 0], [W2, H], [-W2, H]], FD); r(-W2, 0, W2 * 2 - 1, 1, FL); g.restore();
@@ -15145,8 +15199,8 @@ function drawRobotBody(g, R, x, y, o = {}) {
   // ---- bas en vrai volume (vue en diagonale) : arrière-train de centaure et pattes d'araignée ----
   // sol : [avant, côté] → écran ; l'avant part vers la droite (en bas de face, en haut de dos)
   const legs3 = () => {
-    const mv = !!o.moving, v = back ? -1 : 1, shade = (pts, a) => { if (!o.white) poly(pts, 'rgba(8,4,24,' + a + ')'); };
-    const walk = (ph, a, up) => mv ? [Math.cos(ph) * a, Math.max(0, -Math.sin(ph)) * up] : [0, 0];
+    const mv = mw > 0.03, v = back ? -1 : 1, shade = (pts, a) => { if (!o.white) poly(pts, 'rgba(8,4,24,' + a + ')'); };
+    const walk = (ph, a, up) => mv ? [Math.cos(ph) * a * mw, Math.max(0, -Math.sin(ph)) * up * mw] : [0, 0];
     if (K.legs === 'spider') { // quatre pattes en carré autour du corps, les plus loin d'abord
       const feet = [[1, 1], [1, -1], [-1, 1], [-1, -1]].map(([f, s]) => [f * 7 + s * 15, (f * 3 - s * 4) * v, f, s]).sort((a, b) => a[1] - b[1]);
       feet.forEach(([X, Y, f, s], i) => {
@@ -15187,7 +15241,7 @@ function drawRobotBody(g, R, x, y, o = {}) {
   const torso = () => {
     const T = K.torso, x0 = lean;
     r(-tw + 3, yb, (tw - 3) * 2, 5, F); r(-tw + 3, yb + 1, (tw - 3) * 2, 1, P); r(-1, yb + 2, 2, 2, E);
-    if (mage && !back) { const L0 = K.legs === 'hover' ? 8 : 14, w0 = tw - 2; poly([[-w0, yb + 3], [w0, yb + 3], [w0 + 3, yb + L0], [-w0 - 3, yb + L0]], P); r(-w0 - 3, yb + L0 - 2, (w0 + 3) * 2, 2, E); r(-1, yb + 3, 2, L0 - 3, PD); for (const X of [-w0 + 1, w0 - 3]) r(X, yb + L0 - 6, 2, 2, G); } // robe du mage
+    if (mage && !back) { const L0 = K.legs === 'hover' ? 8 : 14, w0 = tw - 2; poly([[-w0, yb + 3], [w0, yb + 3], [w0 + 3 + d3 * 0.3, yb + L0], [-w0 - 3 + d3 * 0.3, yb + L0]], P); r(-w0 - 3 + d3 * 0.3, yb + L0 - 2, (w0 + 3) * 2, 2, E); r(-1, yb + 3, 2, L0 - 3, PD); for (const X of [-w0 + 1, w0 - 3]) r(X, yb + L0 - 6, 2, 2, G); } // robe du mage
     else if (heal && !back && K.legs !== 'hover') { r(-4, yb + 4, 8, 9, P); r(-4, yb + 12, 8, 1, PD); r(-1, yb + 6, 2, 4, G); } // tabard du soigneur
     if (fine && !ext && !mage && !war && /biped|digi|heavy/.test(K.legs)) for (const s of [-1, 1]) { const X = s * (tw - 3.4); poly([[X - 2.6, yb + 3.6], [X + 2.6, yb + 3.6], [X + 2.8, yb + 8.4], [X, yb + 10.4], [X - 2.8, yb + 8.4]], AD); poly([[X - 1.8, yb + 4.2], [X + 1.8, yb + 4.2], [X + 1.9, yb + 7.9], [X, yb + 9.2], [X - 1.9, yb + 7.9]], P); r(X - 1.8, yb + 4.2, 3.6, 0.7, PL); r(X - 0.5, yb + 5.6, 1, 1.8, G); } // plaques de hanches
     if (war && !back && K.legs !== 'quad') { r(-tw + 3, yb + 4, 4, 6, AD); r(tw - 7, yb + 4, 4, 6, AD); } // jupe de plaques
@@ -15243,10 +15297,10 @@ function drawRobotBody(g, R, x, y, o = {}) {
     else { r(-2 + x0, ty + 4, 5, 5, FD); r(-1 + x0, ty + 5, 3, 3, G); r(-1 + x0, ty + 5, 1, 1, '#ffffff'); }
   };
   // ---- tête ----
-  const headTilt = Math.max(-0.7, Math.min(0.7, o.aim || 0)) * 0.3 + Math.sin(t * 0.9) * 0.05 + (o.moving ? 0 : lookA * 0.07) + (sw > 0 ? 0.1 * Math.sin(sw * Math.PI) : 0); // la tête suit la visée
+  const headTilt = Math.max(-0.7, Math.min(0.7, o.aim || 0)) * 0.3 + Math.sin(t * 0.9) * 0.05 + (o.moving ? 0 : lookA * 0.07) + (sw > 0 ? 0.1 * Math.sin(sw * Math.PI) : 0) + (mo ? mo.hx * 0.05 + (mo.gk === 0 ? Math.sin(mo.gu * Math.PI * 2) * 0.12 : mo.gk === 1 ? 0.12 : 0) * mo.ge : 0), headX = mo ? mo.hx + (mo.gk === 0 ? Math.sin(mo.gu * Math.PI * 2) * 2.2 * mo.ge : 0) : 0; // la tête suit la visée
   const head = () => {
     if (K.head !== 'sensor') { r(tcx + lean - 3, ty - 3, 6, 5, FD); r(tcx + lean - 3, ty - 2, 6, 0.8, FL); } // cou à anneaux
-    g.save(); g.translate(tcx + lean, ty + 1); if (fine && K.head !== 'sensor') { g.rotate(headTilt); ov = 0.3; } g.translate(-lean, -ty - 1); skull(); ov = 0; if (!ext) { const H = K.head, hh = { sensor: -1, mono: 10, dome: 11, knight: 10, beak: 8, skull: 10, antenna: 7 }[H] || 9; g.translate((Math.abs(o.lean || 0) > 0.5 ? 1 : 0) + lean, H === 'sensor' ? ty - 4 : ty - 1 + (lean ? 2 : 0) - hh); if (o.hat) xmHat(o.hat, r, poly, disc, t); else hat(); } g.restore();
+    g.save(); g.translate(tcx + lean + headX, ty + 1); if (fine && K.head !== 'sensor') { g.rotate(headTilt); ov = 0.3; } g.translate(-lean, -ty - 1); skull(); ov = 0; if (!ext) { const H = K.head, hh = { sensor: -1, mono: 10, dome: 11, knight: 10, beak: 8, skull: 10, antenna: 7 }[H] || 9; g.translate((Math.abs(o.lean || 0) > 0.5 ? 1 : 0) + lean, H === 'sensor' ? ty - 4 : ty - 1 + (lean ? 2 : 0) - hh); if (o.hat) xmHat(o.hat, r, poly, disc, t); else hat(); } g.restore();
   };
   const skull = () => {
     const hx = (Math.abs(o.lean || 0) > 0.5 ? 1 : 0) + lean, hb = ty - 1 + (lean ? 2 : 0), H = K.head, face = !back && !ext, EY = lid && fine ? FD : G, lk = fine && !o.moving ? lookA * 0.7 : 0, gl = (vt * 0.35) % 1;
@@ -15274,8 +15328,8 @@ function drawRobotBody(g, R, x, y, o = {}) {
       r(hx - 5, hb - 10, 10, 7, PL); r(hx - 5, hb - 10, 10, 1, PLL); r(hx - 4, hb - 3, 8, 3, P); r(hx + 3, hb - 9, 2, 6, PD);
       if (face) { r(hx - 3, hb - 7, 3, 3, FD); r(hx + 1, hb - 7, 3, 3, FD); r(hx - 2 + lk * 0.6, hb - 6, 1, 1, EY); r(hx + 2 + lk * 0.6, hb - 6, 1, 1, EY); if (fine) { seg(hx + 1.6, hb - 9.6, hx + 2.6, hb - 7.8, 0.5, PD); } for (let k = 0; k < 4; k++) r(hx - 3 + k * 2, hb - 2, 1, 2, FD); }
     } else if (H === 'antenna') { // petite tête carrée, deux longues antennes
-      if (!ext && id === 'volta') { seg(hx - 3, hb - 7, hx - 7, hb - 16, 1, FL); seg(hx + 3, hb - 7, hx + 6, hb - 15, 1, FL);
-        r(hx - 8, hb - 18, 3, 3, blink ? '#ffffff' : G); r(hx + 5, hb - 17, 3, 3, blink ? G : '#ffffff'); }
+      if (!ext && id === 'volta') { const q3 = Math.max(-5, Math.min(5, d3 * 0.5)), q4 = Math.abs(q3) * 0.3; seg(hx - 3, hb - 7, hx - 7 + q3, hb - 16 + q4, 1, FL); seg(hx + 3, hb - 7, hx + 6 + q3, hb - 15 + q4, 1, FL);
+        r(hx - 8 + q3, hb - 18 + q4, 3, 3, blink ? '#ffffff' : G); r(hx + 5 + q3, hb - 17 + q4, 3, 3, blink ? G : '#ffffff'); }
       r(hx - 4, hb - 7, 9, 7, A); r(hx - 4, hb - 7, 9, 2, AL); r(hx - 4, hb - 1, 9, 1, AD);
       if (face) { r(hx - 2 + lk * 0.6, hb - 4, 2, 2, EY); r(hx + 2 + lk * 0.6, hb - 4, 2, 2, EY); if (fine) r(hx - 1, hb - 1.6, 3.4, 0.5, FD); }
     } else if (H === 'crest') { // casque à crête
@@ -15291,13 +15345,18 @@ function drawRobotBody(g, R, x, y, o = {}) {
   const backItem = () => {
     const Bk = K.back, cy = ty + 4;
     if (Bk === 'wings') for (const s of [-1, 1]) { // aile en deux parties : la pointe bat après la base
-      const f1 = Math.sin(t * 7) * 2.4, f2 = Math.sin(t * 7 - 0.9) * 4.5, jx = s * 14, jy = cy - 6 + f1, tx = s * 27, ty2 = cy - 15 + f1 + f2;
+      const sp7 = mo ? Math.abs(d3) * 0.35 : 0, f1 = Math.sin(t * 7) * 2.4, f2 = Math.sin(t * 7 - 0.9) * (4.5 - sp7 * 0.5) + sp7, jx = s * 14 + d3 * 0.15, jy = cy - 6 + f1, tx = s * 27 + d3 * 0.55, ty2 = cy - 15 + f1 + f2; // en vitesse, les pointes partent vers l'arrière
       poly([[jx, jy], [tx, ty2], [s * 25, ty2 + 15], [s * 15, jy + 10]], PD); poly([[jx, jy], [tx, ty2], [s * 22, ty2 + 9], [s * 14, jy + 5]], P); poly([[s * 23, ty2 + 3], [tx, ty2], [s * 26, ty2 + 10]], E);
       poly([[s * 4, cy - 1], [jx, jy], [s * 16, jy + 9], [s * 6, cy + 7]], PD); poly([[s * 4, cy - 1], [jx, jy], [s * 14, jy + 4], [s * 6, cy + 3]], PL); disc(jx, jy + 1.5, 2.4, FD); disc(jx, jy + 1.5, 1.1, E);
     } else if (Bk === 'cape') {
       const wv = Math.round(Math.sin(t * 4) * 2);
-      r(-tw + 1, ty + 1, (tw - 1) * 2, 4, PD); poly([[-tw + 1, ty + 4], [tw - 1, ty + 4], [tw + 2 + wv, yb + 12], [-tw - 2 - wv, yb + 13]], P); r(-tw - 2 - wv, yb + 12, tw * 2 + 4, 1, E);
-    } else if (Bk === 'quiver') spun(-3, ty + 6, -0.45, () => { // carquois rempli de flèches
+      r(-tw + 1, ty + 1, (tw - 1) * 2, 4, PD); if (mo) { // elle suit avec du retard : chaque rangée part plus loin que celle d'au-dessus, et le bas se soulève
+        const n = 6, lift = Math.abs(d3) * 0.55, y0 = ty + 4, y1 = yb + 13 - lift, at = i => { const u = i / n, wo = Math.sin(t * (4 + 4 * mw) - u * 2.6) * u * (1.3 + 1.2 * mw); return [d3 * u * u * 0.9 + wo, y0 + (y1 - y0) * u, tw - 1 + u * 3.4]; };
+        for (let i = 0; i < n; i++) { const [a, ya, wa2] = at(i), [b, yb2, wb] = at(i + 1); poly([[a - wa2, ya], [a + wa2, ya], [b + wb, yb2 + 0.3], [b - wb, yb2 + 0.3]], P); if (fine) { poly([[a + wa2 * 0.35, ya], [a + wa2 * 0.6, ya], [b + wb * 0.6, yb2 + 0.3], [b + wb * 0.35, yb2 + 0.3]], PD); poly([[a - wa2 * 0.6, ya], [a - wa2 * 0.42, ya], [b - wb * 0.42, yb2 + 0.3], [b - wb * 0.6, yb2 + 0.3]], PL); } }
+        const [a, ya, w2] = at(n); r(a - w2, ya - 1, w2 * 2, 1.2, E); return;
+      }
+      poly([[-tw + 1, ty + 4], [tw - 1, ty + 4], [tw + 2 + wv, yb + 12], [-tw - 2 - wv, yb + 13]], P); r(-tw - 2 - wv, yb + 12, tw * 2 + 4, 1, E);
+    } else if (Bk === 'quiver') spun(-3, ty + 6, -0.45 + d3 * 0.012, () => { // carquois rempli de flèches
       for (const [X, y, c] of [[-4, -23, '#e0364a'], [0, -26, '#f4e8d0'], [4, -22, '#ffd34d']]) { r(X - 0.6, y, 1.2, 14, '#e8c79a'); poly([[X, y - 4], [X + 2.6, y - 1], [X + 2.2, y + 5], [X, y + 3], [X - 2.2, y + 5], [X - 2.6, y - 1]], c); }
       poly([[-7, -13], [7, -13], [5.4, 13], [-5.4, 13]], '#7a2a18'); poly([[-7, -13], [-3, -13], [-2.6, 13], [-5.4, 13]], '#b04a2a'); r(-7.4, -14, 14.8, 3, '#ffd34d'); r(-6.2, 6, 12.4, 2, '#ffd34d'); });
     else if (Bk === 'pack') { // sac à dos : pioche en travers et bâtons de dynamite
@@ -15305,24 +15364,24 @@ function drawRobotBody(g, R, x, y, o = {}) {
       for (const X of [-3, 1.6, 6.2]) { r(X, ty - 9, 4, 11, '#d0303e'); r(X, ty - 9, 1.4, 11, '#ff7a7a'); r(X + 1.6, ty - 12, 0.9, 3.4, '#f4e8c8'); } if (blink) disc(3.6, ty - 13, 1.4, '#ffd34d');
       r(-10, ty - 1, 20, th + 2, '#6a4426'); r(-10, ty - 1, 20, 4, '#a87848'); r(-10, ty + 5, 20, 1.6, '#3a2414'); r(-2, ty + 4, 4, 4, '#ffd34d');
     } else if (Bk === 'tanks') for (const s of [-1, 1]) { r(s * 5 - 3, ty - 4, 6, th + 2, F); r(s * 5 - 3, ty - 4, 2, th + 2, FL); r(s * 5 - 3, ty, 6, 2, P); r(s * 5 - 2, ty - 6, 4, 2, blink ? G : FD); }
-    else if (Bk === 'fins') for (let k = 0; k < 3; k++) { const fx = -6 + k * 6, fh = 9 + (k === 1 ? 5 : 0); poly([[fx - 3, ty + 4], [fx + 3, ty + 4], [fx - 1, ty - fh]], k === 1 ? P : PD); r(fx - 1, ty - fh, 1, 2, E); }
+    else if (Bk === 'fins') for (let k = 0; k < 3; k++) { const fx = -6 + k * 6, fh = 9 + (k === 1 ? 5 : 0); const q3 = d3 * 0.22; poly([[fx - 3, ty + 4], [fx + 3, ty + 4], [fx - 1 + q3, ty - fh]], k === 1 ? P : PD); r(fx - 1 + q3, ty - fh, 1, 2, E); }
     else if (Bk === 'exhaust') for (const s of [-1, 1]) {
       r(s * 6 - 2, ty - 10, 4, 14, FL); r(s * 6 - 2, ty - 10, 4, 2, FD);
       const pf = (t * 1.5 + (s > 0 ? 0.5 : 0)) % 1, ga = g.globalAlpha;
-      g.globalAlpha = ga * (1 - pf) * 0.7; r(s * 6 - 2 - pf * 2, ty - 13 - pf * 12, 4 + pf * 4, 4 + pf * 4, '#6a6f88'); g.globalAlpha = ga;
+      g.globalAlpha = ga * (1 - pf) * 0.7; r(s * 6 - 2 - pf * 2 + d3 * pf * 1.4, ty - 13 - pf * 12, 4 + pf * 4, 4 + pf * 4, '#6a6f88'); g.globalAlpha = ga;
     } else if (Bk === 'ring') {
-      const cx = lean, cyy = ty + th / 2, rot = t * 1.5;
+      const cx = lean + d3 * 0.18, cyy = ty + th / 2, rot = t * 1.5;
       g.strokeStyle = C(P); g.lineWidth = 2; g.beginPath(); g.arc(cx, cyy, 17, 0, Math.PI * 2); g.stroke();
       for (let k = 0; k < 4; k++) { const a = rot + k * Math.PI / 2; r(Math.round(cx + Math.cos(a) * 17) - 2, Math.round(cyy + Math.sin(a) * 17) - 2, 4, 4, G); }
     } else if (Bk === 'tail') {
       let px = -tw + 2, py = yb + 2;
-      for (let k = 0; k < 7; k++) { const nx = px - 4, ny = py - 2 + Math.round(Math.sin(t * 3 + k * 0.7) * 1.5) - (k > 3 ? 2 : 0); seg(px, py, nx, ny, 4 - (k >> 1), k % 2 ? P : A); px = nx; py = ny; }
+      for (let k = 0; k < 7; k++) { const nx = px - 4 + (mo ? d3 * 0.055 * k : 0), ny = py - 2 + (mo ? Math.sin(t * (3 + 3 * mw) - k * 0.8) * (0.6 + k * 0.3) + Math.abs(d3) * 0.16 * (k > 1 ? 1 : 0) : Math.round(Math.sin(t * 3 + k * 0.7) * 1.5)) - (k > 3 ? 2 : 0); seg(px, py, nx, ny, 4 - (k >> 1), k % 2 ? P : A); px = nx; py = ny; }
       r(px - 2, py - 2, 4, 4, G);
     }
   };
   const haloItem = () => {
     if (K.back !== 'halo') return;
-    const hy = ty - 15, ga = g.globalAlpha; g.save(); g.translate(tcx, 0);
+    const hy = ty - 15, ga = g.globalAlpha; g.save(); g.translate(tcx + d3 * 0.25, 0);
     g.strokeStyle = C(E); g.lineWidth = 1; g.globalAlpha = ga * (0.7 + 0.3 * Math.sin(t * 4)); g.beginPath(); g.ellipse(lean, hy, 9, 3, 0, 0, Math.PI * 2); g.stroke(); g.globalAlpha = ga;
     r(lean - 1, hy - 5 + Math.round(Math.sin(t * 3)), 2, 2, G); g.restore();
   };
@@ -15343,7 +15402,7 @@ function drawRobotBody(g, R, x, y, o = {}) {
   // ---- ordre de dessin ----
   if (dg && back) { if (!both) pad(-1); offSide(); if (both) pad(-1); body(); backPart(); weaponSide(); pad(1); }
   else if (dg) {
-    const over = fists || (!gun && (both || sw > 0 || o.spin)); // l'arme passe devant le corps quand il frappe
+    const over = fists || (!gun && (both || sw > 0 || o.spin || hit)); // l'arme passe devant le corps quand il frappe
     backPart(); pad(1); if (!over) weaponSide(); body(); if (over) weaponSide(); offSide(); pad(-1);
   }
   else if (back) { weaponSide(); offSide(); body(); backItem(); pad(-1); pad(1); }
@@ -16319,6 +16378,7 @@ function hubRobot(R, x, y, o, alpha = 1) {
   // on pose d'abord le décor déjà dessiné (ce qui est derrière), puis le robot à la finesse de l'écran ; le décor de devant vient ensuite par-dessus
   if (hubDirty || !o.net) { hubFlush(); hubDirty = false; } // plusieurs robots à la suite : une seule pose
   if (xmOn() && !xmMt()) o.hat = xmNy() ? 'ny' : 'noel';
+  o.mo = mvSee('h' + (o.net || ''), R, o, (x + hubCamX) * SPR34 / k);
   const g = hubHiG || hb, s = hubHiW / HBW;
   g.save(); g.setTransform(s, 0, 0, s, 0, 0); g.translate(x, y); g.scale(k, k); g.globalAlpha = alpha; if (o.net) drawRobot34Cached(o.net, o.moving ? 18 : 8, g, R, 0, 0, { ...o, noShadow: false, fine: 2 }); else drawRobot34(g, R, 0, 0, { ...o, fine: 2, hold: 'hub' }); g.restore();
 }
@@ -19057,13 +19117,14 @@ function piDraw(e) {
   const m = e.m; if (e.state === 'spawn') { const k = 1 - e.t / 0.7; ctx.strokeStyle = '#ff3b4a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.ellipse(e.x, e.y + 4, 60 - 30 * k, (60 - 30 * k) * K34, 0, 0, 7); ctx.stroke(); const F = e.from, X = F ? F[0] + (e.x - F[0]) * k : e.x, Y = F ? (F[1] - e.y * (K34 - 1)) * (1 - k) + e.y * k - Math.sin(k * Math.PI) * 190 : e.y - (1 - k) * 420; blitRobot34(X, Y + 8, m.R, { t: time, back: !!F && !e.den, lean: 1, diag: ISO, skin: m.sk }); return; } // il saute à bord depuis son navire
   const g = m.gs, G = g && g.p, an = G && G.lockT > 0 ? G.lockA : m.a, sw = G && G.swingT > 0 ? 1 - G.swingT / 0.22 : 0, ki = g ? Math.max(0, 1 - (time - g.kick) / 0.14) : 0, z = m.z || 0, big = e.elite ? 1.18 : 1, sp = G && G.spin;
   const f = sp ? { back: Math.sin(time * 28) > 0, lean: Math.cos(time * 28), diag: ISO } : { ...facing34(an), ...diagOpts(an) }; ctx.strokeStyle = `rgba(255,42,62,${m.wind ? 0.6 + 0.4 * Math.sin(time * 30) : 0.8})`; ctx.lineWidth = e.elite ? 5 : 3; ctx.beginPath(); ctx.ellipse(e.x, e.y + 6, 34 * big, 34 * big * K34, 0, 0, 7); ctx.stroke(); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(e.x, e.y + 8, 22 * big, 13 * big, 0, 0, 7); ctx.fill();
-  drawRoots(e); blitRobot34(e.x, e.y + 8 - z, m.R, { t: time, back: f.back, lean: f.lean, diag: f.diag, aim: f.aim, moving: m.v > 25 && !z, step: m.step, skin: m.sk, swing: sw, kick: ki, white: e.flash > 0, cacheKey: 'pi' + m.i, fps: sw || ki || sp ? 30 : 12 }, 1, SPR34 * big);
+  const q = { t: time, back: f.back, lean: f.lean, diag: f.diag, aim: f.aim, moving: m.v > 25 && !z, step: m.step, skin: m.sk, swing: sw, kick: ki, white: e.flash > 0, cacheKey: 'pi' + m.i, fps: sw || ki || sp ? 30 : 12 }; if (!sp) q.mo = mvSee('pi' + m.i, m.R, q, e.x);
+  drawRoots(e); blitRobot34(e.x, e.y + 8 - z, m.R, q, 1, SPR34 * big);
   if (g) gsIn(g, m, () => { enemies = []; drawBuffs34(player); if (player.shieldT > 0) { ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4; ctx.globalAlpha = 0.5 + 0.4 * Math.sin(time * 20); ctx.beginPath(); ctx.ellipse(player.x, player.y - 34, 46, 54, 0, 0, 7); ctx.stroke(); ctx.globalAlpha = 1; } });
   const y = e.y - 104 * big; ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(e.x - 31, y, 62, 8); ctx.fillStyle = '#ff3b4a'; ctx.fillRect(e.x - 30, y + 1, 60 * Math.max(0, e.hp) / e.max, 6); if (G && G.absorb > 0) { ctx.fillStyle = '#dfe8f5'; ctx.fillRect(e.x - 30, y - 3, 60 * Math.min(1, G.absorb / 350), 3); } typeBadge(e.type, e.x - 42, y + 4, 9);
   ctx.font = '800 14px ' + UI_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineWidth = 4; ctx.strokeStyle = '#05030a'; ctx.strokeText(m.n, e.x, y - 6); ctx.fillStyle = e.elite ? '#ff8a94' : '#ffffff'; ctx.fillText(m.n, e.x, y - 6); drawStatus(e, y - 26);
   if (m.wind) { ctx.font = '900 34px ' + UI_FONT; ctx.lineWidth = 6; ctx.strokeText('!', e.x + 44, e.y - 50); ctx.fillStyle = '#ff3b4a'; ctx.fillText('!', e.x + 44, e.y - 50); }
 }
-function piCv(k, i, s = 1) { const c = mk('canvas'), g = c.getContext('2d'); c.width = c.height = 180; g.translate(90, 160); g.scale(2.25 * s, 2.25 * s); drawRobot34(g, piBot(k, i), 0, 0, { t: 1, diag: true, back: false, lean: 1, skin: '', noShadow: true }); return c; }
+function piCv(k, i, s = 1) { const c = mk('canvas'), g = c.getContext('2d'); c.width = c.height = 180; g.translate(90, 160); g.scale(2.25 * s, 2.25 * s); drawRobot34(g, i < 0 ? ROBOTS[k] : piBot(k, i), 0, 0, { t: 1, diag: true, back: false, lean: 1, skin: '', noShadow: true }); return c; }
 function piFoes(F, l) { // fiche des ennemis avant le combat
   F.replaceChildren(); foeCvs = []; piGang(l).forEach((k, i) => { const T = ROBOTS[k].type, c = mk('div', 'foe'), ty = mk('span', 'f-t', typeName(T)); c.style.setProperty('--tc', tc(T).c); ty.style.setProperty('--tc', tc(T).c); c.append(piCv(k, i), mk('div', 'f-n', piCrew(l.pi.n, i)), ty, weakIcons(T), mk('div', 'f-tip', `${ROBOTS[k].name} · ${CLS_LABEL[roleOf(k)]}`)); if (!i) c.append(mk('span', 'f-el', 'Chef')); F.append(c); });
 }
@@ -20427,7 +20488,8 @@ function gqMate(u, m) {
   if (!(m.h > 0)) { coWreck(m.x, m.y, m.R, m.n, 'mate' + u, m.sk); return; }
   const T = tc(m.R.type), g = m.gs, G = g && g.p, an = G && G.lockT > 0 ? G.lockA : m.a, sw = G && G.swingT > 0 ? 1 - G.swingT / 0.22 : 0, ki = g ? Math.max(0, 1 - (time - g.kick) / 0.14) : 0, z = G && G.z || 0;
   const f = G && G.spin ? { back: Math.sin(time * 28) > 0, lean: Math.cos(time * 28), diag: ISO } : { ...facing34(an), ...diagOpts(an) }, mv = m.v > 25; ctx.strokeStyle = `rgba(${T.rgb},.7)`; ctx.lineWidth = 3; ctx.beginPath(); ctx.ellipse(m.x, m.y + 6, 32, 32 * K34, 0, 0, Math.PI * 2); ctx.stroke(); ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.beginPath(); ctx.ellipse(m.x, m.y + 8, 22, 13, 0, 0, Math.PI * 2); ctx.fill();
-  blitRobot34(m.x, m.y + 8 - z, m.R, { t: time, back: f.back, lean: f.lean, diag: f.diag, aim: f.aim, moving: mv && !z, step: m.step, skin: m.sk, aw: m.aw, swing: sw, kick: ki, cacheKey: 'mate' + u, fps: sw || ki || G && G.spin ? 30 : 10 });
+  const q = { t: time, back: f.back, lean: f.lean, diag: f.diag, aim: f.aim, moving: mv && !z, step: m.step, skin: m.sk, aw: m.aw, swing: sw, kick: ki, cacheKey: 'mate' + u, fps: sw || ki || G && G.spin ? 30 : 10 }; if (!(G && G.spin)) q.mo = mvSee('mate' + u, m.R, q, m.x);
+  blitRobot34(m.x, m.y + 8 - z, m.R, q);
   if (g) gsIn(g, m, () => { drawBuffs34(player); if (player.shieldT > 0) { ctx.save(); ctx.strokeStyle = T.c2; ctx.lineWidth = 4; ctx.globalAlpha = 0.5 + 0.4 * Math.sin(time * 20); ctx.beginPath(); ctx.ellipse(player.x, player.y - 34, 46, 54, 0, 0, Math.PI * 2); ctx.stroke(); ctx.restore(); } });
   const y = m.y - 104; ctx.fillStyle = 'rgba(0,0,0,.65)'; ctx.fillRect(m.x - 31, y, 62, 8); ctx.fillStyle = m.h > 35 ? '#3dff8a' : '#ff5a4a'; ctx.fillRect(m.x - 30, y + 1, 60 * m.h / 100, 6); ctx.font = '800 15px ' + UI_FONT; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'; ctx.lineWidth = 4; ctx.strokeStyle = '#05030a'; ctx.strokeText(m.n, m.x, y - 5); ctx.fillStyle = '#ffffff'; ctx.fillText(m.n, m.x, y - 5);
 }
@@ -21654,6 +21716,9 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 51, d: '1er janvier · Des robots plus vivants', L: [
+    { ic: () => piCv('boreal', -1, 0.9), t: 'De nouveaux mouvements', x: 'Les 60 robots prennent leur élan, freinent et se retournent en douceur. Capes, ailes et antennes suivent le mouvement.' },
+    { ic: () => piCv('chene', -1, 0.9), t: 'Chacun sa façon de bouger', x: 'Un tank pèse lourd, un tireur est vif. Et quand ils ne font rien, ils regardent autour d\'eux.' }] },
   { id: 50, d: '1er janvier · Les grades de guilde', L: [
     { ic: () => grIc(3), t: 'Cinq grades à donner', x: 'Le chef choisit le grade de chaque membre, du Second à la Recrue : écran Guilde, bouton « Grade ».' },
     { ic: () => grIc(5), t: 'Nommer chef', x: 'Le chef peut laisser sa place à un autre membre. S\'il quitte la guilde, sa place est donnée toute seule.' }] },
