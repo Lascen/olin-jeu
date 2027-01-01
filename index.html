@@ -23,7 +23,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="1700569609">
+<meta name="olin-build" content="857456628">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -417,6 +417,11 @@ canvas.px{display:block}
 .gdh{display:flex;align-items:center;gap:12px;width:100%} .gdh .cr{width:81px;height:87px} .gdh .bn{width:39px;height:66px} .gdh>div{flex:1;min-width:0;text-align:left;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
 .chTb{display:flex;gap:5px} .chTb button{display:flex;align-items:center;gap:6px;min-height:38px;padding:0 12px;border:0;clip-path:var(--ch);background:rgba(255,255,255,.08);color:#cfd8ea;font:900 11.5px var(--mono);text-transform:uppercase} .chTb button.nw{box-shadow:inset 0 0 0 2px #ff3b5c;color:#fff} .chTb .gdpx{width:20px;height:22px} .chTb button.on{background:#29e7ff;color:#08071a} .chTb button.on:last-child{background:var(--k)}
 .gdpx{image-rendering:pixelated;flex:none} .gdpx.gl{width:27px;height:29px} .gtag{display:inline-block;margin-right:6px;padding:1px 5px;font:900 .82em/1.35 var(--mono);color:#08071a;background:var(--k);letter-spacing:.04em;vertical-align:1px}
+.grb{display:inline-flex;align-items:center;gap:5px;font:800 10px var(--mono);color:var(--k);text-transform:uppercase;letter-spacing:.04em} .grb canvas,#grL canvas{image-rendering:pixelated;width:18px;height:14px;flex:none} .gdcard .grb{font-size:10.5px;color:var(--k);vertical-align:middle}
+.gdmem .rkrow .rkwho{display:flex;flex-direction:column;align-items:flex-start;gap:2px} .gdmem .rkrow .pxb{min-height:40px;padding:6px 10px;font-size:10.5px}
+#grDlg{position:fixed;inset:0;z-index:29;display:none;align-items:center;justify-content:center;background:rgba(6,4,16,.82);padding:max(8px,var(--sat)) max(10px,var(--sar)) max(8px,var(--sab)) max(10px,var(--sal));font-family:var(--mono)} #grDlg.on{display:flex}
+#grCard{width:min(620px,100%);max-height:100%;display:flex;flex-direction:column;gap:8px;padding:10px 14px 12px;box-sizing:border-box} #grCard.busy{opacity:.6;pointer-events:none} #grCard .dlgHd b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#grL{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;display:grid;grid-template-columns:1fr 1fr;gap:7px} #grL button{display:flex;align-items:center;gap:10px;min-height:54px;padding:7px 12px;border:0;text-align:left;clip-path:var(--ch);background:color-mix(in srgb,var(--k) 12%,#120e22);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--k) 40%,transparent);font-family:var(--mono)} #grL button.on{box-shadow:inset 0 0 0 2px var(--k);background:color-mix(in srgb,var(--k) 26%,#120e22)} #grL canvas{width:27px;height:21px} #grL b{display:block;font:900 12.5px var(--mono);color:var(--k);text-transform:uppercase} #grL small{display:block;margin-top:2px;font:700 10px/1.3 var(--mono);color:#cfd8ea}
 #gdDlg{position:fixed;inset:0;z-index:29;display:none;align-items:center;justify-content:center;background:rgba(6,4,16,.82);padding:max(8px,var(--sat)) max(10px,var(--sar)) max(8px,var(--sab)) max(10px,var(--sal));font-family:var(--mono)} #gdDlg.on{display:flex}
 #gdCard{width:min(760px,100%);height:100%;max-height:480px;display:flex;flex-direction:column;gap:8px;padding:10px 14px 12px;box-sizing:border-box} #gdBd{flex:1;min-height:0;display:flex;gap:12px}
 #gdPrev{width:34%;flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;clip-path:var(--ch);background:radial-gradient(circle at 50% 38%,color-mix(in srgb,var(--kc) 45%,#0d0a1c),#0d0a1c 72%);text-align:center;padding:6px}
@@ -1711,6 +1716,7 @@ canvas.gty{position:absolute!important;left:4px;top:4px;width:19px!important;hei
   <div id="guildBody"></div>
 </div>
 <!-- Style de la guilde (chef) -->
+<div id="grDlg"><div id="grCard" class="pxp cy"><div class="dlgHd"><b id="grT"></b><button id="grX" class="pxb vi" type="button">✕</button></div><div id="grL"></div></div></div>
 <div id="gdDlg"><div id="gdCard" class="pxp cy"><div class="dlgHd"><b>Style de la guilde</b><button id="gdOk" class="pxb gr" type="button">Enregistrer</button><button id="gdX" class="pxb vi" type="button">✕</button></div><div id="gdBd"><div id="gdPrev"></div><div id="gdR"><div id="gdTabs"></div><div id="gdOpts"></div></div></div></div></div>
 <!-- Trier et filtrer (toutes les listes de robots et de pièces) -->
 <div id="fltDlg"><div id="fltCard" class="pxp cy"><div class="dlgHd"><b id="fltT"></b><button id="fltX" class="pxb vi" type="button">✕</button></div><div id="fltBody"></div><div id="fltFt"><button id="fltNo" class="pxb vi" type="button">Tout effacer</button><button id="fltGo" class="pxb gr" type="button"></button></div></div></div>
@@ -4802,7 +4808,7 @@ function resetInputs() {
 addEventListener('blur', resetInputs);
 document.addEventListener('visibilitychange', () => { if (document.hidden) resetInputs(); });
 // on bloque le défilement de la page (joystick, zoom), sauf dans les listes qui défilent au doigt
-const TOUCH_SCROLL = '#gdOpts,#fltBody,#infBody, #awR,#acL,#acG,#ocols,.twcol,.twinf,.fbar,#gleft,#gright,#rnL,#rnGrid,#rnInfo,#skGrid,#spellCard .sw-s,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gwMap,#gwInfo,#gwList,#gpGrid,#gqInfo,#gqDlgIn,.cmG,.bxG,.gqvL,#shopGrid,#tdList,#qstList,#nwList,#netList,#pbL,#pbG,#pbR,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
+const TOUCH_SCROLL = '#gdOpts,#grL,#fltBody,#infBody, #awR,#acL,#acG,#ocols,.twcol,.twinf,.fbar,#gleft,#gright,#rnL,#rnGrid,#rnInfo,#skGrid,#spellCard .sw-s,#pkGrid,#tmGrid,#pkFoes,#glist,#rosCards,#bagGrid,#bagInfo,#fgGrid,#gplist,#capPool,#lvInfo,#actMap,#gqMap,#gwMap,#gwInfo,#gwList,#gpGrid,#gqInfo,#gqDlgIn,.cmG,.bxG,.gqvL,#shopGrid,#tdList,#qstList,#nwList,#netList,#pbL,#pbG,#pbR,#setBody,#rankList,#guildBody,#chList,.soL,#pfRight,#pfAchList,#ppRight,#avCard';
 // Champs de texte : un seul appui suffit pour ouvrir le clavier, même si le doigt glisse un peu
 const textField = t => t && t.closest ? t.closest('input:not([type=range])') : null;
 let tapField = null;
@@ -19327,7 +19333,17 @@ const LB = {
     if (!await fbOk()) return (await LB_LOCAL.guilds())[0];
     await lbSync();
     const d = await fbTimeout(FB.f.getDoc(fbDoc('guilds', id)), 10000); LBC.reads++; if (!d.exists()) return null; gdTake(id, d.data());
-    return { ...lbGuild(d), list: Object.entries(d.data().members || {}).map(([id, x]) => ({ id, name: x.name, power: x.power || 0, me: id === FB.uid })) };
+    return { ...lbGuild(d), list: Object.entries(d.data().members || {}).map(([id, x]) => ({ id, name: x.name, power: x.power || 0, me: id === FB.uid, gd: grOf(d.data(), id) })) };
+  },
+  // le chef donne un grade (0 à 4), ou laisse sa place (5) et devient Second. On relit la guilde d'abord : les grades de ceux qui sont partis sont oubliés
+  async guildGrade(uid, k) {
+    if (!await fbOk()) throw new Error('hors ligne');
+    const ref = fbDoc('guilds', save.guild.id), d = await fbTimeout(FB.f.getDoc(ref), 10000), v = d.exists() ? d.data() : {}, M = v.members || {}, gr = {};
+    if (!M[uid]) throw new Error('parti'); if (v.chief !== FB.uid) { gdTake(save.guild.id, v); throw new Error('chef'); }
+    for (const u in v.gr || {}) if (M[u] && u !== uid) gr[u] = v.gr[u];
+    if (k === 5) gr[FB.uid] = 4; else if (k) gr[uid] = k;
+    const o = k === 5 ? { chief: uid, gr } : { gr }; await fbTimeout(FB.f.updateDoc(ref, o), 10000);
+    if (k === 5) Object.assign(save.guild, { chief: false, gd: 4, ed: true }); persist();
   },
   async guildStyle(o) { // le chef change le style de sa guilde
     if (!await fbOk()) throw new Error('hors ligne');
@@ -19353,8 +19369,12 @@ const LB = {
     if (G && await fbOk()) {
       const F = FB.f, ref = fbDoc('guilds', G.id), snap = await F.getDoc(ref);
       if (snap.exists()) {
-        const others = Object.keys(snap.data().members || {}).filter(u => u !== FB.uid);
-        if (others.length) await F.updateDoc(ref, { ['members.' + FB.uid]: F.deleteField() }); else await F.deleteDoc(ref); // dernier membre : la guilde disparaît
+        const v = snap.data(), M = v.members || {}, others = Object.keys(M).filter(u => u !== FB.uid);
+        if (v.chief === FB.uid && others.length) { // le chef s'en va : sa place va au plus haut grade, puis au plus puissant
+          const nx = others.sort((a, b) => grRank(grOf(v, b)) - grRank(grOf(v, a)) || (M[b].power || 0) - (M[a].power || 0))[0], gr = {}; for (const u in v.gr || {}) if (M[u] && u !== nx && u !== FB.uid) gr[u] = v.gr[u];
+          await F.updateDoc(ref, { chief: nx, gr }).catch(e => console.warn('Olin guilde :', e && e.code));
+        }
+        if (others.length) await F.updateDoc(ref, { ['members.' + FB.uid]: F.deleteField(), ...(v.chief !== FB.uid && v.gr && v.gr[FB.uid] ? { ['gr.' + FB.uid]: F.deleteField() } : {}) }); else await F.deleteDoc(ref); // dernier membre : la guilde disparaît
         delete LBC.d.l.guilds;
       }
     }
@@ -19537,7 +19557,7 @@ var tgAdd = (node, s) => { s = tgIn(s); if (s) { const [t, c] = s.split('#'); if
 function gdTake(id, v) {
   const G = save.guild; if (!G || G.id !== id || !v) return; const M = v.members || {}, k = JSON.stringify(G), s = tgMe();
   if (/^#[0-9a-f]{6}$/.test(v.c)) G.c = v.c; for (const x of ['p', 'tag', 'tit']) if (typeof v[x] === 'string') G[x] = v[x].slice(0, 40); else delete G[x];
-  G.chief = v.chief === FB.uid; G.ed = G.chief || !!M[FB.uid] && !M[v.chief]; if (v.created && v.created.toMillis) G.cr = v.created.toMillis();
+  const g0 = G.gd; G.gd = grOf(v, FB.uid); G.chief = v.chief === FB.uid; G.ed = G.chief || G.gd === 4 || !!M[FB.uid] && !M[v.chief]; if (g0 != null && G.gd > g0 && M[FB.uid]) { sfx('win'); toast(`Nouveau grade dans ta guilde : ${GR[G.gd].n}`, 3200); } if (v.created && v.created.toMillis) G.cr = v.created.toMillis();
   if (JSON.stringify(G) !== k) { persist(); if (tgMe() !== s) lbSync(true); }
 }
 var gdAt = 0, gdFor = ''; // relu au lancement, puis toutes les 30 minutes
@@ -19547,6 +19567,25 @@ async function gdSync() {
   try { const d = await fbTimeout(FB.f.getDoc(fbDoc('guilds', G.id)), 10000); LBC.reads++; if (d.exists()) gdTake(G.id, d.data()); } catch (e) { console.warn('Olin guilde :', e && e.code); }
 }
 var gdRow = (r, s) => { if (s.tag) r.querySelector('.rknm').prepend(gdTag(s.tag, s.c)); return r; };
+// ---- les grades : gardés dans guilds/{id}.gr { joueur: 1 à 4 } (absent = Membre) ; le chef est dans « chief »
+var GR = [
+  { n: 'Membre', c: '#cfd8ea', x: 'Le grade de départ', b: '.........|..#####..|..#...#..|..#.#.#..|..#...#..|..#####..|.........' },
+  { n: 'Recrue', c: '#b07cff', x: 'Vient d\'arriver dans la guilde', b: '.........|....#....|...###...|..##.##..|.##...##.|.........|.........' },
+  { n: 'Vétéran', c: '#3dff8a', x: 'Là depuis longtemps', b: '....#....|...###...|..##.##..|.##.#.##.|...###...|..##.##..|.##...##.' },
+  { n: 'Officier', c: '#29e7ff', x: 'Un pilier de la guilde', b: '....#....|...###...|#########|.#######.|..#####..|.###.###.|.#.....#.' },
+  { n: 'Second', c: '#ff6fb5', x: 'Peut aussi changer le style de la guilde', b: '.#######.|.#.....#.|.#.###.#.|.#.###.#.|.##.#.##.|..##.##..|...###...' },
+  { n: 'Chef', c: '#ffd34d', x: 'Donne les grades. Tu deviendras Second', b: '#...#...#|#...#...#|##.###.##|#########|#########|.........|#########' }];
+var grOf = (v, u) => v.chief === u ? 5 : Math.max(0, Math.min(4, Math.round(+(v.gr || {})[u]) || 0)), grRank = k => [1, 0, 2, 3, 4, 5][k], grMy = G => G.gd != null ? G.gd : G.chief ? 5 : 0;
+var grIc = k => { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = 9; c.height = 7; g.fillStyle = GR[k].c; GR[k].b.split('|').forEach((l, y) => [...l].forEach((p, x) => { if (p === '#') g.fillRect(x, y, 1, 1); })); return c; };
+var grBadge = k => { const s = el('span', 'grb'); s.style.setProperty('--k', GR[k].c); s.append(grIc(k), GR[k].n); return s; };
+function grOpen(p) { // le chef choisit le grade d'un membre
+  $('grT').textContent = `Grade de ${p.name}`; $('grCard').classList.remove('busy');
+  const go = k => guildDo(el('button'), async () => { $('grCard').classList.add('busy'); try { await LB.guildGrade(p.id, k); sfx('win'); toast(k === 5 ? `${p.name} dirige maintenant la guilde` : `${p.name} : ${GR[k].n}`, 2600); $('grDlg').classList.remove('on'); const y = $('guildBody').scrollTop; await renderGuild(); $('guildBody').scrollTop = y; } finally { $('grCard').classList.remove('busy'); } });
+  $('grL').replaceChildren(...[4, 3, 2, 0, 1, 5].map(k => {
+    const b = el('button', p.gd === k ? 'on' : ''), t = el('div'), n = el('b', '', k === 5 ? 'Nommer chef' : GR[k].n); b.type = 'button'; b.style.setProperty('--k', GR[k].c); t.append(n, el('small', '', GR[k].x)); b.append(grIc(k), t);
+    onTap(b, () => { if (p.gd === k) { $('grDlg').classList.remove('on'); return; } if (k === 5 && b.dataset.sure !== '1') { b.dataset.sure = '1'; n.textContent = 'Sûr ? Touche encore'; sfx('deny'); return; } go(k); }); return b;
+  })); $('grDlg').classList.add('on'); $('grL').scrollTop = 0;
+}
 var gdE = null, gdTabK = 'f';
 function gdOpen() { const s = gdSt(save.guild); gdE = { ...s, c2i: Math.max(0, GD_C.indexOf(s.c2)) }; gdTabK = 'f'; $('gdOk').textContent = 'Enregistrer'; $('gdDlg').classList.add('on'); gdDraw(); }
 async function gdSave() {
@@ -19577,7 +19616,7 @@ async function guildDo(btn, fn) {
   try { await fn(); }
   catch (e) {
     const m = e && e.message;
-    sfx('deny'); toast(m === 'pris' ? 'Ce nom de guilde est déjà pris' : m === 'pleine' ? `Cette guilde est pleine (${GUILD_MAX} membres)` : m === 'hors ligne' ? 'Pas de connexion : réessaie dans un moment' : m === 'refus' ? 'Lancement refusé : réessaie, ou demande au chef de la guilde' : 'Impossible pour l\'instant, réessaie', 2600);
+    sfx('deny'); toast(m === 'pris' ? 'Ce nom de guilde est déjà pris' : m === 'pleine' ? `Cette guilde est pleine (${GUILD_MAX} membres)` : m === 'hors ligne' ? 'Pas de connexion : réessaie dans un moment' : m === 'parti' ? 'Ce joueur a quitté la guilde' : m === 'chef' ? 'Seul le chef peut donner les grades' : m === 'refus' ? 'Lancement refusé : réessaie, ou demande au chef de la guilde' : 'Impossible pour l\'instant, réessaie', 2600);
     btn.textContent = txt;
   }
   finally { guildBusy = false; btn.classList.remove('busy'); }
@@ -19592,9 +19631,9 @@ async function renderGuild() {
   const G = save.guild, my = ++guildSeq;
   if (G) { // déjà dans une guilde : sa carte, et le bouton pour la quitter
     const card = el('div', 'gdcard'); card.style.setProperty('--kc', G.c);
-    const info = el('span', '', `${G.chief ? 'Chef' : 'Membre'} · ⚡ ${fmtNum(acctPower())}`);
+    const info = el('span', ''), inf = t => info.replaceChildren(grBadge(grMy(G)), t); inf(` · ⚡ ${fmtNum(acctPower())}`);
     const gs = gdSt(G), hd = el('div', 'gdh'), tl = el('div'), nm = el('b', '', G.name); if (gs.tag) nm.prepend(gdTag(gs.tag, gs.c)); tl.append(nm, el('small', '', gs.tit || 'Ta guilde'), info); hd.append(gdCopy(gdBanner(gs), 'gdpx bn'), gdCopy(gdCrest(gs), 'gdpx cr'), tl); card.append(hd);
-    if (G.ed || G.chief) { const st = el('button', 'pxb ye', 'Personnaliser'); st.type = 'button'; onTap(st, gdOpen); card.append(st); }
+    const st = el('button', 'pxb ye', 'Personnaliser'), stOk = () => { st.style.display = G.ed || G.chief ? '' : 'none'; }; st.type = 'button'; onTap(st, gdOpen); card.append(st); stOk();
     const gqb = el('button', 'pxb gr', 'Quête de guilde'); gqb.type = 'button'; onTap(gqb, showGQ); card.appendChild(gqb);
     const q = el('button', 'pxb vi', 'Quitter la guilde'); q.type = 'button';
     onTap(q, () => {
@@ -19606,10 +19645,13 @@ async function renderGuild() {
     // les vrais chiffres de la guilde (tous ses membres)
     const { list: g } = await lbGet(() => LB.guild(G.id), async () => (await LB_LOCAL.guilds())[0]);
     if (my !== guildSeq) return;
-    if (g) info.textContent = `${G.chief ? 'Chef' : 'Membre'} · ${g.members} membre${g.members > 1 ? 's' : ''} · ⚡ ${fmtNum(g.power)}`;
+    stOk(); if (g) inf(` · ${g.members} membre${g.members > 1 ? 's' : ''} · ⚡ ${fmtNum(g.power)}`);
     if (g && g.list) { // les membres, avec leur image
       const avs = await fbAvs(g.list.map(p => p.id)), M = el('div', 'gdmem'); if (my !== guildSeq) return;
-      g.list.sort((a, b) => b.power - a.power).forEach((p, i) => M.append(toP(gdRow(rankRow(i + 1, p.name + (p.me ? ' (toi)' : ''), '', '⚡ ' + fmtNum(p.power), p.me, null, avs[p.id] || ''), gs), { ...p, av: avs[p.id] || '' })));
+      g.list.sort((a, b) => b.power - a.power).forEach((p, i) => {
+        const r = gdRow(rankRow(i + 1, p.name + (p.me ? ' (toi)' : ''), '', '⚡ ' + fmtNum(p.power), p.me, null, avs[p.id] || ''), gs); r.querySelector('.rkwho').append(grBadge(p.gd || 0)); toP(r, { ...p, av: avs[p.id] || '' });
+        if (G.chief && !p.me) { const b = el('button', 'pxb ye', 'Grade'); b.type = 'button'; for (const e of ['pointerup', 'click']) b.addEventListener(e, x => x.stopPropagation()); onTap(b, () => grOpen(p)); r.append(b); } M.append(r);
+      });
       B.appendChild(M);
     }
     return;
@@ -19651,7 +19693,7 @@ async function renderGuild() {
   }
 }
 onTap($('guildBack'), showTitle);
-onTap($('gdOk'), gdSave); onTap($('gdX'), () => $('gdDlg').classList.remove('on'));
+onTap($('grX'), () => $('grDlg').classList.remove('on')); onTap($('gdOk'), gdSave); onTap($('gdX'), () => $('gdDlg').classList.remove('on'));
 
 // =====================================================================
 // ---------- Quête de guilde : 5 ou 10 chemins de 10 missions, puis un boss combattu ensemble ----------
@@ -21301,7 +21343,7 @@ function bdInvites() {
   const row = el('div', 'tw-row'), b = el('button', 'tw-go', 'Rejoindre'), x = el('button', 'tw-x', 'Non merci'); b.type = x.type = 'button';
   const off = () => $('invDlg').classList.remove('on'); onTap(x, off);
   onTap(b, () => {
-    off(); $('gqDlg').classList.add('off'); if (document.activeElement) document.activeElement.blur(); for (const d of ['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'calDlg', 'tdDlg', 'btDlg', 'qstDlg', 'nwDlg', 'infDlg', 'netDlg', 'pbDlg', 'fltDlg', 'gdDlg']) if ($(d)) $(d).classList.remove('on');
+    off(); $('gqDlg').classList.add('off'); if (document.activeElement) document.activeElement.blur(); for (const d of ['profDlg', 'avDlg', 'soDlg', 'chatDlg', 'setDlg', 'calDlg', 'tdDlg', 'btDlg', 'qstDlg', 'nwDlg', 'infDlg', 'netDlg', 'pbDlg', 'fltDlg', 'gdDlg', 'grDlg']) if ($(d)) $(d).classList.remove('on');
     if (I.dj) { const l = dgInvLevel(I); unlockAudio(); regenEnergy(); if (save.acct.en < levelCost(l)) { spendEnergy(l, () => bdLobbyEnter(l)); return; } bdLobbyEnter(l); return; }
     if (RC.tries >= BD.tries) { sfx('deny'); toast('Plus d\'essai aujourd\'hui : reviens demain', 2400); return; }
     if (I.d !== dayKey()) { sfx('deny'); toast('Cette invitation est périmée'); return; }
@@ -21612,6 +21654,9 @@ function twHelp() {
 }
 
 const NEWS = [
+  { id: 50, d: '1er janvier · Les grades de guilde', L: [
+    { ic: () => grIc(3), t: 'Cinq grades à donner', x: 'Le chef choisit le grade de chaque membre, du Second à la Recrue : écran Guilde, bouton « Grade ».' },
+    { ic: () => grIc(5), t: 'Nommer chef', x: 'Le chef peut laisser sa place à un autre membre. S\'il quitte la guilde, sa place est donnée toute seule.' }] },
   { id: 49, d: '1er janvier · Tes boutons, à ta façon', L: [
     { ic: () => spellArt('feu', 's1'), t: 'Déplace et agrandis', x: 'En combat : Pause, puis « Boutons ». Glisse chaque bouton où tu veux et choisis sa taille.' },
     { ic: () => spellArt('feu', 'dash'), t: 'Mode gaucher', x: 'Une touche suffit pour passer les sorts à gauche et le joystick à droite.' }] },
