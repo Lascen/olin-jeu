@@ -23,7 +23,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="2099153801">
+<meta name="olin-build" content="1764578121">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -18218,7 +18218,7 @@ function bxBurst(g, R, w, h, t, bu, rv, r, C, gy, wd = 1) { // wd : plus large a
   if (r === 4) { for (let i = 0; i < 40; i++) { const u = (t * (0.7 + bxRand(i)) + bxRand(i + 20)) % 1, a = i / 40 * 6.283, x = Math.cos(a) * 58 * wd; if (wd > 1 && Math.abs(x) < 42) continue; g.globalAlpha = 1 - u; const z = Math.round(6 * (1 - u)) + 1; R(u < 0.3 ? '#fff0a0' : u < 0.6 ? '#ff8a2a' : '#ff2626', x - z / 2, gy + 22 + Math.sin(a) * 12 - u * 52, z, z); } g.globalAlpha = 1; if (rv < 0.9 || Math.sin(t * 2.3) > 0.93) for (let i = 0; i < 5; i++) R(i % 2 ? '#ff2626' : '#29e7ff', (Math.random() - 0.5) * w, -Math.random() * h * 0.8, 20 + Math.random() * 60, 1); } // cercle de feu et image qui saute
 }
 // ---------- Ouverture d'une capsule, en plein écran (même fenêtre que les coffres : #bxDlg) ----------
-// La capsule décide de la façon dont les 4 bras l'ouvrent ; les étoiles du robot, allumées une à une, décident de son arrivée.
+// La capsule décide de la façon dont les 4 bras l'ouvrent et de l'arrivée du robot (A.m). Rien n'annonce les étoiles : elles s'allument une à une sous le robot, une fois qu'il est là (A.at).
 // Décor en gros pixels (CP.fs), robot net par-dessus, étincelles devant (CP.fr). Mesures : 260 de haut, comme la capsule au repos.
 var CP_C = ['#a9b1bd', '#1e90ff', '#b23cff', '#ffd400', '#ff2626'], CP_IN = 0.75, CP_GAP = [0.4, 0.45, 0.55, 0.7, 0.95], CP_RV = [0.7, 0.85, 1.15, 1.1, 1.7], CP_WAY = { normal: 0, rare: 1, epique: 2, legendaire: 3, patoche: 4, type: 5 };
 function cpBot(key, D = 5) { // le robot seul, pieds en (90, 160), puis ses silhouettes
@@ -18239,15 +18239,15 @@ function cpShell(way, p, e, t, i, out) {
 function cpPaint(c, W, H, now, A) {
   const VH = 260, U = H / VH, VW = W / U, px = CP.px, lw = Math.ceil(VW / px), lh = Math.ceil(VH / px), M = CP.fs || (CP.fs = mk('canvas')), F = CP.fr || (CP.fr = mk('canvas')), fh = 150, fk = VH / fh, fw = Math.ceil(VW / fk);
   if (M.width !== lw || M.height !== lh) { M.width = lw; M.height = lh; } if (F.width !== fw || F.height !== fh) { F.width = fw; F.height = fh; }
-  const g = c.getContext('2d'), m = M.getContext('2d'), f = F.getContext('2d'), t = now / 1000, s = (now - A.t0) / 1000, K = A.K, way = A.way, n = A.n, r = Math.max(0, n - 1), bu = s - A.B, rv = s - A.RV, cl = v => Math.max(0, Math.min(1, v)), p = cl((s - CP_IN) / (A.B - CP_IN)), lit = A.at.filter(a => s >= a).length;
-  const C = A.C, lc = A.t2 || !lit ? K.c : CP_C[lit - 1], X = VW / 2, CY = 130, sy = 226, k = Math.min(A.sm ? 1.15 : 1.5, (A.sm ? 100 : 132) / (A.bot ? A.bot.h : 80)), fy = A.sm ? 112 : 144, OX = (VW - 260) / 2, hot = Math.max(0, ...A.at.map(a => s >= a ? 1 - (s - a) / 0.3 : 0));
-  let sh = bu < 0 ? p * p * (way === 3 ? 7 : 2) + hot * (1 + lit) : bu < 0.4 ? (1 - bu / 0.4) * [2, 3, 4, 6, 7][r] : 0; if (rv > 0 && rv < 0.5) sh += (1 - rv * 2) * [0, 3, 1, 9, 11][r]; if (SET.shake != null) sh *= SET.shake / 100; const jx = (Math.random() - 0.5) * sh, jy = (Math.random() - 0.5) * sh, night = n === 5 && !A.t2 && bu > 0.2 && rv < 0;
+  const g = c.getContext('2d'), m = M.getContext('2d'), f = F.getContext('2d'), t = now / 1000, s = (now - A.t0) / 1000, K = A.K, way = A.way, n = A.m, bu = s - A.B, rv = s - A.RV, cl = v => Math.max(0, Math.min(1, v)), p = cl((s - CP_IN) / (A.B - CP_IN)), lit = A.at.filter(a => s >= a).length, r = A.t2 ? 2 : Math.max(0, lit - 1), ls = lit ? s - A.at[lit - 1] : 9; // n : façon d'arriver ; r : force des effets, qui monte avec les étoiles ; ls : temps depuis la dernière étoile
+  const C = lit ? CP_C[lit - 1] : K.c, lc = K.c, X = VW / 2, CY = 130, sy = 226, k = Math.min(A.sm ? 1.15 : 1.5, (A.sm ? 100 : 132) / (A.bot ? A.bot.h : 80)), fy = A.sm ? 112 : 144, OX = (VW - 260) / 2, hot = Math.max(0, 1 - ls / 0.3); if (A.w && A.wc !== C) { A.wc = C; A.w.c = A.bot.tint(C); }
+  let sh = bu < 0 ? p * p * (way === 3 ? 7 : 2) : bu < 0.4 ? (1 - bu / 0.4) * [2, 3, 4, 6, 7][n - 1] : 0; if (rv > 0 && rv < 0.5) sh += (1 - rv * 2) * [0, 3, 1, 9, 11][n - 1]; sh += hot * [0, 1, 2, 4, 7, 12][lit]; if (SET.shake != null) sh *= SET.shake / 100; const jx = (Math.random() - 0.5) * sh, jy = (Math.random() - 0.5) * sh, night = n === 5 && !A.t2 && bu > 0.2 && rv < 0;
   m.setTransform(1, 0, 0, 1, 0, 0); m.globalAlpha = 1; m.fillStyle = '#05040f'; m.fillRect(0, 0, lw, lh); m.setTransform(1 / px, 0, 0, 1 / px, jx / px, jy / px);
   const el2 = (x, y, a, b, q) => { m.fillStyle = q; m.beginPath(); m.ellipse(x, y, a, b, 0, 0, 7); m.fill(); }, glow = (x, y, R, q, a) => { const G = m.createRadialGradient(x, y, 4, x, y, R); G.addColorStop(0, q); G.addColorStop(1, q + '00'); m.globalAlpha = a; m.fillStyle = G; m.fillRect(-20, -20, VW + 40, VH + 40); m.globalAlpha = 1; };
   if (!night) { // le fond : la salle, éclairée par la capsule
     m.fillStyle = '#100d24'; m.fillRect(-20, 214, VW + 40, 60); m.strokeStyle = 'rgba(120,130,200,.16)'; m.lineWidth = 1.5; for (let i = -10; i <= 10; i++) { m.beginPath(); m.moveTo(X + i * 26, 214); m.lineTo(X + i * 62, 262); m.stroke(); } for (const y of [218, 228, 244]) { m.beginPath(); m.moveTo(-20, y); m.lineTo(VW + 20, y); m.stroke(); }
     for (let i = 0; i < 4; i++) for (const d of [-1, 1]) { const x = X + d * (150 + i * 62); m.fillStyle = '#0d0b1e'; m.fillRect(x - 20, -20, 40, 234); m.fillStyle = '#17142e'; m.fillRect(x - 20, -20, 3, 234); m.fillStyle = (Math.floor(t * (3 + p * 9)) + i) % 4 ? '#1d1a38' : lc; m.fillRect(x - 3, 40, 6, 22); m.fillRect(x - 3, 150, 6, 22); }
-    if (bu < 0) glow(X, CY, 110 + p * 70, lc, 0.35 + p * 0.35 + hot * 0.25);
+    if (bu < 0) glow(X, CY, 110 + p * 70, lc, 0.35 + p * 0.35);
   }
   const beam = Math.max(0, 1 - Math.max(0, rv) * 1.6);
   if (bu > 0 && !night && !A.miss) { // derrière le robot : halo et rayons, de plus en plus forts avec les étoiles
@@ -18273,14 +18273,12 @@ function cpPaint(c, W, H, now, A) {
       if (way === 5) gearOn().forEach((ty, i, L) => { const a = t * 1.5 + p * p * 14 + i * 6.283 / L.length, R = 86 * (1 - p * 0.75); m.fillStyle = ty === A.t2 ? '#ffffff' : '#07050d'; const x = cx + Math.cos(a) * R, y = cy + Math.sin(a) * R * 0.8; m.fillRect(x - 6, y - 6, 12, 12); m.fillStyle = tc(ty).c; m.fillRect(x - 4, y - 4, 8, 8); }); } // les types sont aspirés
     arms.forEach(([x, y, x0, y0], i) => capArm(m, x0, y0, x, y, i, way === 2 ? cl((p - 0.68) / 0.06) : cl((s - CP_IN) / 0.15), K, p > 0.6));
   }
-  if (!A.t2 && s > 0.35 && bu < 0.35) { // les 5 étoiles à allumer
-    m.globalAlpha = bu > 0 ? 1 - bu / 0.35 : cl((s - 0.35) * 4); for (let i = 0; i < 5; i++) { const on = way === 4 ? bu > 0 ? !A.miss : p > 0 && Math.floor(t * (5 + p * 9)) % 5 === i : i < lit, z = i < lit && way !== 4 ? Math.max(0, 1 - (s - A.at[i]) / 0.3) : 0, x = X + (i - 2) * 36, y = 22 + Math.abs(i - 2) * 3; if (z) glow(x, y, 46, '#ffe14a', z * 0.9); cpStar(m, x, y, 13 + z * 9, on ? '#ffe14a' : '#1d1a38', on ? '#7a4a00' : '#07050d', z * 1.2); if (on) { m.fillStyle = '#ffffff'; m.fillRect(x - 4, y - 5, 4, 3); } } m.globalAlpha = 1;
-  }
   // l'arrivée du robot : l'arrière
   if (bu > 0 && !A.miss) {
     if (n === 4 && !A.t2) { const w = 60 * cl(bu * 2) * beam; m.globalAlpha = 0.5; m.fillStyle = C; m.fillRect(X - w, -20, w * 2, fy + 20); m.globalAlpha = 0.9; m.fillStyle = '#fff6c0'; m.fillRect(X - w * 0.45, -20, w * 0.9, fy + 20); m.globalAlpha = 1; if (rv > 0) { m.strokeStyle = '#fff0a0'; m.lineWidth = 3; m.globalAlpha = Math.max(0.25, 1 - rv); for (let i = 0; i < 8; i++) { const a = i * 0.785 + 0.3, R = 150 * cl(rv * 5); m.beginPath(); m.moveTo(X + Math.cos(a) * 40 * k, fy + Math.sin(a) * 9); m.lineTo(X + Math.cos(a + 0.12) * R * 0.6, fy + Math.sin(a + 0.12) * R * 0.17); m.lineTo(X + Math.cos(a) * R, fy + Math.sin(a) * R * 0.24); m.stroke(); } m.globalAlpha = 1; } } // légendaire : colonne d'or et sol fendu
-    if (night && bu > 0.35) for (const [a, b] of [[0.55, 0.12], [0.95, 0.12], [1.3, 0.4]]) if (bu > a && bu < a + b) { m.fillStyle = 'rgba(255,60,60,.22)'; m.fillRect(-20, -20, VW + 40, VH + 40); for (const d of [-1, 1]) { cpBolt(m, X + d * (60 + Math.random() * 90), -10, X + d * 30, fy, '#ff5a5a', 5); cpBolt(m, X + d * (60 + Math.random() * 90), -10, X + d * 30, fy, '#ffffff', 2); } } // 5 étoiles : le noir, puis la foudre
-    if (rv > 0 && r >= 4) for (let i = 0; i < 5; i++) { const a = t * 1.1 + i * 1.2566; if (Math.sin(a) < 0) cpStar(m, X + Math.cos(a) * 68 * k, fy - 34 * k + Math.sin(a) * 20, 8, '#b98a00', '#3d2606', t); }
+    if (night && bu > 0.35) for (const [a, b] of [[0.55, 0.12], [0.95, 0.12], [1.3, 0.4]]) if (bu > a && bu < a + b) { m.globalAlpha = 0.22; m.fillStyle = K.c; m.fillRect(-20, -20, VW + 40, VH + 40); m.globalAlpha = 1; for (const d of [-1, 1]) { cpBolt(m, X + d * (60 + Math.random() * 90), -10, X + d * 30, fy, K.c, 5); cpBolt(m, X + d * (60 + Math.random() * 90), -10, X + d * 30, fy, '#ffffff', 2); } } // Patoche : le noir, puis la foudre
+    if (lit === 5 && ls < 0.45) for (const d of [-1, 1]) { const x = X + d * (70 + Math.random() * 100); cpBolt(m, x, -10, X + d * 40, fy, '#ff5a5a', 5); cpBolt(m, x, -10, X + d * 40, fy, '#ffffff', 2); } // la 5e étoile fait tomber la foudre
+    if (lit === 5) for (let i = 0; i < 5; i++) { const a = t * 1.1 + i * 1.2566; if (Math.sin(a) < 0) cpStar(m, X + Math.cos(a) * 68 * k, fy - 34 * k + Math.sin(a) * 20, 8, '#b98a00', '#3d2606', t); }
   }
   g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(M, 0, 0, lw * px * U, lh * px * U);
   // le robot, net
@@ -18292,45 +18290,49 @@ function cpPaint(c, W, H, now, A) {
       else if (n === 4) { const u = cl((q - 0.4) / 0.6), y = fy - 260 * (1 - u * u * u); if (u > 0) { for (let i = 3; i > 0; i--) { g.globalAlpha = 0.22; bot(A.w.c, y - i * 26); } g.globalAlpha = 1; bot(A.w.w, y); } } // il descend du ciel comme une comète
       else if (n === 5) { if (bu > 0.35) { const v = 0.35 + 0.65 * Math.abs(Math.sin(bu * 5)); g.globalAlpha = v; rim(A.w.c, 2.2); g.globalAlpha = 1; bot(A.w.k); } } // sa silhouette dans le noir
       else { const z = k * (0.25 + 0.75 * capEase(q)); bot(A.w.w, fy, z, z); } // il sort de la fumée
-    } else { cpBotDraw(b, t); const sq = n === 2 || n === 4 ? 0.16 * Math.max(0, 1 - rv / 0.25) : 0; if (n > 1) { g.globalAlpha = 0.85; rim(A.w.c, 1.3); g.globalAlpha = 1; } bot(b.c, fy, k * (1 + sq), k * (1 - sq)); const w = Math.max(0, 1 - rv / 0.3); if (w) { g.globalAlpha = w; bot(A.w.w, fy, k * (1 + sq), k * (1 - sq)); g.globalAlpha = 1; } }
+    } else { cpBotDraw(b, t); const sq = n === 2 || n === 4 ? 0.16 * Math.max(0, 1 - rv / 0.25) : 0; if (r > 0) { g.globalAlpha = 0.85; rim(A.w.c, 1.3); g.globalAlpha = 1; } bot(b.c, fy, k * (1 + sq), k * (1 - sq)); const w = Math.max(0, 1 - rv / 0.3); if (w) { g.globalAlpha = w; bot(A.w.w, fy, k * (1 + sq), k * (1 - sq)); g.globalAlpha = 1; } }
   }
   // devant : fumée, éclats, pluie d'or, feu
   f.setTransform(1, 0, 0, 1, 0, 0); f.globalAlpha = 1; f.clearRect(0, 0, fw, fh); const R = (q, x, y, a, b) => { f.fillStyle = q; f.fillRect(Math.round(x), Math.round(y), Math.round(a), Math.round(b)); };
   if (bu > 0) { f.setTransform(1, 0, 0, 1, Math.round(fw / 2), Math.round(fy / fk));
     if (bu < 0.7) for (let i = 0; i < 40; i++) { const a = i * 2.4, v = (40 + i * 37 % 90) * E * 0.8; f.globalAlpha = 1 - e; R(i % 3 ? K.c : '#ffffff', Math.cos(a) * v * 1.4, -10 + Math.sin(a) * v + 40 * e * e, 2, 2); } // la coque
     if (A.miss || (n === 1 && !A.t2)) for (let i = 0; i < 26; i++) { const u = cl((bu - bxRand(i) * 0.25) / (A.miss ? 1.6 : 1.1)); if (u <= 0 || u >= 1) continue; const z = 6 + u * 14, a = bxRand(i + 5) * 6.283; f.globalAlpha = (1 - u) * 0.8; R(i % 3 ? '#8f99bd' : '#c9d2e8', Math.cos(a) * u * 46 - z / 2, (A.miss ? 0 : -24) + Math.sin(a) * u * 26 - u * 22 - z / 2, z, z); } // fumée
-    f.globalAlpha = 1; if (!A.miss && !night) bxBurst(f, R, fw, fh, t, rv > 0 ? rv : 9, rv, rv > 0 ? r : 0, C, -20 * k, 1.35); if (n === 2 && rv > 0 && rv < 0.5) for (let i = 0; i < 18; i++) { f.globalAlpha = 1 - rv * 2; R('#c9d2e8', (i % 2 ? 1 : -1) * (18 + rv * (30 + i * 6)), -1 - bxRand(i) * 9 * rv, 3, 3); }
+    f.globalAlpha = 1; if (!A.miss && !night) bxBurst(f, R, fw, fh, t, rv > 0 ? Math.min(rv, ls) : 9, lit ? ls : rv, rv > 0 ? r : 0, C, -20 * k, 1.35); if (n === 2 && rv > 0 && rv < 0.5) for (let i = 0; i < 18; i++) { f.globalAlpha = 1 - rv * 2; R('#c9d2e8', (i % 2 ? 1 : -1) * (18 + rv * (30 + i * 6)), -1 - bxRand(i) * 9 * rv, 3, 3); }
     f.setTransform(1, 0, 0, 1, 0, 0); f.globalAlpha = 1; }
-  const fl = bu > 0 && bu < 0.2 ? (1 - bu / 0.2) * 0.85 : 0, f2 = rv > 0 && !A.miss ? Math.max(0, 1 - rv / 0.25) * [0.2, 0.4, 0.6, 0.9, 1][r] : 0; if (fl > 0) { f.globalAlpha = fl; f.fillStyle = r > 1 ? C : '#ffffff'; f.fillRect(0, 0, fw, fh); } if (f2 > 0) { f.globalAlpha = f2; f.fillStyle = '#ffffff'; f.fillRect(0, 0, fw, fh); } f.globalAlpha = 1;
+  const fl = bu > 0 && bu < 0.2 ? (1 - bu / 0.2) * 0.85 : 0, f2 = rv > 0 && !A.miss ? Math.max(Math.max(0, 1 - rv / 0.25) * [0.2, 0.4, 0.6, 0.9, 0.9][n - 1], lit ? Math.max(0, 1 - ls / 0.25) * [0, 0.1, 0.25, 0.5, 0.8][lit - 1] : 0) : 0; if (fl > 0) { f.globalAlpha = fl; f.fillStyle = r > 1 ? C : '#ffffff'; f.fillRect(0, 0, fw, fh); } if (f2 > 0) { f.globalAlpha = f2; f.fillStyle = '#ffffff'; f.fillRect(0, 0, fw, fh); } f.globalAlpha = 1;
   g.setTransform(1, 0, 0, 1, 0, 0); g.imageSmoothingEnabled = false; g.drawImage(F, 0, 0, fw * fk * U, H);
-  if (rv > 0 && r >= 4 && !A.miss) { g.setTransform(U, 0, 0, U, 0, 0); for (let i = 0; i < 5; i++) { const a = t * 1.1 + i * 1.2566; if (Math.sin(a) >= 0) { const x = X + Math.cos(a) * 86 * k, y = fy - 56 * k + Math.sin(a) * 20; cpStar(g, x, y, 11, '#ffe14a', '#3d2606', t); } } } // les 5 étoiles tournent autour du robot
+  if (rv > 0.15 && A.at.length && !A.fin) { // les étoiles, sous le robot : même rythme pour tous, on ne sait pas si une autre va suivre
+    g.setTransform(U, 0, 0, U, 0, 0); g.globalAlpha = cl((rv - 0.15) * 5); const y = fy + (A.sm ? 36 : 44); for (let i = 0; i < 5; i++) { const on = i < lit, z = on ? Math.max(0, 1 - (s - A.at[i]) / 0.3) : 0, x = X + (i - 2) * 40; if (z) { const G = g.createRadialGradient(x, y, 3, x, y, 46); G.addColorStop(0, '#fff6c0'); G.addColorStop(1, '#ffe14a00'); g.fillStyle = G; g.globalAlpha = z; g.fillRect(x - 46, y - 46, 92, 92); g.globalAlpha = 1; } cpStar(g, x, y, 15 + z * 12, on ? '#ffe14a' : '#1d1a38', on ? '#7a4a00' : '#07050d', z * 1.2); if (on) { g.fillStyle = '#ffffff'; g.fillRect(x - 5, y - 6, 4, 3); } } g.globalAlpha = 1;
+  }
+  if (lit === 5) { g.setTransform(U, 0, 0, U, 0, 0); for (let i = 0; i < 5; i++) { const a = t * 1.1 + i * 1.2566; if (Math.sin(a) >= 0) { const x = X + Math.cos(a) * 86 * k, y = fy - 56 * k + Math.sin(a) * 20; cpStar(g, x, y, 11, '#ffe14a', '#3d2606', t); } } } // les 5 étoiles tournent autour du robot
 }
 // L : les capsules ouvertes ({ key, stars, res }) ; o : { kind, t2, last } ; last : pas de bouton « Encore »
 function cpPlay(L, o = {}) {
-  const top = L.reduce((a, x) => x.stars > a.stars ? x : a), K = o.t2 ? { ...TYPE_CAP, c: tc(o.t2).c } : capOf(o.kind), miss = top.res === 'miss', n = o.t2 ? 3 : miss ? 1 : top.stars, way = CP_WAY[K.key] || 0, C = o.t2 ? K.c : CP_C[Math.max(0, n - 1)];
-  const at = []; let s = CP_IN + 0.15; if (o.t2 || way === 4) s += 1.7; else for (let i = 0; i < n; i++) at.push(s += CP_GAP[i]); // le moment où chaque étoile s'allume : même rythme pour tous, on ne sait pas si une autre va suivre
-  if (way === 2) s += 0.75; if (way === 3) s += 0.35; const B = s + 0.45, bot = miss ? null : cpBot(top.key), w = bot && { w: bot.tint('#ffffff'), c: bot.tint(C), k: bot.tint('#05030a') }; BX.many = false;
-  BX.A = { cp: 1, L, o, top, K, way, n, C, t2: o.t2, miss, at, B, RV: B + (miss ? 0.7 : o.t2 ? 1.1 : CP_RV[n - 1]), bot, w, wait: L.length > 1 && !miss ? 1 : 0, t0: performance.now(), tick: 0 };
-  const D = $('bxDlg'); $('gqDlg').classList.add('off'); D.classList.remove('fin'); D.classList.add('on'); D.style.setProperty('--kc', K.c); D.style.setProperty('--rc', C); $('bxTtl').textContent = o.t2 ? 'Type capsule' : `Capsule: ${K.name.toLowerCase()}`; if (L.length > 1) $('bxTtl').append(` ×${L.length}`); $('bxOut').replaceChildren(); sfx('charge'); if (!BX.raf) BX.raf = requestAnimationFrame(bxLoop);
+  const top = L.reduce((a, x) => x.stars > a.stars ? x : a), K = o.t2 ? { ...TYPE_CAP, c: tc(o.t2).c } : capOf(o.kind), miss = top.res === 'miss', n = o.t2 ? 3 : miss ? 1 : top.stars, way = CP_WAY[K.key] || 0, C = o.t2 ? K.c : CP_C[Math.max(0, n - 1)], ar = o.t2 ? 3 : miss ? 1 : [1, 2, 3, 4, 5][way];
+  const at = []; let s = CP_IN + 0.15 + 1.7; // même effort quel que soit le robot : rien ne trahit les étoiles
+  if (way === 2) s += 0.75; if (way === 3) s += 0.35; const B = s + 0.45, bot = miss ? null : cpBot(top.key), w = bot && { w: bot.tint('#ffffff'), c: bot.tint(K.c), k: bot.tint('#05030a') }, RV = B + (miss ? 0.7 : o.t2 ? 1.1 : CP_RV[ar - 1]); BX.many = false;
+  if (!o.t2 && !miss) { s = RV + 0.35; for (let i = 0; i < n; i++) at.push(s += CP_GAP[i]); } // le moment où chaque étoile s'allume
+  BX.A = { cp: 1, L, o, top, K, way, n, m: ar, C, wc: K.c, t2: o.t2, miss, at, B, RV, end: at.length ? s + 0.8 : RV, bot, w, wait: L.length > 1 && !miss ? 0.4 : 0, t0: performance.now(), tick: 0 };
+  const D = $('bxDlg'); $('gqDlg').classList.add('off'); D.classList.remove('fin'); D.classList.add('on'); D.style.setProperty('--kc', K.c); D.style.setProperty('--rc', K.c); $('bxTtl').textContent = o.t2 ? 'Type capsule' : `Capsule: ${K.name.toLowerCase()}`; if (L.length > 1) $('bxTtl').append(` ×${L.length}`); $('bxOut').replaceChildren(); sfx('charge'); if (!BX.raf) BX.raf = requestAnimationFrame(bxLoop);
 }
 function cpTick(now, A) {
   const c = $('bxCv'), W = c.clientWidth, H = c.clientHeight, d = devDpr(2), w = Math.round(W * d), h = Math.round(H * d); if (!W || !H) return; if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } A.sm = VPH() < 340;
   cpPaint(c, w, h, now, A); const s = (now - A.t0) / 1000;
-  if (!A.a && s > CP_IN) { A.a = 1; sfx('slam'); } const lit = A.at.filter(a => s >= a).length; if (lit > A.tick) { A.tick = lit; bxTone([523, 587, 698, 880, 1047][lit - 1], 0.35, 0.09); sfx(lit > 3 ? 'kill' : 'hit'); }
-  if (!A.at.length && s > CP_IN && s < A.B) { const q = Math.floor((s - CP_IN) * 6); if (q > A.tick) { A.tick = q; sfx('hit'); } }
+  if (!A.a && s > CP_IN) { A.a = 1; sfx('slam'); } const lit = A.at.filter(a => s >= a).length; if (lit > A.tick) { A.tick = lit; bxTone([523, 587, 698, 880, 1047][lit - 1], 0.35, 0.09); sfx(lit > 3 ? 'kill' : 'hit'); if (lit === 5) { sfx('zap'); sfx('slam'); } if (lit === A.n) { sfx('win'); if (lit > 3) [784, 988, 1175, 1568].forEach((q, i) => setTimeout(() => bxTone(q, 0.4, 0.06), 300 + i * 110)); } }
+  if (s > CP_IN && s < A.B) { const q = Math.floor((s - CP_IN) * 6); if (q > (A.q || 0)) { A.q = q; sfx('hit'); } }
   if (A.way === 2 && !A.g && s > CP_IN + (A.B - CP_IN) * 0.72) { A.g = 1; sfx('slam'); }
-  if (!A.b && s > A.B) { A.b = 1; sfx('slam'); sfx(A.way === 1 ? 'zap' : A.way === 3 ? 'phase' : 'kill'); } if (!A.d && A.n > 1 && !A.t2 && s > A.B + 0.4) { A.d = 1; sfx(['', 'dash', 'phase', 'phase', 'boss'][A.n - 1]); }
-  if (!A.e && s > A.RV) { A.e = 1; if (!A.miss) { if (A.n === 2 || A.n > 3) sfx('slam'); if (A.n === 5) sfx('zap'); sfx('win'); if (A.n > 3) [784, 988, 1175, 1568].forEach((q, i) => setTimeout(() => bxTone(q, 0.4, 0.06), 500 + i * 110)); } }
-  if (!A.fin && s > A.RV + A.wait) cpEnd();
+  if (!A.b && s > A.B) { A.b = 1; sfx('slam'); sfx(A.way === 1 ? 'zap' : A.way === 3 ? 'phase' : 'kill'); } if (!A.d && A.m > 1 && !A.t2 && s > A.B + 0.4) { A.d = 1; sfx(['', 'dash', 'phase', 'phase', 'boss'][A.m - 1]); }
+  if (!A.e && s > A.RV) { A.e = 1; if (!A.miss) { if (A.m === 2 || A.m > 3) sfx('slam'); if (A.m === 5) sfx('zap'); if (A.t2) sfx('win'); else sfx('wave-start'); } }
+  if (!A.fin && s > A.end + A.wait) cpEnd();
 }
 function cpEnd() { // le robot, son nom, ses étoiles et les boutons ; plusieurs capsules : une carte par robot
-  const A = BX.A, D = $('bxDlg'), O = $('bxOut'); A.fin = true; A.t0 = Math.min(A.t0, performance.now() - A.RV * 1000); D.classList.add('fin'); O.classList.toggle('many', A.L.length > 1); if (A.miss) sfx('deny');
+  const A = BX.A, D = $('bxDlg'), O = $('bxOut'); A.fin = true; A.t0 = Math.min(A.t0, performance.now() - A.end * 1000); D.style.setProperty('--rc', A.C); D.classList.add('fin'); O.classList.toggle('many', A.L.length > 1); if (A.miss) sfx('deny');
   const row = el('div'), x = el('button', 'tw-x', 'Close'), left = A.o.last || A.t2 ? 0 : save.caps[A.o.kind] || 0, n = Math.min(capMany(left), A.L.length); row.id = 'bxRow'; x.type = 'button'; onTap(x, bxClose); row.append(x);
   if (left) { const b = el('button', 'tw-go', n > 1 ? `Again ×${n}` : `Again · ×${left}`); b.type = 'button'; onTap(b, () => { capQty = n; openCapsule(); }); row.append(b); }
   if (A.L.length > 1) { O.replaceChildren(...capCards(A.L), row); return; } if (A.miss) { O.replaceChildren(el('div', 'cr-miss', A.K.miss), row); return; }
   const { key, stars, res } = A.top, R = ROBOTS[key], T = tc(R.type), nm = el('div', 'nm', R.name); nm.style.color = T.c2;
   if (A.t2) { const ty = el('div', 'cr-ty'); for (const t of [R.type, A.t2]) { const s = el('span', '', tc(t).label); s.prepend(typeIcon(t)); s.style.setProperty('--kc', tc(t).c); ty.append(s); } O.replaceChildren(el('div', 'rar', 'Dual type!'), nm, ty, el('p', '', 'Choose its spells in the Garage'), row); return; }
-  const st = el('div', 'cr-stars'); for (let i = 0; i < stars; i++) { const u = el('i', '', '★'); u.style.animationDelay = 0.2 + i * 0.12 + 's'; st.append(u); }
+  const st = el('div', 'cr-stars'); for (let i = 0; i < stars; i++) { const u = el('i', '', '★'); u.style.animation = 'none'; u.style.opacity = 1; st.append(u); } // déjà allumées une à une sous le robot
   O.replaceChildren(el('div', 'rar', res === 'new' ? 'New robot!' : res === 'up' ? `Up to ${stars}★!` : 'Already owned'), nm, st, el('p', '', res === 'dup' ? `+${CAPSULE.dupFrags * stars} fragments for ${R.name} · +${ACCT.scopes.dup * stars} Scopes` : `${T.label} · ${CLS_LABEL[roleOf(key)]}`), row);
 }
 var bxView = 150; // hauteur de la petite image
