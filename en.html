@@ -23,7 +23,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Olin">
 <meta name="theme-color" content="#08071a">
-<meta name="olin-build" content="1031754639">
+<meta name="olin-build" content="2445390236">
 <meta name="claude:search" content="Prototype de jeu d'action mobile en vue du dessus : on dirige un robot de type Feu dans une arène futuriste avec un joystick tactile et on affronte trois vagues de monstres, des drones rapides et des blindés lents, avec un tir automatique, trois sorts visables et un dash. Arène sombre au sol quadrillé, zones d'attaque rouges au sol, barres de vie et chiffres de dégâts. Jeu de combat en temps réel façon arène et hordes : écran titre OLIN, trois vagues, types Feu et Eau, et un boss, le Titan Noyau, qui change de type à mi-vie. Écrans de victoire et de défaite avec statistiques, sons synthétisés.">
 <style>
 :root{color-scheme:dark}
@@ -20002,7 +20002,7 @@ function gqEnter() { // bouton Combattre du boss
   if (!gqStillOn()) return; if (gqHp() <= 0) { sfx('deny'); toast('The boss is already defeated!'); if (!gqShown()) showGQ(); return; } regenEnergy(); if (save.acct.en < levelCost(GQ_BOSS)) { spendEnergy(GQ_BOSS, gqEnter); return; }
   showGQ(); gqLob = true; gqLobby.go = 0; gqLobby.ok = false; gqJoin(); gqLobby();
 }
-function gqJoin() { if (!GQ.rid || !GQ.live) return; const r = gqRec(true); gqTry(() => GQN.join(GQ.rid, { n: save.acct.name.slice(0, 16) || 'Pilot', v: myAv(), r: pickedRobot, k: save.robots[pickedRobot].skin, aw: awOf(save.robots[pickedRobot]), s: gqF ? 'f' : 'l', i: gqLobby.ok ? 1 : 0, j: gqF ? gqF.j : gqNow(), b: Math.round(r.dmg), x: Math.round(player.x), y: Math.round(player.y), a: 0, h: 100 })); }
+function gqJoin() { if (!GQ.rid || !GQ.live) return; const r = gqRec(true); gqTry(() => GQN.join(GQ.rid, { n: save.acct.name.slice(0, 16) || 'Pilot', v: myAv(), r: pickedRobot, k: save.robots[pickedRobot].skin, aw: awOf(save.robots[pickedRobot]), s: gqF ? 'f' : 'l', i: gqLobby.ok ? 1 : 0, j: gqF ? gqF.j : gqNow(), b: Math.round(r.dmg), x: Math.round(player.x), y: Math.round(player.y), a: 0, h: gqF && game.fell ? 0 : 100 })); }
 function gqLeave() { gqLob = false; if (GQ.rid && GQ.live) gqTry(() => GQN.leave(GQ.rid)); }
 function gqLobby() {
   if (!gqLob) return;
@@ -20035,11 +20035,17 @@ function gqSpawn(e) { // réglages du boss à son arrivée
   e.max = gqMax(); e.hp = gqHp(); e.mine = 0; e.form = gqForm(100 * e.hp / e.max); e.phase = e.form ? 2 : 1; e.type = e.M.type = BOSS.types[e.form]; e.cycle = gqF ? gqF.n : 0; e.next = 2; const b = GQ.room.b; if (b && gqThere('f').length) { e.x = +b[0] || 0; e.y = +b[1] || 0; } else { e.x = 0; e.y = -240; }
 }
 function gqHear() { // du neuf dans la salle
-  const A = GQ.room.a, F = gqF; if (A && A.i !== F.last && A.by !== GQ.me) { F.last = A.i; if (gqNow() - A.t < 1600 && boss && !boss.dead && BOSS.stages && typeof A.k === 'string' && BOSS[A.k] && Array.isArray(A.ts) && A.ts.length) F.todo = A; }
+  const A = GQ.room.a, F = gqF; if (A && A.i !== F.last && A.by !== GQ.me) { F.last = A.i; F.take = 0; F.quiet = 0; if (gqNow() - A.t < CO_LATE && boss && !boss.dead && BOSS.stages && typeof A.k === 'string' && BOSS[A.k] && Array.isArray(A.ts) && A.ts.length) F.todo = A; }
 }
-var gqAlive = () => { const L = [{ id: GQ.me, x: player.x, y: player.y, j: gqF.j, h: coHp() }, ...gqThere('f').map(p => ({ id: p.id, x: +p.x || 0, y: +p.y || 0, j: +p.j || 0, h: p.h == null ? 100 : +p.h || 0 }))], up = L.filter(p => p.h > 0); return up.length ? up : L; }; // les robots encore debout
+var gqAlive = () => { const L = [{ id: GQ.me, x: player.x, y: player.y, j: gqF.j, h: coHp() }, ...gqThere('f').map(p => ({ id: p.id, x: +p.x || 0, y: +p.y || 0, j: +p.j || 0, h: p.h == null ? 100 : +p.h || 0, old: gqNow() - (+p.t || 0) > CO_OLD }))], up = L.filter(p => p.h > 0 && !p.old); return up.length ? up : L.filter(p => !p.old); }; // les robots encore debout, sauf ceux dont le téléphone ne répond plus
+var CO_OLD = 2500, CO_LATE = 3000; // ms : un joueur muet depuis ce temps ne mène plus ; une attaque reçue plus tard que ça est oubliée
 function gqTick(dt) { // à chaque image du combat
-  const F = gqF; if (!F) return; const L = gqAlive(); F.host = !GQ.live || L.slice().sort((a, b) => a.j - b.j || (a.id < b.id ? -1 : 1))[0].id === GQ.me;
+  const F = gqF; if (!F) return; const L = gqAlive(); const R = L.slice().sort((a, b) => a.j - b.j || (a.id < b.id ? -1 : 1)).map(p => p.id), me = R.indexOf(GQ.me); F.host = !GQ.live || me === 0;
+  // le meneur est là mais n'attaque plus (téléphone qui rame, messages perdus) : le suivant prend le relais jusqu'à sa prochaine attaque
+  if (F.host || !boss || boss.state !== 'chase' || boss.trans > 0) { if (F.host || !F.take) F.quiet = 0; } else F.quiet = (F.quiet || 0) + dt;
+  if (!F.host && me > 0 && (F.take || F.quiet > 2.2 + me * 1.2)) { F.take = 1; F.host = true; }
+  // ma ligne a été effacée par une petite coupure : je me réinscris, sinon plus rien de ce que j'envoie n'est accepté
+  if (GQ.live && !(GQ.room.p || {})[GQ.me] && (F.back = (F.back || 0) + dt) > 1.5) { F.back = 0; gqJoin(); }
   // les copains
   const here = {}; for (const p of gqThere('f')) {
     here[p.id] = 1; const m = F.mates[p.id] || (F.mates[p.id] = { x: +p.x || 0, y: +p.y || 0, b: +p.b || 0, step: 0, a: 0, vx: 0 }); Object.assign(m, { n: String(p.n).slice(0, 16), R: ROBOTS[p.r] || ROBOTS.feu, sk: SKIN[p.k] ? p.k : '', aw: awIn(p.aw), tx: +p.x || 0, ty: +p.y || 0, a: (+p.a || 0) / 100, h: Math.max(0, Math.min(100, +p.h || 0)) });
@@ -20065,17 +20071,23 @@ function gqTick(dt) { // à chaque image du combat
   if (left <= 0 && PLAYING[game.state]) { F.why = 'time'; endGame(false); }
 }
 // le boss : il ne peut être ni gelé ni paralysé, et vise un robot au hasard à chaque attaque
+var GQ_SPEED = [1.3, 2.2, 2.8], GQ_PAUSE = [1, 0.8, 0.65]; // selon son type (1er, 2e sous 70 %, 3e sous 40 %) : blessé, il bouge et attaque plus vite, car ses attaques sont plus longues
+var GQ_FREE = ['marque', 'cometes', 'trinite', 'grille', 'geyz', 'etau', 'maree', 'minuit', 'rembob', 'eclipse']; // attaques qui visent les robots et ne partent pas de lui : blessé, il avance pendant ce temps
+function gqWalk(e, dt) { // le meneur le fait marcher, les autres suivent
+  const F = gqF, b = GQ.room.b; if (!F.host) { if (b) { const k = 1 - Math.exp(-dt * 6); e.x += ((+b[0] || 0) - e.x) * k; e.y += ((+b[1] || 0) - e.y) * k; } e.angle = Math.atan2(player.y - e.y, player.x - e.x); return; }
+  const L = gqAlive(), T = L.find(p => p.id === F.tg) || L[0], dx = T.x - e.x, dy = T.y - e.y, d = Math.hypot(dx, dy), a = e.angle = Math.atan2(dy, dx), w = d > BOSS.keep ? 1 : d < BOSS.keep - 90 ? -0.5 : 0, k = 1 - Math.exp(-dt * 6), sp = BOSS.speed * GQ_SPEED[e.form || 0], o = (F.n % 2 ? 1 : -1) * (w ? 0.35 : 0.8); // à bonne distance, il tourne autour de sa cible
+  e.vx += ((Math.cos(a) * w - Math.sin(a) * o) * sp - e.vx) * k; e.vy += ((Math.sin(a) * w + Math.cos(a) * o) * sp - e.vy) * k; e.x += e.vx * dt; e.y += e.vy * dt;
+}
 function gqUpdateBoss(e, dt) {
   const F = gqF; e.flash = Math.max(0, e.flash - dt); if (!F) return;
   if (e.state === 'spawn') { e.t -= dt; if (e.t <= 0) e.state = 'chase'; return; }
   if (e.trans > 0) { e.trans -= dt; return; }
   if (F.todo) { const A = F.todo; F.todo = null; gqCast(e, A); return; }
-  if (e.state === 'cast') { e.t -= dt; if (e.t <= 0) { e.state = 'chase'; e.next = BOSS.pause[e.phase - 1] / CUR.tempo / (e.stage === 3 ? BOSS.rageSpeed : 1); } return; }
+  if (e.state === 'cast') { e.t -= dt; if (e.form && GQ_FREE.includes(e.atk)) gqWalk(e, dt); if (e.t <= 0) { e.state = 'chase'; e.next = BOSS.pause[e.phase - 1] * GQ_PAUSE[e.form || 0] / CUR.tempo / (e.stage === 3 ? BOSS.rageSpeed : 1); } return; }
   e.next -= dt;
-  if (!F.host) { const b = GQ.room.b; if (b) { const k = 1 - Math.exp(-dt * 6); e.x += ((+b[0] || 0) - e.x) * k; e.y += ((+b[1] || 0) - e.y) * k; } e.angle = Math.atan2(player.y - e.y, player.x - e.x); e.next = Math.max(0.5, e.next); return; }
-  const L = gqAlive(), T = L.find(p => p.id === F.tg) || L[0], dx = T.x - e.x, dy = T.y - e.y, d = Math.hypot(dx, dy), a = e.angle = Math.atan2(dy, dx), w = d > BOSS.keep ? 1 : d < BOSS.keep - 90 ? -0.5 : 0, k = 1 - Math.exp(-dt * 6);
-  e.vx += (Math.cos(a) * BOSS.speed * w - e.vx) * k; e.vy += (Math.sin(a) * BOSS.speed * w - e.vy) * k; e.x += e.vx * dt; e.y += e.vy * dt;
+  gqWalk(e, dt); if (!F.host) { e.next = Math.max(0.5, e.next); return; }
   if (e.next > 0) return;
+  const L = gqAlive();
   const list = BOSS.stages.find(s => 100 * e.hp / e.max > s.above).attacks, tg = L[Math.floor(Math.random() * L.length)]; F.tg = tg.id; F.n++;
   let kx = list[F.n % list.length]; if (kx === F.prev) kx = list[(F.n + 1) % list.length]; F.prev = kx; const ts = [tg, ...L.filter(p => p !== tg)].slice(0, 8).map(p => [Math.round(p.x), Math.round(p.y)]);
   const A = { i: GQ.me + '_' + Math.round(gqNow()), by: GQ.me || 'moi', t: Math.round(gqNow()), k: kx, c: F.n, x: Math.round(e.x), y: Math.round(e.y), r: Math.floor(Math.random() * 1e9), ts, f: e.form, g: e.stage === 3 };
@@ -20850,13 +20862,13 @@ var bdHostOn = () => !!bdF && bdF.host && Object.keys(bdF.mates).length > 0;
 var bdThere = () => Object.entries(BD.room.p || {}).filter(([u]) => u !== FB.uid).map(([u, p]) => ({ id: u, ...p }));
 function bdTick(dt) {
   const F = bdF; if (!F) return;
-  const A = BD.room.a; if (A && A.i !== F.last && A.by !== FB.uid) { F.last = A.i; if (gqNow() - A.t < 1600 && boss && !boss.dead && typeof A.k === 'string' && BOSS.stages.some(s => s.attacks.includes(A.k))) F.todo = A; }
+  const A = BD.room.a; if (A && A.i !== F.last && A.by !== FB.uid) { F.last = A.i; if (gqNow() - A.t < CO_LATE && boss && !boss.dead && typeof A.k === 'string' && BOSS.stages.some(s => s.attacks.includes(A.k))) F.todo = A; }
   const here = {};
   for (const p of bdThere()) {
     if (F.rn && p.rn !== F.rn) continue; // ligne d'une partie d'avant
     F.seen[p.id] = Math.max(F.seen[p.id] || 0, +p.b || 0); if (p.s === 'w') F.won = 1; if (p.s !== 'f') continue; here[p.id] = 1;
     const m = F.mates[p.id] || (F.mates[p.id] = { x: +p.x || 0, y: +p.y || 0, b: +p.b || 0, step: 0, a: 0, j: +p.j || 0 });
-    Object.assign(m, { n: String(p.n).slice(0, 16), R: ROBOTS[p.r] || ROBOTS.feu, sk: SKIN[p.k] ? p.k : '', aw: awIn(p.aw), tx: +p.x || 0, ty: +p.y || 0, a: (+p.a || 0) / 100, h: Math.max(0, Math.min(100, +p.h || 0)), j: +p.j || 0 });
+    Object.assign(m, { n: String(p.n).slice(0, 16), R: ROBOTS[p.r] || ROBOTS.feu, sk: SKIN[p.k] ? p.k : '', aw: awIn(p.aw), tx: +p.x || 0, ty: +p.y || 0, a: (+p.a || 0) / 100, h: Math.max(0, Math.min(100, +p.h || 0)), j: +p.j || 0, old: gqNow() - (+p.t || 0) > CO_OLD });
     const k = 1 - Math.exp(-dt * 9), ox = m.x, oy = m.y; if (Math.hypot(m.tx - m.x, m.ty - m.y) > 500) { m.x = m.tx; m.y = m.ty; } m.x += (m.tx - m.x) * k; m.y += (m.ty - m.y) * k; m.v = Math.hypot(m.x - ox, m.y - oy) / Math.max(dt, 0.001); m.step += m.v * dt * 0.045;
     thHear(F, p); coSee(m);
     gsHear(m, p); gsStep(m, dt);
@@ -20865,7 +20877,7 @@ function bdTick(dt) {
   }
   for (const u in F.mates) if (!here[u]) { const m = F.mates[u]; burst(m.x, m.y, 16, tc(m.R.type).c2, 220, 5); if (dg && !dg.end) toast(`${m.n} has left the dungeon`, 2200); delete F.mates[u]; }
   // le meneur : le premier arrivé encore en vie (remplacé tout seul s'il part)
-  const L = [{ id: FB.uid, j: F.j, h: coHp() }, ...Object.entries(F.mates).map(([u, m]) => ({ id: u, j: m.j, h: m.h }))], up = L.filter(p => p.h > 0);
+  const L = [{ id: FB.uid, j: F.j, h: coHp() }, ...Object.entries(F.mates).filter(([, m]) => !m.old).map(([u, m]) => ({ id: u, j: m.j, h: m.h }))], up = L.filter(p => p.h > 0);
   F.hid = (up.length ? up : L).sort((a, b) => a.j - b.j || (a.id < b.id ? -1 : 1))[0].id; F.host = F.hid === FB.uid; if (dg) dgCoTick(F);
   if (boss && !boss.dead && boss.state !== 'spawn') {
     const tot = (boss.mine || 0) + Object.values(F.seen).reduce((a, b) => a + b, 0); boss.hp = Math.max(0, boss.max - tot);
